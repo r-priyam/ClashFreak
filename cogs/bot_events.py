@@ -91,7 +91,7 @@ class BotEvents(commands.Cog):
             destination = 'Private Message'
         else:
             destination = f'#{message.channel} ({message.guild})'
-        print(f'{datetime.now(IST)}: {message.author} in {destination}: {message.content}')
+        print(f'{datetime.now(IST)}: {message.author}({message.author.id}) in {destination}: {message.content}')
 
     @commands.command(hidden=True)
     @commands.is_owner()
