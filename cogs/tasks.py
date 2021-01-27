@@ -1,4 +1,3 @@
-
 import discord
 import time
 import pytz
@@ -8,6 +7,7 @@ from discord.ext import tasks
 from discord.ext import commands
 from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.player_helper import home_hero_max
+from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.emojis import league, heroes, townhall_emoji, labels, townhallthumbnail
 
@@ -20,6 +20,7 @@ class Boards(commands.Cog):
         self.clan_embed.start()
         self.donation_board.start()
         self.clan_war_events.start()
+        self.clan_trophies.start()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
@@ -94,6 +95,37 @@ class Boards(commands.Cog):
                 print(f'{e} Channel id - {channel}, message id - {message}')
             except AttributeError as e:
                 print(f'{e} Channel id - {channel}, message id - {message}')
+
+    @tasks.loop(minutes=30)
+    async def clan_trophies(self):
+        await self.bot.wait_until_ready()
+        conn = await self.bot.db.fetch("""SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+        clan_tags = [n[0] for n in conn]
+        for x in clan_tags:
+            clan = await self.bot.coc_events.get_clan(x)
+            query = await self.bot.db.fetch("SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
+            e = ""
+            i = 00
+            colour = await clan_embed_colour(clan.level)
+            async for player in clan.get_detailed_members():
+                i += 0o1
+                name = player.name
+                attack_win = player.attack_wins
+                defense_win = player.defense_wins
+                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                  timestamp=datetime.utcnow())
+            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+            try:
+                channel = self.bot.get_channel(*[n[0] for n in query])
+                message = await channel.fetch_message(*[n[1] for n in query])
+                await message.edit(embed=embed)
+            except discord.errors.NotFound:
+                pass
+                # print(f'{e} Channel id - {channel}, message id - {message}')
+            # except AttributeError as e:
+            #     print(f'{e} Channel id - {channel}, message id - {message}')
 
     @tasks.loop(minutes=30)
     async def donation_board(self):

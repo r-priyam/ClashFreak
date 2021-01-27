@@ -79,7 +79,7 @@ class LastOnline(commands.Cog):
                 channel = self.bot.get_channel(chn[0])
                 message = await channel.fetch_message(message[0])
                 await message.edit(embed=e)
-            except AttributeError:
+            except:
                 pass
 
     @coc.ClanEvents.member_name()

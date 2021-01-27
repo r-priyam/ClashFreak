@@ -153,6 +153,8 @@ class ClashFreak(commands.AutoShardedBot):
         self.clan_games_tags = list()
         self.last_online_tags = list()
         self.verified_tags = dict()
+        self.blacklisted = list()
+        self.blacklisted_guild = list()
         self.clan_member_logs_tags = list()
         self.version = "v1.5"
         self.coc = coc_client
@@ -171,13 +173,14 @@ class ClashFreak(commands.AutoShardedBot):
 
     async def on_ready(self):
         self.scheduler.start()
-        self.start_time = datetime.datetime.utcnow()
+        await self.banned_users()
         await self.init_prefixes()
         await self.clan_logs_tags()
         await self.clan_games_tag()
         await self.disable_channels()
         await self.init_verified_tags()
         await self.clan_last_online_tags()
+        self.start_time = datetime.datetime.utcnow()
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
@@ -218,6 +221,8 @@ class ClashFreak(commands.AutoShardedBot):
         check = commands_check // 60
         if message.author.bot:
             return
+        if message.author.id in self.blacklisted:
+            return
 
         if message.content == f"{self.prefixes.get(message.guild.id, '+')}enable" and message.channel.id in self.disable:
             await self.process_commands(message)
@@ -233,7 +238,8 @@ class ClashFreak(commands.AutoShardedBot):
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
                 return
-        elif check >= 30:
+
+        if check >= 30:
             await self.process_commands(message)
         elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
             try:
@@ -257,6 +263,11 @@ class ClashFreak(commands.AutoShardedBot):
         query = 'SELECT guild_id, clan_tag, state FROM clan_ver_conf WHERE state IS NOT NULL'
         fetch = await self.db.fetch(query)
         self.verified_tags = {n['clan_tag']: {"guild_id": n['guild_id'], "verified": n["state"]} for n in fetch}
+
+    async def banned_users(self):
+        query = 'SELECT user_id from blacklisted_users'
+        fetch = await self.db.fetch(query)
+        self.blacklisted = [n[0] for n in fetch]
 
     async def clan_last_online_tags(self):
         query = await self.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")

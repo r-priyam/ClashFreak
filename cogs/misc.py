@@ -31,6 +31,9 @@ class misc(commands.Cog):
         e = discord.Embed(title='Clash Freak invite link', description=f'<{self.invite_link}>', colour=0x1faaea)
         await ctx.send(embed=e)
 
+    def get_bot_uptime(self, *, brief=False):
+        return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
+
     @commands.command(
         name="stats", description="A useful command that displays bot statistics."
     )
@@ -56,6 +59,7 @@ class misc(commands.Cog):
         embed.add_field(name="coc.py Version", value=coc_version)
         embed.add_field(name="Total Servers:", value=f"{server_count}")
         embed.add_field(name="Memory Usage", value=f"{mem_usage:,.3f}")
+        embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
 
         embed.set_footer(text="© 2020 NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
         embed.set_author(name=self.bot.user.name, icon_url=self.bot.user.avatar_url)
@@ -73,13 +77,6 @@ class misc(commands.Cog):
         message = message or "Please provide the message to be repeated."
         await ctx.message.delete()
         await ctx.send(message)
-
-    def get_bot_uptime(self, *, brief=False):
-        return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
-
-    @commands.command(name='uptime', help='Returns the amount of time the bot has been online.')
-    async def uptime(self, ctx):
-        await ctx.send(embed=discord.Embed(description=f'**{self.get_bot_uptime()}**', colour=0x1faaea))
 
     @commands.command()
     async def ping(self, ctx):

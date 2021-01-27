@@ -537,6 +537,131 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
+    async def trophies(self, ctx, clan_tag=None):
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
+        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1",
+                                           clan_tag)
+        previous_channel = [n[0] for n in previous]
+        if not clan_tag:
+            embed = discord.Embed(
+                description="Please provide me the Clan Tag to link in this channel for Clan Trophy board",
+                colour=0xb61717)
+            await ctx.send(embed=embed)
+        if not utils.is_valid_tag(clan_tag):
+            embed = discord.Embed(
+                description="You didn't give me a proper tag! Please check your tag!",
+                colour=0xb61717)
+            await ctx.send(embed=embed)
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            embed = discord.Embed(
+                description="Clan Not Found! Please check your tag!",
+                colour=0xb61717)
+            await ctx.send(embed=embed)
+            return
+        if ctx.channel.id in previous_channel:
+            e = discord.Embed(
+                description=f'Clan Trophy board for {clan_tag} is already running in <#{ctx.channel.id}>')
+            await ctx.send(embed=e)
+        else:
+            if not query:
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
+                    e = ""
+                    i = 00
+                    colour = await clan_embed_colour(clan.level)
+                    async for player in clan.get_detailed_members():
+                        i += 0o1
+                        name = player.name
+                        attack_win = player.attack_wins
+                        defense_win = player.defense_wins
+                        e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+                    embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                          timestamp=datetime.utcnow())
+                    embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+                    embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+                    m = await ctx.send(embed=embed)
+                    await self.bot.db.execute(
+                        "INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag, message_id)"
+                        "VALUES ($1, $2, $3, $4, $5, $6, $7)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                        ctx.channel.id, clan.name, clan_tag, m.id)
+                    e = discord.Embed(
+                        description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>.\n"
+                                    f"This message will be automatically deleted after 10 seconds",
+                        colour=0x00afff,
+                        timestamp=datetime.utcnow())
+                    await ctx.send(embed=e, delete_after=10)
+                else:
+                    await ctx.send(embed=clan_check)
+            else:
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
+                    if None in previous_channel:
+                        e = ""
+                        i = 00
+                        colour = await clan_embed_colour(clan.level)
+                        async for player in clan.get_detailed_members():
+                            i += 0o1
+                            name = player.name
+                            attack_win = player.attack_wins
+                            defense_win = player.defense_wins
+                            e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+                        embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                              timestamp=datetime.utcnow())
+                        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+                        embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+                        m = await ctx.send(embed=embed)
+                        query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
+                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                  ctx.channel.id, m.id, clan_tag)
+                        e = discord.Embed(
+                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>.",
+                            colour=0x00afff,
+                            timestamp=datetime.utcnow())
+                        await ctx.send(embed=e)
+                    else:
+                        if ctx.channel.id in previous_channel:
+                            await ctx.message.delete()
+                            await ctx.send(embed=discord.Embed(
+                                description=f'Clan trophies board for {clan_tag} is already running in {ctx.channel.mention}\n'
+                                            f'This message will be automatically deleted after 10 Seconds'),
+                                delete_after=10)
+                        else:
+                            try:
+                                e = discord.Embed(
+                                    description=f'Stopped Clan Trophies board in <#{previous_channel[0]}>\nStarted Clan Trophies board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                            except AttributeError:
+                                pass
+                            e = ""
+                            i = 00
+                            colour = await clan_embed_colour(clan.level)
+                            async for player in clan.get_detailed_members():
+                                i += 0o1
+                                name = player.name
+                                attack_win = player.attack_wins
+                                defense_win = player.defense_wins
+                                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+                            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```',
+                                                  colour=colour, timestamp=datetime.utcnow())
+                            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+                            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+                            m = await ctx.send(embed=embed)
+                            query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                      ctx.channel.id, m.id, clan_tag)
+                            e = discord.Embed(
+                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>."
+                                            f"This message will be automatically deleted after 10 seconds",
+                                colour=0x00afff,
+                                timestamp=datetime.utcnow())
+                            await ctx.send(embed=e, delete_after=10)
+                else:
+                    await ctx.send(embed=clan_check)
+
+    @start.command()
     async def donationboard(self, ctx, clan_tag=None):
         clan_tag = coc.utils.correct_tag(clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
@@ -970,6 +1095,42 @@ class stop_log(commands.Cog):
             await ctx.send(embed=e)
         elif not query:
             e = discord.Embed(description=f"I can't find any clan donation board running in this server for the given clan tag ({clan_tag}). Probably try starting one first.")
+            await ctx.send(embed=e)
+        elif ctx.channel.id not in [n[1] for n in query] and clan_tag in [n[0] for n in query]:
+            correct = [n[1] for n in query]
+            e = discord.Embed(description=f"You are running this command in wrong channel. Please run this command in <#{correct[0]}>.")
+            await ctx.send(embed=e)
+        elif ctx.channel.id in [n[1] for n in query] and clan_tag not in [n[0] for n in query]:
+            e = discord.Embed(description=f"Clan Tag - {clan_tag} isn't linked in {ctx.channel.mention}. Please give me the correct clan tag to stop.")
+            await ctx.send(embed=e)
+
+    @stop.command()
+    async def trophies(self, ctx, clan_tag=None):
+        if not clan_tag:
+            embed = discord.Embed(
+                description="Please provide me the Clan Tag to stop in this channel for Clan Trophy board",
+                colour=0xb61717)
+            await ctx.send(embed=embed)
+            return
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            await ctx.send(embed=discord.Embed(description="You didn't give me a proper tag! Please check your tag!", colour=0xb61717))
+            return
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            await ctx.send(embed=discord.Embed(description="Clan Not Found! Please check your tag!", colour=0xb61717))
+            return
+        query = await self.bot.db.fetch(
+            "SELECT clan_tag, channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1 AND channel_id IS NOT NULL",
+            clan_tag)
+        if ctx.channel.id in [n[1] for n in query] and clan_tag in [n[0] for n in query]:
+            query_update = "UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1"
+            await self.bot.db.execute(query_update, clan_tag)
+            e = discord.Embed(description=f"Stopped Trophy Board in {ctx.channel.mention} for {clan.name}")
+            await ctx.send(embed=e)
+        elif not query:
+            e = discord.Embed(description=f"I can't find any clan trophy board running in this server for the given clan tag ({clan_tag}). Probably try starting one first.")
             await ctx.send(embed=e)
         elif ctx.channel.id not in [n[1] for n in query] and clan_tag in [n[0] for n in query]:
             correct = [n[1] for n in query]

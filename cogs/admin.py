@@ -314,6 +314,22 @@ class Admin(commands.Cog):
         await ctx.send(f'Clan Games data Master reset done {(time.perf_counter() - start) * 1000}ms')
 
     @commands.is_owner()
+    @commands.command()
+    async def ban(self, ctx, user_id: int, reason: str):
+        u = await self.bot.fetch_user(user_id)
+        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
+        self.bot.blacklisted.append(user_id)
+        await ctx.send(f'Banned {u.name} {u.id} from bot')
+
+    @commands.is_owner()
+    @commands.command()
+    async def unban(self, ctx, user_id: int):
+        self.bot.blacklisted.remove(user_id)
+        query = 'DELETE FROM blacklisted_users WHERE user_id=user_id'
+        await self.bot.db.execute(query)
+        await ctx.send('Success')
+
+    @commands.is_owner()
     @commands.command(hidden=True)
     async def table(self, ctx):
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS players (guild_id BIGINT , user_id BIGINT,tag VARCHAR(15) PRIMARY KEY, player_name VARCHAR(18))")
@@ -330,7 +346,9 @@ class Admin(commands.Cog):
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_last_online_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS last_online_data(clan_name VARCHAR(20), clan_tag VARCHAR(20), player_name varchar(20) , player_tag varchar(16), last_updated timestamp)")
         # await self.bot.db.execute("ALTER TABLE clanmessage ADD COLUMN requirements varchar(100)")
+        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_trophies_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
+        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_users(user_id BIGINT, user_name VARCHAR(50), reason VARCHAR(50))")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
         await ctx.send("ok")
 
