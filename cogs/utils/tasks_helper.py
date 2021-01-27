@@ -15,7 +15,8 @@ url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f7910
 async def embed_update(clan, message):
     if message is None:
         response = {}
-        async for member in clan.get_detailed_members():
+        players = await clan.get_detailed_members().flatten()
+        for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
             th = member.town_hall
             if th not in response:
                 response[th] = 0

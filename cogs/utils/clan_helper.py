@@ -216,8 +216,8 @@ async def clan_command(clan):
     elif clan.type == "closed":
         two = "Closed"
 
-    lab = ""
-    a = [label.name for label in clan.labels]
+    lab = None
+    a = [label.name for label in clan.labels if label]
     for b in a:
         lab += f"{labels[b]} {b}\n"
 

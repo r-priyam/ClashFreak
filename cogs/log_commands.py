@@ -230,6 +230,11 @@ class start_log(commands.Cog):
                 colour=0xb61717)
             await ctx.send(embed=embed)
             return
+        if ctx.channel.id in previous_channel:
+            e = discord.Embed(description=f"Clan Embed for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
+                                          f" stop it by doing **{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed {clan_tag}** and then again start one.")
+            await ctx.send(embed=e)
+            return
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clanmessage WHERE clan_tag LIKE $1", clan_tag)
         if not query:
             clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -556,6 +561,12 @@ class start_log(commands.Cog):
                 colour=0xb61717)
             await ctx.send(embed=embed)
             return
+        if ctx.channel.id in previous_channel:
+            e = discord.Embed(
+                description=f"Clan Donation board for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
+                            f" stop it by doing **{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard {clan_tag}** and then again start one.")
+            await ctx.send(embed=e)
+            return
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_donation_board WHERE clan_tag LIKE $1", clan_tag)
         if not query:
             clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -673,7 +684,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=embed)
             return
         if ctx.channel.id in previous_channel:
-            e = discord.Embed(description=f'Clan games board for {clan_tag} is already running in <#{ctx.channel.id}>')
+            e = discord.Embed(description=f'Clan games board for {clan_tag} is already running in <#{ctx.channel.id}>.')
             await ctx.send(embed=e)
         else:
             if not query:
