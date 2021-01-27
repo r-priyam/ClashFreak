@@ -149,9 +149,11 @@ class ClashFreak(commands.AutoShardedBot):
 
         self.prefixes = dict()
         self.disable = list()
-        self.clan_member_logs_tags = list()
-        self.last_online_tags = list()
+        self.current_queue = dict()
         self.clan_games_tags = list()
+        self.last_online_tags = list()
+        self.verified_tags = dict()
+        self.clan_member_logs_tags = list()
         self.version = "v1.5"
         self.coc = coc_client
         self.coc_events = coc_client_events
@@ -174,6 +176,7 @@ class ClashFreak(commands.AutoShardedBot):
         await self.clan_logs_tags()
         await self.clan_games_tag()
         await self.disable_channels()
+        await self.init_verified_tags()
         await self.clan_last_online_tags()
         for extension in initial_extensions:
             try:
@@ -249,6 +252,11 @@ class ClashFreak(commands.AutoShardedBot):
         query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
         fetch = await self.db.fetch(query)
         self.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
+
+    async def init_verified_tags(self):
+        query = 'SELECT guild_id, clan_tag, state FROM clan_ver_conf WHERE state IS NOT NULL'
+        fetch = await self.db.fetch(query)
+        self.verified_tags = {n['clan_tag']: {"guild_id": n['guild_id'], "verified": n["state"]} for n in fetch}
 
     async def clan_last_online_tags(self):
         query = await self.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
