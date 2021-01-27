@@ -194,6 +194,20 @@ async def donation_descending(clan):
 
 
 async def clan_command(clan):
+    response = {}
+    players = await clan.get_detailed_members().flatten()
+    for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
+        th = player.town_hall
+        if th not in response:
+            response[th] = 0
+        response[th] += 1
+    cde = ""
+    for i in response:
+        a = response[i]
+        emoji = townhall_emoji[i]
+        emoji_number = th13numbers[a]
+        cde += f" {emoji} {emoji_number}"
+
     two = ""
     if clan.type == "inviteOnly":
         two = "Invite Only"
@@ -219,7 +233,7 @@ async def clan_command(clan):
                     value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
                           f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                           f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}"
+                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}\n**Composition**\n{cde}"
                           f"", inline=False)
     embed.set_thumbnail(url=clan.badge.small)
     embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=url)
