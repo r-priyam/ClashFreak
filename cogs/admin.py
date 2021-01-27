@@ -331,6 +331,7 @@ class Admin(commands.Cog):
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS last_online_data(clan_name VARCHAR(20), clan_tag VARCHAR(20), player_name varchar(20) , player_tag varchar(16), last_updated timestamp)")
         # await self.bot.db.execute("ALTER TABLE clanmessage ADD COLUMN requirements varchar(100)")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
+        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
         await ctx.send("ok")
 
 
