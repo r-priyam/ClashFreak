@@ -9,15 +9,19 @@ from cogs.utils.colours import clan_embed_colour
 class Clan_games(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.cg_tags.start()
         self.update_cg_data.start()
         self.cg_board_update.start()
-        self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
     def cog_unload(self):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
                                               self.on_clan_member_leave)
+
+    @tasks.loop(seconds=10)
+    async def cg_tags(self):
+        self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
 
     @tasks.loop(minutes=10)
     async def update_cg_data(self):

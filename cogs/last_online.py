@@ -12,10 +12,14 @@ class LastOnline(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.update.start()
+        self.last_tags.start()
         self.bot.coc_last_online.add_events(self.on_clan_member_update)
         self.bot.coc_last_online.add_events(self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(self.on_clan_member_join)
         self.bot.coc_last_online.add_events(self.on_clan_member_leave)
+
+    @tasks.loop(seconds=10)
+    async def last_tags(self):
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
 
     @tasks.loop(seconds=500)
@@ -116,12 +120,9 @@ class LastOnline(commands.Cog):
     async def on_clan_member_join(self, member, clan):
         query = await self.bot.db.fetch("SELECT player_tag FROM last_online_data WHERE player_tag=$1", member.tag)
         if not query:
-            try:
-                await self.bot.db.execute(
-                    "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)"
-                    "VALUES ($1, $2, $3, $4)", clan.name, clan.tag, member.name, member.tag)
-            except:
-                pass
+            await self.bot.db.execute(
+                "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)"
+                "VALUES ($1, $2, $3, $4)", clan.name, clan.tag, member.name, member.tag)
         else:
             pass
 
@@ -132,43 +133,7 @@ class LastOnline(commands.Cog):
             pass
         else:
             query_delete = "DELETE from last_online_data WHERE player_tag=$1"
-            try:
-                await self.bot.db.execute(query_delete, member.tag)
-            except:
-                pass
-
-    # @tasks.loop(seconds=300)
-    # async def clan_members_check(self):
-    #     await self.bot.wait_until_ready()
-    #     query_lastonline = await self.bot.db.fetch(
-    #         """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-    #     tags = [n[0] for n in query_lastonline]
-    #     for x in tags:
-    #         clan = await self.bot.coc_last_online.get_clan(x)
-    #         async for member in clan.get_detailed_members():
-    #             player_check = await self.bot.db.fetch("SELECT player_name FROM last_online_data WHERE player_tag=$1",
-    #                                                    member.tag)
-    #             if not player_check:
-    #                 await self.bot.db.execute(
-    #                     "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, last_updated)"
-    #                     "VALUES ($1, $2, $3, $4, $5)", clan.name, clan.tag, member.name, member.tag, None)
-    #             else:
-    #                 query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
-    #                 await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
-    #     print('Clan Members checked Successfully!')
-
-    # @tasks.loop(seconds=400)
-    # async def player_check(self):
-    #     query_lastonline = await self.bot.db.fetch(
-    #         """SELECT player_tag FROM last_online_data WHERE player_tag LIKE '#%'""")
-    #     tags = [n[0] for n in query_lastonline]
-    #     for x in tags:
-    #         player = await self.bot.coc_last_online.get_player(x)
-    #         query_check = await self.bot.db.fetch("""SELECT clan_tag FROM last_online_data WHERE player_tag=$1""", player.tag)
-    #         if player.clan.tag not in [n[0] for n in query_check]:
-    #             query_delete = "DELETE from last_online_data WHERE player_tag=$1"
-    #             await self.bot.db.execute(query_delete, player.tag)
-    #     print('Player clans checked')
+            await self.bot.db.execute(query_delete, member.tag)
 
     # @coc.WarEvents.war_attack()
     # async def clan_member_war_attack(self, attack, war):

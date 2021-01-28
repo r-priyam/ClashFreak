@@ -44,82 +44,36 @@ if secrets.live is False:
     bot_token = secrets.bot_tokent
     database = secrets.postgrestest
 
-    coc_client = coc.login(secrets.coc_email_test,
-                           secrets.coc_password_test,
-                           client=coc.Client,
-                           key_names="ClashFreakTestCC",
-                           key_count=5,
-                           throttle_limit=40,
-                           throttler=coc.BatchThrottler,
-                           cache_max_size=None)
+    coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client, key_names="ClashFreakTestCC",
+                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com",
-                                'priyamroy@29',
-                                client=coc.EventsClient,
-                                key_names="CLashFreakLastOnlineTest",
-                                key_count=3,
-                                throttle_limit=20,
-                                throttler=coc.BatchThrottler,
-                                cache_max_size=None)
+    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnlineTest",
+                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
 
-    coc_client_events = coc.login(secrets.coc_email_test,
-                                  secrets.coc_password_test,
-                                  client=coc.EventsClient,
-                                  key_names="CLashFreakTestCC",
-                                  key_count=2,
-                                  throttle_limit=20,
-                                  throttler=coc.BatchThrottler,
-                                  cache_max_size=None)
+    coc_client_events = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
+                                  key_names="CLashFreakTestCC", key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                                  cache_max_size=1000)
 
-    coc_client_imp = coc.login(secrets.coc_email_test,
-                               secrets.coc_password_test,
-                               client=coc.EventsClient,
-                               key_names="CLashFreakTestCC",
-                               key_count=3,
-                               throttle_limit=30,
-                               throttler=coc.BatchThrottler,
-                               cache_max_size=None)
+    coc_client_imp = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
+                               key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                               cache_max_size=1000)
 
 else:
     default_prefix = None
     bot_token = secrets.bot_tokenl
     database = secrets.postgreslive
 
-    coc_client = coc.login(secrets.coc_email_live,
-                           secrets.coc_password_live,
-                           client=coc.Client,
-                           key_names="ClashFreak",
-                           key_count=5,
-                           throttle_limit=40,
-                           throttler=coc.BatchThrottler
-                           )
+    coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
+                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler)
 
-    coc_client_events = coc.login(secrets.coc_email_live,
-                                  secrets.coc_password_live,
-                                  client=coc.EventsClient,
-                                  key_names="CLashFreak",
-                                  key_count=2,
-                                  throttle_limit=20,
-                                  throttler=coc.BatchThrottler,
-                                  cache_max_size=None)
+    coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
+                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com",
-                                'priyamroy@29',
-                                client=coc.EventsClient,
-                                key_names="CLashFreakLastOnline",
-                                key_count=3,
-                                throttle_limit=20,
-                                throttler=coc.BatchThrottler,
-                                cache_max_size=None)
+    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
+                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_client_imp = coc.login(secrets.coc_email_live,
-                               secrets.coc_password_live,
-                               client=coc.EventsClient,
-                               key_names="CLashFreak",
-                               key_count=3,
-                               throttle_limit=30,
-                               throttler=coc.BatchThrottler,
-                               cache_max_size=None)
+    coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
+                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 
 intents = discord.Intents.none()
@@ -139,37 +93,40 @@ async def get_prefix(bot, message):
     return commands.when_mentioned_or(prefix)(bot, message)
 
 
-class ClashFreak(commands.AutoShardedBot):
+class ClashFreak(commands.Bot):
     def __init__(self):
         super().__init__(command_prefix=get_prefix,
                          case_insensitive=True,
                          intents=intents,
+                         help_command=None,
                          chunk_guilds_at_startup=False
                          )
+        self.version = "v1.5"
+        self.client_id = secrets.client_id
+        self.owner_ids = {554882868091027456, 753235286066200596}
 
         self.prefixes = dict()
         self.disable = list()
+        self.blacklisted = list()
+        self.blacklisted_guild = list()
+
+        self.verified_tags = dict()
         self.current_queue = dict()
         self.clan_games_tags = list()
         self.last_online_tags = list()
-        self.verified_tags = dict()
-        self.blacklisted = list()
-        self.blacklisted_guild = list()
         self.clan_member_logs_tags = list()
-        self.version = "v1.5"
+
         self.coc = coc_client
         self.coc_events = coc_client_events
         self.coc_events_imp = coc_client_imp
         self.coc_last_online = coc_last_online
-        self.remove_command('help')
+
         self.scheduler = AsyncIOScheduler()
-        self.owner_ids = {554882868091027456, 753235286066200596}
-        self.client_id = secrets.client_id
         self.connect_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
 
     async def on_connect(self):
-        self.db = await DataBase.create_pool(bot=self, uri=database, loop=self.loop)
+        self.db = await DataBase.create_pool(bot=self, url=database, loop=self.loop)
 
     async def on_ready(self):
         self.scheduler.start()
@@ -191,30 +148,6 @@ class ClashFreak(commands.AutoShardedBot):
                           colour=0x33cc33, timestamp=datetime.datetime.utcnow())
         await self.get_channel(787328467112296448).send(embed=e)
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
-
-    async def on_shard_ready(self, shard_id):
-        await self.wait_until_ready()
-        e = discord.Embed(description=f'Shard ID {shard_id} is ready',
-                          colour=0xffff33, timestamp=datetime.datetime.utcnow())
-        await self.get_channel(787328467112296448).send(embed=e)
-
-    async def on_shard_connect(self, shard_id):
-        await self.wait_until_ready()
-        e = discord.Embed(description=f'Shard ID {shard_id} connected',
-                          colour=0x33cc33, timestamp=datetime.datetime.utcnow())
-        await self.get_channel(787328467112296448).send(embed=e)
-
-    async def on_shard_resumed(self, shard_id):
-        await self.wait_until_ready()
-        e = discord.Embed(description=f'Shard ID {shard_id} has resumed',
-                          colour=0xffff33, timestamp=datetime.datetime.utcnow())
-        await self.get_channel(787328467112296448).send(embed=e)
-
-    async def on_shard_disconnect(self, shard_id):
-        await self.wait_until_ready()
-        e = discord.Embed(description=f'Shard ID {shard_id} disconnected',
-                          colour=0xff0000, timestamp=datetime.datetime.utcnow())
-        await self.get_channel(787328467112296448).send(embed=e)
 
     async def on_message(self, message):
         commands_check = (datetime.datetime.utcnow() - message.author.created_at).total_seconds()

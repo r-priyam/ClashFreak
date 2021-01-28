@@ -51,21 +51,23 @@ class experiment(commands.Cog):
     #     await ctx.send(embed=embeds[0])
 
     @commands.command()
-    async def test(self, ctx):
-        clan = await self.bot.coc.get_clan('#LVLY9CCY')
-        e = ""
-        i = 00
-        colour = await clan_embed_colour(clan.level)
-        async for player in clan.get_detailed_members():
-            i += 0o1
-            name = player.name
-            attack_win = player.attack_wins
-            defense_win = player.defense_wins
-            e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-        embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour, timestamp=datetime.utcnow())
-        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-        embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-        await ctx.send(embed=embed)
+    async def test(self):
+        query_lastonline = await self.bot.db.fetch(
+            """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+        tags = [n[0] for n in query_lastonline]
+        for x in tags:
+            clan = await self.bot.coc_last_online.get_clan(x)
+            async for member in clan.get_detailed_members():
+                player_check = await self.bot.db.fetch("SELECT player_name FROM last_online_data WHERE player_tag=$1",
+                                                       member.tag)
+                if not player_check:
+                    await self.bot.db.execute(
+                        "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, last_updated)"
+                        "VALUES ($1, $2, $3, $4, $5)", clan.name, clan.tag, member.name, member.tag, None)
+                else:
+                    query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
+                    await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
+        print('Clan Members checked Successfully!')
 
 
 def setup(bot):
