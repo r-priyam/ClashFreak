@@ -2,6 +2,7 @@ import re
 import coc
 import pytz
 import asyncio
+import logging
 import aiohttp
 import discord
 import secrets
@@ -12,6 +13,7 @@ from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
+logging.basicConfig(level=logging.INFO)
 IST = pytz.timezone('Asia/Kolkata')
 
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
@@ -67,13 +69,13 @@ else:
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler)
 
     coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
-                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
+                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=100)
 
     coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
-                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
+                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=100)
 
     coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=100)
 
 
 intents = discord.Intents.none()
@@ -93,7 +95,7 @@ async def get_prefix(bot, message):
     return commands.when_mentioned_or(prefix)(bot, message)
 
 
-class ClashFreak(commands.Bot):
+class ClashFreak(commands.AutoShardedBot):
     def __init__(self):
         super().__init__(command_prefix=get_prefix,
                          case_insensitive=True,

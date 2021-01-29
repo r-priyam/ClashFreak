@@ -1,6 +1,7 @@
 import coc
 import discord
 import asyncio
+import logging
 from discord.ext import commands
 from coc import utils
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
@@ -8,6 +9,7 @@ from cogs.utils.player_helper import command_player
 
 error_colour = 0xb61717
 fetch_data = 0x33ccff
+log = logging.getLogger(__name__)
 
 
 class Player(commands.Cog):
@@ -55,6 +57,7 @@ class Player(commands.Cog):
             msg = await ctx.send(embed=embed)
             player = await self.bot.coc.get_player(player_tag)
             data = await command_player(player)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=data)
             await msg.add_reaction(f"<:barracks:773511808173473843>")
             await msg.add_reaction(f"<:clan_castle:761846013623009290>")
@@ -122,6 +125,7 @@ class Player(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 player = await self.bot.coc.get_player(player)
                 data = await command_player(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=data)
                 await msg.add_reaction(f"<:barracks:773511808173473843>")
                 await msg.add_reaction(f"<:clan_castle:761846013623009290>")
@@ -187,6 +191,7 @@ class Player(commands.Cog):
                 )
                 msg = await ctx.send(embed=embed)
                 data = await command_player(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=data)
                 await msg.add_reaction(f"<:barracks:773511808173473843>")
                 await msg.add_reaction(f"<:clan_castle:761846013623009290>")
@@ -247,6 +252,7 @@ class Player(commands.Cog):
             msg = await ctx.send(embed=embed)
             player = await self.bot.coc.get_player(player_tag)
             a = await player_troops(player)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a)
             return
         elif player_tag is not pos is None:
@@ -281,6 +287,7 @@ class Player(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 player = await self.bot.coc.get_player(player)
                 a = await player_troops(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
                 return
             elif player_tag[0] == '-':
@@ -310,6 +317,7 @@ class Player(commands.Cog):
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
 
     @player.command(aliases=['c'])
@@ -383,6 +391,7 @@ class Player(commands.Cog):
                 else:
                     clan = await self.bot.coc.get_clan(player.clan.tag)
                     a = await player_clan_detail(clan)
+                    await asyncio.sleep(0.5)
                     await msg.edit(embed=a)
                     return
             elif player_tag[0] == '-':
@@ -420,6 +429,7 @@ class Player(commands.Cog):
                 else:
                     clan = await self.bot.coc.get_clan(player.clan.tag)
                     a = await player_clan_detail(clan)
+                    await asyncio.sleep(0.5)
                     await msg.edit(embed=a)
 
     @player.command(aliases=['u'])
@@ -443,6 +453,7 @@ class Player(commands.Cog):
             msg = await ctx.send(embed=embed)
             player = await self.bot.coc.get_player(player_tag)
             a = await player_troops_checker(player)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a)
         elif player_tag is not pos is None:
             if player_tag.isdigit():
@@ -476,6 +487,7 @@ class Player(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 player = await self.bot.coc.get_player(player)
                 a = await player_troops_checker(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
             elif player_tag[0] == '-':
                 e = discord.Embed(
@@ -504,6 +516,7 @@ class Player(commands.Cog):
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops_checker(player)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
 
 

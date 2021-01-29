@@ -1,11 +1,11 @@
-import discord
 import coc
-from discord.ext import commands
-from coc import utils
+import discord
 import asyncio
+from coc import utils
 from datetime import datetime
-from cogs.utils.colours import clan_embed_colour
+from discord.ext import commands
 from cogs.utils.emojis import townhall_emoji
+from cogs.utils.colours import clan_embed_colour
 from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 
 error_colour = 0xb61717
@@ -203,9 +203,11 @@ class CWL(commands.Cog):
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             players = await cwl_player(war, clan_tag)
             try:
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=players[0])
                 await ctx.send(embed=players[1])
             except IndexError:
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=players[0])
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
@@ -623,6 +625,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_2)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -654,6 +657,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(1)
                         await msg.edit(embed=clan_round_3)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -690,6 +694,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_4)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -731,6 +736,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_5)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -790,6 +796,7 @@ class CWL(commands.Cog):
                         else:
                             await msg.edit(embed=clan_round_6)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -920,6 +927,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -951,6 +959,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(1)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -987,6 +996,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1028,6 +1038,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1087,6 +1098,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1214,6 +1226,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1245,6 +1258,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(1)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1281,6 +1295,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1322,6 +1337,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -1381,6 +1397,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2098,6 +2115,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_2)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -2129,6 +2147,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(1)
                         await msg.edit(embed=clan_round_3)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -2165,6 +2184,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_4)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -2206,6 +2226,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_5)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -2265,6 +2286,7 @@ class CWL(commands.Cog):
                         else:
                             await msg.edit(embed=clan_round_6)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -2395,6 +2417,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2426,6 +2449,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(1)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2462,6 +2486,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2503,6 +2528,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2562,6 +2588,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2689,6 +2716,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2720,6 +2748,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(1)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2756,6 +2785,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2797,6 +2827,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2856,6 +2887,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -2989,6 +3021,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_2)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -3020,6 +3053,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_3)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -3056,6 +3090,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_4)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -3097,6 +3132,7 @@ class CWL(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=clan_round_5)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -3156,6 +3192,7 @@ class CWL(commands.Cog):
                         else:
                             await msg.edit(embed=clan_round_6)
                         for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                            await asyncio.sleep(0.3)
                             await msg.add_reaction(emoji)
                         while True:
                             try:
@@ -3286,6 +3323,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3317,6 +3355,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3353,6 +3392,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3394,6 +3434,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3453,6 +3494,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3579,6 +3621,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_2)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3610,6 +3653,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_3)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3646,6 +3690,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_4)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3687,6 +3732,7 @@ class CWL(commands.Cog):
                             await asyncio.sleep(0.5)
                             await msg.edit(embed=clan_round_5)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:
@@ -3746,6 +3792,7 @@ class CWL(commands.Cog):
                             else:
                                 await msg.edit(embed=clan_round_6)
                             for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                                await asyncio.sleep(0.3)
                                 await msg.add_reaction(emoji)
                             while True:
                                 try:

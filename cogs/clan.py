@@ -150,6 +150,7 @@ class Clan(commands.Cog):
             msg = await ctx.send(embed=embed)
             clan = await self.bot.coc.get_clan(clan_tag)
             a = await clan_command(clan)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a)
             return
         elif clan_tag is not pos is None:
@@ -184,6 +185,7 @@ class Clan(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 clan = await self.bot.coc.get_clan(clan)
                 a = await clan_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
                 return
             elif clan_tag[0] == '-':
@@ -215,6 +217,7 @@ class Clan(commands.Cog):
                 )
                 m = await ctx.send(embed=embed)
                 a = await clan_command(clan)
+                await asyncio.sleep(0.5)
                 await m.edit(embed=a)
 
     @clan.command(aliases=['p'])
@@ -235,6 +238,7 @@ class Clan(commands.Cog):
             embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
             msg = await ctx.send(embed=embed)
             a = await players_command(clan)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a[0])
             if clan.member_count <= 25:
                 return
@@ -246,12 +250,14 @@ class Clan(commands.Cog):
                     reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(
                         r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
                     if str(reaction) == "◀️":
+                        await asyncio.sleep(0.5)
                         await msg.edit(embed=a[0])
                         await msg.remove_reaction(reaction, user)
                     elif str(reaction) == "▶️":
                         if clan.member_count <= 25:
                             await msg.remove_reaction(reaction, user)
                         else:
+                            await asyncio.sleep(0.5)
                             await msg.edit(embed=a[1])
                             await msg.remove_reaction(reaction, user)
                     elif str(reaction) == "<:10:768856818361171968>":
@@ -286,6 +292,7 @@ class Clan(commands.Cog):
                                       colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await players_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     return
@@ -334,6 +341,7 @@ class Clan(commands.Cog):
                 embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await players_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     return
@@ -380,6 +388,7 @@ class Clan(commands.Cog):
             )
             msg = await ctx.send(embed=embed)
             a = await donation_command(clan)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a[0])
             if clan.member_count <= 25:
                 await msg.add_reaction("🔻")
@@ -463,6 +472,7 @@ class Clan(commands.Cog):
                     elif str(reaction) == "🔼":
                         await msg.clear_reactions()
                         c = await donation_descending(clan)
+                        await asyncio.sleep(0.5)
                         await msg.edit(embed=c[0])
                         if clan.member_count <= 25:
                             return
@@ -555,6 +565,7 @@ class Clan(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 clan = await self.bot.coc.get_clan(clan)
                 a = await donation_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     await msg.add_reaction("🔻")
@@ -725,6 +736,7 @@ class Clan(commands.Cog):
                 )
                 msg = await ctx.send(embed=embed)
                 a = await donation_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     await msg.add_reaction("🔻")
@@ -887,6 +899,7 @@ class Clan(commands.Cog):
             embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
             msg = await ctx.send(embed=embed)
             a = await heroes_command(clan)
+            await asyncio.sleep(0.5)
             await msg.edit(embed=a[0])
             if clan.member_count <= 25:
                 return
@@ -941,6 +954,7 @@ class Clan(commands.Cog):
                                       colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await heroes_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     return
@@ -991,6 +1005,7 @@ class Clan(commands.Cog):
                 embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await heroes_command(clan)
+                await asyncio.sleep(0.5)
                 await msg.edit(embed=a[0])
                 if clan.member_count <= 25:
                     return

@@ -2,9 +2,9 @@ import discord
 import time
 import pytz
 import coc
+import asyncio
 from datetime import datetime
-from discord.ext import tasks
-from discord.ext import commands
+from discord.ext import tasks, commands
 from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.player_helper import home_hero_max
 from cogs.utils.colours import clan_embed_colour
@@ -20,7 +20,6 @@ class Boards(commands.Cog):
         self.clan_embed.start()
         self.donation_board.start()
         self.logs_tags.start()
-        self.clan_war_events.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
@@ -50,6 +49,7 @@ class Boards(commands.Cog):
             e = discord.Embed(description="Data will be updated soon! :beers: ", colour=0x1faaea)
             e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
+                await asyncio.sleep(1)
                 m = await self.bot.get_channel(y).send(embed=e)
                 await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
             except AttributeError:
@@ -92,6 +92,7 @@ class Boards(commands.Cog):
             c = [n[2] for n in query]
             message = c[0]
             try:
+                await asyncio.sleep(1)
                 channel = self.bot.get_channel(channel)
                 message = await channel.fetch_message(message)
                 await message.edit(embed=message_to_update)
@@ -122,6 +123,7 @@ class Boards(commands.Cog):
             embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
             embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
             try:
+                await asyncio.sleep(1)
                 channel = self.bot.get_channel(*[n[0] for n in query])
                 message = await channel.fetch_message(*[n[1] for n in query])
                 await message.edit(embed=embed)
@@ -150,6 +152,7 @@ class Boards(commands.Cog):
                 msg_2 = c[0]
                 if not msg_2:
                     try:
+                        await asyncio.sleep(1)
                         channel = self.bot.get_channel(channel)
                         message = await channel.fetch_message(msg_1)
                         await message.edit(embed=update[0])
@@ -160,6 +163,7 @@ class Boards(commands.Cog):
                         pass
                 else:
                     try:
+                        await asyncio.sleep(1)
                         d_channel = self.bot.get_channel(channel)
                         d_message = await d_channel.fetch_message(msg_2)
                         await d_message.delete()
@@ -181,6 +185,7 @@ class Boards(commands.Cog):
                 msg_2 = c[0]
                 if not msg_2:
                     try:
+                        await asyncio.sleep(1)
                         channel = self.bot.get_channel(channel)
                         message = await channel.fetch_message(msg_1)
                         m2 = await channel.send(embed=update[1])
@@ -194,6 +199,7 @@ class Boards(commands.Cog):
                         pass
                 else:
                     try:
+                        await asyncio.sleep(1)
                         channel = self.bot.get_channel(channel)
                         message_1 = await channel.fetch_message(msg_1)
                         message_2 = await channel.fetch_message(msg_2)
@@ -207,13 +213,13 @@ class Boards(commands.Cog):
                     except AttributeError as e:
                         print(f'{e} Channel id - {channel}, message id - {msg_1}')
 
-    @tasks.loop(seconds=10)
-    async def clan_war_events(self):
-        await self.bot.wait_until_ready()
-        query_lastonline = await self.bot.db.fetch(
-            """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        c = [n[0] for n in query_lastonline]
-        self.bot.coc_events_imp.add_war_updates(*c)
+    # @tasks.loop(seconds=10)
+    # async def clan_war_events(self):
+    #     await self.bot.wait_until_ready()
+    #     query_lastonline = await self.bot.db.fetch(
+    #         """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+    #     c = [n[0] for n in query_lastonline]
+    #     self.bot.coc_events_imp.add_war_updates(*c)
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
@@ -260,6 +266,7 @@ class Boards(commands.Cog):
                     timestamp=datetime.utcnow())
                 embed.set_thumbnail(url=townhallthumbnail[player.town_hall])
                 embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
+                await asyncio.sleep(1)
                 await self.bot.get_channel(*room_id).send(embed=embed)
             except AttributeError:
                 pass
@@ -287,6 +294,7 @@ class Boards(commands.Cog):
                     colour=0xd52929,
                     timestamp=datetime.utcnow())
                 embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
+                await asyncio.sleep(1)
                 await self.bot.get_channel(*room_id).send(embed=embed)
             except AttributeError:
                 pass

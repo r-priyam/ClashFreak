@@ -14,7 +14,7 @@ class BotEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self._message = '  +help for commands'
-        self.bot.scheduler.add_job(self.set, CronTrigger(minute='0, 10, 20, 30, 40, 50'))
+        self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
 
