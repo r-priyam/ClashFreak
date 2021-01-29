@@ -112,11 +112,6 @@ class ClashFreak(commands.AutoShardedBot):
         self.blacklisted = list()
         self.blacklisted_guild = list()
 
-        self.verified_tags = dict()
-        self.clan_games_tags = list()
-        self.last_online_tags = list()
-        self.clan_member_logs_tags = list()
-
         self.coc = coc_client
         self.coc_events = coc_client_events
         self.coc_events_imp = coc_client_imp
@@ -175,11 +170,6 @@ class ClashFreak(commands.AutoShardedBot):
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
                 return
-
-    # async def clan_games_tag(self):
-    #     query_clan_games = await self.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-    #     self.clan_games_tags = [n[0] for n in query_clan_games]
-    #     print('Fetched all the tags for Clan Games')
 
     @classmethod
     async def setup(cls):
