@@ -61,7 +61,7 @@ class misc(commands.Cog):
         embed.add_field(name="Memory Usage", value=f"{mem_usage:,.3f}")
         embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
 
-        embed.set_footer(text="© 2020 NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
+        embed.set_footer(text="© 2020-21 NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
         embed.set_author(name=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         embed.set_thumbnail(url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
