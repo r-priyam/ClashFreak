@@ -66,12 +66,7 @@ class misc(commands.Cog):
         embed.set_thumbnail(url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
-    @commands.command(
-        name="echo",
-        description="A simple command that repeats the users input back to them.",
-        usage="[Message]",
-        hidden=True
-    )
+    @commands.command()
     @commands.is_owner()
     async def echo(self, ctx, *, message=None):
         message = message or "Please provide the message to be repeated."

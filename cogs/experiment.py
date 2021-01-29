@@ -3,7 +3,6 @@ from discord.ext import commands
 import coc
 import pytz
 import logging
-import asyncio
 IST = pytz.timezone('Asia/Kolkata')
 
 log = logging.getLogger(__name__)
@@ -64,13 +63,6 @@ class experiment(commands.Cog):
     #                 query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
     #                 await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
     #     print('Clan Members checked Successfully!')
-
-    @commands.command()
-    async def test(self, ctx):
-        a = [1, 2, 3, 4, 5, 6, 7, 8]
-        for x in a:
-            print(x)
-            await asyncio.sleep(1)
 
 
 def setup(bot):
