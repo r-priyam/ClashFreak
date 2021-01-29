@@ -18,6 +18,33 @@ class BotEvents(commands.Cog):
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
 
+    @commands.Cog.listener()
+    async def on_ready(self):
+        query = "SELECT channel_id FROM disabled_channels"
+        fetch = await self.bot.db.fetch(query)
+        self.bot.disable = [n[0] for n in fetch]
+
+        query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
+        fetch = await self.bot.db.fetch(query)
+        self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
+
+        query = 'SELECT guild_id, clan_tag, state FROM clan_ver_conf WHERE state IS NOT NULL'
+        fetch = await self.bot.db.fetch(query)
+        self.bot.verified_tags = {n['clan_tag']: {"guild_id": n['guild_id'], "verified": n["state"]} for n in fetch}
+
+        query = 'SELECT user_id from blacklisted_users'
+        fetch = await self.bot.db.fetch(query)
+        self.bot.blacklisted = [n[0] for n in fetch]
+
+        query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+        self.bot.last_online_tags = [n[0] for n in query]
+
+        query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+        self.bot.clan_member_logs_tags = [n[0] for n in query]
+
+        query_clan_games = await self.bot.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+        self.bot.clan_games_tags = [n[0] for n in query_clan_games]
+
     @property
     def message(self):
         return self._message
@@ -61,6 +88,17 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
+        query1 = "UPDATE clanmessage SET channel_id=NULL WHERE guild_id=$1"
+        query2 = "UPDATE clan_member_log SET channel_id=NULL WHERE guild_id=$1"
+        query3 = "UPDATE clan_last_online_board SET channel_id=NULL WHERE guild_id=$1"
+        query4 = "UPDATE clan_cg_board SET channel_id=NULL WHERE guild_id=$1"
+        query5 = "UPDATE clan_donation_board SET channel_id=NULL WHERE guild_id=$1"
+        await self.bot.db.execute(query1, guild.id)
+        await self.bot.db.execute(query2, guild.id)
+        await self.bot.db.execute(query3, guild.id)
+        await self.bot.db.execute(query4, guild.id)
+        await self.bot.db.execute(query5, guild.id)
+
         e = discord.Embed(title='Left Guild', color=0xff3333)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
