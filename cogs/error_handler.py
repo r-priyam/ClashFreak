@@ -48,8 +48,8 @@ class Error_Handler(commands.Cog):
             return await ctx.send(embed=discord.Embed(description=f'{str(error)}', colour=0xff3333))
 
         if isinstance(error, CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
+            # if await ctx.bot.is_owner(ctx.author):
+            #     return await ctx.reinvoke()
             time = readable_time(error.retry_after)
             return await ctx.send(embed=discord.Embed(description=f"You are on cooldown to use this command. Try again in {time}"))
 

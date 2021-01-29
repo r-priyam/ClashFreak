@@ -15,6 +15,7 @@ class Clan(commands.Cog):
         self.bot = bot
 
     @commands.group(name="clan")
+    @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}clan are -\n",

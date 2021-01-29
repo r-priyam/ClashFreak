@@ -17,6 +17,7 @@ class Player(commands.Cog):
         self.bot = bot
 
     @commands.group(name="player")
+    @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}player are -\n",

@@ -185,7 +185,7 @@ class start_log(commands.Cog):
 
     @commands.group(name="start")
     @commands.has_guild_permissions(manage_guild=True)
-    @commands.cooldown(1, 5, commands.BucketType.guild)
+    @commands.cooldown(2, 5, commands.BucketType.guild)
     async def start(self, ctx):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}start are -\n",

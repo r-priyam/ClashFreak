@@ -32,6 +32,9 @@ class Boards(commands.Cog):
                                           self.on_clan_member_leave)
         self.clan_embed.cancel()
         self.donation_board.cancel()
+        self.bot.scheduler.remove_job(self.new_board,
+                                      self.reset_cg_data,
+                                      self.unload_cog_games)
 
     @tasks.loop(seconds=10)
     async def logs_tags(self):

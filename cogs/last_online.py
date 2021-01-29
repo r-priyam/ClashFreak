@@ -1,5 +1,6 @@
 import coc
 import discord
+import asyncio
 from datetime import datetime
 from discord.ext import commands, tasks
 from cogs.utils.colours import clan_embed_colour
@@ -17,6 +18,14 @@ class LastOnline(commands.Cog):
         self.bot.coc_last_online.add_events(self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(self.on_clan_member_join)
         self.bot.coc_last_online.add_events(self.on_clan_member_leave)
+
+    def cog_unload(self):
+        self.bot.coc_events.remove_events(self.on_clan_member_join,
+                                          self.on_clan_member_leave,
+                                          self.on_clan_member_donation,
+                                          self.on_clan_member_update)
+        self.last_tags.cancel()
+        self.update.cancel()
 
     @tasks.loop(seconds=10)
     async def last_tags(self):
@@ -80,6 +89,7 @@ class LastOnline(commands.Cog):
                 e.set_footer(text='Last updated', icon_url=url)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
+                await asyncio.sleep(0.5)
                 channel = self.bot.get_channel(chn[0])
                 message = await channel.fetch_message(message[0])
                 await message.edit(embed=e)
