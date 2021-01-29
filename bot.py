@@ -69,13 +69,13 @@ else:
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
 
     coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
-                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
+                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=100)
 
     coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
-                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
+                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=100)
 
     coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=1000)
+                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=100)
 
 
 intents = discord.Intents.none()
@@ -113,7 +113,6 @@ class ClashFreak(commands.AutoShardedBot):
         self.blacklisted_guild = list()
 
         self.verified_tags = dict()
-        self.current_queue = dict()
         self.clan_games_tags = list()
         self.last_online_tags = list()
         self.clan_member_logs_tags = list()
@@ -126,26 +125,19 @@ class ClashFreak(commands.AutoShardedBot):
         self.scheduler = AsyncIOScheduler()
         self.connect_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
-
-    async def on_connect(self):
-        self.db = await DataBase.create_pool(bot=self, url=database, loop=self.loop)
-
-    async def on_ready(self):
-        self.scheduler.start()
-        await self.banned_users()
-        await self.init_prefixes()
-        await self.clan_logs_tags()
-        await self.clan_games_tag()
-        await self.disable_channels()
-        await self.init_verified_tags()
-        await self.clan_last_online_tags()
-        self.start_time = datetime.datetime.utcnow()
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
                 print(f'{extension} is ready')
             except Exception:
                 traceback.print_exc()
+
+    async def on_connect(self):
+        self.db = await DataBase.create_pool(bot=self, url=database, loop=self.loop)
+
+    async def on_ready(self):
+        self.scheduler.start()
+        self.start_time = datetime.datetime.utcnow()
         e = discord.Embed(description=f'Successfully logged in as {self.user}\nSharded to {len(self.guilds)} guilds',
                           colour=0x33cc33, timestamp=datetime.datetime.utcnow())
         await self.get_channel(787328467112296448).send(embed=e)
@@ -184,40 +176,10 @@ class ClashFreak(commands.AutoShardedBot):
             except discord.errors.Forbidden:
                 return
 
-    async def disable_channels(self):
-        query = "SELECT channel_id FROM disabled_channels"
-        fetch = await self.db.fetch(query)
-        self.disable = [n[0] for n in fetch]
-
-    async def init_prefixes(self):
-        query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
-        fetch = await self.db.fetch(query)
-        self.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
-
-    async def init_verified_tags(self):
-        query = 'SELECT guild_id, clan_tag, state FROM clan_ver_conf WHERE state IS NOT NULL'
-        fetch = await self.db.fetch(query)
-        self.verified_tags = {n['clan_tag']: {"guild_id": n['guild_id'], "verified": n["state"]} for n in fetch}
-
-    async def banned_users(self):
-        query = 'SELECT user_id from blacklisted_users'
-        fetch = await self.db.fetch(query)
-        self.blacklisted = [n[0] for n in fetch]
-
-    async def clan_last_online_tags(self):
-        query = await self.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.last_online_tags = [n[0] for n in query]
-        print('Fetched all the tags for Last Online')
-
-    async def clan_logs_tags(self):
-        query = await self.db.fetch("""SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.clan_member_logs_tags = [n[0] for n in query]
-        print('Fetched all the tags for Clan Logs')
-
-    async def clan_games_tag(self):
-        query_clan_games = await self.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.clan_games_tags = [n[0] for n in query_clan_games]
-        print('Fetched all the tags for Clan Games')
+    # async def clan_games_tag(self):
+    #     query_clan_games = await self.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+    #     self.clan_games_tags = [n[0] for n in query_clan_games]
+    #     print('Fetched all the tags for Clan Games')
 
     @classmethod
     async def setup(cls):
