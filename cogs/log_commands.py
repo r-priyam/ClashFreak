@@ -17,6 +17,7 @@ fetch_data = 0x33ccff
 class start_log(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        bot.current_queue = dict()
 
     @staticmethod
     async def clan_verification(self, ctx, clan):
