@@ -118,7 +118,7 @@ class ClashFreak(commands.AutoShardedBot):
         self.coc_last_online = coc_last_online
 
         self.scheduler = AsyncIOScheduler()
-        self.connect_time = datetime.datetime.utcnow()
+        self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
         for extension in initial_extensions:
             try:
@@ -132,10 +132,6 @@ class ClashFreak(commands.AutoShardedBot):
 
     async def on_ready(self):
         self.scheduler.start()
-        self.start_time = datetime.datetime.utcnow()
-        e = discord.Embed(description=f'Successfully logged in as {self.user}\nSharded to {len(self.guilds)} guilds',
-                          colour=0x33cc33, timestamp=datetime.datetime.utcnow())
-        await self.get_channel(787328467112296448).send(embed=e)
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
 
     async def on_message(self, message):
@@ -159,7 +155,7 @@ class ClashFreak(commands.AutoShardedBot):
                                               f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)", colour=0x1faaea)
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
-                return
+                pass
 
         if check >= 30:
             await self.process_commands(message)
@@ -169,7 +165,7 @@ class ClashFreak(commands.AutoShardedBot):
                                               f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
-                return
+                pass
 
     @classmethod
     async def setup(cls):
