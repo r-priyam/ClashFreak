@@ -90,6 +90,29 @@ class BotEvents(commands.Cog):
             e.set_thumbnail(url=guild.icon_url)
         await self.bot.get_channel(786606908613984296).send(embed=e)
 
+        e = discord.Embed(description=f"Hello there 👋! I am Clash Freak, Thanks for giving me a small place in your Server 😃\n"
+                                      f"• My prefix is `+` You can change the prefix with `+prefix`\n"
+                                      f"• Help Command is `+help`\n"
+                                      f"• Example: `+help setup`.\n"
+                                      f"Other Info:\n"
+                                      f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
+                                      f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})", colour=0x1faaea)
+        if guild.system_channel:
+            try:
+                await guild.system_channel.send(embed=e)
+                return
+            except (discord.Forbidden, discord.HTTPException):
+                pass
+        for c in guild.channels:
+            if not isinstance(c, discord.TextChannel):
+                continue
+            if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
+                try:
+                    await c.send(embed=e)
+                except (discord.Forbidden, discord.HTTPException):
+                    pass
+                return
+
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
         query1 = "UPDATE clanmessage SET channel_id=NULL WHERE guild_id=$1"
