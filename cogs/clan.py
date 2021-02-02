@@ -7,7 +7,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, donation_ascending, donation_descending, clan_command
 
 error_colour = 0xb61717
-fetch_data = 0x33ccff
+fetch_data = 0xff3333
 
 
 class Clan(commands.Cog):

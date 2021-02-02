@@ -44,7 +44,7 @@ class Error_Handler(commands.Cog):
             return
 
         if isinstance(error, (BadUnionArgument, PrivateMessageOnly,
-                              NoPrivateMessage, MissingRequiredArgument, ConversionError)):
+                              NoPrivateMessage, ConversionError)):
             return await ctx.send(embed=discord.Embed(description=f'{str(error)}', colour=0xff3333))
 
         if isinstance(error, CommandOnCooldown):
@@ -56,6 +56,9 @@ class Error_Handler(commands.Cog):
         elif isinstance(error, BotMissingPermissions):
             return await ctx.send('I am missing these permissions to do this command:'
                                   f'\n{self.lts(error.missing_perms)}')
+        elif isinstance(error, MissingRequiredArgument):
+            if ctx.command.qualified_name in ["clan badge"]:
+                return await ctx.send(embed=discord.Embed(description=f'Please provide the Clan Tag', colour=0xff3333))
         elif isinstance(error, CheckFailure):
             if ctx.command.qualified_name in ['eval', 'reload', 'unload', 'load']:
                 message = ctx.message

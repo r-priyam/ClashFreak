@@ -8,7 +8,7 @@ from cogs.utils.emojis import townhall_emoji
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 
-error_colour = 0xb61717
+error_colour = 0xff3333
 fetch_data = 0x33ccff
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
