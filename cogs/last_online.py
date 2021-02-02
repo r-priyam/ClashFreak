@@ -13,7 +13,6 @@ class LastOnline(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.update.start()
-        self.last_tags.start()
         self.bot.coc_last_online.add_events(self.on_clan_member_update)
         self.bot.coc_last_online.add_events(self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(self.on_clan_member_join)
@@ -24,12 +23,7 @@ class LastOnline(commands.Cog):
                                           self.on_clan_member_leave,
                                           self.on_clan_member_donation,
                                           self.on_clan_member_update)
-        self.last_tags.cancel()
         self.update.cancel()
-
-    @tasks.loop(seconds=10)
-    async def last_tags(self):
-        self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
 
     @tasks.loop(seconds=500)
     async def update(self):
