@@ -27,62 +27,8 @@ class start_log(commands.Cog):
                         "Talkative", "Underdog",
                         "Relaxed", "Competitive", "Newbie Friendly"]
         check = self.bot.verified_tags.get(clan.tag, None)
-        if check is not None:
-            for x in self.bot.verified_tags.items():
-                if x[1]['guild_id'] == ctx.guild.id:
-                    return True
-                else:
-                    current_queue_check = self.bot.current_queue.get(clan.tag, None)
-                    if current_queue_check is None:
-                        clan_labels = []
-                        for label in clan.labels:
-                            clan_labels.append(label.name)
-
-                        lab = ""
-                        a = [label.name for label in clan.labels]
-                        for b in a:
-                            lab += f"{labels[b]} {b}\n"
-
-                        res = [x for x in total_labels + clan_labels if x not in total_labels or x not in clan_labels]
-                        to_send_label = random.choice(res)
-                        self.bot.current_queue[clan.tag] = to_send_label
-                        emoji = labels[to_send_label]
-
-                        e = discord.Embed(title='Clan Verification',
-                                          description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set it to "
-                                                      f"{emoji} **{to_send_label}** to verify your clan. If you have done this already then please "
-                                                      f"wait for at least 2 minutes before running any start command again. **This is a one time process to verify that you are "
-                                                      f"the player of clan.**", timestamp=datetime.utcnow())
-                        e.set_thumbnail(url=clan.badge.url)
-                        return e
-                    else:
-                        clan_labels = []
-                        for label in clan.labels:
-                            clan_labels.append(label.name)
-                        if self.bot.current_queue.get(clan.tag, None) in clan_labels:
-                            query = "UPDATE clan_ver_conf SET guild_name=$1, guild_id=$2, clan_name=$3, clan_tag=$4, state=$5 WHERE clan_tag=$6"
-                            await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True, clan.tag)
-                            self.bot.verified_tags[clan.tag] = {'guild_id': ctx.guild.id, 'verified': True}
-                            self.bot.current_queue.pop(clan.tag)
-                            return True
-                        else:
-                            lab = ""
-                            a = [label.name for label in clan.labels]
-                            for b in a:
-                                lab += f"{labels[b]} {b}\n"
-
-                            to_send_label = self.bot.current_queue.get(clan.tag, None)
-                            emoji = labels[to_send_label]
-                            e = discord.Embed(title='Clan Verification',
-                                              description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                          f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set it to "
-                                                          f"{emoji} **{to_send_label}** to verify your clan. If you have done this already then please "
-                                                          f"wait for at least 2 minutes before running any start command again. **This is a one time process to verify that you are "
-                                                          f"the player of clan.**", timestamp=datetime.utcnow())
-                            e.set_thumbnail(url=clan.badge.url)
-                            return e
-        else:
+        # query = await self.bot.db.fetch("SELECT guild_id from clan_ver_conf WHERE clan_tag=$1", clan.tag)
+        if not check:
             current_queue_check = self.bot.current_queue.get(clan.tag, None)
             if current_queue_check is None:
                 clan_labels = []
@@ -131,6 +77,62 @@ class start_log(commands.Cog):
                                                   f"the player of clan.**", timestamp=datetime.utcnow())
                     e.set_thumbnail(url=clan.badge.url)
                     return e
+        else:
+            if ctx.guild.id == check:
+                return True
+            else:
+                current_queue_check = self.bot.current_queue.get(clan.tag, None)
+                if current_queue_check is None:
+                    clan_labels = []
+                    for label in clan.labels:
+                        clan_labels.append(label.name)
+
+                    lab = ""
+                    a = [label.name for label in clan.labels]
+                    for b in a:
+                        lab += f"{labels[b]} {b}\n"
+
+                    res = [x for x in total_labels + clan_labels if
+                           x not in total_labels or x not in clan_labels]
+                    to_send_label = random.choice(res)
+                    self.bot.current_queue[clan.tag] = to_send_label
+                    emoji = labels[to_send_label]
+
+                    e = discord.Embed(title='Clan Verification',
+                                      description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
+                                                  f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set it to "
+                                                  f"{emoji} **{to_send_label}** to verify your clan. If you have done this already then please "
+                                                  f"wait for at least 2 minutes before running any start command again. **This is a one time process to verify that you are "
+                                                  f"the player of clan.**", timestamp=datetime.utcnow())
+                    e.set_thumbnail(url=clan.badge.url)
+                    return e
+                else:
+                    clan_labels = []
+                    for label in clan.labels:
+                        clan_labels.append(label.name)
+                    if self.bot.current_queue.get(clan.tag, None) in clan_labels:
+                        query = "UPDATE clan_ver_conf SET guild_name=$1, guild_id=$2, clan_name=$3, clan_tag=$4, state=$5 WHERE clan_tag=$6"
+                        await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
+                                                  True, clan.tag)
+                        self.bot.verified_tags[clan.tag] = {'guild_id': ctx.guild.id, 'verified': True}
+                        self.bot.current_queue.pop(clan.tag)
+                        return True
+                    else:
+                        lab = ""
+                        a = [label.name for label in clan.labels]
+                        for b in a:
+                            lab += f"{labels[b]} {b}\n"
+
+                        to_send_label = self.bot.current_queue.get(clan.tag, None)
+                        emoji = labels[to_send_label]
+                        e = discord.Embed(title='Clan Verification',
+                                          description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
+                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set it to "
+                                                      f"{emoji} **{to_send_label}** to verify your clan. If you have done this already then please "
+                                                      f"wait for at least 2 minutes before running any start command again. **This is a one time process to verify that you are "
+                                                      f"the player of clan.**", timestamp=datetime.utcnow())
+                        e.set_thumbnail(url=clan.badge.url)
+                        return e
 
     @staticmethod
     async def last_online_message(self, clan_tag):
@@ -820,14 +822,19 @@ class start_log(commands.Cog):
                     await self.bot.db.execute("INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
                                               "VALUES ($1, $2, $3, $4, $5, $6)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name, clan_tag)
                     async for player in clan.get_detailed_members():
-                        player_db = await self.bot.db.fetch("SELECT player_tag FROM clan_games_points WHERE player_tag=$1 AND new_points=0", player.tag)
+                        player_db = await self.bot.db.fetch("SELECT new_points FROM clan_games_points WHERE player_tag=$1", player.tag)
                         if not player_db:
                             await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
                                  ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
                                                       player.clan.name, player.clan.tag)
                         else:
-                            await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
-                                                      0, datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
+                            if None in [n[0] for n in player_db]:
+                                await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
+                                                          0, datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
+                            else:
+                                await self.bot.db.execute(
+                                    "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
+                                    datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
                     e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Games board in <#{ctx.channel.id}>.",
                                       colour=0x00afff,
                                       timestamp=datetime.utcnow())
@@ -841,14 +848,22 @@ class start_log(commands.Cog):
                         query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
                         async for player in clan.get_detailed_members():
-                            player_db = await self.bot.db.fetch("SELECT player_tag FROM clan_games_points WHERE player_tag=$1 AND new_points=0", player.tag)
+                            player_db = await self.bot.db.fetch("SELECT new_points FROM clan_games_points WHERE player_tag=$1", player.tag)
                             if not player_db:
                                 await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
                              ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
                                                           player.clan.name, player.clan.tag)
                             else:
-                                await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
-                                                          0, datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
+                                if None in [n[0] for n in player_db]:
+                                    await self.bot.db.execute(
+                                        "UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
+                                        0, datetime.utcnow(), player.clan.name, player.clan.tag,
+                                        player.get_achievement("Games Champion").value, player.tag)
+                                else:
+                                    await self.bot.db.execute(
+                                        "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
+                                        datetime.utcnow(), player.clan.name, player.clan.tag,
+                                        player.get_achievement("Games Champion").value, player.tag)
 
                         e = discord.Embed(
                             description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan games board in <#{ctx.channel.id}>.",
@@ -870,14 +885,22 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
                             async for player in clan.get_detailed_members():
-                                player_db = await self.bot.db.fetch("SELECT player_tag FROM clan_games_points WHERE player_tag=$1 AND new_points=0", player.tag)
+                                player_db = await self.bot.db.fetch("SELECT new_points FROM clan_games_points WHERE player_tag=$1", player.tag)
                                 if not player_db:
                                     await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
                                  ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
                                                               player.clan.name, player.clan.tag)
                                 else:
-                                    await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
-                                                              0, datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
+                                    if None in [n[0] for n in player_db]:
+                                        await self.bot.db.execute(
+                                            "UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
+                                            0, datetime.utcnow(), player.clan.name, player.clan.tag,
+                                            player.get_achievement("Games Champion").value, player.tag)
+                                    else:
+                                        await self.bot.db.execute(
+                                            "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
+                                            datetime.utcnow(), player.clan.name, player.clan.tag,
+                                            player.get_achievement("Games Champion").value, player.tag)
                             e = discord.Embed(
                                 description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan games board in <#{ctx.channel.id}>.",
                                 colour=0x00afff,
