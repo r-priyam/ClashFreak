@@ -327,7 +327,7 @@ async def cwl_preparation_test(war, oppo, team_size, start_time, f_text):
         emoji_number = th13numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
-    for member in oppo.members():
+    for member in oppo.members:
         th = member.town_hall
         if th not in response1:
             response1[th] = 0
