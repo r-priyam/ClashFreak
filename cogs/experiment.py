@@ -2,31 +2,43 @@ import discord
 from discord.ext import commands
 import coc
 import pytz
+from datetime import datetime
+from cogs.utils.time_danny import human_timedelta
+from cogs.utils.emojis import townhall_emoji, th13numbers
+from cogs.utils.colours import clan_embed_colour
 import logging
 IST = pytz.timezone('Asia/Kolkata')
 
 log = logging.getLogger(__name__)
 
 
-def check_perms(ctx):
-    return ctx.author.guild_permissions.administrator or ctx.author.guild_permissions.manage_guild
-
-
 class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.coc_events.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY")
-        self.bot.coc_events.add_events(self.war_update)
+        self.bot.coc_events_imp.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY", "#LVLY9CCY", "#29U8U8QQ9", "#8L2YYP00", "#9QCP0LLR", "#8Q08CGYJ", "#8LYLGJRJ",
+                                                '#2YGJV2JJJ', '#2LPVCR0C8', '#22VPP0C2R', '#L9CV8PQG')
+        self.bot.coc_events_imp.add_events(self.war_update)
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
-        print(current_state)
-        print(war.clan.name, war.clan.tag)
+        print(war.is_cwl)
+        print(war.clan.name)
+        print(war.clan.tag)
+        print(war.opponent.name)
+        print(war.state)
 
     @commands.command(pass_context=True)
-    async def nick(self, ctx, member: discord.Member, nick: str):
-        await member.edit(nick=nick)
-        await ctx.send(f'Nickname was changed for {member.mention} ')
+    async def test(self, ctx):
+        try:
+            war = await self.bot.coc.get_current_war('#PY99V0UV')
+            if war is None:
+                war = await self.bot.coc.get_current_war('#PY99V0UV', cwl_round=coc.WarRound.current_preparation)
+            if war.is_cwl:
+                if len(war.league_group.rounds) == 7:
+                    war = await self.bot.coc.get_current_war('#PY99V0UV', cwl_round=coc.WarRound.current_preparation)
+        except coc.PrivateWarLog:
+            return
+        print(war.clan.name, war.opponent.name)
 
     # @commands.command()
     # async def test(self, ctx):
