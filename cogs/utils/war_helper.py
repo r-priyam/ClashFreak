@@ -11,12 +11,23 @@ url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f7910
 
 async def war_attack(war):
     colour = await clan_embed_colour(war.clan.level)
-    if war.is_cwl or war is None:
+    if not war:
         e = discord.Embed(
             title="Error",
             description="Is clan doing CWL? Please check CWL commands for it",
             colour=error_colour
         )
+        return e
+    if war.is_cwl:
+        e = discord.Embed(
+            title="Error",
+            description="Is clan doing CWL? Please check CWL commands for it",
+            colour=error_colour
+        )
+        return e
+    if war.state == "notInWar":
+        e = discord.Embed(description='Not in war')
+        e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
         return e
     elif war.state == "preparation":
         one = "Preparation Day"
@@ -91,12 +102,23 @@ async def war_attack(war):
 
 
 async def clan_war(war):
+    if not war:
+        e = discord.Embed(
+            title="Error",
+            description="Is clan doing CWL? Please check CWL commands for it",
+            colour=error_colour
+        )
+        return e
     if war.is_cwl:
         e = discord.Embed(
             title="Error",
             description="Is clan doing CWL? Please check CWL commands for it",
             colour=error_colour
         )
+        return e
+    if war.state == "notInWar":
+        e = discord.Embed(description='Not in war')
+        e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
         return e
     elif war.state == "preparation":
         response = {}
