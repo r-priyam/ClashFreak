@@ -3,7 +3,7 @@ import pytz
 import discord
 from datetime import datetime
 from collections import Counter
-from discord.ext import commands
+from discord.ext import commands, tasks
 from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.time_danny import human_timedelta
 
@@ -14,6 +14,7 @@ class BotEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self._message = '  +help for commands'
+        self.tags_updater.start()
         bot.verified_tags = dict()
         bot.clan_games_tags = list()
         bot.last_online_tags = list()
@@ -21,6 +22,12 @@ class BotEvents(commands.Cog):
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
+
+    @tasks.loop(seconds=5)
+    async def tags_updater(self):
+        await self.bot.wait_until_ready()
+        self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
+        self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -32,9 +39,9 @@ class BotEvents(commands.Cog):
         fetch = await self.bot.db.fetch(query)
         self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
 
-        query = 'SELECT guild_id, clan_tag, state FROM clan_ver_conf WHERE state IS NOT NULL'
+        query = 'SELECT guild_id, clan_tag FROM clan_ver_conf WHERE state IS NOT NULL'
         fetch = await self.bot.db.fetch(query)
-        self.bot.verified_tags = {n['clan_tag']: {"guild_id": n['guild_id'], "verified": n["state"]} for n in fetch}
+        self.bot.verified_tags = {n['clan_tag']: n['guild_id'] for n in fetch}
 
         query = 'SELECT user_id from blacklisted_users'
         fetch = await self.bot.db.fetch(query)
