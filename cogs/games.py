@@ -18,6 +18,9 @@ class Clan_games(commands.Cog):
     def cog_unload(self):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
                                               self.on_clan_member_leave)
+        self.cg_tags.cancel()
+        self.update_cg_data.cancel()
+        self.cg_board_update.cancel()
 
     @tasks.loop(seconds=10)
     async def cg_tags(self):
