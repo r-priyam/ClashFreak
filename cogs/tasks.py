@@ -19,7 +19,6 @@ class Boards(commands.Cog):
         self.bot = bot
         self.clan_embed.start()
         self.donation_board.start()
-        self.logs_tags.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
@@ -35,10 +34,6 @@ class Boards(commands.Cog):
         self.bot.scheduler.remove_job(self.new_board,
                                       self.reset_cg_data,
                                       self.unload_cog_games)
-
-    @tasks.loop(seconds=10)
-    async def logs_tags(self):
-        self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
 
     async def unload_cog_games(self):
         self.bot.unload_extension("cogs.games")
