@@ -1592,7 +1592,7 @@ class CWL(commands.Cog):
             clan_th_6 = ""
             clan_th_7 = ""
             clan_th_8 = ""
-            e = discord.Embed(title="January CWL Roster", colour=0x1faaea)
+            e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
             for x in war.league_group.clans:
                 clan_detail_1 = {}
                 for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
@@ -1757,7 +1757,7 @@ class CWL(commands.Cog):
                 clan_th_6 = ""
                 clan_th_7 = ""
                 clan_th_8 = ""
-                e = discord.Embed(title="January CWL Roster", colour=0x1faaea)
+                e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
                 for x in war.league_group.clans:
                     clan_detail_1 = {}
                     for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
@@ -1916,7 +1916,7 @@ class CWL(commands.Cog):
                 clan_th_6 = ""
                 clan_th_7 = ""
                 clan_th_8 = ""
-                e = discord.Embed(title="January CWL Roster", colour=0x1faaea)
+                e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
                 for x in war.league_group.clans:
                     clan_detail_1 = {}
                     for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
