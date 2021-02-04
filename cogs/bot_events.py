@@ -90,7 +90,7 @@ class BotEvents(commands.Cog):
         e = discord.Embed(title='Joined Guild', color=0x99ff66)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
-        e.add_field(name='Shard ID', value=guild.shard_id)
+        # e.add_field(name='Shard ID', value=guild.shard_id)
         e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
 
         bots = sum(m.bot for m in guild.members)
@@ -129,21 +129,22 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        query1 = "UPDATE clanmessage SET channel_id=NULL WHERE guild_id=$1"
-        query2 = "UPDATE clan_member_log SET channel_id=NULL WHERE guild_id=$1"
-        query3 = "UPDATE clan_last_online_board SET channel_id=NULL WHERE guild_id=$1"
-        query4 = "UPDATE clan_cg_board SET channel_id=NULL WHERE guild_id=$1"
-        query5 = "UPDATE clan_donation_board SET channel_id=NULL WHERE guild_id=$1"
-        await self.bot.db.execute(query1, guild.id)
-        await self.bot.db.execute(query2, guild.id)
-        await self.bot.db.execute(query3, guild.id)
-        await self.bot.db.execute(query4, guild.id)
-        await self.bot.db.execute(query5, guild.id)
+        queries = ["UPDATE clanmessage SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_member_log SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_last_online_board SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_cg_board SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_donation_board SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_trophies_board SET channel_id=NULL WHERE guild_id=$1",
+                   "UPDATE clan_war_feed SET channel_id=NULL WHERE guild_id=$1"
+                   ]
+
+        for x in queries:
+            await self.bot.db.execute(x, guild.id)
 
         e = discord.Embed(title='Left Guild', color=0xff3333)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
-        e.add_field(name='Shard ID', value=guild.shard_id)
+        # e.add_field(name='Shard ID', value=guild.shard_id)
         e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
 
         bots = sum(m.bot for m in guild.members)
