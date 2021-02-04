@@ -61,7 +61,8 @@ class Add(commands.Cog):
                                                                         "2. **Go to Account settings and click on More Settings**\n"
                                                                         "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API Token.\n"
                                                                         "4. Click on **Copy** and paste it here in this channel.\n"
-                                                                        "**You have 2 minutes to complete this!**")
+                                                                        "**You have 2 minutes to complete this!**", colour=0x2ca405)
+            e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
             await ctx.send(embed=e)
             try:
                 m = await self.bot.wait_for("message", check=check, timeout=120.0)
@@ -82,7 +83,7 @@ class Add(commands.Cog):
                                       colour=0xb61717)
                 await ctx.send(embed=embed)
         else:
-            if ctx.author.id in [n[0] for n in query]:
+            if ctx.author.id in [n for n in query]:
                 embed = discord.Embed(title="Error",
                                       description=f"Player Tag {player_tag} is already linked to your Profile, Please give me the another tag of yours to link :)",
                                       colour=0xb61717)
