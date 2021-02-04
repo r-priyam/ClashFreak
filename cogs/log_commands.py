@@ -1114,7 +1114,7 @@ class stop_log(commands.Cog):
         query = await self.bot.db.fetch("SELECT guild_id FROM clan_trophies_board WHERE clan_tag LIKE $1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
-            query_update = "UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1"
+            query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
             e = discord.Embed(description=f"Stopped Trophy Board in {ctx.channel.mention} for {clan.name}")
             await ctx.send(embed=e)
