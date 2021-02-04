@@ -1,5 +1,6 @@
 import discord
 import coc
+import asyncio
 from discord.ext import commands
 from coc import utils
 
@@ -43,7 +44,7 @@ class Add(commands.Cog):
             return
         try:
             player_tag = coc.utils.correct_tag(player_tag)
-            query = await self.bot.db.fetchrow("SELECT tag FROM players WHERE tag=$1", player_tag)
+            query = await self.bot.db.fetchrow("SELECT user_id FROM players WHERE tag=$1", player_tag)
             player = await self.bot.coc.get_player(player_tag)
         except coc.NotFound:
             embed = discord.Embed(title="Error",
@@ -52,17 +53,45 @@ class Add(commands.Cog):
             await ctx.send(embed=embed)
             return
         if query is None:
-            await self.bot.db.execute("INSERT INTO players (guild_id, user_id, tag, player_name)"
-                                      "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, player_tag, player.name)
-            embed = discord.Embed(title="Success",
-                                  description=f"Successfully Linked `{player.name}` to {ctx.message.author.mention}",
-                                  colour=0x2ca405)
-            await ctx.send(embed=embed)
+            def check(abc):
+                return abc.author.id == ctx.author.id and abc.channel == ctx.channel
+            e = discord.Embed(title="Account Verification", description="Please send me your COC account API token.\n"
+                                                                        "To get your account API token follow the steps mentioned below:\n"
+                                                                        "1. Open the Account which you are trying to link with the bot.\n"
+                                                                        "2. **Go to Account settings and click on More Settings**\n"
+                                                                        "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API Token.\n"
+                                                                        "4. Click on **Copy** and paste it here in this channel.\n"
+                                                                        "**You have 2 minutes to complete this!**")
+            await ctx.send(embed=e)
+            try:
+                m = await self.bot.wait_for("message", check=check, timeout=120.0)
+            except asyncio.TimeoutError:
+                await ctx.send("Time ran out, please run the command again!")
+                return
+            verify = await self.bot.coc.verify_player_token(player_tag, m.content.strip())
+            if verify:
+                await self.bot.db.execute("INSERT INTO players (guild_id, user_id, tag, player_name)"
+                                          "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, player_tag, player.name)
+                embed = discord.Embed(title="Success",
+                                      description=f"Successfully Linked `{player.name}` to {ctx.message.author.mention}",
+                                      colour=0x2ca405)
+                await ctx.send(embed=embed)
+            else:
+                embed = discord.Embed(title="Error",
+                                      description=f"Verification failed! Please cross check your account API token :)",
+                                      colour=0xb61717)
+                await ctx.send(embed=embed)
         else:
-            embed = discord.Embed(title="Error",
-                                  description=f"Player Tag {player_tag} is already linked to an User. Please double check your tag",
-                                  colour=0xb61717)
-            await ctx.send(embed=embed)
+            if ctx.author.id in [n[0] for n in query]:
+                embed = discord.Embed(title="Error",
+                                      description=f"Player Tag {player_tag} is already linked to your Profile, Please give me the another tag of yours to link :)",
+                                      colour=0xb61717)
+                await ctx.send(embed=embed)
+            else:
+                embed = discord.Embed(title="Error",
+                                      description=f"Player Tag {player_tag} is already linked to an User. Please double check your tag",
+                                      colour=0xb61717)
+                await ctx.send(embed=embed)
 
     @add.command(name="clan", aliases=["c"])
     async def clan(self, ctx, *, clan_tag=None):
