@@ -96,7 +96,7 @@ async def get_prefix(bot, message):
     return commands.when_mentioned_or(prefix)(bot, message)
 
 
-class ClashFreak(commands.AutoShardedBot):
+class ClashFreak(commands.Bot):
     def __init__(self):
         super().__init__(command_prefix=get_prefix,
                          case_insensitive=True,
