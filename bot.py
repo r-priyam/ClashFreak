@@ -12,6 +12,7 @@ import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+# from AntiSpam import AntiSpamHandler, AntiSpamTracker
 
 logging.basicConfig(level=logging.INFO)
 IST = pytz.timezone('Asia/Kolkata')
@@ -111,6 +112,9 @@ class ClashFreak(commands.AutoShardedBot):
         self.disable = list()
         self.blacklisted = list()
         self.blacklisted_guild = list()
+        # self.handler = AntiSpamHandler(self, warn_threshold=5, message_duplicate_count=0,
+        #                                ignore_bots=False, no_punish=True, message_duplicate_accuracy=1)
+        # self.tracker = AntiSpamTracker(self.handler, 10)
 
         self.coc = coc_client
         self.coc_events = coc_client_events
@@ -135,8 +139,17 @@ class ClashFreak(commands.AutoShardedBot):
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
 
     async def on_message(self, message):
+        if message.author.id in self.blacklisted:
+            return
+
+        # data = await self.handler.propagate(message)
+        # self.tracker.update_cache(message, data)
+        # if self.tracker.is_spamming(message):
+        #     await message.channel.send('Test')
+
         commands_check = (datetime.datetime.utcnow() - message.author.created_at).total_seconds()
         check = commands_check // 60
+
         if message.author.bot:
             return
         if message.author.id in self.blacklisted:
