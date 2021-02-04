@@ -1,15 +1,14 @@
-import platform
-import coc
+import psutil
 import discord
 from discord.ext import commands
 from cogs.utils import time_danny
-from psutil import Process, virtual_memory
 
 
 class misc(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.invite = self.invite_link
+        self.process = psutil.Process()
 
     @property
     def invite_link(self):
@@ -38,31 +37,20 @@ class misc(commands.Cog):
         name="stats", description="A useful command that displays bot statistics."
     )
     async def stats(self, ctx):
-        python_version = platform.python_version()
-        dpy_version = discord.__version__
-        coc_version = coc.__version__
         server_count = len(self.bot.guilds)
-        proc = Process()
-        with proc.oneshot():
-            mem_total = virtual_memory().total / (1024 ** 2)
-            mem_of_total = proc.memory_percent()
-            mem_usage = mem_total * (mem_of_total / 100)
-
         embed = discord.Embed(
             title=f"{self.bot.user.name} Stats",
             colour=ctx.author.colour
         )
 
-        embed.add_field(name="Bot Version:", value=self.bot.version)
-        embed.add_field(name="Python Version:", value=python_version)
-        embed.add_field(name="discord.py Version", value=dpy_version)
-        embed.add_field(name="coc.py Version", value=coc_version)
-        embed.add_field(name="Total Servers:", value=f"{server_count}")
-        embed.add_field(name="Memory Usage", value=f"{mem_usage:,.3f}")
-        embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
+        embed.add_field(name="Bot Version", value=self.bot.version)
+        embed.add_field(name="Total Servers", value=f"{server_count}")
 
-        embed.set_footer(text="© 2020-21 NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
-        embed.set_author(name=self.bot.user.name, icon_url=self.bot.user.avatar_url)
+        memory_usage = self.process.memory_full_info().uss / 1024 ** 2
+        embed.add_field(name='Process', value=f'{memory_usage:.2f} MB')
+        embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
+        embed.set_footer(text=f'Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
+        embed.set_author(name="NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
         embed.set_thumbnail(url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
