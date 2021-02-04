@@ -61,11 +61,11 @@ class misc(commands.Cog):
         await ctx.message.delete()
         await ctx.send(message)
 
-    @commands.command()
-    async def ping(self, ctx):
-        fmt = "\n".join(f'Latency: {n * 1000:.2f}ms' for i, n in self.bot.latencies)
-        e = discord.Embed(title=":ping_pong: Pong!", description=fmt, colour=0x1faaea)
-        await ctx.send(embed=e)
+    # @commands.command()
+    # async def ping(self, ctx):
+    #     fmt = "\n".join(f'Latency: {n * 1000:.2f}ms' for i, n in self.bot.latencies)
+    #     e = discord.Embed(title=":ping_pong: Pong!", description=fmt, colour=0x1faaea)
+    #     await ctx.send(embed=e)
 
 
 def setup(bot):
