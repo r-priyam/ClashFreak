@@ -2,7 +2,7 @@ import re
 import coc
 import pytz
 import asyncio
-import logging
+# import logging
 import aiohttp
 import discord
 import secrets
@@ -14,7 +14,7 @@ from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 # from AntiSpam import AntiSpamHandler, AntiSpamTracker
 
-logging.basicConfig(level=logging.INFO)
+# logging.basicConfig(level=logging.INFO)
 IST = pytz.timezone('Asia/Kolkata')
 
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
@@ -127,7 +127,6 @@ class ClashFreak(commands.AutoShardedBot):
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
-                print(f'{extension} is ready')
             except Exception:
                 traceback.print_exc()
 
