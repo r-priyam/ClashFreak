@@ -34,6 +34,7 @@ initial_extensions = [
         "cogs.log_commands",
         "cogs.error_handler",
         "cogs.last_online",
+        "cogs.war_events"
     ]
 
 if secrets.live is False:
@@ -60,6 +61,8 @@ if secrets.live is False:
     coc_client_imp = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
                                key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
                                cache_max_size=1000)
+    coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
+                               key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 else:
     default_prefix = None
@@ -67,7 +70,7 @@ else:
     database = secrets.postgreslive
 
     coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
-                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
+                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
 
     coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
                                   key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
@@ -76,6 +79,9 @@ else:
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
+                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+
+    coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
                                key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 
@@ -120,6 +126,7 @@ class ClashFreak(commands.Bot):
         self.coc_events = coc_client_events
         self.coc_events_imp = coc_client_imp
         self.coc_last_online = coc_last_online
+        self.coc_war = coc_war
 
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
