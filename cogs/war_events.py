@@ -1,5 +1,5 @@
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 import coc
 from datetime import datetime
 from cogs.utils.time_danny import human_timedelta
@@ -9,17 +9,13 @@ from cogs.utils.emojis import th13numbers, townhall_emoji
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
-async def war_rounds(clan_tags, opponent_tag):
-    for i, j in enumerate(clan_tags):
-        if j == opponent_tag:
-            return f'{i + 1}'
-
-
 class War_Events(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.coc_events.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY")
-        self.bot.coc_events.add_events(self.war_update)
+        self.bot.coc_war.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY")
+        self.bot.coc_war.add_events(self.war_update)
+        bot.normal_war_tags = list()
+        self.war_message_update.start()
 
     @staticmethod
     async def prep_message(war):
@@ -50,7 +46,7 @@ class War_Events(commands.Cog):
         colour = await clan_embed_colour(war.clan.level)
         e = discord.Embed(title="Preparation Day", colour=colour, timestamp=war.start_time.time)
         e.add_field(name='Our Clan',
-                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+                    value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**', inline=False)
         e.add_field(name='Opponent Clan',
                     value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
         e.add_field(name="War Size",
@@ -93,7 +89,7 @@ class War_Events(commands.Cog):
         colour = await clan_embed_colour(war.clan.level)
 
         e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
-        e.add_field(name='Our Clan', value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**',
+        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
                     inline=False)
         e.add_field(name='Opponent Clan',
                     value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
@@ -141,7 +137,7 @@ class War_Events(commands.Cog):
         war_clan_destruction = f"{war.clan.destruction:.2f}"
         war_oppo_destruction = f"{war.opponent.destruction:.2f}"
         e = discord.Embed(title="War Ended", colour=colour, timestamp=datetime.utcnow())
-        e.add_field(name='Our Clan', value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**',
+        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
                     inline=False)
         e.add_field(name='Opponent Clan',
                     value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
@@ -158,67 +154,69 @@ class War_Events(commands.Cog):
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
-        channel_id = await self.bot.db.fetch("SELECT channel_id from clan_war_feed WHERE clan_tag=$1", war.clan.tag)
+        to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1", war.clan.tag)
         if war.state == 'preparation':
             if war.is_cwl:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
-                    clan_tags.append(x.opponent.tag)
-                round_check = await war_rounds(clan_tags, war.opponent.tag)
-                if round_check == 1:
-                    message = await War_Events.prep_message(war)
-                    m = await self.bot.get_channel(channel_id).send(embed=message)
-                    query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
-                    await self.bot.db.execute(query, m.id, war.clan.tag)
-                else:
-                    message = await War_Events.prep_message(war)
-                    await self.bot.get_channel(channel_id).send(embed=message)
+                pass
+            if war is None:
+                pass
             else:
                 message = await War_Events.prep_message(war)
-                m = await self.bot.get_channel(channel_id).send(embed=message)
+                m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                 query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
                 await self.bot.db.execute(query, m.id, war.clan.tag)
         elif war.state == 'inWar':
             if war.is_cwl:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
-                    clan_tags.append(x.opponent.tag)
-                round_check = await war_rounds(clan_tags, war.opponent.tag)
-                if round_check == 1:
-                    message = await War_Events.battle_message(war)
-                    m = await self.bot.get_channel(channel_id).send(embed=message)
-                    query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
-                    await self.bot.db.execute(query, m.id, war.clan.tag)
-                else:
-                    message = await War_Events.battle_message(war)
-                    await self.bot.get_channel(channel_id).send(embed=message)
+                pass
+            if war is None:
+                pass
             else:
-                message = await War_Events.battle_message(war)
-                m = await self.bot.get_channel(channel_id).send(embed=message)
-                query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
-                await self.bot.db.execute(query, m.id, war.clan.tag)
+                self.bot.normal_war_tags.append(war.clan.tag)
+                m = await War_Events.battle_message(war)
+                channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                message = await channel.fetch_message(*[n[0] for n in to_fetch])
+                await message.edit(embed=m)
         else:
             if war.is_cwl:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
-                    clan_tags.append(x.opponent.tag)
-                round_check = await war_rounds(clan_tags, war.opponent.tag)
-                if round_check == 1:
-                    message = await War_Events.end_message(war)
-                    m = await self.bot.get_channel(channel_id).send(embed=message)
-                    query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
-                    await self.bot.db.execute(query, m.id, war.clan.tag)
-                else:
-                    message = await War_Events.end_message(war)
-                    await self.bot.get_channel(channel_id).send(embed=message)
+                pass
+            if war is None:
+                pass
             else:
-                message = await War_Events.end_message(war)
-                await self.bot.get_channel(channel_id).send(embed=message)
-                query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
-                await self.bot.db.execute(query, None, war.clan.tag)
+                m = await War_Events.end_message(war)
+                channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                message = await channel.fetch_message(*[n[0] for n in to_fetch])
+                await message.edit(embed=m)
+                to_update = "UPDATE clan_war_feed SET message_id=NULL WHERE clan_tag=$1"
+                await self.bot.db.execute(to_update, war.clan.tag)
+                if war.clan.tag in self.bot.normal_war_tags:
+                    self.bot.normal_war_tags.remove(war.clan.tag)
+
+    @tasks.loop(seconds=30)
+    async def war_message_update(self):
+        await self.bot.wait_until_ready()
+        for x in self.bot.normal_war_tags:
+            war = await self.bot.coc_war.get_current_war(x)
+            to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
+                                               x)
+            if war is None:
+                pass
+            if war.is_cwl:
+                pass
+            else:
+                if war.state == "inWar":
+                    m = await War_Events.battle_message(war)
+                    channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                    message = await channel.fetch_message(*[n[1] for n in to_fetch])
+                    await message.edit(embed=m)
+                elif war.state == "warEnded":
+                    m = await War_Events.end_message(war)
+                    channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                    message = await channel.fetch_message(*[n[0] for n in to_fetch])
+                    await message.edit(embed=m)
+                    to_update = "UPDATE clan_war_feed SET message_id=NULL WHERE clan_tag=$1"
+                    await self.bot.db.execute(to_update, war.clan.tag)
+                    if x in self.bot.normal_war_tags:
+                        self.bot.normal_war_tags.remove(x)
 
 
 def setup(bot):
