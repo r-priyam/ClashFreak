@@ -388,7 +388,7 @@ class CWL(commands.Cog):
                 await msg.edit(embed=abc)
                 return
             elif war.state == "warEnded":
-                abc = await cwl_war_last(war)
+                abc = await cwl_war_last(war, clan_tags)
                 await msg.edit(embed=abc)
                 return
         elif clan_tag is not pos is None:
@@ -457,7 +457,7 @@ class CWL(commands.Cog):
                     await msg.edit(embed=abc)
                     return
                 elif war.state == "warEnded":
-                    abc = await cwl_war_last(war)
+                    abc = await cwl_war_last(war, clan_tags)
                     await msg.edit(embed=abc)
                     return
             elif clan_tag[0] == '-':
@@ -522,7 +522,7 @@ class CWL(commands.Cog):
                     await msg.edit(embed=abc)
                     return
                 elif war.state == "warEnded":
-                    abc = await cwl_war_last(war)
+                    abc = await cwl_war_last(war, clan_tags)
                     await msg.edit(embed=abc)
                     return
 
