@@ -137,9 +137,6 @@ class ClashFreak(commands.Bot):
             except Exception:
                 traceback.print_exc()
 
-    async def on_connect(self):
-        self.db = await DataBase.create_pool(bot=self, url=database, loop=self.loop)
-
     async def on_ready(self):
         self.scheduler.start()
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
@@ -190,6 +187,7 @@ class ClashFreak(commands.Bot):
     async def setup(cls):
         bot = cls()
         try:
+            bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
