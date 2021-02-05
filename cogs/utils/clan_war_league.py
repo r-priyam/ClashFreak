@@ -106,7 +106,7 @@ async def cwl_war(war, clan_tags):
     return e
 
 
-async def cwl_war_last(war):
+async def cwl_war_last(war, clan_tags):
     response = {}
     for member in war.clan.members:
         th = member.town_hall
@@ -147,12 +147,13 @@ async def cwl_war_last(war):
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`", inline=False)
     e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
                 inline=False)
+    round = await war_rounds(clan_tags, war.opponent.tag)
     if war.status == 'lost':
-        e.set_footer(text="War Lost (Round #7)", icon_url=url)
+        e.set_footer(text=f"War Lost {round}", icon_url=url)
     elif war.status == 'tie':
-        e.set_footer(text="War Tied (Round #7)", icon_url=url)
+        e.set_footer(text=f"War Tied {round}", icon_url=url)
     elif war.status == 'won':
-        e.set_footer(text="War Won (Round #7)", icon_url=url)
+        e.set_footer(text=f"War Won {round}", icon_url=url)
     return e
 
 
