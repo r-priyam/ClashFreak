@@ -94,7 +94,8 @@ async def player_troop_max(townhall):
             "P.E.K.K.A": 8,
             "Baby Dragon": 6,
             "Miner": 6,
-            "Electro Dragon": 3
+            "Electro Dragon": 3,
+            "Yeti": 2
         }
         return levels
     elif townhall == 11:
