@@ -63,6 +63,10 @@ class BotEvents(commands.Cog):
         self.bot.clan_games_tags = [n[0] for n in query_clan_games]
         print("Fetched all the tags for Clan Games!")
 
+        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE update IS NOT NULL """)
+        self.bot.normal_war_tags = [n[0] for n in query_war_update_tags]
+        print("Fetched all the Battle day tags for War feed update")
+
     @property
     def message(self):
         return self._message
