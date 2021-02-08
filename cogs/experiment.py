@@ -15,30 +15,13 @@ log = logging.getLogger(__name__)
 class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.coc_events_imp.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY", "#LVLY9CCY", "#29U8U8QQ9", "#8L2YYP00", "#9QCP0LLR", "#8Q08CGYJ", "#8LYLGJRJ",
-                                                '#2YGJV2JJJ', '#2LPVCR0C8', '#22VPP0C2R', '#L9CV8PQG')
-        self.bot.coc_events_imp.add_events(self.war_update)
-
-    @coc.WarEvents.state()
-    async def war_update(self, current_state, war):
-        print(war.is_cwl)
-        print(war.clan.name)
-        print(war.clan.tag)
-        print(war.opponent.name)
-        print(war.state)
 
     @commands.command(pass_context=True)
     async def test(self, ctx):
-        try:
-            war = await self.bot.coc.get_current_war('#PY99V0UV')
-            if war is None:
-                war = await self.bot.coc.get_current_war('#PY99V0UV', cwl_round=coc.WarRound.current_preparation)
-            if war.is_cwl:
-                if len(war.league_group.rounds) == 7:
-                    war = await self.bot.coc.get_current_war('#PY99V0UV', cwl_round=coc.WarRound.current_preparation)
-        except coc.PrivateWarLog:
-            return
+        war = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_preparation)
+        war1 = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_war)
         print(war.clan.name, war.opponent.name)
+        print(war1.clan.name, war1.opponent.name)
 
     # @commands.command()
     # async def test(self, ctx):
