@@ -39,8 +39,11 @@ initial_extensions = [
 
 if secrets.live is False:
     initial_extensions.append("cogs.experiment")
+    initial_extensions.append("cogs.cwl-war_events")
 else:
-    if datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
+    if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
+        initial_extensions.append('cogs.cwl-war_events')
+    elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
         initial_extensions.append('cogs.games')
 
 if secrets.live is False:
