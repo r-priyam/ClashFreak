@@ -25,6 +25,7 @@ class cwl_war_events(commands.Cog):
         self.cwl_board_update.start()
         self.bot.scheduler.add_job(self.check_cwl_war,
                                    CronTrigger(day="01, 02, 03", minute='0, 30', second='00', timezone=IST))
+        self.bot.coc_war.add_events(self.cwl_war_update)
 
     @tasks.loop(seconds=10)
     async def cwl_tags(self):
@@ -36,7 +37,7 @@ class cwl_war_events(commands.Cog):
         await self.bot.wait_until_ready()
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS False")
         for x in [n[0] for n in query]:
-            war = await self.bot.coc_war.get_current_war(x)
+            war = await self.bot.coc_events_imp.get_current_war(x)
             if not war:
                 war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
                 response = {}
@@ -229,7 +230,7 @@ class cwl_war_events(commands.Cog):
             to_fetch = await self.bot.db.fetch("SELECT channel_id from clan_war_feed WHERE clan_tag=$1", war.clan.tag)
             tags_list = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
-            async for x in self.bot.coc_war.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
+            async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
                 clan_tags.append(x.opponent.tag)
             round = await war_rounds(clan_tags, war.opponent.tag)
             if war.state == 'preparation':
@@ -313,10 +314,7 @@ class cwl_war_events(commands.Cog):
     async def cwl_board_update(self):
         query = "SELECT clan_tag from clan_war_feed WHERE cwl IS True"
         for x in [n[0] for n in query]:
-            try:
-                war = await self.bot.coc_war.get_current_war(x)
-            except coc.PrivateWarLog:
-                return
+            war = await self.bot.coc_events_imp.get_current_war(x)
             if war is None:
                 a = coc.WarRound.current_preparation
             else:
