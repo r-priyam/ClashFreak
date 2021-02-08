@@ -12,10 +12,14 @@ url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f7910
 class War_Events(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.coc_war.add_war_updates("#2PQUJR9RR", "#2LPUVUYLY")
         self.bot.coc_war.add_events(self.war_update)
         bot.normal_war_tags = list()
         self.war_message_update.start()
+
+    @tasks.loop(seconds=10)
+    async def war_tags(self):
+        query = "SELECT clan_tag FROM clan_war_feed WHERE cwl is FALSE"
+        self.bot.coc_war.add_war_updates(*[n[0] for n in query])
 
     @staticmethod
     async def prep_message(war):
@@ -172,6 +176,8 @@ class War_Events(commands.Cog):
                 pass
             else:
                 self.bot.normal_war_tags.append(war.clan.tag)
+                to_up = "UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2"
+                await self.bot.db.execute(to_up, True, war.clan.tag)
                 m = await War_Events.battle_message(war)
                 channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                 message = await channel.fetch_message(*[n[0] for n in to_fetch])
@@ -186,7 +192,7 @@ class War_Events(commands.Cog):
                 channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                 message = await channel.fetch_message(*[n[0] for n in to_fetch])
                 await message.edit(embed=m)
-                to_update = "UPDATE clan_war_feed SET message_id=NULL WHERE clan_tag=$1"
+                to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                 await self.bot.db.execute(to_update, war.clan.tag)
                 if war.clan.tag in self.bot.normal_war_tags:
                     self.bot.normal_war_tags.remove(war.clan.tag)
@@ -196,8 +202,7 @@ class War_Events(commands.Cog):
         await self.bot.wait_until_ready()
         for x in self.bot.normal_war_tags:
             war = await self.bot.coc_war.get_current_war(x)
-            to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
-                                               x)
+            to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1", x)
             if war is None:
                 pass
             if war.is_cwl:
@@ -213,7 +218,7 @@ class War_Events(commands.Cog):
                     channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                     message = await channel.fetch_message(*[n[0] for n in to_fetch])
                     await message.edit(embed=m)
-                    to_update = "UPDATE clan_war_feed SET message_id=NULL WHERE clan_tag=$1"
+                    to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                     await self.bot.db.execute(to_update, war.clan.tag)
                     if x in self.bot.normal_war_tags:
                         self.bot.normal_war_tags.remove(x)
