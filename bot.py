@@ -163,7 +163,7 @@ class ClashFreak(commands.Bot):
 
         if message.channel.id in self.disable:
             return
-        elif re.match(f"^<@!?{self.user.id}>", message.content):
+        elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
                 e = discord.Embed(description=f"Hello {message.author.mention}!\n"
                                               f"Please run `{self.prefixes.get(message.guild.id, '+')}help` to see my commands. "
