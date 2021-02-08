@@ -351,7 +351,7 @@ class Admin(commands.Cog):
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_users(user_id BIGINT, user_name VARCHAR(50), reason VARCHAR(50))")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), cwl BOOLEAN,"
+        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), update BOOLEAN, cwl BOOLEAN,"
                                   "message_1 BIGINT, message_2 BIGINT, message_3 BIGINT, message_4 BIGINT, message_5 BIGINT, message_6 BIGINT, message_7 BIGINT)")
 
         await ctx.send("ok")
