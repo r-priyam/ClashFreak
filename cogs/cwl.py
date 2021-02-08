@@ -371,7 +371,6 @@ class CWL(commands.Cog):
                     colour=error_colour
                 )
                 await msg.edit(embed=e)
-                return
             else:
                 if len(war.league_group.rounds) == 7:
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
