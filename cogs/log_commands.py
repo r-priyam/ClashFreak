@@ -954,8 +954,8 @@ class start_log(commands.Cog):
                             colour=0x00afff,
                             timestamp=datetime.utcnow())
                         await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
-                                                         ($1, $2, $3, $4, $5, $6)""", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, ctx.clan.name,
-                                                  ctx.clan.tag)
+                                                         ($1, $2, $3, $4, $5, $6)""", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
+                                                  clan.tag)
                         await ctx.send(embed=e)
                     else:
                         e = discord.Embed(
@@ -965,8 +965,7 @@ class start_log(commands.Cog):
                         await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
                                                                                  ($1, $2, $3, $4, $5, $6)""",
                                                   ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  ctx.clan.name,
-                                                  ctx.clan.tag)
+                                                  clan.name, clan.tag)
                         await ctx.send(embed=e)
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
