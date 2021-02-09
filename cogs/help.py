@@ -22,13 +22,13 @@ class Help(commands.Cog):
             e.add_field(name='CWL', value=f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}help cwl`**")
             e.add_field(name='Config', value=f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}help config`**")
             e.add_field(name='Misc', value=f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}help misc`**")
-            e.add_field(name='Support', value="[Support Server](https://discord.gg/VmK3hQmysq)")
+            e.add_field(name='Support', value="**[Support Server](https://discord.gg/VmK3hQmysq)**")
             e.set_author(name='Clash Freak Help commands', icon_url=self.bot.user.avatar_url)
             e.set_thumbnail(url=self.bot.user.avatar_url)
             await ctx.send(embed=e)
         else:
             await ctx.send(embed=discord.Embed(description=f"<:red:770283275246632981> Couldn't find anything.\nCheck help commands by running "
-                                                           f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}help`**\nSupport Server - https://discord.gg/VmK3hQmysq", colour=0xff3333))
+                                                           f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}help`**\n**Support Server - https://discord.gg/VmK3hQmysq**", colour=0xff3333))
 
     @help.command()
     async def setup(self, ctx):
@@ -36,13 +36,15 @@ class Help(commands.Cog):
                           description=f""
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start embed [ClanTag]`**\nStarts the auto-updating clan embed message in channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start clanlog [ClanTag]`**\nStarts the clan members-log in respective channel\n\n"
-                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline [ClanTag]`**\nStarts the Last online board for a clan in channel\n\n"
-                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard [ClanTag]`**\nStarts the clan games points board\n**In Test Phase! Feel free to contribute by starting**\n\n"
+                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard [ClanTag]`**\nStarts the clan games points board\n\n"
+                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed [ClanTag]`**\nStarts the clan war feed for a clan in channel\n\n"
+                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline [ClanTag]`**\nStarts the last online board for a clan in channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard [ClanTag]`**\nStarts the clan donation board in respective channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed [ClanTag]`**\nStops clan embed message in a channel if enabled\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop clanlog [ClanTag]`**\nStops clan member log in a channel if enabled\n\n"
-                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline [ClanTag]`**\nStops the last online board in a channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop cgboard [ClanTag]`**\nStops clan games points board in a channel if enabled\n\n"
+                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop warfeed [ClanTag]`**\nStops clan war feed in a channel if enabled\n\n"
+                                      f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline [ClanTag]`**\nStops the last online board in a channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard [ClanTag]`**\nStops clan donation board in a channel if enabled\n\n"
                                       f"**Liked the Bot?**\n"
                                       f"Feel Free to share it with your friends, It's totally\n"
@@ -175,10 +177,10 @@ class Help(commands.Cog):
                                       f"__`Not Applicable for +clan badge command`__\n\n"
                                       f"**Support**\n"
                                       f"If you are facing any issue with the bot, you can\n"
-                                      f"contact us at [Support Server](https://discord.gg/VmK3hQmysq)\n\n"
+                                      f"contact us at **[Support Server](https://discord.gg/VmK3hQmysq)**\n\n"
                                       f"**Liked the Bot?**\n"
                                       f"Feel Free to share it with your friends, It's totally\n"
-                                      f"free. To get an invite link run `{self.bot.prefixes.get(ctx.guild.id, '+')}invite` command",
+                                      f"free. To get an invite link run **`{self.bot.prefixes.get(ctx.guild.id, '+')}invite`** command",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
