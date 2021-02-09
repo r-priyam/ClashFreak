@@ -317,7 +317,7 @@ class Admin(commands.Cog):
     @commands.command()
     async def ban(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason)
+        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
