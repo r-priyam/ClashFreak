@@ -23,6 +23,8 @@ class start_log(commands.Cog):
 
     @staticmethod
     async def clan_verification(self, ctx, clan):
+        if ctx.author.id in [554882868091027456, 753235286066200596]:
+            return True
         total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
                         "Builder Base",
                         "Base Designing", "International", "Farming", "Donations", "Friendly",
