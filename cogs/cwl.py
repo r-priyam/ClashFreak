@@ -121,6 +121,12 @@ async def cwl_players_clan_opponent(war):
     return embeds
 
 
+async def round_check(clan_tags, opponent_tag):
+    for i, j in enumerate(clan_tags):
+        if j == opponent_tag:
+            return i + 1
+
+
 class CWL(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -198,9 +204,13 @@ class CWL(commands.Cog):
                     colour=error_colour
                 )
                 await msg.edit(embed=e)
-                return
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             players = await cwl_player(war, clan_tag)
             try:
@@ -261,7 +271,12 @@ class CWL(commands.Cog):
                     await msg.edit(embed=e)
                     return
                 else:
-                    if len(war.league_group.rounds) == 7:
+                    tags_list = [item for elem in war.league_group.rounds for item in elem]
+                    clan_tags = []
+                    async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                        clan_tags.append(x.opponent.tag)
+                    r_check = await round_check(clan_tags, war.opponent.tag)
+                    if r_check == 6 and war.state == 'warEnded':
                         war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 players = await cwl_player(war, clan_tag)
                 try:
@@ -316,7 +331,12 @@ class CWL(commands.Cog):
                     await msg.edit(embed=e)
                     return
                 else:
-                    if len(war.league_group.rounds) == 7:
+                    tags_list = [item for elem in war.league_group.rounds for item in elem]
+                    clan_tags = []
+                    async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                        clan_tags.append(x.opponent.tag)
+                    r_check = await round_check(clan_tags, war.opponent.tag)
+                    if r_check == 6 and war.state == 'warEnded':
                         war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 players = await cwl_player(war, clan_tag)
                 try:
@@ -372,7 +392,12 @@ class CWL(commands.Cog):
                 )
                 await msg.edit(embed=e)
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             tags_list = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
@@ -578,7 +603,12 @@ class CWL(commands.Cog):
                 await msg.edit(embed=e)
                 return
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             tags_list = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
@@ -1574,7 +1604,12 @@ class CWL(commands.Cog):
                 await msg.edit(embed=e)
                 return
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             tags_list = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
@@ -2068,7 +2103,12 @@ class CWL(commands.Cog):
                 await msg.edit(embed=e)
                 return
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
             flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
@@ -2973,7 +3013,12 @@ class CWL(commands.Cog):
                 await msg.edit(embed=e)
                 return
             else:
-                if len(war.league_group.rounds) == 7:
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                r_check = await round_check(clan_tags, war.opponent.tag)
+                if r_check == 6 and war.state == 'warEnded':
                     war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
             flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
