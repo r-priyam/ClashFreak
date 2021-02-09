@@ -1,6 +1,7 @@
 from discord.ext import commands
 import discord
 import coc
+import pytz
 import random
 from coc import utils
 from datetime import datetime
@@ -12,6 +13,7 @@ from cogs.utils.tasks_helper import embed_update, donation_board
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
+IST = pytz.timezone('Asia/Kolkata')
 
 
 class start_log(commands.Cog):
@@ -196,12 +198,14 @@ class start_log(commands.Cog):
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start embed #CLANTAG           `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start clanlog #CLANTAG         `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #CLANTAG          `\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed #CLANTAG         `\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #CLANTAG      `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard #CLANTAG   `\n\n"
                                           f"**Example**\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start embed #ABC               `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start clanlog #ABC             `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard #ABC             `\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed #ABC             `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #ABC          `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard #ABC       `\n\n"
                                           f"**START CG BOARD before CG STARTS if you are starting for the first time!**\nPlease run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
@@ -909,6 +913,115 @@ class start_log(commands.Cog):
                 else:
                     await ctx.send(embed=clan_check)
 
+    @start.command()
+    async def warfeed(self, ctx, clan_tag=None):
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
+        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
+        previous_channel = [n[0] for n in previous]
+        if not clan_tag:
+            embed = discord.Embed(
+                description="Please provide me the Clan Tag to link in this channel for Clan War Feed!",
+                colour=error_colour)
+            await ctx.send(embed=embed)
+        elif not utils.is_valid_tag(clan_tag):
+            embed = discord.Embed(
+                description="You didn't give me a proper tag! Please check your tag!",
+                colour=error_colour)
+            await ctx.send(embed=embed)
+        try:
+            clan = await self.bot.coc_events_imp.get_clan(clan_tag)
+        except coc.NotFound:
+            embed = discord.Embed(
+                description="Clan Not Found! Please check your tag!",
+                colour=error_colour)
+            await ctx.send(embed=embed)
+            return
+        if ctx.channel.id in previous_channel:
+            e = discord.Embed(description=f'Clan War Feed for {clan_tag} is already running in <#{ctx.channel.id}>.')
+            await ctx.send(embed=e)
+        else:
+            if not query:
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
+                    if clan.public_war_log is False:
+                        e = discord.Embed(
+                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
+                                        f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
+                            colour=0x00afff,
+                            timestamp=datetime.utcnow())
+                        await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
+                                                         ($1, $2, $3, $4, $5, $6)""", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, ctx.clan.name,
+                                                  ctx.clan.tag)
+                        await ctx.send(embed=e)
+                    else:
+                        e = discord.Embed(
+                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
+                            colour=0x00afff,
+                            timestamp=datetime.utcnow())
+                        await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
+                                                                                 ($1, $2, $3, $4, $5, $6)""",
+                                                  ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                                  ctx.clan.name,
+                                                  ctx.clan.tag)
+                        await ctx.send(embed=e)
+            else:
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
+                    if None in previous_channel:
+                        if clan.public_war_log is False:
+                            query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                      ctx.channel.id, clan_tag)
+                            e = discord.Embed(
+                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
+                                            f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
+                                colour=0x00afff,
+                                timestamp=datetime.utcnow())
+                            await ctx.send(embed=e)
+                        else:
+                            query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                      ctx.channel.id, clan_tag)
+                            e = discord.Embed(
+                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
+                                colour=0x00afff,
+                                timestamp=datetime.utcnow())
+                            await ctx.send(embed=e)
+                    else:
+                        if ctx.channel.id in previous_channel:
+                            await ctx.message.delete()
+                            await ctx.send(embed=discord.Embed(
+                                description=f'Clan War Feed for {clan_tag} is already running in {ctx.channel.mention}\n'
+                                            f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
+                        else:
+                            try:
+                                e = discord.Embed(description=f'Stopped Clan-War Feed in <#{previous_channel[0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                            except AttributeError:
+                                pass
+                            if clan.public_war_log is False:
+                                query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
+                                await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                          ctx.channel.id, clan_tag)
+                                e = discord.Embed(
+                                    description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
+                                                f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
+                                    colour=0x00afff,
+                                    timestamp=datetime.utcnow())
+                                await ctx.send(embed=e)
+                            else:
+                                query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
+                                await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                                          ctx.channel.id, clan_tag)
+                                e = discord.Embed(
+                                    description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
+                                    colour=0x00afff,
+                                    timestamp=datetime.utcnow())
+                                await ctx.send(embed=e)
+                else:
+                    await ctx.send(embed=clan_check)
+
 
 class stop_log(commands.Cog):
     def __init__(self, bot):
@@ -923,12 +1036,14 @@ class stop_log(commands.Cog):
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed #CLANTAG            `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop clanlog #CLANTAG          `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop cgboard #CLANTAG          `\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop warfeed #CLANTAG          `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline #CLANTAG       `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard #CLANTAG    `\n\n"
                                           f"**Example**\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed #ABC                `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop clanlog #ABC              `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop cgboard #ABC              `\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop warfeed #ABC              `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline #ABC           `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard #ABC        `\n\n"
                                           f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
@@ -1121,6 +1236,37 @@ class stop_log(commands.Cog):
         else:
             e = discord.Embed(description=f"I can't find any clan trophy board running in this server for the given clan tag ({clan_tag}). Probably try starting one first.")
             await ctx.send(embed=e)
+
+    @stop.command()
+    async def warfeed(self, ctx, clan_tag=None):
+        if not clan_tag:
+            embed = discord.Embed(description="Please provide the Clan Tag", colour=error_colour)
+            await ctx.send(embed=embed)
+            return
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            embed = discord.Embed(description="You didn't give me a proper tag! Please check your tag!",
+                                  colour=error_colour)
+            await ctx.send(embed=embed)
+            return
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            embed = discord.Embed(
+                description="Clan Not Found! Please check your tag!",
+                colour=error_colour)
+            await ctx.send(embed=embed)
+            return
+        query = await self.bot.db.fetch(
+            "SELECT guild_id FROM clan_war_feed WHERE clan_tag LIKE $1 AND channel_id IS NOT NULL", clan_tag)
+        if ctx.guild.id in [n[0] for n in query]:
+            query_update = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+            await self.bot.db.execute(query_update, clan_tag)
+            embed = discord.Embed(description=f"Stopped Clan-War Feed in {ctx.channel.mention} for {clan.name}")
+            await ctx.send(embed=embed)
+        else:
+            await ctx.send(
+                f"I can't find any Clan-War Feed running in this server for the given clan tag ({clan_tag}). Probably try starting one first.")
 
 
 def setup(bot):
