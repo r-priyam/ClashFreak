@@ -14,10 +14,10 @@ async def war_rounds(clan_tags, opponent_tag):
 class War_Events(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.coc_war.add_events(self.war_update)
         bot.war_tags = list()
-        self.war_message_update.start()
         self.add_war_event.start()
+        self.war_message_update.start()
+        self.bot.coc_war.add_events(self.war_update)
 
     @tasks.loop(seconds=10)
     async def add_war_event(self):
@@ -310,8 +310,8 @@ class War_Events(commands.Cog):
                         await message.edit(embed=mess)
                         to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                         await self.bot.db.execute(to_update, war.clan.tag)
-                        if x in self.bot.normal_war_tags:
-                            self.bot.normal_war_tags.remove(x)
+                        if x in self.bot.war_tags:
+                            self.bot.war_tags.remove(x)
                 else:
                     tags_list = [item for elem in war.league_group.rounds for item in elem]
                     clan_tags = []
@@ -375,8 +375,8 @@ class War_Events(commands.Cog):
                         await message.edit(embed=m)
                         query_to_update = "UPDATE clan_war_feed SET update=$1, cwl=$2 WHERE clan_tag=$3"
                         await self.bot.db.execute(query_to_update, None, True, x)
-                        if x in self.bot.normal_war_tags:
-                            self.bot.normal_war_tags.remove(x)
+                        if x in self.bot.war_tags:
+                            self.bot.war_tags.remove(x)
 
     async def cwl_last_war_update(self):
         query = await self.bot.db.fetch("SELECT clan_tag from clan_war_feed WHERE cwl IS True")
