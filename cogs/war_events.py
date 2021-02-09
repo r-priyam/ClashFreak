@@ -17,6 +17,13 @@ class War_Events(commands.Cog):
         self.bot.coc_war.add_events(self.war_update)
         bot.war_tags = list()
         self.war_message_update.start()
+        self.add_war_event.start()
+
+    @tasks.loop(seconds=10)
+    async def add_war_event(self):
+        await self.bot.wait_until_ready()
+        query = "SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL"
+        self.bot.coc_war.add_war_updates(*[n[0] for n in query])
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
@@ -276,7 +283,7 @@ class War_Events(commands.Cog):
                     if war.clan.tag in self.bot.war_tags:
                         self.bot.war_tags.remove(war.clan.tag)
 
-    @tasks.loop(seconds=30)
+    @tasks.loop(seconds=60)
     async def war_message_update(self):
         await self.bot.wait_until_ready()
         for x in self.bot.war_tags:
