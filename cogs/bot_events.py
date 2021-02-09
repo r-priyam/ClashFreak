@@ -28,6 +28,7 @@ class BotEvents(commands.Cog):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
+        self.bot.coc_war.add_war_updates(*self.bot.war_tags)
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -63,9 +64,9 @@ class BotEvents(commands.Cog):
         self.bot.clan_games_tags = [n[0] for n in query_clan_games]
         print("Fetched all the tags for Clan Games!")
 
-        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE update IS NOT NULL """)
-        self.bot.normal_war_tags = [n[0] for n in query_war_update_tags]
-        print("Fetched all the Battle day tags for War feed update")
+        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL AND update IS True""")
+        self.bot.war_tags = [n[0] for n in query_war_update_tags]
+        print("Fetched all the Battle day tags for War feed message update")
 
     @property
     def message(self):
