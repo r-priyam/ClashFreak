@@ -306,7 +306,7 @@ class War_Events(commands.Cog):
                     elif war.state == "warEnded":
                         mess = await end_message(war)
                         channel = self.bot.get_channel(*[n[0] for n in to_fetch])
-                        message = await channel.fetch_message(*[n[0] for n in to_fetch])
+                        message = await channel.fetch_message(*[n[1] for n in to_fetch])
                         await message.edit(embed=mess)
                         to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                         await self.bot.db.execute(to_update, war.clan.tag)
