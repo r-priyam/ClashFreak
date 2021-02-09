@@ -28,7 +28,6 @@ class BotEvents(commands.Cog):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
-        self.bot.coc_war.add_war_updates(*self.bot.war_tags)
 
     @commands.Cog.listener()
     async def on_ready(self):
