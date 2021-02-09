@@ -47,7 +47,7 @@ class Help(commands.Cog):
                                       f"**Liked the Bot?**\n"
                                       f"Feel Free to share it with your friends, It's totally\n"
                                       f"free. To get an invite link run `{self.bot.prefixes.get(ctx.guild.id, '+')}invite` command.\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -66,7 +66,7 @@ class Help(commands.Cog):
                                       f"**ClanTag** is optional if you have linked a clan with bot.\n"
                                       f"**If you have linked any clan to __Bot__ then you can\nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}clan command 1 or 2`**\n"
                                       f"Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for further help.\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -80,7 +80,7 @@ class Help(commands.Cog):
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}remove base [PlayerTag]`**\nAliases - b\nRemoves linked account from user\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}remove clan [ClanTag]`**\nAliases - c\nRemoves linked clan from user\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo (optional member)`**\nAliases - ui\nGives a list of bases/clans linked with user\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -96,7 +96,7 @@ class Help(commands.Cog):
                                       f"**PlayerTag** is optional if you have linked an account with bot.\n"
                                       f"**If you have linked any account to __Bot__ then you can\nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}player command 1 or 2`**\n"
                                       f"Run **{self.bot.prefixes.get(ctx.guild.id, '+')}help db** for further help.\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -114,7 +114,7 @@ class Help(commands.Cog):
                                       f"**ClanTag** is optional if you have linked a clan with bot.\n"
                                       f"**If you have linked any clan to __Bot__ then you can\nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}clan command 1 or 2`**\n"
                                       f"Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for further help.\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -127,7 +127,7 @@ class Help(commands.Cog):
                                       f"**ClanTag** is optional if you have linked a clan with bot.\n"
                                       f"**If you have linked any clan to __Bot__ then you can\nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}command 1 or 2`**\n"
                                       f"Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for further help.\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -137,7 +137,7 @@ class Help(commands.Cog):
         e = discord.Embed(title=f"Help for Misc\n",
                           description=f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}invite`**\nGet invite link of Bot\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stats`**\nGet stats of Bot\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
@@ -150,7 +150,7 @@ class Help(commands.Cog):
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}disable`**\nDisables bot command in channel\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}enable`**\nEnables bot command in channel if disabled\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}requirements`**\nUpdate clan requirement for clan embed\n\n"
-                                      f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
+                                      f"**Need more help?**\n**[Support Server](https://discord.gg/VmK3hQmysq)**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
