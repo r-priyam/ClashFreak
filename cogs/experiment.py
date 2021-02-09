@@ -16,12 +16,12 @@ class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(pass_context=True)
-    async def test(self, ctx):
-        war = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_preparation)
-        war1 = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_war)
-        print(war.clan.name, war.opponent.name)
-        print(war1.clan.name, war1.opponent.name)
+    # @commands.command(pass_context=True)
+    # async def test(self, ctx):
+    #     war = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_preparation)
+    #     war1 = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_war)
+    #     print(war.clan.name, war.opponent.name)
+    #     print(war1.clan.name, war1.opponent.name)
 
     # @commands.command()
     # async def test(self, ctx):
@@ -58,6 +58,10 @@ class experiment(commands.Cog):
     #                 query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
     #                 await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
     #     print('Clan Members checked Successfully!')
+    @commands.command()
+    async def test(self, ctx):
+        a = await self.bot.coc.get_current_war('#2YGJV2JJJ')
+        print(a.opponent.tag, a.state, a.league_group.state)
 
 
 def setup(bot):
