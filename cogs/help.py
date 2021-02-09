@@ -137,7 +137,6 @@ class Help(commands.Cog):
         e = discord.Embed(title=f"Help for Misc\n",
                           description=f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}invite`**\nGet invite link of Bot\n\n"
                                       f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}stats`**\nGet stats of Bot\n\n"
-                                      # f"**`{self.bot.prefixes.get(ctx.guild.id, '+')}ping`**\nGet current Latency of bot\n\n"
                                       f"Need more help?\n[Support Server](https://discord.gg/VmK3hQmysq)",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
