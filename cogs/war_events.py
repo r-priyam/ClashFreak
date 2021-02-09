@@ -168,7 +168,7 @@ class War_Events(commands.Cog):
                     m = self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_id=$1, update=$2 WHERE clan_tag=$3'
                     await self.bot.db.execute(query, m.id, True, war.clan.tag)
-                    self.bot.normal_war_tags.append(war.clan.tag)
+                    self.bot.war_tags.append(war.clan.tag)
                 else:
                     to_up = "UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, True, war.clan.tag)
@@ -176,7 +176,7 @@ class War_Events(commands.Cog):
                     channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                     message = await channel.fetch_message(*[n[1] for n in to_fetch])
                     await message.edit(embed=m)
-                    self.bot.normal_war_tags.append(war.clan.tag)
+                    self.bot.war_tags.append(war.clan.tag)
         else:
             if war is None:
                 pass
@@ -264,8 +264,8 @@ class War_Events(commands.Cog):
                     self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=m)
                     to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                     await self.bot.db.execute(to_update, war.clan.tag)
-                    if war.clan.tag in self.bot.normal_war_tags:
-                        self.bot.normal_war_tags.remove(war.clan.tag)
+                    if war.clan.tag in self.bot.war_tags:
+                        self.bot.war_tags.remove(war.clan.tag)
                 else:
                     m = await end_message(war)
                     channel = self.bot.get_channel(*[n[0] for n in to_fetch])
@@ -273,8 +273,8 @@ class War_Events(commands.Cog):
                     await message.edit(embed=m)
                     to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                     await self.bot.db.execute(to_update, war.clan.tag)
-                    if war.clan.tag in self.bot.normal_war_tags:
-                        self.bot.normal_war_tags.remove(war.clan.tag)
+                    if war.clan.tag in self.bot.war_tags:
+                        self.bot.war_tags.remove(war.clan.tag)
 
     @tasks.loop(seconds=30)
     async def war_message_update(self):
