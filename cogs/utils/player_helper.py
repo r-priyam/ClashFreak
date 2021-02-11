@@ -262,6 +262,7 @@ async def player_spell_max(townhall):
                   'Jump Spell': 3,
                   'Freeze Spell': 6,
                   'Clone Spell': 5,
+                  'Invisibility Spell': 2,
                   'Poison Spell': 5,
                   'Earthquake Spell': 5,
                   'Haste Spell': 5,
