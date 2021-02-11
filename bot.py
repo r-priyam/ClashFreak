@@ -131,11 +131,6 @@ class ClashFreak(commands.Bot):
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
-        for extension in initial_extensions:
-            try:
-                self.load_extension(extension)
-            except Exception:
-                traceback.print_exc()
 
     async def on_ready(self):
         self.scheduler.start()
@@ -188,6 +183,11 @@ class ClashFreak(commands.Bot):
         bot = cls()
         try:
             bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
+            for extension in initial_extensions:
+                try:
+                    bot.load_extension(extension)
+                except Exception:
+                    traceback.print_exc()
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
