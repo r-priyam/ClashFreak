@@ -107,11 +107,8 @@ async def get_prefix(bot, message):
 
 class ClashFreak(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix=get_prefix,
-                         case_insensitive=True,
-                         intents=intents,
-                         help_command=None,
-                         chunk_guilds_at_startup=False
+        super().__init__(command_prefix=get_prefix, intents=intents, case_insensitive=True,
+                         help_command=None, cached_messages=False, chunk_guilds_at_startup=False
                          )
         self.version = "v1.5"
         self.client_id = secrets.client_id
