@@ -20,22 +20,22 @@ IST = pytz.timezone('Asia/Kolkata')
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
 
 initial_extensions = [
-        "cogs.admin",
-        "cogs.config",
-        "cogs.bot_events",
-        "cogs.cwl",
-        "cogs.clan",
-        "cogs.player",
-        "cogs.misc",
-        "cogs.profile",
-        "cogs.war",
-        "cogs.tasks",
-        "cogs.help",
-        "cogs.log_commands",
-        "cogs.error_handler",
-        "cogs.last_online",
-        "cogs.war_events"
-    ]
+    "cogs.admin",
+    "cogs.config",
+    "cogs.bot_events",
+    "cogs.cwl",
+    "cogs.clan",
+    "cogs.player",
+    "cogs.misc",
+    "cogs.profile",
+    "cogs.war",
+    "cogs.tasks",
+    "cogs.help",
+    "cogs.log_commands",
+    "cogs.error_handler",
+    "cogs.last_online",
+    "cogs.war_events"
+]
 
 if secrets.live is False:
     initial_extensions.append("cogs.experiment")
@@ -65,7 +65,7 @@ if secrets.live is False:
                                key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
                                cache_max_size=1000)
     coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+                        key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 else:
     default_prefix = None
@@ -85,7 +85,7 @@ else:
                                key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+                        key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 
 intents = discord.Intents.none()
