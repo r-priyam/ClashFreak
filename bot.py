@@ -160,11 +160,11 @@ class ClashFreak(commands.Bot):
             return
         elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
-                e = discord.Embed(description=f"Hello {message.author.mention}!\n"
-                                              f"Please run `{self.prefixes.get(message.guild.id, '+')}help` to see my commands. "
-                                              f"My Prefix for this guild is `{self.prefixes.get(message.guild.id, '+')}`. I am still under development so if "
-                                              f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)", colour=0x1faaea)
-                await message.channel.send(embed=e)
+                embed = discord.Embed(description=f"Hello {message.author.mention}!\n"
+                                                  f"Please run `{self.prefixes.get(message.guild.id, '+')}help` to see my commands. "
+                                                  f"My Prefix for this guild is `{self.prefixes.get(message.guild.id, '+')}`. I am still under development so if "
+                                                  f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)", colour=0x1faaea)
+                await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
 
@@ -172,9 +172,9 @@ class ClashFreak(commands.Bot):
             await self.process_commands(message)
         elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
             try:
-                e = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                              f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
-                await message.channel.send(embed=e)
+                embed = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
+                                                  f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
+                await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
 
@@ -186,8 +186,8 @@ class ClashFreak(commands.Bot):
             for extension in initial_extensions:
                 try:
                     bot.load_extension(extension)
-                except Exception:
-                    traceback.print_exc()
+                except Exception as error:
+                    traceback.print_exc(error)
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
@@ -197,5 +197,5 @@ if __name__ == '__main__':
     try:
         loop = asyncio.get_event_loop()
         loop.run_until_complete(ClashFreak.setup())
-    except Exception:
-        traceback.print_exc()
+    except Exception as e:
+        traceback.print_exc(e)
