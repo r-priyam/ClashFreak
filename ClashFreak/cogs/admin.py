@@ -332,28 +332,58 @@ class Admin(commands.Cog):
     @commands.is_owner()
     @commands.command(hidden=True)
     async def table(self, ctx):
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS players (guild_id BIGINT , user_id BIGINT,tag VARCHAR(15) PRIMARY KEY, player_name VARCHAR(18))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS guilds_prefix (guild_id BIGINT PRIMARY KEY,guild_prefix VARCHAR(10))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clans (guild_id BIGINT , user_id BIGINT, tag VARCHAR(15) , clan_name VARCHAR(18))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clanmessage (guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_member_log (guild_name VARCHAR(50),guild_id BIGINT ,channel_name VARCHAR(50),channel_id BIGINT,clan_name VARCHAR(20),clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_donation_board (guild_name VARCHAR(50), guild_id BIGINT , channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, message_id_2 BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS disabled_channels (guild_id BIGINT , user_id BIGINT, channel_id BIGINT PRIMARY KEY )")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY , cg_point BIGINT, month varchar(12))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY , cg_point BIGINT, month varchar(12), new_points BIGINT, last_updated timestamp, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_last_online_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS last_online_data(clan_name VARCHAR(20), clan_tag VARCHAR(20), player_name varchar(20) , player_tag varchar(16), last_updated timestamp)")
-        # await self.bot.db.execute("ALTER TABLE clan_war_feed ADD COLUMN CWL BOOLEAN")
-        # await self.bot.db.execute("ALTER TABLE clan_war_feed ADD COLUMN message_1 BIGINT, message_2 BIGINT ")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_trophies_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_users(user_id BIGINT, user_name VARCHAR(50), reason VARCHAR(50))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), update BOOLEAN, cwl BOOLEAN,"
-                                  "message_1 BIGINT, message_2 BIGINT, message_3 BIGINT, message_4 BIGINT, message_5 BIGINT, message_6 BIGINT, message_7 BIGINT)")
+        query = ["CREATE TABLE IF NOT EXISTS players (guild_id BIGINT , user_id BIGINT, tag VARCHAR(15) PRIMARY KEY, player_name VARCHAR(18))",
 
+                 "CREATE TABLE IF NOT EXISTS guilds_prefix (guild_id BIGINT PRIMARY KEY,guild_prefix VARCHAR(10))",
+
+                 "CREATE TABLE IF NOT EXISTS clans (guild_id BIGINT , user_id BIGINT, tag VARCHAR(15) , clan_name VARCHAR(18))",
+
+                 "CREATE TABLE IF NOT EXISTS clanmessage (guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50),"
+                 "channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), requirements TEXT)",
+
+                 "CREATE TABLE IF NOT EXISTS clan_member_log (guild_name VARCHAR(50),guild_id BIGINT ,channel_name VARCHAR(50),"
+                 "channel_id BIGINT,clan_name VARCHAR(20),clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS clan_donation_board (guild_name VARCHAR(50), guild_id BIGINT , channel_name VARCHAR(50),"
+                 " channel_id BIGINT, message_id BIGINT, message_id_2 BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY, "
+                 "cg_point BIGINT, month varchar(12))",
+
+                 "CREATE TABLE IF NOT EXISTS disabled_channels (guild_id BIGINT , user_id BIGINT, channel_id BIGINT PRIMARY KEY )",
+
+                 "CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50),"
+                 "channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), update BOOLEAN, cwl BOOLEAN,"
+                 "message_1 BIGINT, message_2 BIGINT, message_3 BIGINT, message_4 BIGINT, message_5 BIGINT, message_6 BIGINT, message_7 BIGINT)",
+
+                 "CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20),"
+                 "clan_tag VARCHAR(20), state BOOLEAN)",
+
+                 "CREATE TABLE IF NOT EXISTS blacklisted_users(user_id BIGINT, user_name VARCHAR(50), reason VARCHAR(50))",
+                 "CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50),"
+                 "channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50),"
+                 "channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), "
+                 "channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS last_online_data(clan_name VARCHAR(20), clan_tag VARCHAR(20), player_name varchar(20), "
+                 "player_tag varchar(16), last_updated timestamp)",
+
+                 "CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY,"
+                 "cg_point BIGINT, month varchar(12), new_points BIGINT, last_updated timestamp, clan_name VARCHAR(20), clan_tag VARCHAR(20))",
+
+                 "CREATE TABLE IF NOT EXISTS clan_last_online_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20),"
+                 "clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)",
+
+                 "CREATE TABLE IF NOT EXISTS clan_trophies_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), "
+                 "clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)",
+
+                 ]
+        for x in query:
+            await self.bot.db.execute(x)
         await ctx.send("ok")
 
 
