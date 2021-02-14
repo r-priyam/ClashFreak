@@ -19,6 +19,7 @@ IST = pytz.timezone('Asia/Kolkata')
 
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
 
+
 initial_extensions = [
         "cogs.admin",
         "cogs.config",
