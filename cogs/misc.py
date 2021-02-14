@@ -47,7 +47,7 @@ class misc(commands.Cog):
         embed.add_field(name="Total Servers", value=f"{server_count}")
 
         memory_usage = self.process.memory_full_info().uss / 1024 ** 2
-        embed.add_field(name='Process', value=f'{memory_usage:.2f} MB')
+        embed.add_field(name='RAM Usage', value=f'{memory_usage:.2f} MB')
         embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
         embed.set_footer(text=f'Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
         embed.set_author(name="NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
