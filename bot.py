@@ -31,7 +31,8 @@ initial_extensions = [
     "cogs.war",
     "cogs.tasks",
     "cogs.help",
-    "cogs.log_commands",
+    "cogs.start_commands",
+    "cogs.stop_commands",
     "cogs.error_handler",
     "cogs.last_online",
     "cogs.war_events"
