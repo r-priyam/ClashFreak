@@ -65,7 +65,7 @@ class BotEvents(commands.Cog):
 
         query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL AND update IS True""")
         self.bot.war_tags = [n[0] for n in query_war_update_tags]
-        print("Fetched all the Battle day tags for War feed message update")
+        print("Fetched all the Battle day tags for war feed message update!")
 
     @property
     def message(self):
