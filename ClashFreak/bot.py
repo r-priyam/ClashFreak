@@ -12,6 +12,7 @@ import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+
 # from AntiSpam import AntiSpamHandler, AntiSpamTracker
 
 # logging.basicConfig(level=logging.INFO)
@@ -19,30 +20,30 @@ IST = pytz.timezone('Asia/Kolkata')
 
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
 
-
 initial_extensions = [
-        "cogs.admin",
-        "cogs.config",
-        "cogs.bot_events",
-        "cogs.cwl",
-        "cogs.clan",
-        "cogs.player",
-        "cogs.misc",
-        "cogs.profile",
-        "cogs.war",
-        "cogs.tasks",
-        "cogs.help",
-        "cogs.log_commands",
-        "cogs.error_handler",
-        "cogs.last_online",
-        "cogs.war_events"
-    ]
+    "cogs.admin",
+    "cogs.config",
+    "cogs.bot_events",
+    "cogs.cwl",
+    "cogs.clan",
+    "cogs.player",
+    "cogs.misc",
+    "cogs.profile",
+    "cogs.war",
+    "cogs.tasks",
+    "cogs.help",
+    "cogs.log_commands",
+    "cogs.error_handler",
+    "cogs.last_online",
+    "cogs.war_events"
+]
 
 if secrets.live is False:
     initial_extensions.append("cogs.experiment")
     initial_extensions.append("cogs.cwl-war_events")
 else:
-    if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
+    if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
+                                                     '12', '13']:
         initial_extensions.append('cogs.cwl-war_events')
     elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
         initial_extensions.append('cogs.games')
@@ -52,21 +53,26 @@ if secrets.live is False:
     bot_token = secrets.bot_tokent
     database = secrets.postgrestest
 
-    coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client, key_names="ClashFreakTestCC",
+    coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client,
+                           key_names="ClashFreakTestCC",
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnlineTest",
+    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient,
+                                key_names="CLashFreakLastOnlineTest",
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
 
     coc_client_events = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
-                                  key_names="CLashFreakTestCC", key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                                  key_names="CLashFreakTestCC", key_count=2, throttle_limit=20,
+                                  throttler=coc.BatchThrottler,
                                   cache_max_size=1000)
 
     coc_client_imp = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
-                               key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                               key_names="CLashFreakTestCC", key_count=3, throttle_limit=30,
+                               throttler=coc.BatchThrottler,
                                cache_max_size=1000)
     coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+                        key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                        cache_max_size=None)
 
 else:
     default_prefix = None
@@ -76,18 +82,21 @@ else:
     coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
 
-    coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
+    coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
+                                  key_names="CLashFreak",
                                   key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
+    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient,
+                                key_names="CLashFreakLastOnline",
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                               cache_max_size=None)
 
     coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
-
+                        key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                        cache_max_size=None)
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -164,7 +173,8 @@ class ClashFreak(commands.Bot):
                 e = discord.Embed(description=f"Hello {message.author.mention}!\n"
                                               f"Please run `{self.prefixes.get(message.guild.id, '+')}help` to see my commands. "
                                               f"My Prefix for this guild is `{self.prefixes.get(message.guild.id, '+')}`. I am still under development so if "
-                                              f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)", colour=0x1faaea)
+                                              f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)",
+                                  colour=0x1faaea)
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
                 pass
@@ -174,7 +184,8 @@ class ClashFreak(commands.Bot):
         elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
             try:
                 e = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                              f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
+                                              f"Please wait for at least 30 minutes before using my commands. Thank you!",
+                                  colour=0x1faaea)
                 await message.channel.send(embed=e)
             except discord.errors.Forbidden:
                 pass
