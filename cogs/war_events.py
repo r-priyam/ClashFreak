@@ -1,5 +1,6 @@
-from discord.ext import commands, tasks
 import coc
+from apscheduler.triggers.cron import CronTrigger
+from discord.ext import commands, tasks
 from cogs.utils.war_events_helper import prep_message, battle_message, end_message, cwl_prep_message, cwl_end_message, cwl_war_message
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
@@ -18,6 +19,7 @@ class War_Events(commands.Cog):
         self.add_war_event.start()
         self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
+        self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30'))
 
     @tasks.loop(seconds=10)
     async def add_war_event(self):
