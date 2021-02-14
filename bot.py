@@ -2,7 +2,7 @@ import re
 import coc
 import pytz
 import asyncio
-# import logging
+import logging
 import aiohttp
 import discord
 import secrets
