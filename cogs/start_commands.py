@@ -236,13 +236,11 @@ class start_log(commands.Cog):
 
     @start.command()
     async def embed(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -253,36 +251,44 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        query = await self.bot.db.fetch("SELECT channel_id FROM clanmessage, clan_tag, channel_id WHERE clan_tag = $1", clan_tag)
+        if ctx.channel.id in [n[0] for n in query]:
             e = discord.Embed(description=f"Clan Embed for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
                                           f" stop it by doing **{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed {clan_tag}** and then again start one.")
             await ctx.send(embed=e)
             return
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clanmessage WHERE clan_tag LIKE $1", clan_tag)
+
         if not query:
             clan_check = await start_log.clan_verification(self, ctx, clan)
             if clan_check is True:
                 def check(abc):
                     return abc.author.id == ctx.author.id and abc.channel == ctx.channel
 
-                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
+                                                               "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
                     e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
                     return await ctx.send(embed=e)
+
                 if message.content.lower() == 'yes':
-                    e = discord.Embed(description="What is your clan requirements? Please make sure that your clan requirements shouldn't exceed 100 Characters.", color=fetch_data)
+                    e = discord.Embed(description="What is your clan requirements? Please make sure that your clan requirements "
+                                                  "shouldn't exceed 100 Characters.", color=fetch_data)
                     await ctx.send(embed=e)
+
                     try:
                         message = await self.bot.wait_for("message", check=check, timeout=120.0)
                     except asyncio.TimeoutError:
                         e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
                         return await ctx.send(embed=e)
+
                     if len(message.content) > 100:
                         e = discord.Embed(description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the moment.\n"
                                                       f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:", color=error_colour)
                         return await ctx.send(embed=e)
+
                     else:
                         a = await embed_update(clan, message.content)
                         m = await ctx.send(embed=a)
@@ -304,7 +310,8 @@ class start_log(commands.Cog):
                         description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
                     await ctx.send(embed=e, delete_after=10)
                 else:
-                    await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with `Yes/yes or No/no`. Please run the command again!", color=error_colour))
+                    await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with "
+                                                                   "`Yes/yes or No/no`. Please run the command again!", color=error_colour))
             else:
                 await ctx.send(embed=clan_check)
         else:
@@ -312,7 +319,8 @@ class start_log(commands.Cog):
             if clan_check is True:
                 def check(abc):
                     return abc.author.id == ctx.author.id and abc.channel == ctx.channel
-                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
+                                                               "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
@@ -320,7 +328,8 @@ class start_log(commands.Cog):
                     return await ctx.send(embed=e)
                 if message.content.lower() == 'yes':
                     e = discord.Embed(
-                        description="What is your clan requirements? Please make sure that your clan requirements shouldn't exceed 100 Characters.", color=fetch_data)
+                        description="What is your clan requirements? Please make sure that your clan requirements "
+                                    "shouldn't exceed 100 Characters.", color=fetch_data)
                     await ctx.send(embed=e)
                     try:
                         message = await self.bot.wait_for("message", check=check, timeout=120.0)
@@ -332,17 +341,17 @@ class start_log(commands.Cog):
                                                       f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:", color=fetch_data)
                         await ctx.send(embed=e)
                     else:
-                        if None in previous_channel:
+                        if None in [n[0] for n in query]:
                             a = await embed_update(clan, message.content)
                             m = await ctx.send(embed=a)
-                            query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements = $6 WHERE clan_tag = $7"
+                            query_update = "UPDATE clanmessage SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5, requirements=$6 WHERE clan_tag=$7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, message.content,
                                                       clan_tag)
                             e = discord.Embed(
                                 description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
                             await ctx.send(embed=e, delete_after=10)
                         else:
-                            if ctx.channel.id in previous_channel:
+                            if ctx.channel.id in [n[0] for n in query]:
                                 await ctx.message.delete()
                                 await ctx.send(embed=discord.Embed(
                                     description=f'Clan Embed for {clan_tag} is already running in {ctx.channel.mention}\n'
@@ -350,8 +359,8 @@ class start_log(commands.Cog):
                             else:
                                 try:
                                     e = discord.Embed(
-                                        description=f'Stopped Clan-Embed in <#{previous_channel[0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
-                                    await self.bot.get_channel(*previous_channel).send(embed=e)
+                                        description=f'Stopped Clan-Embed in <#{[n[0] for n in query][0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
+                                    await self.bot.get_channel(*[n[0] for n in query]).send(embed=e)
                                 except AttributeError:
                                     pass
                                 a = await embed_update(clan, message.content)
@@ -364,7 +373,7 @@ class start_log(commands.Cog):
                                     description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
                                 await ctx.send(embed=e, delete_after=10)
                 elif message.content.lower() == 'no':
-                    if None in previous_channel:
+                    if None in [n[0] for n in query]:
                         a = await embed_update(clan, None)
                         m = await ctx.send(embed=a)
                         query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements = $7 WHERE clan_tag = $6"
@@ -373,7 +382,7 @@ class start_log(commands.Cog):
                             description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
                         await ctx.send(embed=e, delete_after=10)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[0] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan Embed for {clan_tag} is already running in {ctx.channel.mention}\n'
@@ -381,8 +390,8 @@ class start_log(commands.Cog):
                         else:
                             try:
                                 e = discord.Embed(
-                                    description=f'Stopped Clan-Embed in <#{previous_channel[0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                    description=f'Stopped Clan-Embed in <#{[n[0] for n in query][0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
+                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             a = await embed_update(clan, None)
