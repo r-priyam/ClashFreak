@@ -409,7 +409,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def clanlog(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
@@ -417,6 +416,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -479,7 +479,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def lastonline(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
@@ -487,6 +486,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -560,7 +560,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def trophies(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1",
                                            clan_tag)
@@ -569,6 +568,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -681,13 +681,13 @@ class start_log(commands.Cog):
 
     @start.command()
     async def donationboard(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -798,7 +798,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def cgboard(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
@@ -806,6 +805,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
@@ -916,7 +916,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def warfeed(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
         query = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
@@ -924,6 +923,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.tag_error)
             return
 
+        clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error)
             return
