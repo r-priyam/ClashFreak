@@ -161,9 +161,9 @@ class ClashFreak(commands.Bot):
         elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
                 embed = discord.Embed(description=f"Hello {message.author.mention}!\n"
-                                                  f"Please run `{self.prefixes.get(message.guild.id, '+')}help` to see my commands. "
-                                                  f"My Prefix for this guild is `{self.prefixes.get(message.guild.id, '+')}`. I am still under development so if "
-                                                  f"you see something wrong then please report it at [Support Server](https://discord.gg/VmK3hQmysq)", colour=0x1faaea)
+                                                  f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
+                                                  f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
+                                                  f"**[Support Server](https://discord.gg/VmK3hQmysq)**", colour=0x1faaea)
                 await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
