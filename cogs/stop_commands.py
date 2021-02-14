@@ -1,6 +1,7 @@
 import discord
 import coc
 from coc import utils
+from datetime import datetime
 from discord.ext import commands
 
 error_colour = 0xff3333
@@ -32,6 +33,16 @@ class stop_log(commands.Cog):
                                           f"Run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
                               colour=0x00afff)
             await ctx.send(embed=e)
+
+    @staticmethod
+    def success_embed(clan, detail, channel):
+        embed = discord.Embed(colour=0x6c983e)
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"Stopped {detail} in <#{channel}>"
+        embed.timestamp = datetime.utcnow()
+        embed.set_thumbnail(url=clan.badge.small)
+        return embed
 
     @staticmethod
     def error_embed(clan, detail):
@@ -83,8 +94,7 @@ class stop_log(commands.Cog):
             self.bot.clan_member_logs_tags.remove(clan_tag)
             query_update = "UPDATE clan_member_log SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan Log in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "clan log"))
 
@@ -111,9 +121,7 @@ class stop_log(commands.Cog):
             self.bot.last_online_tags.remove(clan_tag)
             query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan Last online board in <#{[n[1] for n in query][0]}> for {clan.name}",
-                                  colour=0x6c983e)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.success_embed(clan, 'last online board', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "last online board"))
 
@@ -140,9 +148,8 @@ class stop_log(commands.Cog):
             self.bot.clan_games_tags.remove(clan_tag)
             query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan games board in <#{[n[1] for n in query][0]}> for {clan.name}",
-                                  colour=0x6c983e)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
+            await ctx.send(embed=self.success_embed(clan, 'clan games board', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "clan games board"))
 
@@ -169,9 +176,7 @@ class stop_log(commands.Cog):
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clanmessage SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Clan Embed in <#{[n[1] for n in query][0]}> for {clan.name} - {clan.tag}",
-                              colour=0x6c983e)
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.success_embed(clan, 'clan embed', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "clan embed"))
 
@@ -198,8 +203,7 @@ class stop_log(commands.Cog):
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_donation_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Donation Board in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.success_embed(clan, 'donation board', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "donation board"))
 
@@ -225,8 +229,7 @@ class stop_log(commands.Cog):
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Trophy Board in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.success_embed(clan, 'clan trophies board', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "clan trophies board"))
 
@@ -252,10 +255,9 @@ class stop_log(commands.Cog):
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_war_feed SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan-War Feed in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.success_embed(clan, 'clan war feed', [n[1] for n in query][0]))
         else:
-            await ctx.send(embed=self.error_embed(clan, "war feed"))
+            await ctx.send(embed=self.error_embed(clan, "clan war feed"))
 
 
 def setup(bot):
