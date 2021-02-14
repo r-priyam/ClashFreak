@@ -35,7 +35,7 @@ class stop_log(commands.Cog):
             await ctx.send(embed=e)
 
     @staticmethod
-    def success_embed(clan, detail, channel):
+    def success_embed(self, clan, detail, channel):
         embed = discord.Embed(colour=0x6c983e)
         embed.title = clan.name
         embed.url = clan.share_link
@@ -148,7 +148,6 @@ class stop_log(commands.Cog):
             self.bot.clan_games_tags.remove(clan_tag)
             query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
             await ctx.send(embed=self.success_embed(clan, 'clan games board', [n[1] for n in query][0]))
         else:
             await ctx.send(embed=self.error_embed(clan, "clan games board"))
