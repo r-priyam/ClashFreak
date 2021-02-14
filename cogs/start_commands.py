@@ -22,6 +22,24 @@ class start_log(commands.Cog):
         bot.current_queue = dict()
 
     @staticmethod
+    def tag_error():
+        embed = discord.Embed(colour=error_colour)
+        embed.description = "Please provide the clan tag!"
+        return embed
+
+    @staticmethod
+    def proper_tag_error():
+        embed = discord.Embed(colour=error_colour)
+        embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
+        return embed
+
+    @staticmethod
+    def error_not_found():
+        embed = discord.Embed(colour=error_colour)
+        embed.description = "No clan found, Please check your tag!"
+        return embed
+
+    @staticmethod
     async def clan_verification(self, ctx, clan):
         if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
@@ -222,25 +240,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan Embed",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
             return
+
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.proper_tag_error)
             return
+
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(description=f"Clan Embed for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
                                           f" stop it by doing **{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed {clan_tag}** and then again start one.")
@@ -393,25 +405,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan Logs",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
             return
+
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.proper_tag_error)
             return
+
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(description=f'Clan Members log for {clan_tag} is already running in <#{ctx.channel.id}>')
             await ctx.send(embed=e)
@@ -469,23 +475,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan Last online board",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
+            return
+
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.proper_tag_error)
+            return
+
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(description=f'Clan Last online board for {clan_tag} is already running in <#{ctx.channel.id}>')
             await ctx.send(embed=e)
@@ -555,23 +557,19 @@ class start_log(commands.Cog):
                                            clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan Trophy board",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
+            return
+
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.proper_tag_error)
+            return
+
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(
                 description=f'Clan Trophy board for {clan_tag} is already running in <#{ctx.channel.id}>')
@@ -678,25 +676,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan Donationboard",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
             return
+
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.proper_tag_error)
             return
+
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(
                 description=f"Clan Donation board for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
@@ -802,23 +794,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan games board!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
-        elif not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
+            return
+
+        if not utils.is_valid_tag(clan_tag):
+            await ctx.send(embed=self.proper_tag_error)
+            return
+
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(description=f'Clan games board for {clan_tag} is already running in <#{ctx.channel.id}>.')
             await ctx.send(embed=e)
@@ -924,23 +912,19 @@ class start_log(commands.Cog):
         previous = await self.bot.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         previous_channel = [n[0] for n in previous]
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to link in this channel for Clan War Feed!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
-        elif not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.tag_error)
+            return
+
+        if not utils.is_valid_tag(clan_tag):
+            await ctx.send(embed=self.proper_tag_error)
+            return
+
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=self.error_not_found)
             return
+
         if ctx.channel.id in previous_channel:
             e = discord.Embed(description=f'Clan War Feed for {clan_tag} is already running in <#{ctx.channel.id}>.')
             await ctx.send(embed=e)
