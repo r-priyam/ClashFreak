@@ -1,0 +1,127 @@
+import discord
+import coc
+from discord.ext import tasks
+from discord.ext import commands
+from datetime import datetime
+from cogs.utils.colours import clan_embed_colour
+
+
+class Clan_games(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+        self.cg_tags.start()
+        self.update_cg_data.start()
+        self.cg_board_update.start()
+        self.bot.coc_events_imp.add_events(self.on_clan_member_join)
+        self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
+
+    def cog_unload(self):
+        self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
+                                              self.on_clan_member_leave)
+        self.cg_tags.cancel()
+        self.update_cg_data.cancel()
+        self.cg_board_update.cancel()
+
+    @tasks.loop(seconds=10)
+    async def cg_tags(self):
+        self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
+
+    @tasks.loop(minutes=10)
+    async def update_cg_data(self):
+        await self.bot.wait_until_ready()
+        cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
+        for tag in [n[0] for n in cg_board]:
+            clan = await self.bot.coc_events_imp.get_clan(tag)
+            query = await self.bot.db.fetch("SELECT player_tag, cg_point FROM clan_games_points WHERE clan_tag=$1", tag)
+            player_data = {n["player_tag"]: n["cg_point"] for n in query}
+            async for player in clan.get_detailed_members():
+                try:
+                    if player.get_achievement("Games Champion").value == player_data[player.tag]:
+                        score = 0
+                    else:
+                        score = player.get_achievement("Games Champion").value - player_data[player.tag]
+                except KeyError:
+                    continue
+                try:
+                    await self.bot.db.execute("UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3 and clan_tag=$4",
+                                              score, datetime.utcnow(), player.tag, clan.tag)
+                except AttributeError:
+                    continue
+
+    @tasks.loop(minutes=20)
+    async def cg_board_update(self):
+        await self.bot.wait_until_ready()
+        query_to_update = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL")
+        for x in [n[0] for n in query_to_update]:
+            query_cg = await self.bot.db.fetch("SELECT channel_id, message_id from clan_cg_board WHERE message_id is not null and clan_tag=$1", x)
+            query = await self.bot.db.fetch("SELECT player_name, player_tag, new_points from clan_games_points where clan_tag=$1", x)
+            names = {n["player_tag"]: {'name': n["player_name"], 'point': n["new_points"]} for n in query}
+            sorted_tuples = sorted(names.items(), key=lambda item: item[1]["point"], reverse=True)
+            sorted_dict = {k: v for k, v in sorted_tuples}
+            final_points = ""
+            point = 0
+            for idx, (i, j) in enumerate(sorted_dict.items()):
+                if j["point"] > 4000:
+                    j["point"] = 4000
+                final_points += f'{idx + 1:<3}{j["point"]:>5}  {j["name"]}\n'
+                point += j['point']
+            clan = await self.bot.coc_events_imp.get_clan(x)
+            colo = await clan_embed_colour(clan.level)
+            e = discord.Embed(colour=colo, timestamp=datetime.utcnow())
+            e.set_author(name=clan.name, icon_url=clan.badge.url)
+            if len(final_points) == 0:
+                e.description = f'No one started yet'
+            else:
+                e.description = f"**Clan Games Point**\n```# Points  In Game Name\n{final_points}```"
+                e.set_footer(text=f'Total Points - {point}')
+            try:
+                channel = self.bot.get_channel(*[n[0] for n in query_cg])
+                message = await channel.fetch_message(*[n[1] for n in query_cg])
+                await message.edit(embed=e)
+            except:
+                pass
+
+    @coc.ClanEvents.member_join()
+    async def on_clan_member_join(self, member, clan):
+        query = await self.bot.db.fetch("SELECT clan_tag, new_points FROM clan_games_points WHERE player_tag=$1", member.tag)
+        player = await self.bot.coc_events_imp.get_player(member.tag)
+        if not query:
+            try:
+                await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
+                         ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
+                                          player.clan.name, clan.tag)
+            except:
+                pass
+        else:
+            points = [n[1] for n in query]
+            if points[0] == 0:
+                try:
+                    await self.bot.db.execute("UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3", player.clan.name, player.clan.tag, player.tag)
+                except:
+                    pass
+
+    @coc.ClanEvents.member_leave()
+    async def on_clan_member_leave(self, member, clan):
+        query = await self.bot.db.fetch("SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1", member.tag)
+        player = await self.bot.coc_events_imp.get_player(member.tag)
+        current_db_point = [n[1] for n in query]
+        if not query:
+            pass
+        else:
+            if player.get_achievement("Games Champion").value - current_db_point[0] == 0:
+                query_delete = "DELETE from clan_games_points WHERE player_tag=$1"
+                try:
+                    await self.bot.db.execute(query_delete, member.tag)
+                except:
+                    pass
+            else:
+                score = player.get_achievement("Games Champion").value - current_db_point[0]
+                try:
+                    await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag=$3 and clan_tag=$4",
+                                              score, datetime.utcnow(), player.tag, clan.tag)
+                except:
+                    pass
+
+
+def setup(bot):
+    bot.add_cog(Clan_games(bot))
