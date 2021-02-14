@@ -77,13 +77,13 @@ class stop_log(commands.Cog):
             await ctx.send(embed=self.error_not_found())
             return
 
-        query = await self.bot.db.fetch("SELECT guild_id FROM clan_member_log WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+        query = await self.bot.db.fetch("SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag=$1 AND channel_id IS NOT NULL",
                                         clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             self.bot.clan_member_logs_tags.remove(clan_tag)
             query_update = "UPDATE clan_member_log SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan Log in {ctx.channel.mention} for {clan.name}", colour=0x6c983e)
+            embed = discord.Embed(description=f"Stopped Clan Log in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
             await ctx.send(embed=embed)
         else:
             await ctx.send(embed=self.error_embed(clan, "clan log"))
@@ -105,13 +105,13 @@ class stop_log(commands.Cog):
             await ctx.send(embed=self.error_not_found())
             return
 
-        query = await self.bot.db.fetch("SELECT guild_id FROM clan_last_online_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+        query = await self.bot.db.fetch("SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
                                         clan_tag)
         if ctx.guild.id in [n[0] for n in query] and clan_tag in [n[0] for n in query]:
             self.bot.last_online_tags.remove(clan_tag)
             query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan Last online board in {ctx.channel.mention} for {clan.name}",
+            embed = discord.Embed(description=f"Stopped Clan Last online board in <#{[n[1] for n in query][0]}> for {clan.name}",
                                   colour=0x6c983e)
             await ctx.send(embed=embed)
         else:
@@ -134,13 +134,13 @@ class stop_log(commands.Cog):
             await ctx.send(embed=self.error_not_found())
             return
 
-        query = await self.bot.db.fetch("SELECT guild_id FROM clan_cg_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+        query = await self.bot.db.fetch("SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
                                         clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             self.bot.clan_games_tags.remove(clan_tag)
             query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan games board in {ctx.channel.mention} for {clan.name}",
+            embed = discord.Embed(description=f"Stopped Clan games board in <#{[n[1] for n in query][0]}> for {clan.name}",
                                   colour=0x6c983e)
             await ctx.send(embed=embed)
         else:
@@ -164,12 +164,12 @@ class stop_log(commands.Cog):
             return
 
         query = await self.bot.db.fetch(
-            "SELECT guild_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+            "SELECT guild_id, channel_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clanmessage SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Clan Embed in {ctx.channel.mention} for {clan.name} - {clan.tag}",
+            e = discord.Embed(description=f"Stopped Clan Embed in <#{[n[1] for n in query][0]}> for {clan.name} - {clan.tag}",
                               colour=0x6c983e)
             await ctx.send(embed=e)
         else:
@@ -193,12 +193,12 @@ class stop_log(commands.Cog):
             return
 
         query = await self.bot.db.fetch(
-            "SELECT guild_id FROM clan_donation_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+            "SELECT guild_id, channel_id FROM clan_donation_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_donation_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Donation Board in {ctx.channel.mention} for {clan.name}", colour=0x6c983e)
+            e = discord.Embed(description=f"Stopped Donation Board in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
             await ctx.send(embed=e)
         else:
             await ctx.send(embed=self.error_embed(clan, "donation board"))
@@ -220,12 +220,12 @@ class stop_log(commands.Cog):
             await ctx.send(embed=self.error_not_found())
             return
 
-        query = await self.bot.db.fetch("SELECT guild_id FROM clan_trophies_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+        query = await self.bot.db.fetch("SELECT guild_id, channel_id FROM clan_trophies_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
                                         clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            e = discord.Embed(description=f"Stopped Trophy Board in {ctx.channel.mention} for {clan.name}", colour=0x6c983e)
+            e = discord.Embed(description=f"Stopped Trophy Board in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
             await ctx.send(embed=e)
         else:
             await ctx.send(embed=self.error_embed(clan, "clan trophies board"))
@@ -248,11 +248,11 @@ class stop_log(commands.Cog):
             return
 
         query = await self.bot.db.fetch(
-            "SELECT guild_id FROM clan_war_feed WHERE clan_tag=$1 AND channel_id IS NOT NULL", clan_tag)
+            "SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag=$1 AND channel_id IS NOT NULL", clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_war_feed SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
-            embed = discord.Embed(description=f"Stopped Clan-War Feed in {ctx.channel.mention} for {clan.name}", colour=0x6c983e)
+            embed = discord.Embed(description=f"Stopped Clan-War Feed in <#{[n[1] for n in query][0]}> for {clan.name}", colour=0x6c983e)
             await ctx.send(embed=embed)
         else:
             await ctx.send(embed=self.error_embed(clan, "war feed"))
