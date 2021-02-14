@@ -1229,7 +1229,7 @@ class stop_log(commands.Cog):
             await ctx.send(embed=discord.Embed(description="Clan Not Found! Please check your tag!", colour=error_colour))
             return
         query = await self.bot.db.fetch("SELECT guild_id FROM clan_trophies_board WHERE clan_tag LIKE $1 AND channel_id IS NOT NULL",
-            clan_tag)
+                                        clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
             await self.bot.db.execute(query_update, clan_tag)
