@@ -28,12 +28,12 @@ class Add(commands.Cog):
     async def base(self, ctx, player_tag=None):
         if not player_tag:
             e = discord.Embed(title="Error",
-                                  description=f"You have not provided me the Base Tag to Link into your Profile. "
-                                              f"**The Correct Format to use this command is -**\n"
-                                              f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #BASETAG `\n\n"
-                                              f"**Example**\n"
-                                              f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #ABC     `",
-                                  colour=0xb61717)
+                              description=f"You have not provided me the Base Tag to Link into your Profile. "
+                                          f"**The Correct Format to use this command is -**\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #BASETAG `\n\n"
+                                          f"**Example**\n"
+                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #ABC     `",
+                              colour=0xb61717)
             await ctx.send(embed=e)
             return
         if not utils.is_valid_tag(player_tag):
