@@ -36,18 +36,22 @@ class stop_log(commands.Cog):
 
     @staticmethod
     def error_embed(clan, detail):
-        embed = discord.Embed(colour=0xff3333)
+        embed = discord.Embed(colour=error_colour)
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"No {detail} is running in this server for clan **{clan.name}**"
         embed.set_thumbnail(url=clan.badge.small)
         return embed
 
+    @staticmethod
+    def tag_error():
+        embed = discord.Embed(description="Please provide the clan tag!", colour=error_colour)
+        return embed
+
     @stop.command()
     async def clanlog(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(description="Please provide the Clan Tag", colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -74,10 +78,7 @@ class stop_log(commands.Cog):
     @stop.command()
     async def lastonline(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide the Clan Tag",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -108,10 +109,7 @@ class stop_log(commands.Cog):
     async def cgboard(self, ctx, clan_tag=None):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide the Clan Tag",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         elif not utils.is_valid_tag(clan_tag):
             embed = discord.Embed(
@@ -139,10 +137,7 @@ class stop_log(commands.Cog):
     @stop.command()
     async def embed(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide the Clan Tag",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -173,10 +168,7 @@ class stop_log(commands.Cog):
     @stop.command()
     async def donationboard(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide the Clan Tag",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -201,10 +193,7 @@ class stop_log(commands.Cog):
     @stop.command()
     async def trophies(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide the Clan Tag",
-                colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -228,8 +217,7 @@ class stop_log(commands.Cog):
     @stop.command()
     async def warfeed(self, ctx, clan_tag=None):
         if not clan_tag:
-            embed = discord.Embed(description="Please provide the Clan Tag", colour=error_colour)
-            await ctx.send(embed=embed)
+            await ctx.send(embed=stop_log.tag_error)
             return
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
