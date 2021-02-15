@@ -486,7 +486,6 @@ class start_log(commands.Cog):
                             await ctx.message.delete()
                             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
                         else:
-                            print(111)
                             try:
                                 await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan log'))
                             except AttributeError:
