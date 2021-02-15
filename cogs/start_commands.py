@@ -1,14 +1,15 @@
-from discord.ext import commands
-import discord
 import coc
 import pytz
 import random
+import asyncio
+import discord
+
 from coc import utils
 from datetime import datetime
-import asyncio
+from discord.ext import commands
+from cogs.utils.emojis import labels
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.emojis import labels
 from cogs.utils.tasks_helper import embed_update, donation_board
 
 error_colour = 0xff3333
@@ -344,26 +345,24 @@ class start_log(commands.Cog):
                         e = discord.Embed(description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the moment.\n"
                                                       f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:", color=error_colour)
                         return await ctx.send(embed=e)
-
                     else:
                         a = await embed_update(clan, message.content)
                         m = await ctx.send(embed=a)
-                        await self.bot.db.execute(
-                            "INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
+                        await self.bot.db.execute("INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
                             "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", m.guild.name, m.guild.id, m.channel.name, m.channel.id,
                             m.id, clan.name, clan.tag, message.content)
                         await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 elif message.content.lower() == 'no':
                     a = await embed_update(clan, None)
                     m = await ctx.send(embed=a)
-                    await self.bot.db.execute(
-                        "INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
+                    await self.bot.db.execute("INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
                         "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                         m.id, clan.name, clan.tag, None)
                     await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 else:
                     await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with "
-                                                                   "`Yes/yes or No/no`. Please run the command again!", color=error_colour))
+                                                                   "`Yes/yes or No/no`. Please run the command again!",
+                                                       color=error_colour))
             else:
                 await ctx.send(embed=clan_check)
         else:
