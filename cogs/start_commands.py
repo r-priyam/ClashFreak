@@ -69,6 +69,35 @@ class start_log(commands.Cog):
         embed.set_thumbnail(url=clan.badge.small)
 
     @staticmethod
+    def start_message(ctx, clan, detail, check: int):
+        if check == 1:
+            embed = discord.Embed(colour=0x2ECC71)
+            embed.title = clan.name
+            embed.url = clan.share_link
+            embed.description = f"Started {detail} in {ctx.channel.mention}"
+            embed.set_footer(text=f"Action By {ctx.author}")
+            embed.set_thumbnail(url=clan.badge.small)
+            return embed
+        elif check == 2:
+            embed = discord.Embed(colour=0x2ECC71)
+            embed.title = clan.name
+            embed.url = clan.share_link
+            embed.description = f"Started {detail} in {ctx.channel.mention}.\n" \
+                                f"Clan War Log is Private. **Normal War Updates won't be posted**. " \
+                                f"CWL War Updates will be posted when it will start."
+            embed.set_footer(text=f"Action By {ctx.author}")
+            embed.set_thumbnail(url=clan.badge.small)
+            return embed
+        else:
+            embed = discord.Embed(colour=0x2ECC71)
+            embed.title = clan.name
+            embed.url = clan.share_link
+            embed.description = f"Started {detail} in {ctx.channel.mention}.\nThis message will be automatically deleted after 10 seconds."
+            embed.set_footer(text=f"Action By {ctx.author}")
+            embed.set_thumbnail(url=clan.badge.small)
+            return embed
+
+    @staticmethod
     async def clan_verification(self, ctx, clan):
         if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
@@ -323,9 +352,7 @@ class start_log(commands.Cog):
                             "INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
                             "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", m.guild.name, m.guild.id, m.channel.name, m.channel.id,
                             m.id, clan.name, clan.tag, message.content)
-                        e = discord.Embed(
-                            description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                        await ctx.send(embed=e, delete_after=10)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 elif message.content.lower() == 'no':
                     a = await embed_update(clan, None)
                     m = await ctx.send(embed=a)
@@ -333,9 +360,7 @@ class start_log(commands.Cog):
                         "INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
                         "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                         m.id, clan.name, clan.tag, None)
-                    e = discord.Embed(
-                        description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                    await ctx.send(embed=e, delete_after=10)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 else:
                     await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with "
                                                                    "`Yes/yes or No/no`. Please run the command again!", color=error_colour))
@@ -374,9 +399,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clanmessage SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5, requirements=$6 WHERE clan_tag=$7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, message.content,
                                                       clan_tag)
-                            e = discord.Embed(
-                                description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                            await ctx.send(embed=e, delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                         else:
                             if ctx.channel.id in [n[0] for n in query]:
                                 await ctx.message.delete()
@@ -392,9 +415,7 @@ class start_log(commands.Cog):
                                 await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                           ctx.channel.id, m.id, message.content,
                                                           clan_tag)
-                                e = discord.Embed(
-                                    description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                                await ctx.send(embed=e, delete_after=10)
+                                await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 elif message.content.lower() == 'no':
                     if None in [n[0] for n in query]:
                         a = await embed_update(clan, None)
@@ -418,10 +439,7 @@ class start_log(commands.Cog):
                             m = await ctx.send(embed=a)
                             query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements=$7 WHERE clan_tag = $6"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag, None)
-                            e = discord.Embed(
-                                description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                            await ctx.send(embed=e, delete_after=10)
-                            return
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                 else:
                     await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with `Yes/yes or No/no`. Please run the command again!", color=error_colour))
             else:
@@ -454,10 +472,7 @@ class start_log(commands.Cog):
                     self.bot.clan_member_logs_tags.append(clan_tag)
                     await self.bot.db.execute("INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
                                               "VALUES ($1, $2, $3, $4, $5, $6)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name, clan_tag)
-                    e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan-Member Logs in <#{ctx.channel.id}>.",
-                                      colour=0x00afff,
-                                      timestamp=datetime.utcnow())
-                    await ctx.send(embed=e)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
             else:
@@ -483,11 +498,7 @@ class start_log(commands.Cog):
                                 pass
                             query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Tracking in <#{ctx.channel.id}>.",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -522,12 +533,7 @@ class start_log(commands.Cog):
                         "INSERT INTO clan_last_online_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag, message_id)"
                         "VALUES ($1, $2, $3, $4, $5, $6, $7)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
                         ctx.channel.id, clan.name, clan_tag, m.id)
-                    e = discord.Embed(
-                        description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan last online board in <#{ctx.channel.id}>.\n"
-                                    f"This message will be automatically deleted after 10 seconds",
-                        colour=0x00afff,
-                        timestamp=datetime.utcnow())
-                    await ctx.send(embed=e, delete_after=10)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
             else:
@@ -538,11 +544,7 @@ class start_log(commands.Cog):
                         m = await ctx.send(embed=data)
                         query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan last online board in <#{ctx.channel.id}>.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
@@ -556,12 +558,7 @@ class start_log(commands.Cog):
                             m = await ctx.send(embed=data)
                             query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Last online board in <#{ctx.channel.id}>."
-                                            f"This message will be automatically deleted after 10 seconds",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e, delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -607,12 +604,7 @@ class start_log(commands.Cog):
                         "INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag, message_id)"
                         "VALUES ($1, $2, $3, $4, $5, $6, $7)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
                         ctx.channel.id, clan.name, clan_tag, m.id)
-                    e = discord.Embed(
-                        description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>.\n"
-                                    f"This message will be automatically deleted after 10 seconds",
-                        colour=0x00afff,
-                        timestamp=datetime.utcnow())
-                    await ctx.send(embed=e, delete_after=10)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
             else:
@@ -636,11 +628,7 @@ class start_log(commands.Cog):
                         query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                   ctx.channel.id, m.id, clan_tag)
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
@@ -667,12 +655,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                       ctx.channel.id, m.id, clan_tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Trophies board in <#{ctx.channel.id}>."
-                                            f"This message will be automatically deleted after 10 seconds",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e, delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -719,9 +702,7 @@ class start_log(commands.Cog):
                             "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
                             "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
                             ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
-                        e = discord.Embed(
-                            description='Started\nThis message will be automatically deleted after 10 Seconds')
-                        await ctx.send(embed=e, delete_after=10)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
             else:
@@ -735,10 +716,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                                       msg_1.id, msg_2, clan_tag)
-                            e = discord.Embed(
-                                description='Started\nThis message will be automatically deleted after 10 Seconds')
-                            await ctx.send(embed=e, delete_after=10)
-                            return
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
                         else:
                             donation_message = await donation_board(clan)
                             msg_1 = await ctx.send(embed=donation_message[0])
@@ -746,8 +724,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                                       msg_1.id, msg_2.id, clan_tag)
-                            e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
-                            await ctx.send(embed=e, delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
@@ -764,10 +741,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                                       msg_1.id, msg_2, clan_tag)
-                            e = discord.Embed(
-                                description='Started\nThis message will be automatically deleted after 10 Seconds')
-                            await ctx.send(embed=e, delete_after=10)
-                            return
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
                         else:
                             try:
                                 await self.bot.get_channel(*[n[1] for n in query]).send(
@@ -780,8 +754,7 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                                       msg_1.id, msg_2.id, clan_tag)
-                            e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
-                            await ctx.send(embed=e, delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -826,10 +799,7 @@ class start_log(commands.Cog):
                                 await self.bot.db.execute(
                                     "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
                                     datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
-                    e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Games board in <#{ctx.channel.id}>.",
-                                      colour=0x00afff,
-                                      timestamp=datetime.utcnow())
-                    await ctx.send(embed=e)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
                 else:
                     await ctx.send(embed=clan_check)
             else:
@@ -856,11 +826,7 @@ class start_log(commands.Cog):
                                         datetime.utcnow(), player.clan.name, player.clan.tag,
                                         player.get_achievement("Games Champion").value, player.tag)
 
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan games board in <#{ctx.channel.id}>.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
@@ -890,11 +856,7 @@ class start_log(commands.Cog):
                                             "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
                                             datetime.utcnow(), player.clan.name, player.clan.tag,
                                             player.get_achievement("Games Champion").value, player.tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan games board in <#{ctx.channel.id}>.",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -923,25 +885,16 @@ class start_log(commands.Cog):
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
                     if clan.public_war_log is False:
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
-                                        f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
                         await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
                                                          ($1, $2, $3, $4, $5, $6)""", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                                   clan.tag)
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
                     else:
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
                         await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
                                                                                  ($1, $2, $3, $4, $5, $6)""",
                                                   ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                                   clan.name, clan.tag)
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
@@ -950,21 +903,12 @@ class start_log(commands.Cog):
                             query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                       ctx.channel.id, clan_tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
-                                            f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e)
+                            await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
                         else:
                             query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                       ctx.channel.id, clan_tag)
-                            e = discord.Embed(
-                                description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
-                                colour=0x00afff,
-                                timestamp=datetime.utcnow())
-                            await ctx.send(embed=e)
+                            await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
@@ -979,21 +923,12 @@ class start_log(commands.Cog):
                                 query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
                                 await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                           ctx.channel.id, clan_tag)
-                                e = discord.Embed(
-                                    description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.\n"
-                                                f"Clan War Log is Private. **Normal War Updates won't be posted**. CWL War Updates will be posted when it will start.",
-                                    colour=0x00afff,
-                                    timestamp=datetime.utcnow())
-                                await ctx.send(embed=e)
+                                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
                             else:
                                 query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
                                 await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                           ctx.channel.id, clan_tag)
-                                e = discord.Embed(
-                                    description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan War Feed in <#{ctx.channel.id}>.",
-                                    colour=0x00afff,
-                                    timestamp=datetime.utcnow())
-                                await ctx.send(embed=e)
+                                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
                 else:
                     await ctx.send(embed=clan_check)
 
