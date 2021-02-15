@@ -133,16 +133,18 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        queries = ["UPDATE clanmessage SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_member_log SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_last_online_board SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_cg_board SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_donation_board SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_trophies_board SET channel_id=NULL WHERE guild_id=$1",
-                   "UPDATE clan_war_feed SET channel_id=NULL WHERE guild_id=$1"
+        queries = ["UPDATE clanmessage SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_last_online_board SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_cg_board SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_donation_board SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_trophies_board SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE clan_war_feed SET channel_id = NULL WHERE guild_id = $1",
+                   "UPDATE guilds_prefix SET guild_prefix = NULL WHERE guild_id = $1",
                    ]
         for x in queries:
             await self.bot.db.execute(x, guild.id)
+        del self.bot.prefixes[guild.id]
 
         e = discord.Embed(title='Left Guild', color=0xff3333)
         e.add_field(name='Name', value=guild.name)
