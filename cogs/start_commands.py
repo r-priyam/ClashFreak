@@ -23,26 +23,26 @@ class start_log(commands.Cog):
 
     @staticmethod
     def tag_error():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "Please provide the clan tag!"
         return embed
 
     @staticmethod
     def proper_tag_error():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
         return embed
 
     @staticmethod
     def error_not_found():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "No clan found, Please check your tag!"
         return embed
 
     @staticmethod
     def already_running_error(ctx, check: int, clan, detail):
         if check == 1:
-            embed = discord.Embed(colour=error_colour)
+            embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"{detail} is already running in {ctx.channel.mention}. If you have deleted it by mistake " \
@@ -51,7 +51,7 @@ class start_log(commands.Cog):
             embed.set_thumbnail(url=clan.badge.small)
             return embed
         else:
-            embed = discord.Embed(colour=error_colour)
+            embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"{detail} is already running in {ctx.channel.mention}. This message will be automatically " \
@@ -61,7 +61,7 @@ class start_log(commands.Cog):
 
     @staticmethod
     def stop_message(clan, ctx, room_id, detail):
-        embed = discord.Embed(colour=0x2ECC71)
+        embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Stopped {detail} in <#{room_id}>\nStarted {detail} in {ctx.channel.mention}"
@@ -71,7 +71,7 @@ class start_log(commands.Cog):
     @staticmethod
     def start_message(ctx, clan, detail, check: int):
         if check == 1:
-            embed = discord.Embed(colour=0x2ECC71)
+            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"Started {detail} in {ctx.channel.mention}"
@@ -79,7 +79,7 @@ class start_log(commands.Cog):
             embed.set_thumbnail(url=clan.badge.small)
             return embed
         elif check == 2:
-            embed = discord.Embed(colour=0x2ECC71)
+            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"Started {detail} in {ctx.channel.mention}.\n" \
@@ -89,7 +89,7 @@ class start_log(commands.Cog):
             embed.set_thumbnail(url=clan.badge.small)
             return embed
         else:
-            embed = discord.Embed(colour=0x2ECC71)
+            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"Started {detail} in {ctx.channel.mention}.\nThis message will be automatically deleted after 10 seconds."
