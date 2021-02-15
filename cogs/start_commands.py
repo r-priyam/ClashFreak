@@ -40,6 +40,16 @@ class start_log(commands.Cog):
         return embed
 
     @staticmethod
+    def already_running_error(ctx, clan, detail):
+        embed = discord.Embed(colour=error_colour)
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"{detail} is already running in {ctx.channel.mention}. This message will be automatically " \
+                            f"deleted after 10 Seconds"
+        embed.set_thumbnail(url=clan.badge.small)
+        return embed
+
+    @staticmethod
     async def clan_verification(self, ctx, clan):
         if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
@@ -426,8 +436,7 @@ class start_log(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT clan_tag, chanel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
         if ctx.channel.id in [n[1] for n in query]:
-            e = discord.Embed(description=f'Clan Members log for {clan_tag} is already running in <#{ctx.channel.id}>')
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan log'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -456,9 +465,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=discord.Embed(
-                                description=f'Clan log for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                            f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan log'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan-Member logs in <#{[n[1] for n in query][0]}>\nStarted Clan-Member logs in <#{ctx.channel.id}>')
@@ -494,8 +501,7 @@ class start_log(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
         if ctx.channel.id in [n[1] for n in query]:
-            e = discord.Embed(description=f'Clan Last online board for {clan_tag} is already running in <#{ctx.channel.id}>')
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan last online board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -531,9 +537,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=discord.Embed(
-                                description=f'Clan last online board for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                            f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan last online board'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(
@@ -806,8 +810,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            e = discord.Embed(description=f'Clan games board for {clan_tag} is already running in <#{ctx.channel.id}>.')
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan games board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -867,9 +870,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=discord.Embed(
-                                description=f'Clan games board for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                            f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan games board'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan games board in <#{[n[1] for n in query][0]}>\nStarted Clan games board in <#{ctx.channel.id}>')
@@ -922,8 +923,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            e = discord.Embed(description=f'Clan War Feed for {clan_tag} is already running in <#{ctx.channel.id}>.')
-            await ctx.send(embed=e)
+            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan war feed'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -974,9 +974,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=discord.Embed(
-                                description=f'Clan War Feed for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                            f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, clan, 'clan war feed'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan-War Feed in <#{[n[1] for n in query][0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
