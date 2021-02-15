@@ -230,7 +230,7 @@ class start_log(commands.Cog):
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed #ABC             `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #ABC          `\n"
                                           f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard #ABC       `\n\n"
-                                          f"**START CG BOARD before CG STARTS if you are starting for the first time!**\nPlease run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
+                                          f"Run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
                               colour=0x00afff)
             await ctx.send(embed=e)
 
@@ -409,9 +409,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def clanlog(self, ctx, clan_tag=None):
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -427,7 +424,8 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        query = await self.bot.db.fetch("SELECT clan_tag, chanel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(description=f'Clan Members log for {clan_tag} is already running in <#{ctx.channel.id}>')
             await ctx.send(embed=e)
         else:
@@ -446,7 +444,7 @@ class start_log(commands.Cog):
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in previous_channel:
+                    if None in [n[1] for n in query]:
                         query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                   ctx.channel.id, clan_tag)
@@ -456,15 +454,15 @@ class start_log(commands.Cog):
                             timestamp=datetime.utcnow())
                         await ctx.send(embed=e)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan log for {clan_tag} is already running in {ctx.channel.mention}\n'
                                             f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan-Member logs in <#{previous_channel[0]}>\nStarted Clan-Member logs in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                e = discord.Embed(description=f'Stopped Clan-Member logs in <#{[n[1] for n in query][0]}>\nStarted Clan-Member logs in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
