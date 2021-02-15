@@ -34,22 +34,22 @@ class BotEvents(commands.Cog):
         query = "SELECT channel_id FROM disabled_channels"
         fetch = await self.bot.db.fetch(query)
         self.bot.disable = [n[0] for n in fetch]
-        print("Fetched all the disabled channel ids!")
+        print("Fetched all the disabled channel ID's!")
 
         query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
         fetch = await self.bot.db.fetch(query)
         self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
-        print("Fetched all the Custom prefix!")
+        print("Fetched all the Custom Prefixes!")
 
         query = 'SELECT guild_id, clan_tag FROM clan_ver_conf WHERE state IS NOT NULL'
         fetch = await self.bot.db.fetch(query)
         self.bot.verified_tags = {n['clan_tag']: n['guild_id'] for n in fetch}
-        print("Fetched all the Verified clans!")
+        print("Fetched all the Verified Clan Tags!")
 
         query = 'SELECT user_id from blacklisted_users'
         fetch = await self.bot.db.fetch(query)
         self.bot.blacklisted = [n[0] for n in fetch]
-        print("Fetched all the Blacklisted users!")
+        print("Fetched all the Blacklisted Users!")
 
         query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
         self.bot.last_online_tags = [n[0] for n in query]
@@ -65,7 +65,7 @@ class BotEvents(commands.Cog):
 
         query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL AND update IS True""")
         self.bot.war_tags = [n[0] for n in query_war_update_tags]
-        print("Fetched all the Battle day tags for war feed message update!")
+        print("Fetched all the Battle day Clan Tags for War Feed Message Update!")
 
     @property
     def message(self):
@@ -141,14 +141,12 @@ class BotEvents(commands.Cog):
                    "UPDATE clan_trophies_board SET channel_id=NULL WHERE guild_id=$1",
                    "UPDATE clan_war_feed SET channel_id=NULL WHERE guild_id=$1"
                    ]
-
         for x in queries:
             await self.bot.db.execute(x, guild.id)
 
         e = discord.Embed(title='Left Guild', color=0xff3333)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
-        # e.add_field(name='Shard ID', value=guild.shard_id)
         e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
 
         bots = sum(m.bot for m in guild.members)
