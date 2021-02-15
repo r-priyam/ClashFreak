@@ -477,9 +477,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def lastonline(self, ctx, clan_tag=None):
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -495,7 +492,8 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(description=f'Clan Last online board for {clan_tag} is already running in <#{ctx.channel.id}>')
             await ctx.send(embed=e)
         else:
@@ -520,7 +518,7 @@ class start_log(commands.Cog):
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in previous_channel:
+                    if None in [n[1] for n in query]:
                         data = await self.last_online_message(self, clan_tag)
                         m = await ctx.send(embed=data)
                         query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
@@ -531,7 +529,7 @@ class start_log(commands.Cog):
                             timestamp=datetime.utcnow())
                         await ctx.send(embed=e)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan last online board for {clan_tag} is already running in {ctx.channel.mention}\n'
@@ -539,8 +537,8 @@ class start_log(commands.Cog):
                         else:
                             try:
                                 e = discord.Embed(
-                                    description=f'Stopped Clan last online board in <#{previous_channel[0]}>\nStarted Clan last online board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                    description=f'Stopped Clan last online board in <#{[n[1] for n in query][0]}>\nStarted Clan last online board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             data = await self.last_online_message(self, clan_tag)
@@ -558,10 +556,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def trophies(self, ctx, clan_tag=None):
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1",
-                                           clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -571,13 +565,14 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.proper_tag_error)
             return
 
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(
                 description=f'Clan Trophy board for {clan_tag} is already running in <#{ctx.channel.id}>')
             await ctx.send(embed=e)
@@ -614,7 +609,7 @@ class start_log(commands.Cog):
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in previous_channel:
+                    if None in [n[1] for n in query]:
                         e = ""
                         i = 00
                         colour = await clan_embed_colour(clan.level)
@@ -638,7 +633,7 @@ class start_log(commands.Cog):
                             timestamp=datetime.utcnow())
                         await ctx.send(embed=e)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan trophies board for {clan_tag} is already running in {ctx.channel.mention}\n'
@@ -647,8 +642,8 @@ class start_log(commands.Cog):
                         else:
                             try:
                                 e = discord.Embed(
-                                    description=f'Stopped Clan Trophies board in <#{previous_channel[0]}>\nStarted Clan Trophies board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                    description=f'Stopped Clan Trophies board in <#{[n[1] for n in query][0]}>\nStarted Clan Trophies board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             e = ""
@@ -679,8 +674,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def donationboard(self, ctx, clan_tag=None):
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -690,115 +683,112 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.proper_tag_error)
             return
 
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_donation_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(
                 description=f"Clan Donation board for {clan_tag} is already running in <#{ctx.channel.id}>. If you have deleted it by mistake then"
                             f" stop it by doing **{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard {clan_tag}** and then again start one.")
             await ctx.send(embed=e)
-            return
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_donation_board WHERE clan_tag LIKE $1", clan_tag)
-        if not query:
-            clan_check = await start_log.clan_verification(self, ctx, clan)
-            if clan_check is True:
-                if clan.member_count <= 30:
-                    donation_message = await donation_board(clan)
-                    msg_1 = await ctx.send(embed=donation_message[0])
-                    msg_2 = None
-                    await self.bot.db.execute(
-                        "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
-                        "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                        ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2)
-                    e = discord.Embed(
-                        description='Started\nThis message will be automatically deleted after 10 Seconds')
-                    await ctx.send(embed=e, delete_after=10)
-                else:
-                    donation_message = await donation_board(clan)
-                    msg_1 = await ctx.send(embed=donation_message[0])
-                    msg_2 = await ctx.send(embed=donation_message[1])
-                    await self.bot.db.execute(
-                        "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
-                        "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                        ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
-                    e = discord.Embed(
-                        description='Started\nThis message will be automatically deleted after 10 Seconds')
-                    await ctx.send(embed=e, delete_after=10)
-            else:
-                await ctx.send(embed=clan_check)
         else:
-            clan_check = await start_log.clan_verification(self, ctx, clan)
-            if clan_check is True:
-                if None in previous_channel:
+            if not query:
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
                     if clan.member_count <= 30:
                         donation_message = await donation_board(clan)
                         msg_1 = await ctx.send(embed=donation_message[0])
                         msg_2 = None
-                        query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  msg_1.id, msg_2, clan_tag)
+                        await self.bot.db.execute(
+                            "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
+                            "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                            ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2)
                         e = discord.Embed(
                             description='Started\nThis message will be automatically deleted after 10 Seconds')
                         await ctx.send(embed=e, delete_after=10)
-                        return
                     else:
                         donation_message = await donation_board(clan)
                         msg_1 = await ctx.send(embed=donation_message[0])
                         msg_2 = await ctx.send(embed=donation_message[1])
-                        query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  msg_1.id, msg_2.id, clan_tag)
-                        e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
+                        await self.bot.db.execute(
+                            "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
+                            "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                            ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
+                        e = discord.Embed(
+                            description='Started\nThis message will be automatically deleted after 10 Seconds')
                         await ctx.send(embed=e, delete_after=10)
                 else:
-                    if ctx.channel.id in previous_channel:
-                        await ctx.message.delete()
-                        await ctx.send(embed=discord.Embed(description=f'Donation board for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                                                       f'This message will be automatically deleted after 10 seconds'), delete_after=10)
-                    elif clan.member_count <= 30:
-                        try:
-                            e = discord.Embed(
-                                description=f'Stopped Clan-Donation board in <#{previous_channel[0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
-                            await self.bot.get_channel(*previous_channel).send(embed=e)
-                        except AttributeError:
-                            pass
-                        donation_message = await donation_board(clan)
-                        msg_1 = await ctx.send(embed=donation_message[0])
-                        msg_2 = None
-                        query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  msg_1.id, msg_2, clan_tag)
-                        e = discord.Embed(
-                            description='Started\nThis message will be automatically deleted after 10 Seconds')
-                        await ctx.send(embed=e, delete_after=10)
-                        return
-                    else:
-                        try:
-                            e = discord.Embed(
-                                description=f'Stopped Clan-Donation board in <#{previous_channel[0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
-                            await self.bot.get_channel(*previous_channel).send(embed=e)
-                        except AttributeError:
-                            pass
-                        donation_message = await donation_board(clan)
-                        msg_1 = await ctx.send(embed=donation_message[0])
-                        msg_2 = await ctx.send(embed=donation_message[1])
-                        query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  msg_1.id, msg_2.id, clan_tag)
-                        e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
-                        await ctx.send(embed=e, delete_after=10)
+                    await ctx.send(embed=clan_check)
             else:
-                await ctx.send(embed=clan_check)
+                clan_check = await start_log.clan_verification(self, ctx, clan)
+                if clan_check is True:
+                    if None in [n[1] for n in query]:
+                        if clan.member_count <= 30:
+                            donation_message = await donation_board(clan)
+                            msg_1 = await ctx.send(embed=donation_message[0])
+                            msg_2 = None
+                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                                      msg_1.id, msg_2, clan_tag)
+                            e = discord.Embed(
+                                description='Started\nThis message will be automatically deleted after 10 Seconds')
+                            await ctx.send(embed=e, delete_after=10)
+                            return
+                        else:
+                            donation_message = await donation_board(clan)
+                            msg_1 = await ctx.send(embed=donation_message[0])
+                            msg_2 = await ctx.send(embed=donation_message[1])
+                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                                      msg_1.id, msg_2.id, clan_tag)
+                            e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
+                            await ctx.send(embed=e, delete_after=10)
+                    else:
+                        if ctx.channel.id in [n[1] for n in query]:
+                            await ctx.message.delete()
+                            await ctx.send(embed=discord.Embed(description=f'Donation board for {clan_tag} is already running in {ctx.channel.mention}\n'
+                                                                           f'This message will be automatically deleted after 10 seconds'), delete_after=10)
+                        elif clan.member_count <= 30:
+                            try:
+                                e = discord.Embed(
+                                    description=f'Stopped Clan-Donation board in <#{[n[1] for n in query][0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                            except AttributeError:
+                                pass
+                            donation_message = await donation_board(clan)
+                            msg_1 = await ctx.send(embed=donation_message[0])
+                            msg_2 = None
+                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                                      msg_1.id, msg_2, clan_tag)
+                            e = discord.Embed(
+                                description='Started\nThis message will be automatically deleted after 10 Seconds')
+                            await ctx.send(embed=e, delete_after=10)
+                            return
+                        else:
+                            try:
+                                e = discord.Embed(
+                                    description=f'Stopped Clan-Donation board in <#{[n[1] for n in query][0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                            except AttributeError:
+                                pass
+                            donation_message = await donation_board(clan)
+                            msg_1 = await ctx.send(embed=donation_message[0])
+                            msg_2 = await ctx.send(embed=donation_message[1])
+                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
+                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                                      msg_1.id, msg_2.id, clan_tag)
+                            e = discord.Embed(description='Started\nThis message will be automatically deleted after 10 Seconds')
+                            await ctx.send(embed=e, delete_after=10)
+                else:
+                    await ctx.send(embed=clan_check)
 
     @start.command()
     async def cgboard(self, ctx, clan_tag=None):
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -808,13 +798,14 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.proper_tag_error)
             return
 
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(description=f'Clan games board for {clan_tag} is already running in <#{ctx.channel.id}>.')
             await ctx.send(embed=e)
         else:
@@ -847,7 +838,7 @@ class start_log(commands.Cog):
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in previous_channel:
+                    if None in [n[1] for n in query]:
                         query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
                         async for player in clan.get_detailed_members():
@@ -874,15 +865,15 @@ class start_log(commands.Cog):
                             timestamp=datetime.utcnow())
                         await ctx.send(embed=e)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan games board for {clan_tag} is already running in {ctx.channel.mention}\n'
                                             f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan games board in <#{previous_channel[0]}>\nStarted Clan games board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                e = discord.Embed(description=f'Stopped Clan games board in <#{[n[1] for n in query][0]}>\nStarted Clan games board in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
@@ -914,9 +905,6 @@ class start_log(commands.Cog):
 
     @start.command()
     async def warfeed(self, ctx, clan_tag=None):
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
-        previous = await self.bot.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
-        previous_channel = [n[0] for n in previous]
         if not clan_tag:
             await ctx.send(embed=self.tag_error)
             return
@@ -926,13 +914,14 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.proper_tag_error)
             return
 
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
             await ctx.send(embed=self.error_not_found)
             return
 
-        if ctx.channel.id in previous_channel:
+        if ctx.channel.id in [n[1] for n in query]:
             e = discord.Embed(description=f'Clan War Feed for {clan_tag} is already running in <#{ctx.channel.id}>.')
             await ctx.send(embed=e)
         else:
@@ -962,7 +951,7 @@ class start_log(commands.Cog):
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in previous_channel:
+                    if None in [n[1] for n in query]:
                         if clan.public_war_log is False:
                             query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
@@ -983,15 +972,15 @@ class start_log(commands.Cog):
                                 timestamp=datetime.utcnow())
                             await ctx.send(embed=e)
                     else:
-                        if ctx.channel.id in previous_channel:
+                        if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=discord.Embed(
                                 description=f'Clan War Feed for {clan_tag} is already running in {ctx.channel.mention}\n'
                                             f'This message will be automatically deleted after 10 Seconds'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan-War Feed in <#{previous_channel[0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*previous_channel).send(embed=e)
+                                e = discord.Embed(description=f'Stopped Clan-War Feed in <#{[n[1] for n in query][0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                             except AttributeError:
                                 pass
                             if clan.public_war_log is False:
