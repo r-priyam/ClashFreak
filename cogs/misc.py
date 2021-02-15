@@ -27,22 +27,20 @@ class misc(commands.Cog):
 
     @commands.command(name="invite")
     async def invite(self, ctx):
-        e = discord.Embed(title='Clash Freak invite link', description=f'<{self.invite_link}>', colour=0x1faaea)
+        e = discord.Embed(description=f'**<{self.invite_link}>**', colour=0x1faaea)
+        e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
     def get_bot_uptime(self, *, brief=False):
         return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
 
-    @commands.command(
-        name="stats", description="A useful command that displays bot statistics."
-    )
+    @commands.command(name="stats")
     async def stats(self, ctx):
         server_count = len(self.bot.guilds)
         embed = discord.Embed(
             title=f"{self.bot.user.name} Stats",
             colour=ctx.author.colour
         )
-
         embed.add_field(name="Bot Version", value=self.bot.version)
         embed.add_field(name="Total Servers", value=f"{server_count}")
 
