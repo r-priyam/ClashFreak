@@ -35,18 +35,17 @@ class stop_log(commands.Cog):
             await ctx.send(embed=e)
 
     @staticmethod
-    def success_embed(self, clan, detail, channel):
-        embed = discord.Embed(colour=0x6c983e)
+    def success_embed(clan, detail, channel):
+        embed = discord.Embed(colour=0x6c983e, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Stopped {detail} in <#{channel}>"
-        embed.timestamp = datetime.utcnow()
         embed.set_thumbnail(url=clan.badge.small)
         return embed
 
     @staticmethod
     def error_embed(clan, detail):
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"No {detail} is running in this server for clan **{clan.name}**"
@@ -55,19 +54,19 @@ class stop_log(commands.Cog):
 
     @staticmethod
     def tag_error():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "Please provide the clan tag!"
         return embed
 
     @staticmethod
     def proper_tag_error():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
         return embed
 
     @staticmethod
     def error_not_found():
-        embed = discord.Embed(colour=error_colour)
+        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "No clan found, Please check your tag!"
         return embed
 
