@@ -60,6 +60,15 @@ class start_log(commands.Cog):
             return embed
 
     @staticmethod
+    def stop_message(clan, ctx, room_id, detail):
+        embed = discord.Embed(colour=0x2ECC71)
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"Stopped {detail} in <#{room_id}>\nStarted {detail} in {ctx.channel.mention}"
+        embed.set_footer(text=f"Action By {ctx.author}")
+        embed.set_thumbnail(url=clan.badge.small)
+
+    @staticmethod
     async def clan_verification(self, ctx, clan):
         if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
@@ -374,9 +383,7 @@ class start_log(commands.Cog):
                                 await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
                             else:
                                 try:
-                                    e = discord.Embed(
-                                        description=f'Stopped Clan-Embed in <#{[n[0] for n in query][0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
-                                    await self.bot.get_channel(*[n[0] for n in query]).send(embed=e)
+                                    await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
                                 except AttributeError:
                                     pass
                                 a = await embed_update(clan, message.content)
@@ -405,9 +412,7 @@ class start_log(commands.Cog):
                                             f'This message will be automatically deleted after 10 Seconds.'), colour=error_colour, delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(
-                                    description=f'Stopped Clan-Embed in <#{[n[0] for n in query][0]}>\nStarted Clan-Embed in <#{ctx.channel.id}>', color=fetch_data)
-                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
                             except AttributeError:
                                 pass
                             a = await embed_update(clan, None)
@@ -474,8 +479,7 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan-Member logs in <#{[n[1] for n in query][0]}>\nStarted Clan-Member logs in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan log'))
                             except AttributeError:
                                 pass
                             query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
@@ -546,9 +550,7 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(
-                                    description=f'Stopped Clan last online board in <#{[n[1] for n in query][0]}>\nStarted Clan last online board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan last online board'))
                             except AttributeError:
                                 pass
                             data = await self.last_online_message(self, clan_tag)
@@ -646,9 +648,7 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(
-                                    description=f'Stopped Clan Trophies board in <#{[n[1] for n in query][0]}>\nStarted Clan Trophies board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan trophies boar'))
                             except AttributeError:
                                 pass
                             e = ""
@@ -756,9 +756,7 @@ class start_log(commands.Cog):
                                            delete_after=10)
                         elif clan.member_count <= 30:
                             try:
-                                e = discord.Embed(
-                                    description=f'Stopped Clan-Donation board in <#{[n[1] for n in query][0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan donation board'))
                             except AttributeError:
                                 pass
                             donation_message = await donation_board(clan)
@@ -773,9 +771,8 @@ class start_log(commands.Cog):
                             return
                         else:
                             try:
-                                e = discord.Embed(
-                                    description=f'Stopped Clan-Donation board in <#{[n[1] for n in query][0]}>\nStarted Clan-Donation board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(
+                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan donation board'))
                             except AttributeError:
                                 pass
                             donation_message = await donation_board(clan)
@@ -871,8 +868,8 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan games board in <#{[n[1] for n in query][0]}>\nStarted Clan games board in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(
+                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan games board'))
                             except AttributeError:
                                 pass
                             query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
@@ -975,8 +972,8 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
                         else:
                             try:
-                                e = discord.Embed(description=f'Stopped Clan-War Feed in <#{[n[1] for n in query][0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                                await self.bot.get_channel(*[n[1] for n in query]).send(
+                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan war feed'))
                             except AttributeError:
                                 pass
                             if clan.public_war_log is False:
