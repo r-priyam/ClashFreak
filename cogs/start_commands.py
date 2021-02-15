@@ -68,6 +68,7 @@ class start_log(commands.Cog):
         embed.description = f"Stopped {detail} in <#{room_id}>\nStarted {detail} in {ctx.channel.mention}"
         embed.set_footer(text=f"Action By {ctx.author}")
         embed.set_thumbnail(url=clan.badge.small)
+        return embed
 
     @staticmethod
     def start_message(ctx, clan, detail, check: int):
@@ -421,9 +422,7 @@ class start_log(commands.Cog):
                         m = await ctx.send(embed=a)
                         query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements = $7 WHERE clan_tag = $6"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag, None)
-                        e = discord.Embed(
-                            description='Started\nThis message will be automatically deleted after 10 Seconds', color=fetch_data)
-                        await ctx.send(embed=e, delete_after=10)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                     else:
                         if ctx.channel.id in [n[0] for n in query]:
                             await ctx.message.delete()
@@ -461,9 +460,9 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.error_not_found)
             return
 
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
-        if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
+        query = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
+        if ctx.channel.id in [n[0] for n in query]:
+            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'))
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -471,33 +470,30 @@ class start_log(commands.Cog):
                     self.bot.clan_member_logs_tags.append(clan_tag)
                     await self.bot.db.execute("INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
                                               "VALUES ($1, $2, $3, $4, $5, $6)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name, clan_tag)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1), delete_after=10)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
                 else:
                     await ctx.send(embed=clan_check)
             else:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    if None in [n[1] for n in query]:
+                    if None in [n[0] for n in query]:
                         query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                   ctx.channel.id, clan_tag)
-                        e = discord.Embed(
-                            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\nStarted Clan Tracking in <#{ctx.channel.id}>.",
-                            colour=0x00afff,
-                            timestamp=datetime.utcnow())
-                        await ctx.send(embed=e)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
                     else:
-                        if ctx.channel.id in [n[1] for n in query]:
+                        if ctx.channel.id in [n[0] for n in query]:
                             await ctx.message.delete()
                             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
                         else:
+                            print(111)
                             try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan log'))
+                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan log'))
                             except AttributeError:
                                 pass
                             query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1), delete_after=10)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
                 else:
                     await ctx.send(embed=clan_check)
 
@@ -690,9 +686,7 @@ class start_log(commands.Cog):
                             "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
                             "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
                             ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2)
-                        e = discord.Embed(
-                            description='Started\nThis message will be automatically deleted after 10 Seconds')
-                        await ctx.send(embed=e, delete_after=10)
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
                     else:
                         donation_message = await donation_board(clan)
                         msg_1 = await ctx.send(embed=donation_message[0])
