@@ -273,7 +273,7 @@ class start_log(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT channel_id, clan_tag, channel_id FROM clanmessage WHERE clan_tag=$1", clan_tag)
         if ctx.channel.id in [n[0] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan embed'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
             return
 
         if not query:
@@ -371,7 +371,7 @@ class start_log(commands.Cog):
                         else:
                             if ctx.channel.id in [n[0] for n in query]:
                                 await ctx.message.delete()
-                                await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan embed'), delete_after=10)
+                                await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
                             else:
                                 try:
                                     e = discord.Embed(
@@ -442,7 +442,7 @@ class start_log(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan log'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -471,7 +471,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan log'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan-Member logs in <#{[n[1] for n in query][0]}>\nStarted Clan-Member logs in <#{ctx.channel.id}>')
@@ -507,7 +507,7 @@ class start_log(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan last online board'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -543,7 +543,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan last online board'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(
@@ -583,7 +583,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan last online board'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -643,7 +643,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan trophies board'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(
@@ -696,7 +696,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan donation board'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -752,7 +752,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'clan donation board'),
+                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'),
                                            delete_after=10)
                         elif clan.member_count <= 30:
                             try:
@@ -808,7 +808,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan games board'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -868,7 +868,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan games board'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan games board in <#{[n[1] for n in query][0]}>\nStarted Clan games board in <#{ctx.channel.id}>')
@@ -921,7 +921,7 @@ class start_log(commands.Cog):
             return
 
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan war feed'), delete_after=10)
+            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
         else:
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
@@ -972,7 +972,7 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[1] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'clan war feed'), delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
                         else:
                             try:
                                 e = discord.Embed(description=f'Stopped Clan-War Feed in <#{[n[1] for n in query][0]}>\nStarted Clan-War Feed in <#{ctx.channel.id}>')
