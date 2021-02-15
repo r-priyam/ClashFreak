@@ -407,9 +407,8 @@ class start_log(commands.Cog):
                     else:
                         if ctx.channel.id in [n[0] for n in query]:
                             await ctx.message.delete()
-                            await ctx.send(embed=discord.Embed(
-                                description=f'Clan Embed for {clan_tag} is already running in {ctx.channel.mention}\n'
-                                            f'This message will be automatically deleted after 10 Seconds.'), colour=error_colour, delete_after=10)
+                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'),
+                                           delete_after=10)
                         else:
                             try:
                                 await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
