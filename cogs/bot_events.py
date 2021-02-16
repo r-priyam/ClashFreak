@@ -13,6 +13,7 @@ IST = pytz.timezone('Asia/Kolkata')
 class BotEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        bot.maintenance = False
         self._message = '  +help for commands'
         self.tags_updater.start()
         bot.verified_tags = dict()
@@ -193,11 +194,12 @@ class BotEvents(commands.Cog):
 
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
-        print("Maintenance Started")
+        self.bot.maintenance = True
         await self.bot.get_channel(777866542489927732).send("Maintenance break started. Commands will not work for a while!")
 
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
+        self.bot.maintenance = False
         await self.bot.get_channel(777866542489927732).send(f"Maintenance Ended, Started - {human_timedelta(time_started, brief=False, suffix=True)}")
 
 
