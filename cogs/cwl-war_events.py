@@ -3,10 +3,9 @@ import discord
 import pytz
 from datetime import datetime
 from cogs.utils.emojis import townhall_emoji, th13numbers
-from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 IST = pytz.timezone('Asia/Kolkata')
@@ -15,9 +14,9 @@ IST = pytz.timezone('Asia/Kolkata')
 class cwl_war_events(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.scheduler.add_job(self.check_cwl_war,
-                                   CronTrigger(day="01, 02, 03, 04", minute='0, 30', second='00', timezone=IST))
+        self.check_cwl_war.start()
 
+    @tasks.loop(minutes=30)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND UPDATE IS NOT NULL")
