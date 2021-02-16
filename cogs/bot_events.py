@@ -95,7 +95,6 @@ class BotEvents(commands.Cog):
         e = discord.Embed(title='Joined Guild', color=0x99ff66)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
-        # e.add_field(name='Shard ID', value=guild.shard_id)
         e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
 
         bots = sum(m.bot for m in guild.members)
