@@ -49,16 +49,11 @@ async def players_command(clan):
     embeds.append(e)
     colour = await clan_embed_colour(clan.level)
     async for player in clan.get_detailed_members():
-        emoji = league[player.league.name]
-        name = player.name
-        tag = player.tag
-        hall = player.town_hall
-        xp = player.exp_level
         if len(e.description.splitlines()) >= max_embed:
             e = discord.Embed(title="",
                               description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
             embeds.append(e)
-        e.description += f'{emoji:<} `{hall:<2} {xp:<3} {name:<15} {tag:<11}`\n'
+        e.description += f'{league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         e.colour = colour
         if clan.member_count <= 25:
