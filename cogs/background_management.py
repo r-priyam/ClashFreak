@@ -77,147 +77,145 @@ class Background_Management(commands.Cog):
     @tasks.loop(minutes=60)
     async def clan_embed(self):
         await self.bot.wait_until_ready()
-        conn = await self.bot.db.fetch("""SELECT clan_tag FROM clanmessage WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
-        clan_tags = [n[0] for n in conn]
-        for x in clan_tags:
-            clan = await self.bot.coc_events.get_clan(x)
-            query = await self.bot.db.fetch("SELECT requirements, channel_id, message_id from clanmessage where clan_tag=$1", x)
-            msg = [n[0] for n in query]
-            requirements_message = msg[0]
-            message_to_update = await embed_update(clan, requirements_message)
-            b = [n[1] for n in query]
-            channel = b[0]
-            c = [n[2] for n in query]
-            message = c[0]
-            try:
-                await asyncio.sleep(1)
-                channel = self.bot.get_channel(channel)
-                message = await channel.fetch_message(message)
-                await message.edit(embed=message_to_update)
-            except discord.errors.NotFound as e:
-                print(f'{e} Channel id - {channel}, message id - {message}')
-            except AttributeError as e:
-                print(f'{e} Channel id - {channel}, message id - {message}')
+        if self.bot.maintenance is True:
+            pass
+        else:
+            conn = await self.bot.db.fetch("""SELECT clan_tag FROM clanmessage WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+            clan_tags = [n[0] for n in conn]
+            for x in clan_tags:
+                clan = await self.bot.coc_events.get_clan(x)
+                query = await self.bot.db.fetch("SELECT requirements, channel_id, message_id from clanmessage where clan_tag=$1", x)
+                msg = [n[0] for n in query]
+                requirements_message = msg[0]
+                message_to_update = await embed_update(clan, requirements_message)
+                b = [n[1] for n in query]
+                channel = b[0]
+                c = [n[2] for n in query]
+                message = c[0]
+                try:
+                    await asyncio.sleep(1)
+                    channel = self.bot.get_channel(channel)
+                    message = await channel.fetch_message(message)
+                    await message.edit(embed=message_to_update)
+                except discord.errors.NotFound as e:
+                    print(f'{e} Channel id - {channel}, message id - {message}')
+                except AttributeError as e:
+                    print(f'{e} Channel id - {channel}, message id - {message}')
 
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
         await self.bot.wait_until_ready()
-        conn = await self.bot.db.fetch("""SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
-        clan_tags = [n[0] for n in conn]
-        for x in clan_tags:
-            clan = await self.bot.coc_events.get_clan(x)
-            query = await self.bot.db.fetch("SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
-            e = ""
-            i = 00
-            colour = await clan_embed_colour(clan.level)
-            async for player in clan.get_detailed_members():
-                i += 0o1
-                name = player.name
-                attack_win = player.attack_wins
-                defense_win = player.defense_wins
-                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
-                                  timestamp=datetime.utcnow())
-            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-            try:
-                await asyncio.sleep(1)
-                channel = self.bot.get_channel(*[n[0] for n in query])
-                message = await channel.fetch_message(*[n[1] for n in query])
-                await message.edit(embed=embed)
-            except discord.errors.NotFound:
-                pass
-                # print(f'{e} Channel id - {channel}, message id - {message}')
-            # except AttributeError as e:
-            #     print(f'{e} Channel id - {channel}, message id - {message}')
+        if self.bot.maintenance is True:
+            pass
+        else:
+            conn = await self.bot.db.fetch("""SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+            clan_tags = [n[0] for n in conn]
+            for x in clan_tags:
+                clan = await self.bot.coc_events.get_clan(x)
+                query = await self.bot.db.fetch("SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
+                e = ""
+                i = 00
+                colour = await clan_embed_colour(clan.level)
+                async for player in clan.get_detailed_members():
+                    i += 0o1
+                    name = player.name
+                    attack_win = player.attack_wins
+                    defense_win = player.defense_wins
+                    e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+                embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                      timestamp=datetime.utcnow())
+                embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+                embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+                try:
+                    await asyncio.sleep(1)
+                    channel = self.bot.get_channel(*[n[0] for n in query])
+                    message = await channel.fetch_message(*[n[1] for n in query])
+                    await message.edit(embed=embed)
+                except discord.errors.NotFound:
+                    pass
 
     @tasks.loop(minutes=30)
     async def donation_board(self):
         await self.bot.wait_until_ready()
-        conn = await self.bot.db.fetch(
-            """SELECT clan_tag FROM clan_donation_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
-        a = [n[0] for n in conn]
-        for x in a:
-            clan = await self.bot.coc_events.get_clan(x)
-            update = await donation_board(clan)
-            query = await self.bot.db.fetch("SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag=$1", x)
-            if clan.member_count <= 30:
-                a = [n[0] for n in query]
-                channel = a[0]
-                b = [n[1] for n in query]
-                msg_1 = b[0]
-                c = [n[2] for n in query]
-                msg_2 = c[0]
-                if not msg_2:
-                    try:
-                        await asyncio.sleep(1)
-                        channel = self.bot.get_channel(channel)
-                        message = await channel.fetch_message(msg_1)
-                        await message.edit(embed=update[0])
-                    except discord.errors.Forbidden:
-                        print(f'Not having access to - {msg_1}')
-                        pass
-                    except AttributeError:
-                        pass
+        if self.bot.maintenance is True:
+            pass
+        else:
+            conn = await self.bot.db.fetch(
+                """SELECT clan_tag FROM clan_donation_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+            a = [n[0] for n in conn]
+            for x in a:
+                clan = await self.bot.coc_events.get_clan(x)
+                update = await donation_board(clan)
+                query = await self.bot.db.fetch("SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag=$1", x)
+                if clan.member_count <= 30:
+                    a = [n[0] for n in query]
+                    channel = a[0]
+                    b = [n[1] for n in query]
+                    msg_1 = b[0]
+                    c = [n[2] for n in query]
+                    msg_2 = c[0]
+                    if not msg_2:
+                        try:
+                            await asyncio.sleep(1)
+                            channel = self.bot.get_channel(channel)
+                            message = await channel.fetch_message(msg_1)
+                            await message.edit(embed=update[0])
+                        except discord.errors.Forbidden:
+                            print(f'Not having access to - {msg_1}')
+                            pass
+                        except AttributeError:
+                            pass
+                    else:
+                        try:
+                            await asyncio.sleep(1)
+                            d_channel = self.bot.get_channel(channel)
+                            d_message = await d_channel.fetch_message(msg_2)
+                            await d_message.delete()
+                            query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
+                            await self.bot.db.execute(query_update, None, x)
+                            channel = self.bot.get_channel(channel)
+                            message = await channel.fetch_message(msg_1)
+                            await message.edit(embed=update[0])
+                        except discord.errors.Forbidden:
+                            print(f'Not having access to - {msg_1}')
+                        except AttributeError:
+                            pass
                 else:
-                    try:
-                        await asyncio.sleep(1)
-                        d_channel = self.bot.get_channel(channel)
-                        d_message = await d_channel.fetch_message(msg_2)
-                        await d_message.delete()
-                        query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
-                        await self.bot.db.execute(query_update, None, x)
-                        channel = self.bot.get_channel(channel)
-                        message = await channel.fetch_message(msg_1)
-                        await message.edit(embed=update[0])
-                    except discord.errors.Forbidden:
-                        print(f'Not having access to - {msg_1}')
-                    except AttributeError:
-                        pass
-            else:
-                a = [n[0] for n in query]
-                channel = a[0]
-                b = [n[1] for n in query]
-                msg_1 = b[0]
-                c = [n[2] for n in query]
-                msg_2 = c[0]
-                if not msg_2:
-                    try:
-                        await asyncio.sleep(1)
-                        channel = self.bot.get_channel(channel)
-                        message = await channel.fetch_message(msg_1)
-                        m2 = await channel.send(embed=update[1])
-                        query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
-                        await self.bot.db.execute(query_update, m2.id, x)
-                        await message.edit(embed=update[0])
-                    except discord.errors.Forbidden:
-                        print(f'Not having access to - {msg_1}')
-                        pass
-                    except AttributeError:
-                        pass
-                else:
-                    try:
-                        await asyncio.sleep(1)
-                        channel = self.bot.get_channel(channel)
-                        message_1 = await channel.fetch_message(msg_1)
-                        message_2 = await channel.fetch_message(msg_2)
-                        await message_1.edit(embed=update[0])
-                        await message_2.edit(embed=update[1])
-                    except discord.errors.Forbidden:
-                        print(f'Not having access to - {msg_1}')
-                        pass
-                    except discord.errors.NotFound as e:
-                        print(f'{e} Channel id - {channel}, message id - {msg_1}')
-                    except AttributeError as e:
-                        print(f'{e} Channel id - {channel}, message id - {msg_1}')
-
-    # @tasks.loop(seconds=10)
-    # async def clan_war_events(self):
-    #     await self.bot.wait_until_ready()
-    #     query_lastonline = await self.bot.db.fetch(
-    #         """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-    #     c = [n[0] for n in query_lastonline]
-    #     self.bot.coc_events_imp.add_war_updates(*c)
+                    a = [n[0] for n in query]
+                    channel = a[0]
+                    b = [n[1] for n in query]
+                    msg_1 = b[0]
+                    c = [n[2] for n in query]
+                    msg_2 = c[0]
+                    if not msg_2:
+                        try:
+                            await asyncio.sleep(1)
+                            channel = self.bot.get_channel(channel)
+                            message = await channel.fetch_message(msg_1)
+                            m2 = await channel.send(embed=update[1])
+                            query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
+                            await self.bot.db.execute(query_update, m2.id, x)
+                            await message.edit(embed=update[0])
+                        except discord.errors.Forbidden:
+                            print(f'Not having access to - {msg_1}')
+                            pass
+                        except AttributeError:
+                            pass
+                    else:
+                        try:
+                            await asyncio.sleep(1)
+                            channel = self.bot.get_channel(channel)
+                            message_1 = await channel.fetch_message(msg_1)
+                            message_2 = await channel.fetch_message(msg_2)
+                            await message_1.edit(embed=update[0])
+                            await message_2.edit(embed=update[1])
+                        except discord.errors.Forbidden:
+                            print(f'Not having access to - {msg_1}')
+                            pass
+                        except discord.errors.NotFound as e:
+                            print(f'{e} Channel id - {channel}, message id - {msg_1}')
+                        except AttributeError as e:
+                            print(f'{e} Channel id - {channel}, message id - {msg_1}')
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
