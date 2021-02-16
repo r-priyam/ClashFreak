@@ -118,15 +118,11 @@ async def donation_command(clan):
                       description=f"`Don. Rec.    Tag         Name         `\n")
     embeds.append(e)
     async for player in clan.get_detailed_members():
-        name = player.name
-        tag = player.tag
-        donation = player.donations
-        receive = player.received
         if len(e.description.splitlines()) >= max_embed:
             e = discord.Embed(title="",
                               description=f"`Don. Rec.    Tag         Name         `\n")
             embeds.append(e)
-        e.description += f'`{donation:<5}{receive:<5}{tag:<12}{name:<16}`\n'
+        e.description += f'`{player.donations:<5}{player.received:<5}{player.tag:<12}{player.name:<16}`\n'
         e.colour = colour
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         e.timestamp = datetime.utcnow()
@@ -146,15 +142,11 @@ async def donation_ascending(clan):
     embeds.append(e)
     players = await clan.get_detailed_members().flatten()
     for player in sorted(players, key=lambda p: p.donations, reverse=False):
-        name = player.name
-        tag = player.tag
-        donation = player.donations
-        receive = player.received
         if len(e.description.splitlines()) >= max_embed:
             e = discord.Embed(title="",
                               description=f"`Don. Rec.    Tag         Name         `\n")
             embeds.append(e)
-        e.description += f'`{donation:<5}{receive:<5}{tag:<12}{name:<16}`\n'
+        e.description += f'`{player.donations:<5}{player.received:<5}{player.tag:<12}{player.name:<16}`\n'
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         e.colour = colour
         e.timestamp = datetime.utcnow()
