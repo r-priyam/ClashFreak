@@ -18,32 +18,20 @@ IST = pytz.timezone('Asia/Kolkata')
 sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
 
 initial_extensions = [
-    "cogs.admin",
-    "cogs.config",
-    "cogs.bot_events",
-    "cogs.cwl",
-    "cogs.clan",
-    "cogs.player",
-    "cogs.misc",
-    "cogs.profile",
-    "cogs.war",
-    "cogs.tasks",
-    "cogs.help",
-    "cogs.start_commands",
-    "cogs.stop_commands",
-    "cogs.error_handler",
-    "cogs.last_online",
-    "cogs.war_events"
+    "admin", "config", "bot_events", "cwl",
+    "clan", "player", "misc", "profile", "war",
+    "background_management", "help", "start_commands", "stop_commands",
+    "error_handler", "last_online", "war_events"
 ]
 
 if secrets.live is False:
-    initial_extensions.append("cogs.experiment")
-    initial_extensions.append("cogs.cwl-war_events")
+    initial_extensions.append("experiment")
+    initial_extensions.append("cwl-war_events")
 else:
     if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
-        initial_extensions.append('cogs.cwl-war_events')
+        initial_extensions.append('cwl-war_events')
     elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
-        initial_extensions.append('cogs.games')
+        initial_extensions.append('games')
 
 if secrets.live is False:
     default_prefix = "++"
@@ -184,7 +172,7 @@ class ClashFreak(commands.Bot):
             bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
             for extension in initial_extensions:
                 try:
-                    bot.load_extension(extension)
+                    bot.load_extension(f"cogs.{extension}")
                 except Exception as error:
                     traceback.print_exc(error)
             await bot.start(bot_token, reconnect=True)
