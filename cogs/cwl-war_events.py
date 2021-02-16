@@ -16,6 +16,9 @@ class cwl_war_events(commands.Cog):
         self.bot = bot
         self.check_cwl_war.start()
 
+    def cog_unload(self):
+        self.check_cwl_war.cancel()
+
     @tasks.loop(minutes=30)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()

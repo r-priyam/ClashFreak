@@ -23,6 +23,14 @@ class War_Events(commands.Cog):
         self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='04', hour='13', minute='30'))
         self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30'))
 
+    def cog_unload(self):
+        self.bot.coc_war.remove_events(self.war_update)
+        self.add_war_event.cancel()
+        self.war_message_update.cancel()
+        self.bot.scheduler.remove_job(self.load_cwl_checker,
+                                      self.unload_cwl_checker,
+                                      self.cwl_last_war_update)
+
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl-war_events")
         print('Loaded Cog file to check CWL War')
