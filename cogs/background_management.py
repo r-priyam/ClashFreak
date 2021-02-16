@@ -14,7 +14,7 @@ from cogs.utils.emojis import league, heroes, townhall_emoji, labels, townhallth
 IST = pytz.timezone('Asia/Kolkata')
 
 
-class Boards(commands.Cog):
+class Background_Management(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.clan_embed.start()
@@ -59,10 +59,10 @@ class Boards(commands.Cog):
         print('All new board have been Implemented and Database updated')
 
     async def reset_cg_data(self):
-        print('**CG DATA RESET STARTED**')
+        print('Clan games data reset started')
         start = time.perf_counter()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
-        await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_tag IS NOT NULL""")
+        await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_name IS NOT NULL""")
         player_tags = []
         async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in cg_board)):
             player_tags.extend((p.tag for p in clan.members))
@@ -299,4 +299,4 @@ class Boards(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(Boards(bot))
+    bot.add_cog(Background_Management(bot))
