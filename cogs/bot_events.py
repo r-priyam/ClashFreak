@@ -56,7 +56,7 @@ class BotEvents(commands.Cog):
         query_clan_games = await self.bot.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
         self.bot.clan_games_tags = [n[0] for n in query_clan_games]
 
-        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL AND update IS True""")
+        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
         self.bot.war_tags = [n[0] for n in query_war_update_tags]
 
     @property
