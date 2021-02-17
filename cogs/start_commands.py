@@ -109,8 +109,7 @@ class start_log(commands.Cog):
                             "Base Designing", "International", "Farming", "Donations", "Friendly",
                             "Talkative", "Underdog",
                             "Relaxed", "Competitive", "Newbie Friendly"]
-            check = self.bot.verified_tags.get(clan.tag, None)
-            # query = await self.bot.db.fetch("SELECT guild_id from clan_ver_conf WHERE clan_tag=$1", clan.tag)
+            check = await self.bot.db.fetch("SELECT guild_id from clan_ver_conf WHERE clan_tag=$1", clan.tag)
             if not check:
                 current_queue_check = self.bot.current_queue.get(clan.tag, None)
                 if current_queue_check is None:
@@ -142,7 +141,6 @@ class start_log(commands.Cog):
                     if self.bot.current_queue.get(clan.tag, None) in clan_labels:
                         await self.bot.db.execute("""INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state) VALUES ($1, $2, $3, $4, $5)""",
                                                   ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True)
-                        self.bot.verified_tags[clan.tag] = {'guild_id': ctx.guild.id, 'verified': True}
                         self.bot.current_queue.pop(clan.tag)
                         return True
                     else:
@@ -162,7 +160,7 @@ class start_log(commands.Cog):
                         e.set_thumbnail(url=clan.badge.url)
                         return e
             else:
-                if ctx.guild.id == check:
+                if ctx.guild.id in [n[0] for n in check]:
                     return True
                 else:
                     current_queue_check = self.bot.current_queue.get(clan.tag, None)
@@ -198,7 +196,6 @@ class start_log(commands.Cog):
                             query = "UPDATE clan_ver_conf SET guild_name=$1, guild_id=$2, clan_name=$3, clan_tag=$4, state=$5 WHERE clan_tag=$6"
                             await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
                                                       True, clan.tag)
-                            self.bot.verified_tags[clan.tag] = {'guild_id': ctx.guild.id, 'verified': True}
                             self.bot.current_queue.pop(clan.tag)
                             return True
                         else:
@@ -297,18 +294,18 @@ class start_log(commands.Cog):
     @start.command()
     async def embed(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         query = await self.bot.db.fetch("SELECT channel_id, clan_tag, channel_id FROM clanmessage WHERE clan_tag=$1", clan_tag)
@@ -446,18 +443,18 @@ class start_log(commands.Cog):
     @start.command()
     async def clanlog(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         query = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
@@ -499,18 +496,18 @@ class start_log(commands.Cog):
     @start.command()
     async def lastonline(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
@@ -559,19 +556,19 @@ class start_log(commands.Cog):
     @start.command()
     async def trophies(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         if ctx.channel.id in [n[1] for n in query]:
@@ -656,19 +653,19 @@ class start_log(commands.Cog):
     @start.command()
     async def donationboard(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_donation_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         if ctx.channel.id in [n[1] for n in query]:
@@ -753,19 +750,19 @@ class start_log(commands.Cog):
     @start.command()
     async def cgboard(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         if ctx.channel.id in [n[1] for n in query]:
@@ -855,19 +852,19 @@ class start_log(commands.Cog):
     @start.command()
     async def warfeed(self, ctx, clan_tag=None):
         if not clan_tag:
-            await ctx.send(embed=self.tag_error)
+            await ctx.send(embed=self.tag_error())
             return
 
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error)
+            await ctx.send(embed=self.proper_tag_error())
             return
 
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found)
+            await ctx.send(embed=self.error_not_found())
             return
 
         if ctx.channel.id in [n[1] for n in query]:
