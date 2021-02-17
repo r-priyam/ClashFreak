@@ -16,9 +16,6 @@ class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    def cog_after_invoke(self, ctx):
-        print('test')
-
     # @commands.command()
     # async def test(self, ctx):
     #     clan = await self.bot.coc.get_warlog('#LVLY9CCY')
@@ -35,7 +32,6 @@ class experiment(commands.Cog):
     #         else:
     #             e.description += f'{x.opponent}\n{x.result}\n'
     #     await ctx.send(embed=embeds[0])
-
 
 
 def setup(bot):

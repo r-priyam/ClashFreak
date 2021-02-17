@@ -78,12 +78,12 @@ class misc(commands.Cog):
         for x in allowed:
             for y in bot_perms:
                 if x == y:
-                    allowed_perms += f"<a:a_tick:811552266943332372> {y}\n"
+                    allowed_perms += f"<a:a_tick:811552266943332372> **`{y}`**\n"
 
         for x in denied:
             for y in bot_perms:
                 if x == y:
-                    not_allowed += f"<a:a_cross:811552265823060009>{y}\n"
+                    not_allowed += f"<a:a_cross:811552265823060009>**`{y}`**\n"
 
         if len(not_allowed) == 0:
             e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
