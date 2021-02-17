@@ -7,8 +7,6 @@ from discord.ext import commands, tasks
 from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.time_danny import human_timedelta
 
-IST = pytz.timezone('Asia/Kolkata')
-
 
 class BotEvents(commands.Cog):
     def __init__(self, bot):
@@ -24,6 +22,12 @@ class BotEvents(commands.Cog):
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
 
+    def cog_unload(self):
+        self.bot.coc_events.remove(self.on_maintenance,
+                                   self.on_maintenance_completion)
+        self.tags_updater.cancel()
+        self.bot.scheduler.remove_job(self.set)
+
     @tasks.loop(seconds=5)
     async def tags_updater(self):
         await self.bot.wait_until_ready()
@@ -35,38 +39,30 @@ class BotEvents(commands.Cog):
         query = "SELECT channel_id FROM disabled_channels"
         fetch = await self.bot.db.fetch(query)
         self.bot.disable = [n[0] for n in fetch]
-        print("Fetched all the disabled channel ID's!")
 
         query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
         fetch = await self.bot.db.fetch(query)
         self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
-        print("Fetched all the Custom Prefixes!")
 
         query = 'SELECT guild_id, clan_tag FROM clan_ver_conf WHERE state IS NOT NULL'
         fetch = await self.bot.db.fetch(query)
         self.bot.verified_tags = {n['clan_tag']: n['guild_id'] for n in fetch}
-        print("Fetched all the Verified Clan Tags!")
 
         query = 'SELECT user_id from blacklisted_users'
         fetch = await self.bot.db.fetch(query)
         self.bot.blacklisted = [n[0] for n in fetch]
-        print("Fetched all the Blacklisted Users!")
 
         query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
         self.bot.last_online_tags = [n[0] for n in query]
-        print("Fetched all the tags for Last Online!")
 
         query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
         self.bot.clan_member_logs_tags = [n[0] for n in query]
-        print("Fetched all the tags for Clan Member Log!")
 
         query_clan_games = await self.bot.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
         self.bot.clan_games_tags = [n[0] for n in query_clan_games]
-        print("Fetched all the tags for Clan Games!")
 
         query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL AND update IS True""")
         self.bot.war_tags = [n[0] for n in query_war_update_tags]
-        print("Fetched all the Battle day Clan Tags for War Feed Message Update!")
 
     @property
     def message(self):
@@ -175,11 +171,11 @@ class BotEvents(commands.Cog):
             destination = 'Private Message'
         else:
             destination = f'#{message.channel} ({message.guild})'
-        print(f'{datetime.now(IST)}: {message.author}({message.author.id}) in {destination}: {message.content}')
+        print(f'{datetime.now(pytz.timezone("Asia/Kolkata"))}: {message.author}({message.author.id}) in {destination}: {message.content}')
 
-    @commands.command(hidden=True)
     @commands.is_owner()
-    async def commandstats(self, ctx, limit=20):
+    @commands.command(name='commandstats')
+    async def command_stats(self, ctx, limit=20):
         counter = self.bot.command_stats
         width = len(max(counter, key=len))
 
