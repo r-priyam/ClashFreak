@@ -59,6 +59,44 @@ class misc(commands.Cog):
         await ctx.message.delete()
         await ctx.send(message)
 
+    async def say_permissions(self, ctx, member, channel):
+        bot_perms = ["Manage Server", "Read Messages", "External Emojis", "Send Messages", "Manage Channels",
+                     "Manage Messages", "Embed Links", "Read Message History", "Add Reactions", "Attach Files"]
+        permissions = channel.permissions_for(member)
+        e = discord.Embed(colour=0x1faaea)
+        e.set_author(name='Clash Freak Permissions', icon_url=self.bot.user.avatar_url)
+        allowed, denied = [], []
+        for name, value in permissions:
+            name = name.replace('_', ' ').replace('guild', 'server').title()
+            if value:
+                allowed.append(name)
+            else:
+                denied.append(name)
+        allowed_perms = ''
+        not_allowed = ''
+        for x in allowed:
+            for y in bot_perms:
+                if x == y:
+                    allowed_perms += f"<a:a_tick:811552266943332372> {y}\n"
+
+        for x in denied:
+            for y in bot_perms:
+                if x == y:
+                    not_allowed += f"<a:a_cross:811552265823060009>{y}\n"
+
+        if len(not_allowed) == 0:
+            e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
+        else:
+            e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
+            e.add_field(name='Not Allowed Permissions', value=f'{not_allowed}', inline=False)
+        await ctx.send(embed=e)
+
+    @commands.command()
+    async def permissions(self, ctx, channel: discord.TextChannel = None):
+        channel = channel or ctx.channel
+        member = ctx.guild.me
+        await self.say_permissions(ctx, member, channel)
+
     # @commands.command()
     # async def ping(self, ctx):
     #     fmt = "\n".join(f'Latency: {n * 1000:.2f}ms' for i, n in self.bot.latencies)
