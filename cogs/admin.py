@@ -323,10 +323,10 @@ class Admin(commands.Cog):
 
     @commands.is_owner()
     @commands.command()
-    async def unban(self, ctx, user_id: int):
-        self.bot.blacklisted.remove(user_id)
-        query = 'DELETE FROM blacklisted_users WHERE user_id=user_id'
-        await self.bot.db.execute(query)
+    async def unban(self, ctx, x: int):
+        self.bot.blacklisted.remove(x)
+        query = 'DELETE FROM blacklisted_users WHERE user_id=$1'
+        await self.bot.db.execute(query, x)
         await ctx.send('Success')
 
     @commands.is_owner()
