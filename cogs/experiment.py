@@ -16,12 +16,8 @@ class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    # @commands.command(pass_context=True)
-    # async def test(self, ctx):
-    #     war = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_preparation)
-    #     war1 = await self.bot.coc.get_current_war('#LVLY9CCY', cwl_round=coc.WarRound.current_war)
-    #     print(war.clan.name, war.opponent.name)
-    #     print(war1.clan.name, war1.opponent.name)
+    def cog_after_invoke(self, ctx):
+        print('test')
 
     # @commands.command()
     # async def test(self, ctx):
@@ -40,24 +36,6 @@ class experiment(commands.Cog):
     #             e.description += f'{x.opponent}\n{x.result}\n'
     #     await ctx.send(embed=embeds[0])
 
-    # @commands.command()
-    # async def test(self):
-    #     query_lastonline = await self.bot.db.fetch(
-    #         """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-    #     tags = [n[0] for n in query_lastonline]
-    #     for x in tags:
-    #         clan = await self.bot.coc_last_online.get_clan(x)
-    #         async for member in clan.get_detailed_members():
-    #             player_check = await self.bot.db.fetch("SELECT player_name FROM last_online_data WHERE player_tag=$1",
-    #                                                    member.tag)
-    #             if not player_check:
-    #                 await self.bot.db.execute(
-    #                     "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, last_updated)"
-    #                     "VALUES ($1, $2, $3, $4, $5)", clan.name, clan.tag, member.name, member.tag, None)
-    #             else:
-    #                 query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
-    #                 await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
-    #     print('Clan Members checked Successfully!')
 
 
 def setup(bot):
