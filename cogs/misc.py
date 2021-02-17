@@ -2,6 +2,7 @@ import psutil
 import discord
 from discord.ext import commands
 from cogs.utils import time_danny
+from datetime import datetime
 
 
 class misc(commands.Cog):
@@ -63,7 +64,7 @@ class misc(commands.Cog):
         bot_perms = ["Manage Server", "Read Messages", "External Emojis", "Send Messages", "Manage Channels",
                      "Manage Messages", "Embed Links", "Read Message History", "Add Reactions", "Attach Files"]
         permissions = channel.permissions_for(member)
-        e = discord.Embed(colour=0x1faaea)
+        e = discord.Embed(colour=0x1faaea, timestamp=datetime.utcnow())
         e.set_author(name='Clash Freak Permissions', icon_url=self.bot.user.avatar_url)
         allowed, denied = [], []
         for name, value in permissions:
