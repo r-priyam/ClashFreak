@@ -14,7 +14,6 @@ class BotEvents(commands.Cog):
         bot.maintenance = False
         self._message = '  +help for commands'
         self.tags_updater.start()
-        bot.verified_tags = dict()
         bot.clan_games_tags = list()
         bot.last_online_tags = list()
         bot.clan_member_logs_tags = list()
@@ -43,10 +42,6 @@ class BotEvents(commands.Cog):
         query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
         fetch = await self.bot.db.fetch(query)
         self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
-
-        query = 'SELECT guild_id, clan_tag FROM clan_ver_conf WHERE state IS NOT NULL'
-        fetch = await self.bot.db.fetch(query)
-        self.bot.verified_tags = {n['clan_tag']: n['guild_id'] for n in fetch}
 
         query = 'SELECT user_id from blacklisted_users'
         fetch = await self.bot.db.fetch(query)
