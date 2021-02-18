@@ -122,7 +122,15 @@ async def end_message(war):
         emoji_number = th13numbers[a]
         c += f"{emoji} {emoji_number} "
     size = f"{war.team_size} vs {war.team_size}"
-    colour = await clan_embed_colour(war.clan.level)
+
+    colour = ''
+    if war.status == 'lost':
+        colour = 0xbe3737
+    elif war.status == 'tie':
+        colour = 0xbe9e37
+    elif war.status == 'won':
+        colour = 0x54ab3a
+
     war_clan_destruction = f"{war.clan.destruction:.2f}"
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
     e = discord.Embed(title="War Ended", colour=colour, timestamp=datetime.utcnow())
