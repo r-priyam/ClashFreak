@@ -22,8 +22,8 @@ class BotEvents(commands.Cog):
         self.bot.coc_events.add_events(self.on_maintenance_completion)
 
     def cog_unload(self):
-        self.bot.coc_events.remove(self.on_maintenance,
-                                   self.on_maintenance_completion)
+        self.bot.coc_events.remove_events(self.on_maintenance,
+                                          self.on_maintenance_completion)
         self.tags_updater.cancel()
         self.bot.scheduler.remove_job(self.set)
 
