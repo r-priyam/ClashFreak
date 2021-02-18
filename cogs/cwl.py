@@ -1923,14 +1923,328 @@ class CWL(commands.Cog):
                     return
                 await self.cwl_attacks_helper(ctx, msg, clan_tag)
 
-    @cwl.command()
-    async def rounds(self, ctx, clan_tag=None, pos=None):
+    async def rounds_helper(self, ctx, msg, clan_tag):
         clan_round_1 = ""
         clan_round_2 = ""
         clan_round_3 = ""
         clan_round_4 = ""
         clan_round_5 = ""
         clan_round_6 = ""
+        try:
+            test = await self.bot.coc.get_current_war(clan_tag)
+        except coc.PrivateWarLog:
+            embed = discord.Embed(title="Error",
+                                  description="Clan is not in CWL. Please check your tag!",
+                                  colour=error_colour)
+            await msg.edit(embed=embed)
+            return
+        except coc.NotFound:
+            embed = discord.Embed(title="Error",
+                                  description="Clan for provided tag doesn't exist. Please check your tag!",
+                                  colour=error_colour)
+            await msg.edit(embed=embed)
+            return
+        if test is None:
+            a = coc.WarRound.current_preparation
+        else:
+            a = coc.WarRound.current_war
+        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
+        if not war.is_cwl:
+            e = discord.Embed(
+                title="Error",
+                description="Clan is currently not in cwl",
+                colour=error_colour
+            )
+            await msg.edit(embed=e)
+            return
+        else:
+            tags_list = [item for elem in war.league_group.rounds for item in elem]
+            clan_tags = []
+            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                clan_tags.append(x.opponent.tag)
+            r_check = await round_check(clan_tags, war.opponent.tag)
+            if r_check == 6 and war.state == 'warEnded':
+                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+        war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
+        flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
+        clan_tags = []
+        async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
+            clan_tags.append(x.opponent.tag)
+
+        async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
+            if len(war.league_group.rounds) == 1:
+                if x.opponent.tag == clan_tags[0]:
+                    b = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time, 'Round 1')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=b)
+            elif len(war.league_group.rounds) == 2:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
+                                                              'Round 2')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=clan_round_1)
+                    await msg.add_reaction("1️⃣")
+                    await msg.add_reaction("2️⃣")
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+            elif len(war.league_group.rounds) == 3:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 2 ')
+                elif x.opponent.tag == clan_tags[2]:
+                    clan_round_3 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
+                                                              'Round 3')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=clan_round_2)
+                    for emoji in ("1️⃣", "2️⃣", "3️⃣"):
+                        await asyncio.sleep(0.3)
+                        await msg.add_reaction(emoji)
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣", "3️⃣"] and u == ctx.author, timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "3️⃣":
+                                await msg.edit(embed=clan_round_3)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+            elif len(war.league_group.rounds) == 4:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 2')
+                elif x.opponent.tag == clan_tags[2]:
+                    clan_round_3 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 3')
+                elif x.opponent.tag == clan_tags[3]:
+                    clan_round_4 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
+                                                              'Round 4')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=clan_round_3)
+                    for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
+                        await asyncio.sleep(0.3)
+                        await msg.add_reaction(emoji)
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author, timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "3️⃣":
+                                await msg.edit(embed=clan_round_3)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "4️⃣":
+                                await msg.edit(embed=clan_round_4)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+            elif len(war.league_group.rounds) == 5:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 2')
+                elif x.opponent.tag == clan_tags[2]:
+                    clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 3')
+                elif x.opponent.tag == clan_tags[3]:
+                    clan_round_4 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 4')
+                elif x.opponent.tag == clan_tags[4]:
+                    clan_round_5 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
+                                                              'Round 5')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=clan_round_4)
+                    for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
+                        await asyncio.sleep(0.3)
+                        await msg.add_reaction(emoji)
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author, timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "3️⃣":
+                                await msg.edit(embed=clan_round_3)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "4️⃣":
+                                await msg.edit(embed=clan_round_4)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "5️⃣":
+                                await msg.edit(embed=clan_round_5)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+            elif len(war.league_group.rounds) == 6:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 2')
+                elif x.opponent.tag == clan_tags[2]:
+                    clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 3')
+                elif x.opponent.tag == clan_tags[3]:
+                    clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 4')
+                elif x.opponent.tag == clan_tags[4]:
+                    clan_round_5 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 5')
+                elif x.opponent.tag == clan_tags[5]:
+                    clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
+                                                              'Round 6')
+                    await asyncio.sleep(0.5)
+                    await msg.edit(embed=clan_round_5)
+                    for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
+                        await asyncio.sleep(0.3)
+                        await msg.add_reaction(emoji)
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author, timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "3️⃣":
+                                await msg.edit(embed=clan_round_3)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "4️⃣":
+                                await msg.edit(embed=clan_round_4)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "5️⃣":
+                                await msg.edit(embed=clan_round_5)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "6️⃣":
+                                await msg.edit(embed=clan_round_6)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+            elif len(war.league_group.rounds) == 7:
+                if x.opponent.tag == clan_tags[0]:
+                    clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 1')
+                elif x.opponent.tag == clan_tags[1]:
+                    clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 2')
+                elif x.opponent.tag == clan_tags[2]:
+                    clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 3')
+                elif x.opponent.tag == clan_tags[3]:
+                    clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 4')
+                elif x.opponent.tag == clan_tags[4]:
+                    clan_round_5 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                           'Round 5')
+                elif x.opponent.tag == clan_tags[5]:
+                    if x.state == "preparation":
+                        clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
+                                                                  x.start_time.time, 'Round 6')
+                    elif x.state == "inWar":
+                        clan_round_6 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                          'Round 6')
+                    else:
+                        clan_round_6 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                               'Round 6')
+                elif x.opponent.tag == clan_tags[6]:
+                    if x.state == "preparation":
+                        clan_round_7 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
+                                                                  x.start_time.time, 'Round 7')
+                    elif x.state == "inWar":
+                        clan_round_7 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                          'Round 7')
+                    else:
+                        clan_round_7 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
+                                                               'Round 7')
+                    await asyncio.sleep(0.5)
+                    if war.opponent.tag == clan_tags[6]:
+                        await msg.edit(embed=clan_round_7)
+                    else:
+                        await msg.edit(embed=clan_round_6)
+                    for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
+                        await asyncio.sleep(0.3)
+                        await msg.add_reaction(emoji)
+                    while True:
+                        try:
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
+                                                                                                  u: r.message.id == msg.id and str(
+                                r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
+                                                                     timeout=60.0)
+                            if str(reaction) == "1️⃣":
+                                await msg.edit(embed=clan_round_1)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "2️⃣":
+                                await msg.edit(embed=clan_round_2)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "3️⃣":
+                                await msg.edit(embed=clan_round_3)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "4️⃣":
+                                await msg.edit(embed=clan_round_4)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "5️⃣":
+                                await msg.edit(embed=clan_round_5)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "6️⃣":
+                                await msg.edit(embed=clan_round_6)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "7️⃣":
+                                await msg.edit(embed=clan_round_7)
+                                await msg.remove_reaction(reaction, user)
+                            elif str(reaction) == "<:10:768856818361171968>":
+                                break
+                        except asyncio.TimeoutError:
+                            await msg.clear_reactions()
+
+    @cwl.command()
+    async def rounds(self, ctx, clan_tag=None, pos=None):
+
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
@@ -1948,317 +2262,7 @@ class CWL(commands.Cog):
                 colour=fetch_data
             )
             msg = await ctx.send(embed=embed)
-            try:
-                test = await self.bot.coc.get_current_war(clan_tag)
-            except coc.PrivateWarLog:
-                embed = discord.Embed(title="Error",
-                                      description="Clan is not in CWL. Please check your tag!",
-                                      colour=error_colour)
-                await msg.edit(embed=embed)
-                return
-            except coc.NotFound:
-                embed = discord.Embed(title="Error",
-                                      description="Clan for provided tag doesn't exist. Please check your tag!",
-                                      colour=error_colour)
-                await msg.edit(embed=embed)
-                return
-            if test is None:
-                a = coc.WarRound.current_preparation
-            else:
-                a = coc.WarRound.current_war
-            war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-            if not war.is_cwl:
-                e = discord.Embed(
-                    title="Error",
-                    description="Clan is currently not in cwl",
-                    colour=error_colour
-                )
-                await msg.edit(embed=e)
-                return
-            else:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-            war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
-            flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-
-            async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                if len(war.league_group.rounds) == 1:
-                    if x.opponent.tag == clan_tags[0]:
-                        b = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time, 'Round 1')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=b)
-                elif len(war.league_group.rounds) == 2:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                                  'Round 2')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=clan_round_1)
-                        await msg.add_reaction("1️⃣")
-                        await msg.add_reaction("2️⃣")
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
-                elif len(war.league_group.rounds) == 3:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 2 ')
-                    elif x.opponent.tag == clan_tags[2]:
-                        clan_round_3 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                                  'Round 3')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=clan_round_2)
-                        for emoji in ("1️⃣", "2️⃣", "3️⃣"):
-                            await asyncio.sleep(0.3)
-                            await msg.add_reaction(emoji)
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣", "3️⃣"] and u == ctx.author, timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "3️⃣":
-                                    await msg.edit(embed=clan_round_3)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
-                elif len(war.league_group.rounds) == 4:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 2')
-                    elif x.opponent.tag == clan_tags[2]:
-                        clan_round_3 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 3')
-                    elif x.opponent.tag == clan_tags[3]:
-                        clan_round_4 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                                  'Round 4')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=clan_round_3)
-                        for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
-                            await asyncio.sleep(0.3)
-                            await msg.add_reaction(emoji)
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author, timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "3️⃣":
-                                    await msg.edit(embed=clan_round_3)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "4️⃣":
-                                    await msg.edit(embed=clan_round_4)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
-                elif len(war.league_group.rounds) == 5:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 2')
-                    elif x.opponent.tag == clan_tags[2]:
-                        clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 3')
-                    elif x.opponent.tag == clan_tags[3]:
-                        clan_round_4 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 4')
-                    elif x.opponent.tag == clan_tags[4]:
-                        clan_round_5 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                                  'Round 5')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=clan_round_4)
-                        for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
-                            await asyncio.sleep(0.3)
-                            await msg.add_reaction(emoji)
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author, timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "3️⃣":
-                                    await msg.edit(embed=clan_round_3)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "4️⃣":
-                                    await msg.edit(embed=clan_round_4)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "5️⃣":
-                                    await msg.edit(embed=clan_round_5)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
-                elif len(war.league_group.rounds) == 6:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 2')
-                    elif x.opponent.tag == clan_tags[2]:
-                        clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 3')
-                    elif x.opponent.tag == clan_tags[3]:
-                        clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 4')
-                    elif x.opponent.tag == clan_tags[4]:
-                        clan_round_5 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time, 'Round 5')
-                    elif x.opponent.tag == clan_tags[5]:
-                        clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                                  'Round 6')
-                        await asyncio.sleep(0.5)
-                        await msg.edit(embed=clan_round_5)
-                        for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
-                            await asyncio.sleep(0.3)
-                            await msg.add_reaction(emoji)
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author, timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "3️⃣":
-                                    await msg.edit(embed=clan_round_3)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "4️⃣":
-                                    await msg.edit(embed=clan_round_4)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "5️⃣":
-                                    await msg.edit(embed=clan_round_5)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "6️⃣":
-                                    await msg.edit(embed=clan_round_6)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
-                elif len(war.league_group.rounds) == 7:
-                    if x.opponent.tag == clan_tags[0]:
-                        clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 1')
-                    elif x.opponent.tag == clan_tags[1]:
-                        clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 2')
-                    elif x.opponent.tag == clan_tags[2]:
-                        clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 3')
-                    elif x.opponent.tag == clan_tags[3]:
-                        clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 4')
-                    elif x.opponent.tag == clan_tags[4]:
-                        clan_round_5 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                               'Round 5')
-                    elif x.opponent.tag == clan_tags[5]:
-                        if x.state == "preparation":
-                            clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 6')
-                        elif x.state == "inWar":
-                            clan_round_6 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 6')
-                        else:
-                            clan_round_6 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 6')
-                    elif x.opponent.tag == clan_tags[6]:
-                        if x.state == "preparation":
-                            clan_round_7 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 7')
-                        elif x.state == "inWar":
-                            clan_round_7 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 7')
-                        else:
-                            clan_round_7 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 7')
-                        await asyncio.sleep(0.5)
-                        if war.opponent.tag == clan_tags[6]:
-                            await msg.edit(embed=clan_round_7)
-                        else:
-                            await msg.edit(embed=clan_round_6)
-                        for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
-                            await asyncio.sleep(0.3)
-                            await msg.add_reaction(emoji)
-                        while True:
-                            try:
-                                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                      u: r.message.id == msg.id and str(
-                                    r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
-                                                                         timeout=60.0)
-                                if str(reaction) == "1️⃣":
-                                    await msg.edit(embed=clan_round_1)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "2️⃣":
-                                    await msg.edit(embed=clan_round_2)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "3️⃣":
-                                    await msg.edit(embed=clan_round_3)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "4️⃣":
-                                    await msg.edit(embed=clan_round_4)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "5️⃣":
-                                    await msg.edit(embed=clan_round_5)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "6️⃣":
-                                    await msg.edit(embed=clan_round_6)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "7️⃣":
-                                    await msg.edit(embed=clan_round_7)
-                                    await msg.remove_reaction(reaction, user)
-                                elif str(reaction) == "<:10:768856818361171968>":
-                                    break
-                            except asyncio.TimeoutError:
-                                await msg.clear_reactions()
+            await self.rounds_helper(ctx, msg, clan_tag)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -2282,323 +2286,7 @@ class CWL(commands.Cog):
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
-                flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-
-                async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                    if len(war.league_group.rounds) == 1:
-                        if x.opponent.tag == clan_tags[0]:
-                            b = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                           'Round 1')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=b)
-                    elif len(war.league_group.rounds) == 2:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 2')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_1)
-                            await msg.add_reaction("1️⃣")
-                            await msg.add_reaction("2️⃣")
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 3:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 2 ')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 3')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_2)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 4:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 4')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_3)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 5:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 5')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_4)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 6:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 5')
-                        elif x.opponent.tag == clan_tags[5]:
-                            clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 6')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_5)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author,
-                                                                             timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "6️⃣":
-                                        await msg.edit(embed=clan_round_6)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 7:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 5')
-                        elif x.opponent.tag == clan_tags[5]:
-                            if x.state == "preparation":
-                                clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                          x.start_time.time, 'Round 6')
-                            elif x.state == "inWar":
-                                clan_round_6 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                  'Round 6')
-                            else:
-                                clan_round_6 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                       'Round 6')
-                        elif x.opponent.tag == clan_tags[6]:
-                            if x.state == "preparation":
-                                clan_round_7 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                          x.start_time.time, 'Round 7')
-                            elif x.state == "inWar":
-                                clan_round_7 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                  'Round 7')
-                            else:
-                                clan_round_7 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                       'Round 7')
-                            await asyncio.sleep(0.5)
-                            if war.opponent.tag == clan_tags[6]:
-                                await msg.edit(embed=clan_round_7)
-                            else:
-                                await msg.edit(embed=clan_round_6)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
-                                                                             timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "6️⃣":
-                                        await msg.edit(embed=clan_round_6)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "7️⃣":
-                                        await msg.edit(embed=clan_round_7)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
+                await self.rounds_helper(ctx, msg, clan_tag)
             elif clan_tag[0] == '-':
                 e = discord.Embed(
                     description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
@@ -2619,323 +2307,7 @@ class CWL(commands.Cog):
                     )
                     await msg.edit(embed=e)
                     return
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
-                flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-
-                async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-                    if len(war.league_group.rounds) == 1:
-                        if x.opponent.tag == clan_tags[0]:
-                            b = await cwl_preparation_test(x.clan, x.opponent, x.team_size, x.start_time.time,
-                                                           'Round 1')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=b)
-                    elif len(war.league_group.rounds) == 2:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 2')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_1)
-                            await msg.add_reaction("1️⃣")
-                            await msg.add_reaction("2️⃣")
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 3:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 2 ')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 3')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_2)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 4:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 4')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_3)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 5:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 5')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_4)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author, timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 6:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                              'Round 5')
-                        elif x.opponent.tag == clan_tags[5]:
-                            clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                      x.start_time.time, 'Round 6')
-                            await asyncio.sleep(0.5)
-                            await msg.edit(embed=clan_round_5)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author,
-                                                                             timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "6️⃣":
-                                        await msg.edit(embed=clan_round_6)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
-                    elif len(war.league_group.rounds) == 7:
-                        if x.opponent.tag == clan_tags[0]:
-                            clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 1')
-                        elif x.opponent.tag == clan_tags[1]:
-                            clan_round_2 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 2')
-                        elif x.opponent.tag == clan_tags[2]:
-                            clan_round_3 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 3')
-                        elif x.opponent.tag == clan_tags[3]:
-                            clan_round_4 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 4')
-                        elif x.opponent.tag == clan_tags[4]:
-                            clan_round_5 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                   'Round 5')
-                        elif x.opponent.tag == clan_tags[5]:
-                            if x.state == "preparation":
-                                clan_round_6 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                          x.start_time.time, 'Round 6')
-                            elif x.state == "inWar":
-                                clan_round_6 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                  'Round 6')
-                            else:
-                                clan_round_6 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                       'Round 6')
-                        elif x.opponent.tag == clan_tags[6]:
-                            if x.state == "preparation":
-                                clan_round_7 = await cwl_preparation_test(x.clan, x.opponent, x.team_size,
-                                                                          x.start_time.time, 'Round 7')
-                            elif x.state == "inWar":
-                                clan_round_7 = await cwl_war_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                  'Round 7')
-                            else:
-                                clan_round_7 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
-                                                                       'Round 7')
-                            await asyncio.sleep(0.5)
-                            if war.opponent.tag == clan_tags[6]:
-                                await msg.edit(embed=clan_round_7)
-                            else:
-                                await msg.edit(embed=clan_round_6)
-                            for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"):
-                                await asyncio.sleep(0.3)
-                                await msg.add_reaction(emoji)
-                            while True:
-                                try:
-                                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                          u: r.message.id == msg.id and str(
-                                        r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
-                                                                             timeout=60.0)
-                                    if str(reaction) == "1️⃣":
-                                        await msg.edit(embed=clan_round_1)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "2️⃣":
-                                        await msg.edit(embed=clan_round_2)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "3️⃣":
-                                        await msg.edit(embed=clan_round_3)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "4️⃣":
-                                        await msg.edit(embed=clan_round_4)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "5️⃣":
-                                        await msg.edit(embed=clan_round_5)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "6️⃣":
-                                        await msg.edit(embed=clan_round_6)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "7️⃣":
-                                        await msg.edit(embed=clan_round_7)
-                                        await msg.remove_reaction(reaction, user)
-                                    elif str(reaction) == "<:10:768856818361171968>":
-                                        break
-                                except asyncio.TimeoutError:
-                                    await msg.clear_reactions()
+                await self.rounds_helper(ctx, msg, clan_tag)
 
 
 def setup(bot):
