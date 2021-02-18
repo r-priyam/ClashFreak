@@ -135,7 +135,10 @@ class BotEvents(commands.Cog):
                    ]
         for x in queries:
             await self.bot.db.execute(x, guild.id)
-        del self.bot.prefixes[guild.id]
+        try:
+            del self.bot.prefixes[guild.id]
+        except KeyError:
+            pass
 
         e = discord.Embed(title='Left Guild', color=0xff3333)
         e.add_field(name='Name', value=guild.name)
