@@ -1061,6 +1061,155 @@ class CWL(commands.Cog):
                     await msg.edit(embed=embed)
                     return
 
+    async def roaster_helper(self, ctx, msg, clan_tag):
+        try:
+            test = await self.bot.coc.get_current_war(clan_tag)
+        except coc.PrivateWarLog:
+            embed = discord.Embed(title="Error",
+                                  description="Clan is not in CWL. Please check your tag!")
+            await msg.edit(embed=embed)
+            return
+        except coc.NotFound:
+            embed = discord.Embed(title="Error",
+                                  description="Clan for provided tag doesn't exist. Please check your tag!")
+            await msg.edit(embed=embed)
+            return
+        if test is None:
+            a = coc.WarRound.current_preparation
+        else:
+            a = coc.WarRound.current_war
+        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
+        if not war.is_cwl:
+            e = discord.Embed(
+                title="Error",
+                description="Clan is currently not in cwl",
+                colour=error_colour
+            )
+            await msg.edit(embed=e)
+            return
+        else:
+            tags_list = [item for elem in war.league_group.rounds for item in elem]
+            clan_tags = []
+            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                clan_tags.append(x.opponent.tag)
+            r_check = await round_check(clan_tags, war.opponent.tag)
+            if r_check == 6 and war.state == 'warEnded':
+                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+        tags_list = [item for elem in war.league_group.rounds for item in elem]
+        clan_tags = []
+        async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+            clan_tags.append(x.opponent.tag)
+        all_tag = []
+        for clan in war.league_group.clans:
+            all_tag.append(clan.tag)
+        clan_th_1 = ""
+        clan_th_2 = ""
+        clan_th_3 = ""
+        clan_th_4 = ""
+        clan_th_5 = ""
+        clan_th_6 = ""
+        clan_th_7 = ""
+        clan_th_8 = ""
+        e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
+        for x in war.league_group.clans:
+            clan_detail_1 = {}
+            for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
+                th = a.town_hall
+                if th not in clan_detail_1:
+                    clan_detail_1[th] = 0
+                clan_detail_1[th] += 1
+            if x.tag == all_tag[0]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_1 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_1 += "\n"
+                e.add_field(name=f"1. {x.name} - {x.tag}", value=clan_th_1, inline=False)
+            elif x.tag == all_tag[1]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_2 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_2 += "\n"
+                e.add_field(name=f"2. {x.name} - {x.tag}", value=clan_th_2, inline=False)
+            elif x.tag == all_tag[2]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_3 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_3 += "\n"
+                e.add_field(name=f"3. {x.name} - {x.tag}", value=clan_th_3, inline=False)
+            elif x.tag == all_tag[3]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_4 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_4 += "\n"
+                e.add_field(name=f"4. {x.name} - {x.tag}", value=clan_th_4, inline=False)
+            elif x.tag == all_tag[4]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_5 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_5 += "\n"
+                e.add_field(name=f"5. {x.name} - {x.tag}", value=clan_th_5, inline=False)
+            elif x.tag == all_tag[5]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_6 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_6 += "\n"
+                e.add_field(name=f"6. {x.name} - {x.tag}", value=clan_th_6, inline=False)
+            elif x.tag == all_tag[6]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_7 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_7 += "\n"
+                e.add_field(name=f"7. {x.name}", value=clan_th_7, inline=False)
+            elif x.tag == all_tag[7]:
+                xy = 0
+                for i in clan_detail_1:
+                    xy += 1
+                    a = clan_detail_1[i]
+                    emoji = townhall_emoji[i]
+                    clan_th_8 += f"{emoji} `{a}` "
+                    if xy == 5:
+                        xy = 0
+                        clan_th_8 += "\n"
+                e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
+        round = await war_rounds(clan_tags, war.opponent.tag)
+        e.set_footer(text=round, icon_url=url)
+        await msg.edit(embed=e)
+
     @cwl.command()
     async def roster(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
@@ -1081,153 +1230,7 @@ class CWL(commands.Cog):
             )
             msg = await ctx.send(embed=embed)
             clan_tag = coc.utils.correct_tag(clan_tag)
-            try:
-                test = await self.bot.coc.get_current_war(clan_tag)
-            except coc.PrivateWarLog:
-                embed = discord.Embed(title="Error",
-                                      description="Clan is not in CWL. Please check your tag!")
-                await msg.edit(embed=embed)
-                return
-            except coc.NotFound:
-                embed = discord.Embed(title="Error",
-                                      description="Clan for provided tag doesn't exist. Please check your tag!")
-                await msg.edit(embed=embed)
-                return
-            if test is None:
-                a = coc.WarRound.current_preparation
-            else:
-                a = coc.WarRound.current_war
-            war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-            if not war.is_cwl:
-                e = discord.Embed(
-                    title="Error",
-                    description="Clan is currently not in cwl",
-                    colour=error_colour
-                )
-                await msg.edit(embed=e)
-                return
-            else:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-            tags_list = [item for elem in war.league_group.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-            all_tag = []
-            for clan in war.league_group.clans:
-                all_tag.append(clan.tag)
-            clan_th_1 = ""
-            clan_th_2 = ""
-            clan_th_3 = ""
-            clan_th_4 = ""
-            clan_th_5 = ""
-            clan_th_6 = ""
-            clan_th_7 = ""
-            clan_th_8 = ""
-            e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
-            for x in war.league_group.clans:
-                clan_detail_1 = {}
-                for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
-                    th = a.town_hall
-                    if th not in clan_detail_1:
-                        clan_detail_1[th] = 0
-                    clan_detail_1[th] += 1
-                if x.tag == all_tag[0]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_1 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_1 += "\n"
-                    e.add_field(name=f"1. {x.name} - {x.tag}", value=clan_th_1, inline=False)
-                elif x.tag == all_tag[1]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_2 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_2 += "\n"
-                    e.add_field(name=f"2. {x.name} - {x.tag}", value=clan_th_2, inline=False)
-                elif x.tag == all_tag[2]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_3 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_3 += "\n"
-                    e.add_field(name=f"3. {x.name} - {x.tag}", value=clan_th_3, inline=False)
-                elif x.tag == all_tag[3]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_4 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_4 += "\n"
-                    e.add_field(name=f"4. {x.name} - {x.tag}", value=clan_th_4, inline=False)
-                elif x.tag == all_tag[4]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_5 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_5 += "\n"
-                    e.add_field(name=f"5. {x.name} - {x.tag}", value=clan_th_5, inline=False)
-                elif x.tag == all_tag[5]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_6 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_6 += "\n"
-                    e.add_field(name=f"6. {x.name} - {x.tag}", value=clan_th_6, inline=False)
-                elif x.tag == all_tag[6]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_7 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_7 += "\n"
-                    e.add_field(name=f"7. {x.name}", value=clan_th_7, inline=False)
-                elif x.tag == all_tag[7]:
-                    xy = 0
-                    for i in clan_detail_1:
-                        xy += 1
-                        a = clan_detail_1[i]
-                        emoji = townhall_emoji[i]
-                        clan_th_8 += f"{emoji} `{a}` "
-                        if xy == 5:
-                            xy = 0
-                            clan_th_8 += "\n"
-                    e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
-            round = await war_rounds(clan_tags, war.opponent.tag)
-            e.set_footer(text=round, icon_url=url)
-            await msg.edit(embed=e)
+            await self.roaster_helper(ctx, msg, clan_tag)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -1251,153 +1254,7 @@ class CWL(commands.Cog):
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!")
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!")
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                all_tag = []
-                for clan in war.league_group.clans:
-                    all_tag.append(clan.tag)
-                clan_th_1 = ""
-                clan_th_2 = ""
-                clan_th_3 = ""
-                clan_th_4 = ""
-                clan_th_5 = ""
-                clan_th_6 = ""
-                clan_th_7 = ""
-                clan_th_8 = ""
-                e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
-                for x in war.league_group.clans:
-                    clan_detail_1 = {}
-                    for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
-                        th = a.town_hall
-                        if th not in clan_detail_1:
-                            clan_detail_1[th] = 0
-                        clan_detail_1[th] += 1
-                    if x.tag == all_tag[0]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_1 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_1 += "\n"
-                        e.add_field(name=f"1. {x.name} - {x.tag}", value=clan_th_1, inline=False)
-                    elif x.tag == all_tag[1]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_2 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_2 += "\n"
-                        e.add_field(name=f"2. {x.name} - {x.tag}", value=clan_th_2, inline=False)
-                    elif x.tag == all_tag[2]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_3 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_3 += "\n"
-                        e.add_field(name=f"3. {x.name} - {x.tag}", value=clan_th_3, inline=False)
-                    elif x.tag == all_tag[3]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_4 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_4 += "\n"
-                        e.add_field(name=f"4. {x.name} - {x.tag}", value=clan_th_4, inline=False)
-                    elif x.tag == all_tag[4]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_5 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_5 += "\n"
-                        e.add_field(name=f"5. {x.name} - {x.tag}", value=clan_th_5, inline=False)
-                    elif x.tag == all_tag[5]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_6 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_6 += "\n"
-                        e.add_field(name=f"6. {x.name} - {x.tag}", value=clan_th_6, inline=False)
-                    elif x.tag == all_tag[6]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_7 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_7 += "\n"
-                        e.add_field(name=f"7. {x.name}", value=clan_th_7, inline=False)
-                    elif x.tag == all_tag[7]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_8 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_8 += "\n"
-                        e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
-                round = await war_rounds(clan_tags, war.opponent.tag)
-                e.set_footer(text=round, icon_url=url)
-                await msg.edit(embed=e)
+                await self.roaster_helper(ctx, msg, clan_tag)
             elif clan_tag[0] == '-':
                 e = discord.Embed(
                     description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
@@ -1416,153 +1273,7 @@ class CWL(commands.Cog):
                                           colour=error_colour)
                     await msg.edit(embed=embed)
                     return
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!")
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!")
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                all_tag = []
-                for clan in war.league_group.clans:
-                    all_tag.append(clan.tag)
-                clan_th_1 = ""
-                clan_th_2 = ""
-                clan_th_3 = ""
-                clan_th_4 = ""
-                clan_th_5 = ""
-                clan_th_6 = ""
-                clan_th_7 = ""
-                clan_th_8 = ""
-                e = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Roster', colour=0x1faaea)
-                for x in war.league_group.clans:
-                    clan_detail_1 = {}
-                    for a in sorted(x.members, key=lambda p: p.town_hall, reverse=True):
-                        th = a.town_hall
-                        if th not in clan_detail_1:
-                            clan_detail_1[th] = 0
-                        clan_detail_1[th] += 1
-                    if x.tag == all_tag[0]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_1 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_1 += "\n"
-                        e.add_field(name=f"1. {x.name} - {x.tag}", value=clan_th_1, inline=False)
-                    elif x.tag == all_tag[1]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_2 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_2 += "\n"
-                        e.add_field(name=f"2. {x.name} - {x.tag}", value=clan_th_2, inline=False)
-                    elif x.tag == all_tag[2]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_3 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_3 += "\n"
-                        e.add_field(name=f"3. {x.name} - {x.tag}", value=clan_th_3, inline=False)
-                    elif x.tag == all_tag[3]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_4 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_4 += "\n"
-                        e.add_field(name=f"4. {x.name} - {x.tag}", value=clan_th_4, inline=False)
-                    elif x.tag == all_tag[4]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_5 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_5 += "\n"
-                        e.add_field(name=f"5. {x.name} - {x.tag}", value=clan_th_5, inline=False)
-                    elif x.tag == all_tag[5]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_6 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_6 += "\n"
-                        e.add_field(name=f"6. {x.name} - {x.tag}", value=clan_th_6, inline=False)
-                    elif x.tag == all_tag[6]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_7 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_7 += "\n"
-                        e.add_field(name=f"7. {x.name}", value=clan_th_7, inline=False)
-                    elif x.tag == all_tag[7]:
-                        xy = 0
-                        for i in clan_detail_1:
-                            xy += 1
-                            a = clan_detail_1[i]
-                            emoji = townhall_emoji[i]
-                            clan_th_8 += f"{emoji} `{a}` "
-                            if xy == 5:
-                                xy = 0
-                                clan_th_8 += "\n"
-                        e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
-                round = await war_rounds(clan_tags, war.opponent.tag)
-                e.set_footer(text=round, icon_url=url)
-                await msg.edit(embed=e)
+                await self.roaster_helper(ctx, msg, clan_tag)
 
     async def players_helper(self, ctx, msg, clan_tag):
         clan_round_1 = ""
