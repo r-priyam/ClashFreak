@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import coc
 import pytz
-from datetime import datetime
+import datetime
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.emojis import townhall_emoji, th13numbers
 from cogs.utils.colours import clan_embed_colour
@@ -15,6 +15,11 @@ log = logging.getLogger(__name__)
 class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    # @commands.command()
+    # async def test(self, ctx):
+    #     if datetime.datetime.now(IST).strftime("%d") == "18":
+    #         print(datetime.datetime.now(IST).strftime("%H %M"))
 
     # @commands.command()
     # async def test(self, ctx):

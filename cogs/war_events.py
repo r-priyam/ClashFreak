@@ -27,9 +27,6 @@ class War_Events(commands.Cog):
         self.bot.coc_war.remove_events(self.war_update)
         self.add_war_event.cancel()
         self.war_message_update.cancel()
-        self.bot.scheduler.remove_job(self.load_cwl_checker,
-                                      self.unload_cwl_checker,
-                                      self.cwl_last_war_update)
 
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl-war_events")
@@ -47,7 +44,6 @@ class War_Events(commands.Cog):
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
-        to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1", war.clan.tag)
         if war.state == 'preparation':
             if war is None:
                 pass
@@ -89,7 +85,9 @@ class War_Events(commands.Cog):
                     m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_7=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
-            else:
+            if not war.is_cwl:
+                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
+                                                   war.clan.tag)
                 message = await prep_message(war)
                 m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                 query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
@@ -189,10 +187,12 @@ class War_Events(commands.Cog):
                         await message.edit(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, False, war.clan.tag)
-            else:
+            if not war.is_cwl:
+                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
+                                                   war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
                     message = await battle_message(war)
-                    m = self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_id=$1, update=$2 WHERE clan_tag=$3'
                     await self.bot.db.execute(query, m.id, True, war.clan.tag)
                     self.bot.war_tags.append(war.clan.tag)
@@ -200,8 +200,8 @@ class War_Events(commands.Cog):
                     to_up = "UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, True, war.clan.tag)
                     m = await battle_message(war)
-                    channel = self.bot.get_channel(*[n[0] for n in to_fetch])
-                    message = await channel.fetch_message(*[n[1] for n in to_fetch])
+                    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
+                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
                     await message.edit(embed=m)
                     self.bot.war_tags.append(war.clan.tag)
         else:
@@ -285,10 +285,12 @@ class War_Events(commands.Cog):
                         await message.edit(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, False, war.clan.tag)
-            else:
+            if not war.is_cwl:
+                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
+                                                   war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
                     m = await end_message(war)
-                    self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=m)
+                    await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=m)
                     to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                     await self.bot.db.execute(to_update, war.clan.tag)
                     if war.clan.tag in self.bot.war_tags:
