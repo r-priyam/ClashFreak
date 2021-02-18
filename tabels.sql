@@ -1,0 +1,318 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 12.6 (Ubuntu 12.6-0ubuntu0.20.04.1)
+-- Dumped by pg_dump version 12.6 (Ubuntu 12.6-0ubuntu0.20.04.1)
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: blacklisted_users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.blacklisted_users (
+    user_id bigint,
+    user_name character varying(50),
+    reason character varying(50)
+);
+
+
+ALTER TABLE public.blacklisted_users OWNER TO postgres;
+
+--
+-- Name: clan_cg_board; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_cg_board (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.clan_cg_board OWNER TO postgres;
+
+--
+-- Name: clan_donation_board; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_donation_board (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    message_id_2 bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.clan_donation_board OWNER TO postgres;
+
+--
+-- Name: clan_games_points; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_games_points (
+    player_name character varying(20),
+    player_tag character varying(16) NOT NULL,
+    cg_point bigint,
+    month character varying(12),
+    new_points bigint,
+    last_updated timestamp without time zone,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.clan_games_points OWNER TO postgres;
+
+--
+-- Name: clan_last_online_board; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_last_online_board (
+    guild_name character varying(50),
+    guild_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint
+);
+
+
+ALTER TABLE public.clan_last_online_board OWNER TO postgres;
+
+--
+-- Name: clan_member_log; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_member_log (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.clan_member_log OWNER TO postgres;
+
+--
+-- Name: clan_trophies_board; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_trophies_board (
+    guild_name character varying(50),
+    guild_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint
+);
+
+
+ALTER TABLE public.clan_trophies_board OWNER TO postgres;
+
+--
+-- Name: clan_ver_conf; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_ver_conf (
+    guild_name character varying(50),
+    guild_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    state boolean
+);
+
+
+ALTER TABLE public.clan_ver_conf OWNER TO postgres;
+
+--
+-- Name: clan_war_feed; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_war_feed (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    update boolean,
+    cwl boolean,
+    message_1 bigint,
+    message_2 bigint,
+    message_3 bigint,
+    message_4 bigint,
+    message_5 bigint,
+    message_6 bigint,
+    message_7 bigint
+);
+
+
+ALTER TABLE public.clan_war_feed OWNER TO postgres;
+
+--
+-- Name: clanmessage; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clanmessage (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    requirements character varying(100)
+);
+
+
+ALTER TABLE public.clanmessage OWNER TO postgres;
+
+--
+-- Name: clans; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clans (
+    guild_id bigint,
+    user_id bigint,
+    tag character varying(15),
+    clan_name character varying(18)
+);
+
+
+ALTER TABLE public.clans OWNER TO postgres;
+
+--
+-- Name: disabled_channels; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.disabled_channels (
+    guild_id bigint,
+    user_id bigint,
+    channel_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.disabled_channels OWNER TO postgres;
+
+--
+-- Name: guilds_prefix; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.guilds_prefix (
+    guild_id bigint NOT NULL,
+    guild_prefix character varying(10)
+);
+
+
+ALTER TABLE public.guilds_prefix OWNER TO postgres;
+
+--
+-- Name: last_online_data; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.last_online_data (
+    clan_name character varying(20),
+    clan_tag character varying(20),
+    player_name character varying(20),
+    player_tag character varying(16),
+    last_updated timestamp without time zone
+);
+
+
+ALTER TABLE public.last_online_data OWNER TO postgres;
+
+--
+-- Name: players; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.players (
+    guild_id bigint,
+    user_id bigint,
+    tag character varying(15) NOT NULL,
+    player_name character varying(18)
+);
+
+
+ALTER TABLE public.players OWNER TO postgres;
+
+--
+-- Name: test; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.test (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.test OWNER TO postgres;
+
+--
+-- Name: clan_games_points clan_games_points_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_games_points
+    ADD CONSTRAINT clan_games_points_pkey PRIMARY KEY (player_tag);
+
+
+--
+-- Name: disabled_channels disabled_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.disabled_channels
+    ADD CONSTRAINT disabled_channels_pkey PRIMARY KEY (channel_id);
+
+
+--
+-- Name: guilds_prefix guilds_prefix_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.guilds_prefix
+    ADD CONSTRAINT guilds_prefix_pkey PRIMARY KEY (guild_id);
+
+
+--
+-- Name: players players_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.players
+    ADD CONSTRAINT players_pkey PRIMARY KEY (tag);
+
+
+--
+-- PostgreSQL database dump complete
+--
+
