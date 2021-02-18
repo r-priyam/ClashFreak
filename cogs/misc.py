@@ -98,6 +98,10 @@ class misc(commands.Cog):
         member = ctx.guild.me
         await self.say_permissions(ctx, member, channel)
 
+    @permissions.error
+    async def permissions_error(self, ctx, error):
+        if isinstance(error, commands.ChannelNotFound):
+            await ctx.send("**Channel Not Found!**")
     # @commands.command()
     # async def ping(self, ctx):
     #     fmt = "\n".join(f'Latency: {n * 1000:.2f}ms' for i, n in self.bot.latencies)
