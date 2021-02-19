@@ -362,12 +362,12 @@ class Player(commands.Cog):
             else:
                 db_tag = [n[0] for n in query]
                 player_tag = db_tag[0]
+            player = await self.bot.coc.get_player(player_tag)
             embed = discord.Embed(
                 description="Fetching Data <a:loading:784651381419409408>",
                 colour=fetch_data
             )
             msg = await ctx.send(embed=embed)
-            player = await self.bot.coc.get_player(player_tag)
             a = await player_troops_checker(player)
             await asyncio.sleep(0.5)
             await msg.edit(embed=a)
