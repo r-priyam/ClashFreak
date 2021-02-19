@@ -23,8 +23,8 @@ class Background_Management(commands.Cog):
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
         self.bot.scheduler.add_job(self.new_board, CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.delete_cg_data, CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_cg_data, CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
-        self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00', timezone=IST))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
@@ -32,12 +32,7 @@ class Background_Management(commands.Cog):
         self.clan_embed.cancel()
         self.donation_board.cancel()
         self.bot.scheduler.remove_job(self.new_board,
-                                      self.reset_cg_data,
-                                      self.unload_cog_games)
-
-    async def unload_cog_games(self):
-        self.bot.unload_extension("cogs.games")
-        print("Unloaded Cog to stop work on Clan Games")
+                                      self.reset_cg_data)
 
     async def new_board(self):
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_cg_board WHERE channel_id IS NOT NULL")
@@ -48,7 +43,7 @@ class Background_Management(commands.Cog):
                                           f"Data will be updated soon!", colour=0x7289da)
             e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
-                await asyncio.sleep(1)
+                await asyncio.sleep(0.5)
                 m = await self.bot.get_channel(y).send(embed=e)
                 await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
             except AttributeError:
@@ -57,13 +52,16 @@ class Background_Management(commands.Cog):
                 print(e)
             except discord.errors.NotFound as e:
                 print(e)
-        print('All new board have been Implemented and Database updated')
+        print('All new board have been implemented and database updated')
+
+    async def delete_cg_data(self):
+        await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_name IS NOT NULL""")
+        print('All clan games point deleted')
 
     async def reset_cg_data(self):
         print('Clan games data reset started')
         start = time.perf_counter()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
-        await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_name IS NOT NULL""")
         player_tags = []
         async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in cg_board)):
             player_tags.extend((p.tag for p in clan.members))
@@ -73,7 +71,7 @@ class Background_Management(commands.Cog):
                                       player.clan.name, player.clan.tag)
         print(f'CG data reset done {(time.perf_counter() - start)*1000}ms')
         self.bot.load_extension("cogs.games")
-        print("Loaded Cog to start work on Clan Games")
+        print("Clan games loaded!")
 
     @tasks.loop(minutes=60)
     async def clan_embed(self):
