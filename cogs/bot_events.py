@@ -20,12 +20,18 @@ class BotEvents(commands.Cog):
         self.bot.scheduler.add_job(self.set, CronTrigger(second='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
+        self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00', timezone=pytz.timezone("Asia/Kolkata")))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
                                           self.on_maintenance_completion)
         self.tags_updater.cancel()
         self.bot.scheduler.remove_job(self.set)
+        self.bot.scheduler.remove_job(self.unload_cog_games)
+
+    async def unload_cog_games(self):
+        self.bot.unload_extension("cogs.games")
+        print(f"Unloaded clan games cog. {datetime.now(pytz.timezone('Asia/Kolkata'))}")
 
     @tasks.loop(seconds=5)
     async def tags_updater(self):
