@@ -3,7 +3,6 @@ import coc
 from discord.ext import tasks
 from discord.ext import commands
 from datetime import datetime
-from cogs.utils.colours import clan_embed_colour
 
 
 class Clan_games(commands.Cog):
@@ -66,13 +65,13 @@ class Clan_games(commands.Cog):
                 final_points += f'{idx + 1:<3}{j["point"]:>5}  {j["name"]}\n'
                 point += j['point']
             clan = await self.bot.coc_events_imp.get_clan(x)
-            colo = await clan_embed_colour(clan.level)
-            e = discord.Embed(colour=colo, timestamp=datetime.utcnow())
+            e = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
             e.set_author(name=clan.name, icon_url=clan.badge.url)
             if len(final_points) == 0:
                 e.description = f'No one started yet'
             else:
-                e.description = f"**Clan Games Point**\n```# Points  In Game Name\n{final_points}```"
+                e.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
+                                f"```# Points  In Game Name\n{final_points}```"
                 e.set_footer(text=f'Total Points - {point}')
             try:
                 channel = self.bot.get_channel(*[n[0] for n in query_cg])
