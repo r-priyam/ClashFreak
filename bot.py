@@ -15,7 +15,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 IST = pytz.timezone('Asia/Kolkata')
 
-sentry_sdk.init(secrets.sentrykey, traces_sample_rate=1.0)
+sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 initial_extensions = [
     "admin", "config", "bot_events", "cwl",
@@ -35,8 +35,8 @@ else:
 
 if secrets.live is False:
     default_prefix = "++"
-    bot_token = secrets.bot_tokent
-    database = secrets.postgrestest
+    bot_token = secrets.bot_token_test
+    database = secrets.postgres_uri_test
 
     coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client, key_names="ClashFreakTestCC",
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
@@ -56,8 +56,8 @@ if secrets.live is False:
 
 else:
     default_prefix = None
-    bot_token = secrets.bot_tokenl
-    database = secrets.postgreslive
+    bot_token = secrets.bot_token_live
+    database = secrets.postgres_uri_live
 
     coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
