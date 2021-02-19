@@ -43,6 +43,7 @@ async def prep_message(war):
     e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
                 inline=False)
     e.set_thumbnail(url=war.clan.badge.url)
+    e.set_footer(text='Starting At')
     return e
 
 
