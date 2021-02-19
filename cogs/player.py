@@ -165,7 +165,6 @@ class Player(commands.Cog):
                                                       f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player troops/t #basetag",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
-                    return
                 else:
                     db_tag = [n[0] for n in query]
                     player_tag = db_tag[0]
