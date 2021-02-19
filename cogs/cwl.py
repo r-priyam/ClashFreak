@@ -160,6 +160,50 @@ class CWL(commands.Cog):
             e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
             await ctx.send(embed=e)
 
+    async def say_squad(self, ctx, clan_tag, msg):
+        try:
+            test = await self.bot.coc.get_current_war(clan_tag)
+        except coc.PrivateWarLog:
+            embed = discord.Embed(title="Error",
+                                  description="Clan is not in CWL. Please check your tag!",
+                                  colour=error_colour)
+            await msg.edit(embed=embed)
+            return
+        except coc.NotFound:
+            embed = discord.Embed(title="Error",
+                                  description="Clan for provided tag doesn't exist. Please check your tag!",
+                                  colour=error_colour)
+            await msg.edit(embed=embed)
+            return
+        if test is None:
+            a = coc.WarRound.current_preparation
+        else:
+            a = coc.WarRound.current_war
+        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
+        if not war.is_cwl:
+            e = discord.Embed(
+                title="Error",
+                description="Clan is currently not in cwl",
+                colour=error_colour
+            )
+            await msg.edit(embed=e)
+        else:
+            tags_list = [item for elem in war.league_group.rounds for item in elem]
+            clan_tags = []
+            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
+                clan_tags.append(x.opponent.tag)
+            r_check = await round_check(clan_tags, war.opponent.tag)
+            if r_check == 6 and war.state == 'warEnded':
+                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+        players = await cwl_player(war, clan_tag)
+        try:
+            await asyncio.sleep(0.5)
+            await msg.edit(embed=players[0])
+            await ctx.send(embed=players[1])
+        except IndexError:
+            await asyncio.sleep(0.5)
+            await msg.edit(embed=players[0])
+
     @cwl.command()
     async def squad(self, ctx, clan_tag=None, pos=None):
         query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
@@ -179,48 +223,7 @@ class CWL(commands.Cog):
                 colour=fetch_data
             )
             msg = await ctx.send(embed=embed)
-            try:
-                test = await self.bot.coc.get_current_war(clan_tag)
-            except coc.PrivateWarLog:
-                embed = discord.Embed(title="Error",
-                                      description="Clan is not in CWL. Please check your tag!",
-                                      colour=error_colour)
-                await msg.edit(embed=embed)
-                return
-            except coc.NotFound:
-                embed = discord.Embed(title="Error",
-                                      description="Clan for provided tag doesn't exist. Please check your tag!",
-                                      colour=error_colour)
-                await msg.edit(embed=embed)
-                return
-            if test is None:
-                a = coc.WarRound.current_preparation
-            else:
-                a = coc.WarRound.current_war
-            war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-            if not war.is_cwl:
-                e = discord.Embed(
-                    title="Error",
-                    description="Clan is currently not in cwl",
-                    colour=error_colour
-                )
-                await msg.edit(embed=e)
-            else:
-                tags_list = [item for elem in war.league_group.rounds for item in elem]
-                clan_tags = []
-                async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                    clan_tags.append(x.opponent.tag)
-                r_check = await round_check(clan_tags, war.opponent.tag)
-                if r_check == 6 and war.state == 'warEnded':
-                    war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-            players = await cwl_player(war, clan_tag)
-            try:
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=players[0])
-                await ctx.send(embed=players[1])
-            except IndexError:
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=players[0])
+            await self.say_squad(ctx, clan_tag, msg)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -245,47 +248,7 @@ class CWL(commands.Cog):
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                    clan_tags = []
-                    async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                        clan_tags.append(x.opponent.tag)
-                    r_check = await round_check(clan_tags, war.opponent.tag)
-                    if r_check == 6 and war.state == 'warEnded':
-                        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                players = await cwl_player(war, clan_tag)
-                try:
-                    await msg.edit(embed=players[0])
-                    await ctx.send(embed=players[1])
-                except IndexError:
-                    await msg.edit(embed=players[0])
+                await self.say_squad(ctx, clan_tag, msg)
             elif clan_tag[0] == '-':
                 e = discord.Embed(
                     description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.",
@@ -307,48 +270,7 @@ class CWL(commands.Cog):
                     )
                     await msg.edit(embed=e)
                     return
-                try:
-                    test = await self.bot.coc.get_current_war(clan_tag)
-                except coc.PrivateWarLog:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan is not in CWL. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                if test is None:
-                    a = coc.WarRound.current_preparation
-                else:
-                    a = coc.WarRound.current_war
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-                if not war.is_cwl:
-                    e = discord.Embed(
-                        title="Error",
-                        description="Clan is currently not in cwl",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                else:
-                    tags_list = [item for elem in war.league_group.rounds for item in elem]
-                    clan_tags = []
-                    async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                        clan_tags.append(x.opponent.tag)
-                    r_check = await round_check(clan_tags, war.opponent.tag)
-                    if r_check == 6 and war.state == 'warEnded':
-                        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-                players = await cwl_player(war, clan_tag)
-                try:
-                    await msg.edit(embed=players[0])
-                    await ctx.send(embed=players[1])
-                except IndexError:
-                    await msg.edit(embed=players[0])
-                    return
+                await self.say_squad(ctx, clan_tag, msg)
 
     async def war_say(self, clan_tag, msg):
         try:
