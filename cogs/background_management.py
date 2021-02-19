@@ -44,7 +44,8 @@ class Background_Management(commands.Cog):
         clan_details = {n["clan_tag"]: n["channel_id"] for n in query}
         for x, y in clan_details.items():
             clan = await self.bot.coc_events_imp.get_clan(x)
-            e = discord.Embed(description="Data will be updated soon! :beers: ", colour=0x1faaea)
+            e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
+                                          f"Data will be updated soon!", colour=0x7289da)
             e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
                 await asyncio.sleep(1)
