@@ -1,5 +1,6 @@
 import discord
 import coc
+import asyncio
 from discord.ext import tasks
 from discord.ext import commands
 from datetime import datetime
@@ -11,6 +12,7 @@ class Clan_games(commands.Cog):
         self.cg_tags.start()
         self.update_cg_data.start()
         self.cg_board_update.start()
+        self.boards_checker.start()
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
@@ -18,12 +20,38 @@ class Clan_games(commands.Cog):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
                                               self.on_clan_member_leave)
         self.cg_tags.cancel()
+        self.boards_checker.cancel()
         self.update_cg_data.cancel()
         self.cg_board_update.cancel()
 
     @tasks.loop(seconds=10)
     async def cg_tags(self):
         self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
+
+    @tasks.loop(minutes=10)
+    async def boards_checker(self):
+        await self.bot.wait_until_ready()
+        cg_board = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND "
+                                           "channel_id IS NOT NULL")
+        if None in [n[0] for n in cg_board]:
+            pass
+        else:
+            clan_details = {n["clan_tag"]: n["channel_id"] for n in cg_board}
+            for x, y in clan_details.items():
+                clan = await self.bot.coc_events_imp.get_clan(x)
+                e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
+                                              f"Data will be updated soon!", colour=0x7289da)
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+                try:
+                    await asyncio.sleep(0.5)
+                    m = await self.bot.get_channel(y).send(embed=e)
+                    await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
+                except AttributeError:
+                    pass
+                except discord.errors.Forbidden as e:
+                    print(e)
+                except discord.errors.NotFound as e:
+                    print(e)
 
     @tasks.loop(minutes=10)
     async def update_cg_data(self):
