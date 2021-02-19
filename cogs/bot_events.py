@@ -12,12 +12,12 @@ class BotEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.maintenance = False
-        self._message = '  +help for commands'
+        self._message = ' Road to 100 Servers ☘, Feel free to share!'
         self.tags_updater.start()
         bot.clan_games_tags = list()
         bot.last_online_tags = list()
         bot.clan_member_logs_tags = list()
-        self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
+        self.bot.scheduler.add_job(self.set, CronTrigger(second='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
 
