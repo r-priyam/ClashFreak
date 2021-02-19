@@ -37,6 +37,51 @@ class Player(commands.Cog):
                               color=0x00afff)
             await ctx.send(embed=e)
 
+    async def say_player(self, ctx, player):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>",
+                              colour=fetch_data
+                              )
+        msg = await ctx.send(embed=embed)
+        data = await command_player(player)
+        await asyncio.sleep(0.5)
+        await msg.edit(embed=data)
+        await msg.add_reaction(f"<:barracks:773511808173473843>")
+        await msg.add_reaction(f"<:clan_castle:761846013623009290>")
+        while True:
+            try:
+                reaction, user = await self.bot.wait_for("reaction_add",
+                                                         check=lambda r, u: r.message.id == msg.id and
+                                                                            str(r) in
+                                                                            ["<:barracks:773511808173473843>",
+                                                                             "<:clan_castle:761846013623009290>"] and u == ctx.author,
+                                                         timeout=60.0)
+
+                if str(reaction) == "<:barracks:773511808173473843>":
+                    a = await player_troops(player)
+                    await msg.edit(embed=a)
+                    await msg.remove_reaction(reaction, user)
+                elif str(reaction) == "<:clan_castle:761846013623009290>":
+                    if not player.clan:
+                        embed = discord.Embed(title="**Oops**",
+                                              description="Player isn't in a Clan!",
+                                              colour=error_colour)
+                        await msg.edit(embed=embed)
+                        await msg.remove_reaction(reaction, user)
+                    else:
+                        clan = await self.bot.coc.get_clan(player.clan.tag)
+                        embed = discord.Embed(
+                            description="Fetching Data <a:loading:784651381419409408>",
+                            colour=fetch_data
+                        )
+                        await msg.edit(embed=embed)
+                        a = await player_clan_detail(clan)
+                        await msg.edit(embed=a)
+                        await msg.remove_reaction(reaction, user)
+                elif str(reaction) == "<:10:768856818361171968>":
+                    break
+            except asyncio.TimeoutError:
+                await msg.clear_reactions()
+
     @player.command(aliases=['i'])
     async def info(self, ctx, player_tag=None, pos=None):
         if player_tag is pos is None:
@@ -51,49 +96,8 @@ class Player(commands.Cog):
             else:
                 db_tag = [n[0] for n in query]
                 player_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
             player = await self.bot.coc.get_player(player_tag)
-            data = await command_player(player)
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=data)
-            await msg.add_reaction(f"<:barracks:773511808173473843>")
-            await msg.add_reaction(f"<:clan_castle:761846013623009290>")
-            while True:
-                try:
-                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and
-                                                                                                str(r) in
-                                                                ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"] and u == ctx.author, timeout=60.0)
-
-                    if str(reaction) == "<:barracks:773511808173473843>":
-                        player = await self.bot.coc.get_player(player_tag)
-                        a = await player_troops(player)
-                        await msg.edit(embed=a)
-                        await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "<:clan_castle:761846013623009290>":
-                        if not player.clan:
-                            embed = discord.Embed(title="**Oops**",
-                                                  description="Player isn't in a Clan!",
-                                                  colour=error_colour)
-                            await msg.edit(embed=embed)
-                            await msg.remove_reaction(reaction, user)
-                        else:
-                            clan = await self.bot.coc.get_clan(player.clan.tag)
-                            embed = discord.Embed(
-                                description="Fetching Data <a:loading:784651381419409408>",
-                                colour=fetch_data
-                            )
-                            await msg.edit(embed=embed)
-                            a = await player_clan_detail(clan)
-                            await msg.edit(embed=a)
-                            await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "<:10:768856818361171968>":
-                        break
-                except asyncio.TimeoutError:
-                    await msg.clear_reactions()
+            await self.say_player(ctx, player)
         elif player_tag is not pos is None:
             if player_tag.isdigit():
                 pos = int(player_tag)
@@ -119,52 +123,7 @@ class Player(commands.Cog):
                                     f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag`")
                     await ctx.send(embed=e)
                     return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                player = await self.bot.coc.get_player(player)
-                data = await command_player(player)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=data)
-                await msg.add_reaction(f"<:barracks:773511808173473843>")
-                await msg.add_reaction(f"<:clan_castle:761846013623009290>")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add",
-                                                                 check=lambda r, u: r.message.id == msg.id and
-                                                                                    str(r) in
-                                                                                    ["<:barracks:773511808173473843>",
-                                                                                     "<:clan_castle:761846013623009290>"] and u == ctx.author,
-                                                                 timeout=60.0)
-
-                        if str(reaction) == "<:barracks:773511808173473843>":
-                            player = await self.bot.coc.get_player(player.tag)
-                            a = await player_troops(player)
-                            await msg.edit(embed=a)
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:clan_castle:761846013623009290>":
-                            if not player.clan:
-                                embed = discord.Embed(title="**Oops**",
-                                                      description="Player isn't in a Clan!",
-                                                      colour=error_colour)
-                                await msg.edit(embed=embed)
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                clan = await self.bot.coc.get_clan(player.clan.tag)
-                                embed = discord.Embed(
-                                    description="Fetching Data <a:loading:784651381419409408>",
-                                    colour=fetch_data
-                                )
-                                await msg.edit(embed=embed)
-                                a = await player_clan_detail(clan)
-                                await msg.edit(embed=a)
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
+                await self.say_player(ctx, player)
             elif player_tag[0] == '-':
                 e = discord.Embed(
                     description=f"I don't take negative input. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
@@ -186,51 +145,7 @@ class Player(commands.Cog):
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                data = await command_player(player)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=data)
-                await msg.add_reaction(f"<:barracks:773511808173473843>")
-                await msg.add_reaction(f"<:clan_castle:761846013623009290>")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add",
-                                                                 check=lambda r, u: r.message.id == msg.id and
-                                                                                    str(r) in
-                                                                                    ["<:barracks:773511808173473843>",
-                                                                                     "<:clan_castle:761846013623009290>"] and u == ctx.author,
-                                                                 timeout=60.0)
-
-                        if str(reaction) == "<:barracks:773511808173473843>":
-                            player = await self.bot.coc.get_player(player_tag)
-                            a = await player_troops(player)
-                            await msg.edit(embed=a)
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:clan_castle:761846013623009290>":
-                            if not player.clan:
-                                embed = discord.Embed(title="**Oops**",
-                                                      description="Player isn't in a Clan!",
-                                                      colour=error_colour)
-                                await msg.edit(embed=embed)
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                clan = await self.bot.coc.get_clan(player.clan.tag)
-                                embed = discord.Embed(
-                                    description="Fetching Data <a:loading:784651381419409408>",
-                                    colour=fetch_data
-                                )
-                                await msg.edit(embed=embed)
-                                a = await player_clan_detail(clan)
-                                await msg.edit(embed=a)
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
+                await self.say_player(ctx, player)
 
     @player.command(aliases=['t', 'units'])
     async def troop(self, ctx, player_tag=None, pos=None):
