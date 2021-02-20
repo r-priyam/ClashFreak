@@ -137,7 +137,7 @@ async def clan_war(war):
         war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
     if war.state == "preparation":
         colour = await clan_embed_colour(war.clan.level)
