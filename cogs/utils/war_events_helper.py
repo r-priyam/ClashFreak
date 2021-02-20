@@ -99,30 +99,25 @@ async def war_message(war):
 
 
 async def cwl_prep_message(war, round):
-    response = {}
+    war_clan_composition, war_opponent_composition = {}, {}
+    war_clan_composition_send, war_oppo_composition_send = '', ''
+
     for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
+        if member.town_hall not in war_clan_composition:
+            war_clan_composition[member.town_hall] = 0
+        war_clan_composition[member.town_hall] += 1
+
     for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
+        if member.town_hall not in war_opponent_composition:
+            war_opponent_composition[member.town_hall] = 0
+        war_opponent_composition[member.town_hall] += 1
+
+    for x, y in war_clan_composition.items():
+        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+
+    for x, y in war_opponent_composition.items():
+        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+
     colour = await clan_embed_colour(war.clan.level)
     time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
     e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
@@ -132,38 +127,32 @@ async def cwl_prep_message(war, round):
     e.add_field(name="War State:",
                 value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
                       f":clock1: {time}", inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
+    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                       f"{war_oppo_composition_send}", inline=False)
     e.set_footer(text=f"{round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
     return e
 
 
 async def cwl_war_message(war, round):
-    response = {}
+    war_clan_composition, war_opponent_composition = {}, {}
+    war_clan_composition_send, war_oppo_composition_send = '', ''
+
     for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
+        if member.town_hall not in war_clan_composition:
+            war_clan_composition[member.town_hall] = 0
+        war_clan_composition[member.town_hall] += 1
+
     for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
+        if member.town_hall not in war_opponent_composition:
+            war_opponent_composition[member.town_hall] = 0
+        war_opponent_composition[member.town_hall] += 1
+
+    for x, y in war_clan_composition.items():
+        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+
+    for x, y in war_opponent_composition.items():
+        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
     war_clan_destruction = f"{war.clan.destruction:.2f}"
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
@@ -181,8 +170,8 @@ async def cwl_war_message(war, round):
                       f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
+    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                       f"{war_oppo_composition_send}", inline=False)
     if war.status == 'winning':
         e.set_footer(text=f"Winning War {round}", icon_url=url)
     elif war.status == 'tied':
@@ -194,30 +183,25 @@ async def cwl_war_message(war, round):
 
 
 async def cwl_end_message(war, round):
-    response = {}
+    war_clan_composition, war_opponent_composition = {}, {}
+    war_clan_composition_send, war_oppo_composition_send = '', ''
+
     for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
+        if member.town_hall not in war_clan_composition:
+            war_clan_composition[member.town_hall] = 0
+        war_clan_composition[member.town_hall] += 1
+
     for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
+        if member.town_hall not in war_opponent_composition:
+            war_opponent_composition[member.town_hall] = 0
+        war_opponent_composition[member.town_hall] += 1
+
+    for x, y in war_clan_composition.items():
+        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+
+    for x, y in war_opponent_composition.items():
+        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+
     size = f"{war.team_size} vs {war.team_size}"
     time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'
     colour = await clan_embed_colour(war.clan.level)
@@ -233,8 +217,8 @@ async def cwl_end_message(war, round):
                       f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
+    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                       f"{war_oppo_composition_send}", inline=False)
     if war.status == 'lost':
         e.set_footer(text=f"War Lost {round}", icon_url=url)
     elif war.status == 'tie':
