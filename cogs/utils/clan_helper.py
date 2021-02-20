@@ -16,23 +16,18 @@ clan_type_emojis = {"open": "<:open:787927605109325824>",
 
 async def clan_composition(clan):
     start = time()
-    response = {}
+    clan_compo, clan_compo_send = {}, ''
     players = await clan.get_detailed_members().flatten()
-    for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
-        th = player.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_numbers = th13numbers[a]
-        b += f"{emoji} {emoji_numbers}\n"
+    for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
+        if member.town_hall not in clan_compo:
+            clan_compo[member.town_hall] = 0
+        clan_compo[member.town_hall] += 1
+    for x, y in clan_compo.items():
+        clan_compo_send += f"{townhall_emoji[x]} {th13numbers[y]} \n"
     end = time()
     colour = await clan_embed_colour(clan.level)
     try:
-        e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n{b[:]}\n"
+        e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n{clan_compo_send}\n"
                                       f"<:members:782927495241662504> {th13numbers[clan.member_count]} `OF` <:50:780766896025763870>",
                           colour=colour)
         e.set_thumbnail(url=clan.badge.small)
