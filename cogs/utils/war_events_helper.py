@@ -7,156 +7,95 @@ from cogs.utils.colours import clan_embed_colour
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
-async def prep_message(war):
-    response = {}
+async def war_message(war):
+    war_clan_composition, war_opponent_composition = {}, {}
+    war_clan_composition_send, war_oppo_composition_send = '', ''
+
     for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
+        if member.town_hall not in war_clan_composition:
+            war_clan_composition[member.town_hall] = 0
+        war_clan_composition[member.town_hall] += 1
+
     for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
-    colour = await clan_embed_colour(war.clan.level)
-    e = discord.Embed(title="Preparation Day", colour=colour, timestamp=war.start_time.time)
-    e.add_field(name='Our Clan',
-                value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**', inline=False)
-    e.add_field(name='Opponent Clan',
-                value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
-    e.add_field(name="War Size",
-                value=f"<:members:782883609036062740> {war.team_size} vs {war.team_size}", inline=False)
-    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    e.set_thumbnail(url=war.clan.badge.url)
-    e.set_footer(text='Starting ')
-    return e
+        if member.town_hall not in war_opponent_composition:
+            war_opponent_composition[member.town_hall] = 0
+        war_opponent_composition[member.town_hall] += 1
 
+    for x, y in war_clan_composition.items():
+        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
-async def battle_message(war):
-    response = {}
-    for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
-    for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
+    for x, y in war_opponent_composition.items():
+        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
-    war_clan_destruction = f"{war.clan.destruction:.2f}"
-    war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    size = f"{war.team_size} vs {war.team_size}"
-    time = f'Ends in {human_timedelta(war.end_time.time, brief=True, suffix=True)}'
+    if war.state == "preparation":
+        e = discord.Embed(title="Preparation Day", colour=0xF2800f, timestamp=war.start_time.time)
+        e.add_field(name='Our Clan',
+                    value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**', inline=False)
+        e.add_field(name='Opponent Clan',
+                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+        e.add_field(name="War Size",
+                    value=f"<:members:782883609036062740> {war.team_size} vs {war.team_size}", inline=False)
+        e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                           f"{war_oppo_composition_send}", inline=False)
+        e.set_thumbnail(url=war.clan.badge.url)
+        e.set_footer(text='Starting ')
+        return e
+    if war.state == "inWar":
+        war_clan_destruction = f"{war.clan.destruction:.2f}"
+        war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+        size = f"{war.team_size} vs {war.team_size}"
+        time = f'Ends in {human_timedelta(war.end_time.time, brief=True, suffix=True)}'
 
-    e = discord.Embed(title="", timestamp=datetime.utcnow())
-    if war.status == 'losing':
-        e.colour = 0xbe3737
-    elif war.status == 'tied':
-        e.colour = 0xbe9e37
-    elif war.status == 'winning':
-        e.colour = 0x54ab3a
-    e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
-                inline=False)
-    e.add_field(name='Opponent Clan',
-                value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
-    e.add_field(name="War Info", value=f"<:war:782890877000876073> `Battle Day          `\n"
-                                       f"<:members:782883609036062740> `{size:20}`\n"
-                                       f":clock1: `{time:20}`", inline=False)
-    e.add_field(name="War Stats",
-                value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                      f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                      f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
-                inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    e.set_footer(text=f"Last Updated", icon_url=url)
-    e.set_thumbnail(url=war.clan.badge.url)
-    return e
-
-
-async def end_message(war):
-    response = {}
-    for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
-    for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
-        c += f"{emoji} {emoji_number} "
-    size = f"{war.team_size} vs {war.team_size}"
-
-    colour = ''
-    if war.status == 'lost':
-        colour = 0xbe3737
-    elif war.status == 'tie':
-        colour = 0xbe9e37
-    elif war.status == 'won':
-        colour = 0x54ab3a
-
-    war_clan_destruction = f"{war.clan.destruction:.2f}"
-    war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    e = discord.Embed(title="War Ended", colour=colour, timestamp=datetime.utcnow())
-    e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
-                inline=False)
-    e.add_field(name='Opponent Clan',
-                value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
-    e.add_field(name="War Size", value=f"<:members:782883609036062740> {size}", inline=False)
-    e.add_field(name="War Stats",
-                value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                      f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
-                      f"`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
-                inline=False)
-    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    e.set_footer(text="Last Updated", icon_url=url)
-    e.set_thumbnail(url=war.clan.badge.url)
-    return e
+        e = discord.Embed(title="", timestamp=datetime.utcnow())
+        if war.status == 'losing':
+            e.colour = 0xbe3737
+        elif war.status == 'tied':
+            e.colour = 0xbe9e37
+        elif war.status == 'winning':
+            e.colour = 0x54ab3a
+        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
+                    inline=False)
+        e.add_field(name='Opponent Clan',
+                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+        e.add_field(name="War Info", value=f"<:war:782890877000876073> `Battle Day          `\n"
+                                           f"<:members:782883609036062740> `{size:20}`\n"
+                                           f":clock1: `{time:20}`", inline=False)
+        e.add_field(name="War Stats",
+                    value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                          f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
+                          f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                    inline=False)
+        e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                          f"{war_oppo_composition_send}", inline=False)
+        e.set_footer(text=f"Last Updated", icon_url=url)
+        e.set_thumbnail(url=war.clan.badge.url)
+        return e
+    else:
+        size = f"{war.team_size} vs {war.team_size}"
+        war_clan_destruction = f"{war.clan.destruction:.2f}"
+        war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+        e = discord.Embed(title="War Ended", timestamp=datetime.utcnow())
+        if war.status == 'lost':
+            e.colour = 0xbe3737
+        elif war.status == 'tie':
+            e.colour = 0xbe9e37
+        elif war.status == 'won':
+            e.colour = 0x54ab3a
+        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
+                    inline=False)
+        e.add_field(name='Opponent Clan',
+                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+        e.add_field(name="War Size", value=f"<:members:782883609036062740> {size}", inline=False)
+        e.add_field(name="War Stats",
+                    value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                          f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
+                          f"`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                    inline=False)
+        e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                           f"{war_oppo_composition_send}", inline=False)
+        e.set_footer(text="Last Updated", icon_url=url)
+        e.set_thumbnail(url=war.clan.badge.url)
+        return e
 
 
 async def cwl_prep_message(war, round):
