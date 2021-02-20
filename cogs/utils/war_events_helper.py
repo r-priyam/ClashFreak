@@ -2,7 +2,6 @@ import discord
 from cogs.utils.emojis import townhall_emoji, th13numbers
 from datetime import datetime
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.colours import clan_embed_colour
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -118,9 +117,8 @@ async def cwl_prep_message(war, round):
     for x, y in war_opponent_composition.items():
         war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
-    colour = await clan_embed_colour(war.clan.level)
     time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+    e = discord.Embed(title="", colour=0xF2800f, timestamp=datetime.utcnow())
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name="War Against:", value=f"{war.opponent.name} - {war.opponent.tag}",
                 inline=False)
@@ -158,9 +156,14 @@ async def cwl_war_message(war, round):
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
     size = f"{war.team_size} vs {war.team_size}"
     time = f'Ends in {human_timedelta(war.end_time.time, brief=True, suffix=True)}'
-    colour = await clan_embed_colour(war.clan.level)
 
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+    e = discord.Embed(title="", timestamp=datetime.utcnow())
+    if war.status == 'losing':
+        e.colour = 0xbe3737
+    elif war.status == 'tied':
+        e.colour = 0xbe9e37
+    elif war.status == 'winning':
+        e.colour = 0x54ab3a
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name="War Against", value=f"{war.opponent.name} - {war.opponent.tag}\n\n"
                                           f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
@@ -204,10 +207,15 @@ async def cwl_end_message(war, round):
 
     size = f"{war.team_size} vs {war.team_size}"
     time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'
-    colour = await clan_embed_colour(war.clan.level)
     war_clan_destruction = f"{war.clan.destruction:.2f}"
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+    e = discord.Embed(title="", timestamp=datetime.utcnow())
+    if war.status == 'losing':
+        e.colour = 0xbe3737
+    elif war.status == 'tied':
+        e.colour = 0xbe9e37
+    elif war.status == 'winning':
+        e.colour = 0x54ab3a
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name="War Ended Against", value=f"{war.opponent.name}({war.opponent.tag})\n\n"
                                                 f"<:members:782883609036062740> {size}\n"
