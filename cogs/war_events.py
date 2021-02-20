@@ -1,7 +1,7 @@
 import coc
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
-from cogs.utils.war_events_helper import prep_message, battle_message, end_message, cwl_prep_message, cwl_end_message, cwl_war_message
+from cogs.utils.war_events_helper import war_message, cwl_prep_message, cwl_end_message, cwl_war_message
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -88,7 +88,7 @@ class War_Events(commands.Cog):
             if not war.is_cwl:
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
-                message = await prep_message(war)
+                message = await war_message(war)
                 m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                 query = 'UPDATE clan_war_feed SET message_id=$1 WHERE clan_tag=$2'
                 await self.bot.db.execute(query, m.id, war.clan.tag)
@@ -191,7 +191,7 @@ class War_Events(commands.Cog):
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
-                    message = await battle_message(war)
+                    message = await war_message(war)
                     m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_id=$1, update=$2 WHERE clan_tag=$3'
                     await self.bot.db.execute(query, m.id, True, war.clan.tag)
@@ -199,7 +199,7 @@ class War_Events(commands.Cog):
                 else:
                     to_up = "UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, True, war.clan.tag)
-                    m = await battle_message(war)
+                    m = await war_message(war)
                     channel = self.bot.get_channel([n[0] for n in to_fetch][0])
                     message = await channel.fetch_message([n[1] for n in to_fetch][0])
                     await message.edit(embed=m)
@@ -289,14 +289,14 @@ class War_Events(commands.Cog):
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
-                    m = await end_message(war)
+                    m = await war_message(war)
                     await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=m)
                     to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
                     await self.bot.db.execute(to_update, war.clan.tag)
                     if war.clan.tag in self.bot.war_tags:
                         self.bot.war_tags.remove(war.clan.tag)
                 else:
-                    m = await end_message(war)
+                    m = await war_message(war)
                     channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                     message = await channel.fetch_message(*[n[1] for n in to_fetch])
                     await message.edit(embed=m)
@@ -324,12 +324,12 @@ class War_Events(commands.Cog):
                     war = await self.bot.coc.get_current_war(x, cwl_round=a)
                     if not war.is_cwl:
                         if war.state == "inWar":
-                            mess = await battle_message(war)
+                            mess = await war_message(war)
                             channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                             message = await channel.fetch_message(*[n[1] for n in to_fetch])
                             await message.edit(embed=mess)
                         elif war.state == "warEnded":
-                            mess = await end_message(war)
+                            mess = await war_message(war)
                             channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                             message = await channel.fetch_message(*[n[1] for n in to_fetch])
                             await message.edit(embed=mess)
