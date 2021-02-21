@@ -2,4 +2,5 @@ __pycache__
 .vscode
 .idea
 secrets.py
+cogs/experiment.py
 venv
