@@ -16,10 +16,10 @@ class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    # @commands.command()
-    # async def test(self, ctx):
-    #     if datetime.datetime.now(IST).strftime("%d") == "18":
-    #         print(datetime.datetime.now(IST).strftime("%H %M"))
+    @commands.command()
+    async def test(self, ctx):
+        if datetime.datetime.now(IST).strftime("%d") == "18":
+            print(datetime.datetime.now(IST).strftime("%H %M"))
 
     # @commands.command()
     # async def test(self, ctx):
