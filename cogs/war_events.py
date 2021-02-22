@@ -15,7 +15,6 @@ async def war_rounds(clan_tags, opponent_tag):
 class War_Events(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        bot.war_tags = list()
         self.add_war_event.start()
         self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
@@ -305,7 +304,7 @@ class War_Events(commands.Cog):
                     if war.clan.tag in self.bot.war_tags:
                         self.bot.war_tags.remove(war.clan.tag)
 
-    @tasks.loop(minutes=30)
+    @tasks.loop(minutes=1)
     async def war_message_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:
