@@ -313,6 +313,21 @@ class Admin(commands.Cog):
                                       player.clan.name, player.clan.tag)
         await ctx.send(f'Clan Games data Master reset done {(time.perf_counter() - start) * 1000}ms')
 
+    @commands.command()
+    @commands.is_owner()
+    async def reset(self, ctx, clan_tag: str):
+        query = "DELETE FROM last_online_data WHERE clan_tag=$1 AND last_updated IS NULL"
+        await self.bot.db.execute(query, clan_tag)
+        to_fetch = await self.bot.db.fetch("""SELECT player_tag FROM last_online_data WHERE clan_tag=$1""", clan_tag)
+        clan = await self.bot.coc.get_clan(clan_tag)
+        async for player in clan.get_detailed_members():
+            if player.tag in [n[0] for n in to_fetch]:
+                pass
+            else:
+                await self.bot.db.execute("""INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag) VALUES ($1, $2, $3, $4)""",
+                                          player.clan.name, player.clan.tag, player.name, player.tag)
+        await ctx.send("Success!")
+
     @commands.is_owner()
     @commands.command()
     async def ban(self, ctx, user_id: int, reason: str):
