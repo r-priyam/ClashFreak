@@ -29,9 +29,9 @@ async def war_message(war):
     if war.state == "preparation":
         e = discord.Embed(title="Preparation Day", colour=0xF2800f, timestamp=war.start_time.time)
         e.add_field(name='Our Clan',
-                    value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**', inline=False)
+                    value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})', inline=False)
         e.add_field(name='Opponent Clan',
-                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+                    value=f'[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})', inline=False)
         e.add_field(name="War Size",
                     value=f"<:members:782883609036062740> {war.team_size} vs {war.team_size}", inline=False)
         e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
