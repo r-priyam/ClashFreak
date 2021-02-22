@@ -72,7 +72,7 @@ else:
                                key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
-                        key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=1000)
+                        key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=100)
 
 
 intents = discord.Intents.none()
@@ -115,12 +115,18 @@ class ClashFreak(commands.Bot):
         self.coc_last_online = coc_last_online
         self.coc_war = coc_war
 
+        self.clan_games_tags = list()
+        self.last_online_tags = list()
+        self.clan_member_logs_tags = list()
+        self.war_tags = list()
+
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
 
     async def on_ready(self):
         self.scheduler.start()
+        await self.war_tags_fetch()
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
 
     async def on_message(self, message):
@@ -165,11 +171,40 @@ class ClashFreak(commands.Bot):
             except discord.errors.Forbidden:
                 pass
 
+    async def war_tags_fetch(self):
+        query_war_update_tags = await self.db.fetch(
+            """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
+        self.war_tags = [n[0] for n in query_war_update_tags]
+
     @classmethod
     async def setup(cls):
         bot = cls()
         try:
             bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
+            query = "SELECT channel_id FROM disabled_channels"
+            fetch = await bot.db.fetch(query)
+            bot.disable = [n[0] for n in fetch]
+
+            query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
+            fetch = await bot.db.fetch(query)
+            bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
+
+            query = 'SELECT user_id from blacklisted_users'
+            fetch = await bot.db.fetch(query)
+            bot.blacklisted = [n[0] for n in fetch]
+
+            query = await bot.db.fetch(
+                """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+            bot.last_online_tags = [n[0] for n in query]
+
+            query = await bot.db.fetch(
+                """SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+            bot.clan_member_logs_tags = [n[0] for n in query]
+
+            query_clan_games = await bot.db.fetch(
+                """SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+            bot.clan_games_tags = [n[0] for n in query_clan_games]
+
             for extension in initial_extensions:
                 try:
                     bot.load_extension(f"cogs.{extension}")
