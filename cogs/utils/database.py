@@ -11,7 +11,7 @@ class DataBase(object):
         self._rate_limit = asyncio.Semaphore(value=self._pool._maxsize, loop=self._loop)
 
     @classmethod
-    async def create_pool(cls, bot, url=None, *, min_connections=10, max_connections=100,
+    async def create_pool(cls, bot, url=None, *, min_connections=20, max_connections=20,
                           timeout=60.0, loop=None, **kwargs):
         pool = await asyncpg.create_pool(url, min_size=min_connections, max_size=max_connections, **kwargs)
         self = cls(bot=bot, pool=pool, loop=loop, timeout=timeout)
