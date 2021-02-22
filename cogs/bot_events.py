@@ -14,9 +14,6 @@ class BotEvents(commands.Cog):
         bot.maintenance = False
         self._message = ' Road to 100 Servers ☘, Feel free to share!'
         self.tags_updater.start()
-        bot.clan_games_tags = list()
-        bot.last_online_tags = list()
-        bot.clan_member_logs_tags = list()
         self.bot.scheduler.add_job(self.set, CronTrigger(second='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
@@ -38,32 +35,6 @@ class BotEvents(commands.Cog):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
-
-    @commands.Cog.listener()
-    async def on_ready(self):
-        query = "SELECT channel_id FROM disabled_channels"
-        fetch = await self.bot.db.fetch(query)
-        self.bot.disable = [n[0] for n in fetch]
-
-        query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
-        fetch = await self.bot.db.fetch(query)
-        self.bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
-
-        query = 'SELECT user_id from blacklisted_users'
-        fetch = await self.bot.db.fetch(query)
-        self.bot.blacklisted = [n[0] for n in fetch]
-
-        query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.bot.last_online_tags = [n[0] for n in query]
-
-        query = await self.bot.db.fetch("""SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.bot.clan_member_logs_tags = [n[0] for n in query]
-
-        query_clan_games = await self.bot.db.fetch("""SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        self.bot.clan_games_tags = [n[0] for n in query_clan_games]
-
-        query_war_update_tags = await self.bot.db.fetch("""SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
-        self.bot.war_tags = [n[0] for n in query_war_update_tags]
 
     @property
     def message(self):
@@ -145,22 +116,23 @@ class BotEvents(commands.Cog):
             del self.bot.prefixes[guild.id]
         except KeyError:
             pass
+        try:
+            e = discord.Embed(title='Left Guild', color=0xff3333)
+            e.add_field(name='Name', value=guild.name)
+            e.add_field(name='ID', value=guild.id)
+            e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
+            bots = sum(m.bot for m in guild.members)
+            total = guild.member_count
+            online = sum(m.status is discord.Status.online for m in guild.members)
+            e.add_field(name='Members', value=str(total))
+            e.add_field(name='Bots', value=f'{bots} ({bots / total:.2%})')
+            e.add_field(name='Online', value=f'{online} ({online / total:.2%})')
 
-        e = discord.Embed(title='Left Guild', color=0xff3333)
-        e.add_field(name='Name', value=guild.name)
-        e.add_field(name='ID', value=guild.id)
-        e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
-
-        bots = sum(m.bot for m in guild.members)
-        total = guild.member_count
-        online = sum(m.status is discord.Status.online for m in guild.members)
-        e.add_field(name='Members', value=str(total))
-        e.add_field(name='Bots', value=f'{bots} ({bots / total:.2%})')
-        e.add_field(name='Online', value=f'{online} ({online / total:.2%})')
-
-        if guild.icon:
-            e.set_thumbnail(url=guild.icon_url)
-        await self.bot.get_channel(786606908613984296).send(embed=e)
+            if guild.icon:
+                e.set_thumbnail(url=guild.icon_url)
+            await self.bot.get_channel(786606908613984296).send(embed=e)
+        except AttributeError:
+            pass
 
     @commands.Cog.listener()
     async def on_command(self, ctx):
