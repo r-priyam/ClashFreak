@@ -60,7 +60,7 @@ else:
     database = secrets.postgres_uri_live
 
     coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
-                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
+                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
                                   key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
