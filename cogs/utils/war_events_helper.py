@@ -26,7 +26,7 @@ async def war_message(war):
     for x, y in war_opponent_composition.items():
         war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
 
-    if war.state == "preparation":
+    if war.state == 'preparation':
         e = discord.Embed(title="Preparation Day", colour=0xF2800f, timestamp=war.start_time.time)
         e.add_field(name='Our Clan',
                     value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})', inline=False)
