@@ -55,7 +55,7 @@ async def war_message(war):
         e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
                     inline=False)
         e.add_field(name='Opponent Clan',
-                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+                    value=f'[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})', inline=False)
         e.add_field(name="War Info", value=f"<:war:782890877000876073> `Battle Day          `\n"
                                            f"<:members:782883609036062740> `{size:20}`\n"
                                            f":clock1: `{time:20}`", inline=False)
@@ -69,7 +69,7 @@ async def war_message(war):
         e.set_footer(text=f"Last Updated", icon_url=url)
         e.set_thumbnail(url=war.clan.badge.url)
         return e
-    else:
+    if war.state == 'warEnded':
         size = f"{war.team_size} vs {war.team_size}"
         war_clan_destruction = f"{war.clan.destruction:.2f}"
         war_oppo_destruction = f"{war.opponent.destruction:.2f}"
@@ -80,10 +80,10 @@ async def war_message(war):
             e.colour = 0xbe9e37
         elif war.status == 'won':
             e.colour = 0x54ab3a
-        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
+        e.add_field(name='Our Clan', value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})',
                     inline=False)
         e.add_field(name='Opponent Clan',
-                    value=f'**[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})**', inline=False)
+                    value=f'[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})', inline=False)
         e.add_field(name="War Size", value=f"<:members:782883609036062740> {size}", inline=False)
         e.add_field(name="War Stats",
                     value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
