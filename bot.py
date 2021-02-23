@@ -126,7 +126,6 @@ class ClashFreak(commands.Bot):
 
     async def on_ready(self):
         self.scheduler.start()
-        await self.war_tags_fetch()
         print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
 
     async def on_message(self, message):
@@ -171,11 +170,6 @@ class ClashFreak(commands.Bot):
             except discord.errors.Forbidden:
                 pass
 
-    async def war_tags_fetch(self):
-        query_war_update_tags = await self.db.fetch(
-            """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
-        self.war_tags = [n[0] for n in query_war_update_tags]
-
     @classmethod
     async def setup(cls):
         bot = cls()
@@ -204,6 +198,10 @@ class ClashFreak(commands.Bot):
             query_clan_games = await bot.db.fetch(
                 """SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
             bot.clan_games_tags = [n[0] for n in query_clan_games]
+
+            query_war_update_tags = await bot.db.fetch(
+                """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
+            bot.war_tags = [n[0] for n in query_war_update_tags]
 
             for extension in initial_extensions:
                 try:
