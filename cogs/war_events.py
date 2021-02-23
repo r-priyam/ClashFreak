@@ -332,7 +332,7 @@ class War_Events(commands.Cog):
                             channel = self.bot.get_channel(*[n[0] for n in to_fetch])
                             message = await channel.fetch_message(*[n[1] for n in to_fetch])
                             await message.edit(embed=mess)
-                            to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
+                            to_update = "UPDATE clan_war_feed SET update=NULL WHERE clan_tag=$1"
                             await self.bot.db.execute(to_update, war.clan.tag)
                             if x in self.bot.war_tags:
                                 self.bot.war_tags.remove(x)
