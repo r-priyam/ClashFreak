@@ -1,5 +1,5 @@
 import discord
-from cogs.utils.emojis import townhall_emoji, th13numbers
+from cogs.utils.emojis import townhall_emoji, blue_numbers
 from datetime import datetime
 from cogs.utils.time_danny import human_timedelta
 
@@ -21,10 +21,10 @@ async def war_message(war):
         war_opponent_composition[member.town_hall] += 1
 
     for x, y in war_clan_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_clan_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_oppo_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     if war.state == 'preparation':
         e = discord.Embed(title="Preparation Day", colour=0xF2800f, timestamp=war.start_time.time)
@@ -52,7 +52,7 @@ async def war_message(war):
             e.colour = 0xbe9e37
         elif war.status == 'winning':
             e.colour = 0x54ab3a
-        e.add_field(name='Our Clan', value=f'**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**',
+        e.add_field(name='Our Clan', value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})',
                     inline=False)
         e.add_field(name='Opponent Clan',
                     value=f'[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})', inline=False)
@@ -112,10 +112,10 @@ async def cwl_prep_message(war, round):
         war_opponent_composition[member.town_hall] += 1
 
     for x, y in war_clan_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_clan_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_oppo_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
     e = discord.Embed(title="", colour=0xF2800f, timestamp=datetime.utcnow())
@@ -147,10 +147,10 @@ async def cwl_war_message(war, round):
         war_opponent_composition[member.town_hall] += 1
 
     for x, y in war_clan_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_clan_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_oppo_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     war_clan_destruction = f"{war.clan.destruction:.2f}"
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
@@ -200,10 +200,10 @@ async def cwl_end_message(war, round):
         war_opponent_composition[member.town_hall] += 1
 
     for x, y in war_clan_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_clan_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_oppo_composition_send += f"{townhall_emoji[x]} {th13numbers[y]} "
+        war_oppo_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
 
     size = f"{war.team_size} vs {war.team_size}"
     time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'

@@ -1,7 +1,7 @@
 import discord
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import townhall_emoji, th13numbers
+from cogs.utils.emojis import townhall_emoji, blue_numbers
 from cogs.utils.time_danny import human_timedelta
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
@@ -24,7 +24,7 @@ async def cwl_preparation(war, clan_tags):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in war.opponent.members:
@@ -36,7 +36,7 @@ async def cwl_preparation(war, clan_tags):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
     colour = await clan_embed_colour(war.clan.level)
     time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
@@ -64,7 +64,7 @@ async def cwl_war(war, clan_tags):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in war.opponent.members:
@@ -76,7 +76,7 @@ async def cwl_war(war, clan_tags):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
 
     war_clan_destruction = f"{war.clan.destruction:.2f}"
@@ -117,7 +117,7 @@ async def cwl_war_last(war, clan_tags):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in war.opponent.members:
@@ -129,7 +129,7 @@ async def cwl_war_last(war, clan_tags):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
     size = f"{war.team_size} vs {war.team_size}"
     time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'
@@ -278,7 +278,7 @@ async def cwl_war_test(war, oppo, team_size, end_time, f_text):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in oppo.members:
@@ -290,7 +290,7 @@ async def cwl_war_test(war, oppo, team_size, end_time, f_text):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
 
     war_clan_destruction = f"{war.destruction:.2f}"
@@ -325,7 +325,7 @@ async def cwl_preparation_test(war, oppo, team_size, start_time, f_text):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in oppo.members:
@@ -337,7 +337,7 @@ async def cwl_preparation_test(war, oppo, team_size, start_time, f_text):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
     colour = await clan_embed_colour(war.level)
     time = f'{human_timedelta(start_time, brief=True, suffix=True)} for Battle day'
@@ -364,7 +364,7 @@ async def cwl_war_last_test(war, oppo, team_size, end_time, f_text):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f"{emoji} {emoji_number} "
     response1 = {}
     for member in oppo.members:
@@ -376,7 +376,7 @@ async def cwl_war_last_test(war, oppo, team_size, end_time, f_text):
     for i in response1:
         a = response1[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         c += f"{emoji} {emoji_number} "
     size = f"{team_size} vs {team_size}"
     time = f'Ended {human_timedelta(end_time, brief=True, suffix=True)}'

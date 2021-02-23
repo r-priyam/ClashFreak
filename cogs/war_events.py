@@ -304,7 +304,7 @@ class War_Events(commands.Cog):
                     if war.clan.tag in self.bot.war_tags:
                         self.bot.war_tags.remove(war.clan.tag)
 
-    @tasks.loop(minutes=1)
+    @tasks.loop(minutes=30)
     async def war_message_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:

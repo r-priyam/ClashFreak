@@ -3,7 +3,7 @@ import discord
 from time import time
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import league, townhall_emoji, th13numbers, labels, cwl_badge
+from cogs.utils.emojis import league, townhall_emoji, blue_numbers, labels, cwl_badge, green_numbers
 
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
@@ -23,12 +23,12 @@ async def clan_composition(clan):
             clan_compo[member.town_hall] = 0
         clan_compo[member.town_hall] += 1
     for x, y in clan_compo.items():
-        clan_compo_send += f"{townhall_emoji[x]} {th13numbers[y]} \n"
+        clan_compo_send += f"{townhall_emoji[x]} {green_numbers[y]} \n"
     end = time()
     colour = await clan_embed_colour(clan.level)
     try:
         e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n{clan_compo_send}\n"
-                                      f"<:members:782927495241662504> {th13numbers[clan.member_count]} `OF` <:50:780766896025763870>",
+                                      f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:780766896025763870>",
                           colour=colour)
         e.set_thumbnail(url=clan.badge.small)
         e.set_footer(text=f"Fetched in {(end-start)*1000:.2f} ms", icon_url=url)
@@ -187,7 +187,7 @@ async def clan_command(clan):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         cde += f" {emoji} {emoji_number}"
 
     two = ""

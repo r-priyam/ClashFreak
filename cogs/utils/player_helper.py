@@ -3,7 +3,7 @@ import discord
 from time import time
 from datetime import datetime
 from cogs.utils.colours import player_embed_colour, clan_embed_colour
-from cogs.utils.emojis import het, hdt, heroes, bbt, spel, league, sm, labels, townhallthumbnail, th13numbers, townhall_emoji
+from cogs.utils.emojis import het, hdt, heroes, bbt, spel, league, sm, labels, townhallthumbnail, blue_numbers, townhall_emoji
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -738,7 +738,7 @@ async def player_clan_detail(clan):
     for i in response:
         a = response[i]
         emoji = townhall_emoji[i]
-        emoji_number = th13numbers[a]
+        emoji_number = blue_numbers[a]
         b += f" {emoji} {emoji_number}"
 
     two = ""
