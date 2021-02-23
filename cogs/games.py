@@ -53,7 +53,7 @@ class Clan_games(commands.Cog):
                 except discord.errors.NotFound as e:
                     print(e)
 
-    @tasks.loop(minutes=10)
+    @tasks.loop(minutes=30)
     async def update_cg_data(self):
         await self.bot.wait_until_ready()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
@@ -74,6 +74,7 @@ class Clan_games(commands.Cog):
                                               score, datetime.utcnow(), player.tag, clan.tag)
                 except AttributeError:
                     continue
+        print('Cg data updated')
 
     @tasks.loop(minutes=20)
     async def cg_board_update(self):
