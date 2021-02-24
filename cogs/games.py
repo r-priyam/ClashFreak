@@ -76,7 +76,7 @@ class Clan_games(commands.Cog):
                     continue
         print('Cg data updated')
 
-    @tasks.loop(minutes=20)
+    @tasks.loop(minutes=40)
     async def cg_board_update(self):
         await self.bot.wait_until_ready()
         query_to_update = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL")
