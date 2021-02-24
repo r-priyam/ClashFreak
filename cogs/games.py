@@ -57,26 +57,27 @@ class Clan_games(commands.Cog):
     async def update_cg_data(self):
         await self.bot.wait_until_ready()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
-        for tag in [n[0] for n in cg_board]:
-            clan = await self.bot.coc_events_imp.get_clan(tag)
-            query = await self.bot.db.fetch("SELECT player_tag, cg_point FROM clan_games_points WHERE clan_tag=$1", tag)
-            player_data = {n["player_tag"]: n["cg_point"] for n in query}
-            async for player in clan.get_detailed_members():
-                try:
-                    if player.get_achievement("Games Champion").value == player_data[player.tag]:
-                        score = 0
-                    else:
-                        score = player.get_achievement("Games Champion").value - player_data[player.tag]
-                except KeyError:
-                    continue
-                try:
-                    await self.bot.db.execute("UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3 and clan_tag=$4",
-                                              score, datetime.utcnow(), player.tag, clan.tag)
-                except AttributeError:
-                    continue
+        query = await self.bot.db.fetch("SELECT player_tag, cg_point FROM clan_games_points")
+        player_data = {n["player_tag"]: n["cg_point"] for n in query}
+        player_tags = []
+        async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in cg_board)):
+            player_tags.extend((p.tag for p in clan.members))
+        async for player in self.bot.coc_events_imp.get_players(player_tags):
+            try:
+                if player.get_achievement("Games Champion").value == player_data[player.tag]:
+                    score = 0
+                else:
+                    score = player.get_achievement("Games Champion").value - player_data[player.tag]
+            except KeyError:
+                continue
+            try:
+                await self.bot.db.execute("UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3",
+                                          score, datetime.utcnow(), player.tag)
+            except AttributeError:
+                continue
         print('Cg data updated')
 
-    @tasks.loop(minutes=40)
+    @tasks.loop(minutes=35)
     async def cg_board_update(self):
         await self.bot.wait_until_ready()
         query_to_update = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL")
@@ -131,11 +132,11 @@ class Clan_games(commands.Cog):
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         query = await self.bot.db.fetch("SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1", member.tag)
-        player = await self.bot.coc_events_imp.get_player(member.tag)
         current_db_point = [n[1] for n in query]
         if not query:
             pass
         else:
+            player = await self.bot.coc_events_imp.get_player(member.tag)
             if player.get_achievement("Games Champion").value - current_db_point[0] == 0:
                 query_delete = "DELETE from clan_games_points WHERE player_tag=$1"
                 try:
