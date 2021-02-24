@@ -3,7 +3,8 @@ import discord
 from time import time
 from datetime import datetime
 from cogs.utils.colours import player_embed_colour, clan_embed_colour
-from cogs.utils.emojis import elixir_troops, home_dark_troops, heroes, builder_base_troops, spell, league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis
+from cogs.utils.emojis import elixir_troops_emojis, home_dark_troops, heroes, builder_base_troops, spell_emojis, \
+    league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis, sky_blue_numbers, yellow_numbers, red_numbers, black_numbers, peach_numbers
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -62,8 +63,8 @@ async def league_emoji(trophies):
         return "<:le:773480348981788673>"
 
 
-async def player_troop_max(townhall):
-    if townhall == 13:
+async def player_troop_max(town_hall):
+    if town_hall == 13:
         levels = {
             "Barbarian": 9,
             "Archer": 9,
@@ -80,7 +81,7 @@ async def player_troop_max(townhall):
             "Electro Dragon": 4,
             "Yeti": 3}
         return levels
-    elif townhall == 12:
+    elif town_hall == 12:
         levels = {
             "Barbarian": 8,
             "Archer": 8,
@@ -98,7 +99,7 @@ async def player_troop_max(townhall):
             "Yeti": 2
         }
         return levels
-    elif townhall == 11:
+    elif town_hall == 11:
         levels = {
             "Barbarian": 8,
             "Archer": 8,
@@ -115,7 +116,7 @@ async def player_troop_max(townhall):
             "Electro Dragon": 2
         }
         return levels
-    elif townhall == 10:
+    elif town_hall == 10:
         levels = {
             "Barbarian": 7,
             "Archer": 7,
@@ -131,7 +132,7 @@ async def player_troop_max(townhall):
             "Miner": 3
         }
         return levels
-    elif townhall == 9:
+    elif town_hall == 9:
         levels = {
             "Barbarian": 6,
             "Archer": 6,
@@ -146,7 +147,7 @@ async def player_troop_max(townhall):
             "Baby Dragon": 2
         }
         return levels
-    elif townhall == 8:
+    elif town_hall == 8:
         levels = {
             "Barbarian": 5,
             "Archer": 5,
@@ -160,7 +161,7 @@ async def player_troop_max(townhall):
             "P.E.K.K.A": 3
         }
         return levels
-    elif townhall == 7:
+    elif town_hall == 7:
         levels = {
             "Barbarian": 4,
             "Archer": 4,
@@ -173,7 +174,7 @@ async def player_troop_max(townhall):
             "Dragon": 2
         }
         return levels
-    elif townhall == 6:
+    elif town_hall == 6:
         levels = {
             "Barbarian": 3,
             "Archer": 3,
@@ -185,7 +186,7 @@ async def player_troop_max(townhall):
             "Healer": 1
         }
         return levels
-    elif townhall == 5:
+    elif town_hall == 5:
         levels = {
             "Barbarian": 3,
             "Archer": 3,
@@ -196,7 +197,7 @@ async def player_troop_max(townhall):
             "Wizard": 2
         }
         return levels
-    elif townhall == 4:
+    elif town_hall == 4:
         levels = {
             "Barbarian": 2,
             "Archer": 2,
@@ -206,7 +207,7 @@ async def player_troop_max(townhall):
             "Balloon": 2
         }
         return levels
-    elif townhall == 3:
+    elif town_hall == 3:
         levels = {
             "Barbarian": 2,
             "Archer": 2,
@@ -215,7 +216,7 @@ async def player_troop_max(townhall):
             "Wall Breaker": 1
         }
         return levels
-    elif townhall == 2:
+    elif town_hall == 2:
         levels = {
             "Barbarian": 1,
             "Archer": 1,
@@ -224,8 +225,8 @@ async def player_troop_max(townhall):
         return levels
 
 
-async def player_spell_max(townhall):
-    if townhall == 13:
+async def player_spell_max(town_hall):
+    if town_hall == 13:
         levels = {'Lightning Spell': 9,
                   'Healing Spell': 8,
                   'Rage Spell': 6,
@@ -240,7 +241,7 @@ async def player_spell_max(townhall):
                   'Bat Spell': 5
                   }
         return levels
-    elif townhall == 12:
+    elif town_hall == 12:
         levels = {'Lightning Spell': 8,
                   'Healing Spell': 7,
                   'Rage Spell': 6,
@@ -255,7 +256,7 @@ async def player_spell_max(townhall):
                   'Bat Spell': 5
                   }
         return levels
-    elif townhall == 11:
+    elif town_hall == 11:
         levels = {'Lightning Spell': 8,
                   'Healing Spell': 7,
                   'Rage Spell': 5,
@@ -270,7 +271,7 @@ async def player_spell_max(townhall):
                   'Bat Spell': 4
                   }
         return levels
-    elif townhall == 10:
+    elif town_hall == 10:
         levels = {'Lightning Spell': 7,
                   'Healing Spell': 7,
                   'Rage Spell': 5,
@@ -284,7 +285,7 @@ async def player_spell_max(townhall):
                   'Bat Spell': 2
                   }
         return levels
-    elif townhall == 9:
+    elif town_hall == 9:
         levels = {'Lightning Spell': 6,
                   'Healing Spell': 6,
                   'Rage Spell': 5,
@@ -295,7 +296,7 @@ async def player_spell_max(townhall):
                   'Haste Spell': 2
                   }
         return levels
-    elif townhall == 8:
+    elif town_hall == 8:
         levels = {'Lightning Spell': 5,
                   'Healing Spell': 5,
                   'Rage Spell': 5,
@@ -303,18 +304,18 @@ async def player_spell_max(townhall):
                   'Earthquake Spell': 2
                   }
         return levels
-    elif townhall == 7:
+    elif town_hall == 7:
         levels = {'Lightning Spell': 4,
                   'Healing Spell': 4,
                   'Rage Spell': 4
                   }
         return levels
-    elif townhall == 6:
+    elif town_hall == 6:
         levels = {'Lightning Spell': 4,
                   'Healing Spell': 3
                   }
         return levels
-    elif townhall in [4, 5]:
+    elif town_hall in [4, 5]:
         levels = {'Lightning Spell': 4
                   }
         return levels
@@ -544,9 +545,9 @@ async def command_player(player):
     league_e = await league_emoji(player.best_trophies)
     colour = await player_embed_colour(player.town_hall)
     if player.clan is None:
-        pclan = "***None***"
+        player_clan = "***None***"
     else:
-        pclan = f"[{player.clan}]({player.clan.share_link})"
+        player_clan = f"[{player.clan}]({player.clan.share_link})"
 
     lab = ""
     if player.labels:
@@ -566,7 +567,7 @@ async def command_player(player):
     if player.clan:
         embed = discord.Embed(description=f"**[{player.name} - {player.tag}]({player.share_link})**\n"
                                           f"<:xp:771745710739423242>**`{player.exp_level}`**  {league[player.league.name]}**`{player.trophies}`** :star:**`{player.war_stars}`**\n"
-                                          f"\n**Clan**\n**{pclan}**\n**Position**\n{pos[str(player.role)]}`{str(player.role)}`\n**Best Trophies**\n{league_e} `{player.best_trophies}`\n"
+                                          f"\n**Clan**\n**{player_clan}**\n**Position**\n{pos[str(player.role)]}`{str(player.role)}`\n**Best Trophies**\n{league_e} `{player.best_trophies}`\n"
                                           f"**Received/Donated**\n`[{player.received}/{player.donations}]`\n"
                                           f"**Attack Wins / Defense Wins**\n`[{player.attack_wins} / {player.defense_wins}]`\n"
                                           f"**Labels**\n{lab}",
@@ -609,7 +610,7 @@ async def player_troops(player):
     if elixir:
         for x in elixir:
             a += 1
-            emoji = elixir_troops[x.name]
+            emoji = elixir_troops_emojis[x.name]
             levels_max = await player_troop_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level > 9:
@@ -647,7 +648,7 @@ async def player_troops(player):
     if player.spells:
         for spell in player.spells:
             c += 1
-            emoji = spell[spell.name]
+            emoji = spell_emojis[spell.name]
             level_m = max_level[spell.name]
             spell_levels += f"{str(emoji)}` {spell.level}/{level_m} `"
             if c == 4:
@@ -712,7 +713,7 @@ async def player_troops(player):
     fields = [("**Elixir Troops**", elixir_troops_levels, False),
               ("**Dark Troops**", dark_troops_levels, False),
               ("**Spells**", spell_levels, False),
-              ("**Seige Machines**", siege_machine_levels, False),
+              ("**Siege Machines**", siege_machine_levels, False),
               ("**Heroes**", home_heroes_levels, False),
               ("**Builder Troops**", builder_troops_levels, False),
               ("**Battle Machine**", builder_hero_level, False)
@@ -727,19 +728,28 @@ async def player_troops(player):
 
 
 async def player_clan_detail(clan):
-    response = {}
+    clan_compo, clan_compo_send = {}, ''
     players = await clan.get_detailed_members().flatten()
     for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
-        th = player.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        b += f" {emoji} {emoji_number}"
+        if player.town_hall not in clan_compo:
+            clan_compo[player.town_hall] = 0
+        clan_compo[player.town_hall] += 1
+
+    emoji = ''
+    for x, y in clan_compo.items():
+        if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+            emoji = peach_numbers
+        if x == 9:
+            emoji = black_numbers
+        if x == 10:
+            emoji = red_numbers
+        if x == 11:
+            emoji = yellow_numbers
+        if x == 12:
+            emoji = sky_blue_numbers
+        if x == 13:
+            emoji = blue_numbers
+        clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
 
     two = ""
     if clan.type == "inviteOnly":
@@ -758,7 +768,7 @@ async def player_clan_detail(clan):
                     f"**Location**\n{clan.location}\n"
                     f"**Clan Trophies**\n<:hbt:783285740049006682> {clan.points}\n"
                     f"**Clan Versus Trophies**\n<:builder_base_troops:783285680750723092> {clan.versus_points}\n"
-                    f"**Composition**\n{b[:]}",
+                    f"**Composition**\n{clan_compo_send}",
         colour=colour,
         timestamp=datetime.utcnow())
     e.set_thumbnail(url=clan.badge.url)
@@ -787,7 +797,7 @@ async def player_troops_checker(player):
     a = 0
     if elixir:
         for x in elixir:
-            emoji = elixir_troops[x.name]
+            emoji = elixir_troops_emojis[x.name]
             levels_max = await player_troop_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level == levels_m:
@@ -835,7 +845,7 @@ async def player_troops_checker(player):
     max_level = await player_spell_max(player.town_hall)
     if player.spells:
         for spell in player.spells:
-            emoji = spell[spell.name]
+            emoji = spell_emojis[spell.name]
             level_m = max_level[spell.name]
             if spell.level == level_m:
                 pass
@@ -946,7 +956,7 @@ async def player_troops_checker(player):
         fields = [("**Elixir Troops**", elixir_troops_levels, False),
                   ("**Dark Troops**", dark_troops_levels, False),
                   ("**Spells**", spell_levels, False),
-                  ("**Seige Machines**", siege_machine_levels, False),
+                  ("**Siege Machines**", siege_machine_levels, False),
                   ("**Heroes**", home_heroes_levels, False)
                   ]
         for name, value, inline in fields:
@@ -962,7 +972,7 @@ async def player_troops_checker(player):
         fields = [("**Elixir Troops**", elixir_troops_levels, False),
                   ("**Dark Troops**", dark_troops_levels, False),
                   ("**Spells**", spell_levels, False),
-                  ("**Seige Machines**", siege_machine_levels, False),
+                  ("**Siege Machines**", siege_machine_levels, False),
                   ("**Heroes**", home_heroes_levels, False),
                   ("**Builder Troops**", builder_troops_levels, False),
                   ("**Battle Machine**", builder_hero_level, False)
