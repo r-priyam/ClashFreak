@@ -321,41 +321,41 @@ async def player_spell_max(town_hall):
         return levels
 
 
-async def home_hero_max(townhall):
-    if townhall == 13:
+async def home_hero_max(town_hall):
+    if town_hall == 13:
         levels = {"Barbarian King": 75,
                   "Archer Queen": 75,
                   "Grand Warden": 50,
                   "Royal Champion": 25
                   }
         return levels
-    elif townhall == 12:
+    elif town_hall == 12:
         levels = {"Barbarian King": 65,
                   "Archer Queen": 65,
                   "Grand Warden": 30
                   }
         return levels
-    elif townhall == 11:
+    elif town_hall == 11:
         levels = {"Barbarian King": 50,
                   "Archer Queen": 50,
                   "Grand Warden": 20
                   }
         return levels
-    elif townhall == 10:
+    elif town_hall == 10:
         levels = {"Barbarian King": 40,
                   "Archer Queen": 40
                   }
         return levels
-    elif townhall == 9:
+    elif town_hall == 9:
         levels = {"Barbarian King": 30,
                   "Archer Queen": 30
                   }
         return levels
-    elif townhall == 8:
+    elif town_hall == 8:
         levels = {"Barbarian King": 10
                   }
         return levels
-    elif townhall == 7:
+    elif town_hall == 7:
         levels = {"Barbarian King": 5
                   }
         return levels
@@ -376,8 +376,8 @@ async def builder_hero_max(builder_hall):
         return 5
 
 
-async def dark_troops_max(townhall):
-    if townhall == 13:
+async def dark_troops_max(town_hall):
+    if town_hall == 13:
         levels = {"Minion": 9,
                   "Hog Rider": 10,
                   "Valkyrie": 8,
@@ -389,7 +389,7 @@ async def dark_troops_max(townhall):
                   "Headhunter": 3
                   }
         return levels
-    elif townhall == 12:
+    elif town_hall == 12:
         levels = {"Minion": 8,
                   "Hog Rider": 9,
                   "Valkyrie": 7,
@@ -401,7 +401,7 @@ async def dark_troops_max(townhall):
                   "Headhunter": 2
                   }
         return levels
-    elif townhall == 11:
+    elif town_hall == 11:
         levels = {"Minion": 7,
                   "Hog Rider": 7,
                   "Valkyrie": 6,
@@ -412,7 +412,7 @@ async def dark_troops_max(townhall):
                   "Ice Golem": 3
                   }
         return levels
-    elif townhall == 10:
+    elif town_hall == 10:
         levels = {"Minion": 6,
                   "Hog Rider": 6,
                   "Valkyrie": 5,
@@ -422,7 +422,7 @@ async def dark_troops_max(townhall):
                   "Bowler": 2
                   }
         return levels
-    elif townhall == 9:
+    elif town_hall == 9:
         levels = {"Minion": 5,
                   "Hog Rider": 5,
                   "Valkyrie": 4,
@@ -431,14 +431,14 @@ async def dark_troops_max(townhall):
                   "Lava Hound": 2
                   }
         return levels
-    elif townhall == 8:
+    elif town_hall == 8:
         levels = {"Minion": 4,
                   "Hog Rider": 4,
                   "Valkyrie": 2,
                   "Golem": 2
                   }
         return levels
-    elif townhall == 7:
+    elif town_hall == 7:
         levels = {"Minion": 2,
                   "Hog Rider": 2
                   }
