@@ -9,7 +9,7 @@ from cogs.utils.emojis import elixir_troops_emojis, home_dark_troops, heroes, bu
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",
-                    "inviteOnly": "<:inviteonly:787927653944524822>",
+                    "inviteOnly": "<:invite_only:787927653944524822>",
                     "closed": "<:close:787927741558816798>"
                     }
 
