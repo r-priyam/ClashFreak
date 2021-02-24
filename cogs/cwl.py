@@ -4,7 +4,7 @@ import asyncio
 from coc import utils
 from datetime import datetime
 from discord.ext import commands
-from cogs.utils.emojis import townhall_emoji
+from cogs.utils.emojis import town_hall_emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, \
     war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
@@ -76,7 +76,7 @@ async def cwl_players_clan(war):
                               description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
                                           f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
             embeds.append(e)
-        e.description += f'{townhall_emoji[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
+        e.description += f'{town_hall_emojis[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
         e.colour = colour
         e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
     return embeds
@@ -116,7 +116,7 @@ async def cwl_players_clan_opponent(war):
                               description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
                                           f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
             embeds.append(e)
-        e.description += f'{townhall_emoji[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
+        e.description += f'{town_hall_emojis[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
         e.colour = colour
         e.set_footer(text=f'Page - 2/2', icon_url=url)
     return embeds
@@ -962,7 +962,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_1 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -973,7 +973,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_2 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -984,7 +984,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_3 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -995,7 +995,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_4 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -1006,7 +1006,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_5 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -1017,7 +1017,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_6 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -1028,7 +1028,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_7 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0
@@ -1039,7 +1039,7 @@ class CWL(commands.Cog):
                 for i in clan_detail_1:
                     xy += 1
                     a = clan_detail_1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     clan_th_8 += f"{emoji} `{a}` "
                     if xy == 5:
                         xy = 0

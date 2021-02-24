@@ -2,7 +2,7 @@ import coc
 import discord
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import townhall_emoji, blue_numbers, labels, cwl_badge
+from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",
                     "inviteOnly": "<:inviteonly:787927653944524822>",
@@ -24,7 +24,7 @@ async def embed_update(clan, message):
         comp = ""
         for i in response:
             a = response[i]
-            emoji = townhall_emoji[i]
+            emoji = town_hall_emojis[i]
             emoji_number = blue_numbers[a]
             comp += f" {emoji} {emoji_number}"
 
@@ -68,7 +68,7 @@ async def embed_update(clan, message):
         comp = ""
         for i in response:
             a = response[i]
-            emoji = townhall_emoji[i]
+            emoji = town_hall_emojis[i]
             emoji_number = blue_numbers[a]
             comp += f" {emoji} {emoji_number}"
 

@@ -2,7 +2,7 @@ import discord
 from datetime import datetime
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import blue_numbers, townhall_emoji
+from cogs.utils.emojis import blue_numbers, town_hall_emojis
 
 error_colour = 0xb61717
 
@@ -134,10 +134,10 @@ async def clan_war(war):
         war_opponent_composition[member.town_hall] += 1
 
     for x, y in war_clan_composition.items():
-        war_clan_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
+        war_clan_composition_send += f"{town_hall_emojis[x]} {blue_numbers[y]} "
 
     for x, y in war_opponent_composition.items():
-        war_oppo_composition_send += f"{townhall_emoji[x]} {blue_numbers[y]} "
+        war_oppo_composition_send += f"{town_hall_emojis[x]} {blue_numbers[y]} "
 
     if war.state == "preparation":
         colour = await clan_embed_colour(war.clan.level)

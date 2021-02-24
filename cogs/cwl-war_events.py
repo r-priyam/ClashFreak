@@ -2,7 +2,7 @@ import coc
 import discord
 import pytz
 from datetime import datetime
-from cogs.utils.emojis import townhall_emoji, blue_numbers
+from cogs.utils.emojis import town_hall_emojis, blue_numbers
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
 from discord.ext import commands, tasks
@@ -36,7 +36,7 @@ class cwl_war_events(commands.Cog):
                 b = ""
                 for i in response:
                     a = response[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     emoji_number = blue_numbers[a]
                     b += f"{emoji} {emoji_number} "
                 response1 = {}
@@ -48,7 +48,7 @@ class cwl_war_events(commands.Cog):
                 c = ""
                 for i in response1:
                     a = response1[i]
-                    emoji = townhall_emoji[i]
+                    emoji = town_hall_emojis[i]
                     emoji_number = blue_numbers[a]
                     c += f"{emoji} {emoji_number} "
                 colour = await clan_embed_colour(war.clan.level)

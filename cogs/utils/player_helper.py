@@ -3,7 +3,7 @@ import discord
 from time import time
 from datetime import datetime
 from cogs.utils.colours import player_embed_colour, clan_embed_colour
-from cogs.utils.emojis import het, hdt, heroes, bbt, spel, league, sm, labels, townhallthumbnail, blue_numbers, townhall_emoji
+from cogs.utils.emojis import elixir_troops, home_dark_troops, heroes, builder_base_troops, spell, league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -571,7 +571,7 @@ async def command_player(player):
                                           f"**Attack Wins / Defense Wins**\n`[{player.attack_wins} / {player.defense_wins}]`\n"
                                           f"**Labels**\n{lab}",
                               colour=colour, timestamp=datetime.utcnow())
-        embed.set_thumbnail(url=f"{townhallthumbnail[player.town_hall]}")
+        embed.set_thumbnail(url=f"{town_hall_thumbnail[player.town_hall]}")
         embed.set_footer(text=f"Response time: {(end-start)*1000:.2f} ms", icon_url=url)
         return embed
     else:
@@ -582,7 +582,7 @@ async def command_player(player):
                                           f"**Attack Wins / Defense Wins**\n`[{player.attack_wins}/{player.defense_wins}]`\n"
                                           f"**Labels**\n{lab}",
                               colour=colour, timestamp=datetime.utcnow())
-        embed.set_thumbnail(url=f"{townhallthumbnail[player.town_hall]}")
+        embed.set_thumbnail(url=f"{town_hall_thumbnail[player.town_hall]}")
         embed.set_footer(text=f"Response time: {(end - start) * 1000:.2f} ms", icon_url=url)
         return embed
 
@@ -609,7 +609,7 @@ async def player_troops(player):
     if elixir:
         for x in elixir:
             a += 1
-            emoji = het[x.name]
+            emoji = elixir_troops[x.name]
             levels_max = await player_troop_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level > 9:
@@ -628,7 +628,7 @@ async def player_troops(player):
     if dark:
         for x in dark:
             b += 1
-            emoji = hdt[x.name]
+            emoji = home_dark_troops[x.name]
             levels_max = await dark_troops_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level > 9:
@@ -647,7 +647,7 @@ async def player_troops(player):
     if player.spells:
         for spell in player.spells:
             c += 1
-            emoji = spel[spell.name]
+            emoji = spell[spell.name]
             level_m = max_level[spell.name]
             spell_levels += f"{str(emoji)}` {spell.level}/{level_m} `"
             if c == 4:
@@ -680,7 +680,7 @@ async def player_troops(player):
         if player.builder_troops:
             for troop in player.builder_troops:
                 d += 1
-                emoji = bbt[troop.name]
+                emoji = builder_base_troops[troop.name]
                 max_troop = await builder_troop_max(player.builder_hall)
                 max_level = max_troop[troop.name]
                 if troop.level > 9:
@@ -699,7 +699,7 @@ async def player_troops(player):
     if sieges:
         for x in sieges:
             e += 1
-            emoji = sm[x.name]
+            emoji = siege_machines[x.name]
             siege_machine_levels += f"{str(emoji)}` {x.level}/{x.max_level} `"
             if e == 4:
                 e = 0
@@ -721,7 +721,7 @@ async def player_troops(player):
         if value is None:
             continue
         e.add_field(name=name, value=value, inline=inline)
-    e.set_author(name=f'Troops of {player.name} {player.tag}', icon_url=f"{townhallthumbnail[player.town_hall]}")
+    e.set_author(name=f'Troops of {player.name} {player.tag}', icon_url=f"{town_hall_thumbnail[player.town_hall]}")
     e.set_footer(text="\u200b", icon_url=url)
     return e
 
@@ -737,7 +737,7 @@ async def player_clan_detail(clan):
     b = ""
     for i in response:
         a = response[i]
-        emoji = townhall_emoji[i]
+        emoji = town_hall_emojis[i]
         emoji_number = blue_numbers[a]
         b += f" {emoji} {emoji_number}"
 
@@ -757,7 +757,7 @@ async def player_clan_detail(clan):
                     f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n"
                     f"**Location**\n{clan.location}\n"
                     f"**Clan Trophies**\n<:hbt:783285740049006682> {clan.points}\n"
-                    f"**Clan Versus Trophies**\n<:bbt:783285680750723092> {clan.versus_points}\n"
+                    f"**Clan Versus Trophies**\n<:builder_base_troops:783285680750723092> {clan.versus_points}\n"
                     f"**Composition**\n{b[:]}",
         colour=colour,
         timestamp=datetime.utcnow())
@@ -787,7 +787,7 @@ async def player_troops_checker(player):
     a = 0
     if elixir:
         for x in elixir:
-            emoji = het[x.name]
+            emoji = elixir_troops[x.name]
             levels_max = await player_troop_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level == levels_m:
@@ -811,7 +811,7 @@ async def player_troops_checker(player):
     b = 0
     if dark:
         for x in dark:
-            emoji = hdt[x.name]
+            emoji = home_dark_troops[x.name]
             levels_max = await dark_troops_max(player.town_hall)
             levels_m = levels_max[x.name]
             if x.level == levels_m:
@@ -835,7 +835,7 @@ async def player_troops_checker(player):
     max_level = await player_spell_max(player.town_hall)
     if player.spells:
         for spell in player.spells:
-            emoji = spel[spell.name]
+            emoji = spell[spell.name]
             level_m = max_level[spell.name]
             if spell.level == level_m:
                 pass
@@ -883,7 +883,7 @@ async def player_troops_checker(player):
     if player.builder_hall:
         if player.builder_troops:
             for troop in player.builder_troops:
-                emoji = bbt[troop.name]
+                emoji = builder_base_troops[troop.name]
                 max_troop = await builder_troop_max(player.builder_hall)
                 max_level = max_troop[troop.name]
                 if troop.level == max_level:
@@ -907,7 +907,7 @@ async def player_troops_checker(player):
     sieges = [troop for troop in player.troops if troop.name in sm_troops]
     if sieges:
         for x in sieges:
-            emoji = sm[x.name]
+            emoji = siege_machines[x.name]
             if x.level == x.max_level:
                 pass
             else:
@@ -925,7 +925,7 @@ async def player_troops_checker(player):
     if elixir_troops_levels == spell_levels == siege_machine_levels == home_heroes_levels == dark_troops_levels == builder_troops_levels == builder_hero_level is None:
         e = discord.Embed(description='**Everything of laboratory is maxed....Go and wait for TH14 release**', colour=colour)
         e.set_author(name=f'{player.name} {player.tag}',
-                     icon_url=f"{townhallthumbnail[player.town_hall]}")
+                     icon_url=f"{town_hall_thumbnail[player.town_hall]}")
         e.set_footer(text="\u200b", icon_url=url)
         return e
     elif elixir_troops_levels == spell_levels == siege_machine_levels == home_heroes_levels == dark_troops_levels is None:
@@ -938,7 +938,7 @@ async def player_troops_checker(player):
                 continue
             e.add_field(name=name, value=value, inline=inline)
         e.set_author(name=f'Upgradable Troops of {player.name}',
-                     icon_url=f"{townhallthumbnail[player.town_hall]}")
+                     icon_url=f"{town_hall_thumbnail[player.town_hall]}")
         e.set_footer(text="\u200b", icon_url=url)
         return e
     elif builder_troops_levels == builder_hero_level is None:
@@ -954,7 +954,7 @@ async def player_troops_checker(player):
                 continue
             e.add_field(name=name, value=value, inline=inline)
         e.set_author(name=f'Upgradable Troops of {player.name}',
-                     icon_url=f"{townhallthumbnail[player.town_hall]}")
+                     icon_url=f"{town_hall_thumbnail[player.town_hall]}")
         e.set_footer(text="\u200b", icon_url=url)
         return e
     else:
@@ -971,6 +971,6 @@ async def player_troops_checker(player):
             if value is None:
                 continue
             e.add_field(name=name, value=value, inline=inline)
-        e.set_author(name=f'Upgradable Troops of {player.name}', icon_url=f"{townhallthumbnail[player.town_hall]}")
+        e.set_author(name=f'Upgradable Troops of {player.name}', icon_url=f"{town_hall_thumbnail[player.town_hall]}")
         e.set_footer(text="\u200b", icon_url=url)
         return e

@@ -9,7 +9,7 @@ from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.player_helper import home_hero_max
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board
-from cogs.utils.emojis import league, heroes, townhall_emoji, labels, townhallthumbnail
+from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
 
 IST = pytz.timezone('Asia/Kolkata')
 
@@ -259,7 +259,7 @@ class Background_Management(commands.Cog):
                                 f"{lab}\n**Attacks Won/Defenses Won**\n`{player.attack_wins}/{player.defense_wins}`",
                     colour=0x33cc33,
                     timestamp=datetime.utcnow())
-                embed.set_thumbnail(url=townhallthumbnail[player.town_hall])
+                embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
                 embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
                 await asyncio.sleep(1)
                 await self.bot.get_channel(*room_id).send(embed=embed)
@@ -283,7 +283,7 @@ class Background_Management(commands.Cog):
             try:
                 embed = discord.Embed(
                     description=f"**[{member.name} - {member.tag}]({member.share_link})**\n"
-                                f"{townhall_emoji[player.town_hall]} {league[member.league.name]} `{member.trophies}`"
+                                f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`"
                                 f"{pos[str(member.role)]} {str(member.role)} <:donations:787725299721961472> "
                                 f"<:donated:787717758762745916> {member.donations} | {member.received} <:received:787717758959091763>",
                     colour=0xd52929,
