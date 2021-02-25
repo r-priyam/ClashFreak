@@ -749,7 +749,7 @@ async def player_clan_detail(clan):
             emoji = sky_blue_numbers
         if x == 13:
             emoji = blue_numbers
-        clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
+        clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
 
     two = ""
     if clan.type == "inviteOnly":
