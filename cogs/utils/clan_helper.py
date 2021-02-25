@@ -3,7 +3,8 @@ import discord
 from time import time
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge
+from cogs.utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
+    sky_blue_numbers, yellow_numbers, red_numbers
 
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
@@ -16,14 +17,26 @@ clan_type_emojis = {"open": "<:open:787927605109325824>",
 
 async def clan_composition(clan):
     start = time()
-    clan_compo, clan_compo_send = {}, ''
+    clan_compo, clan_compo_send, emoji = {}, '', ''
     players = await clan.get_detailed_members().flatten()
     for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
         if member.town_hall not in clan_compo:
             clan_compo[member.town_hall] = 0
         clan_compo[member.town_hall] += 1
     for x, y in clan_compo.items():
-        clan_compo_send += f"{town_hall_emojis[x]} {blue_numbers[y]} \n"
+        if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+            emoji = peach_numbers
+        if x == 9:
+            emoji = black_numbers
+        if x == 10:
+            emoji = red_numbers
+        if x == 11:
+            emoji = yellow_numbers
+        if x == 12:
+            emoji = sky_blue_numbers
+        if x == 13:
+            emoji = blue_numbers
+        clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
     end = time()
     colour = await clan_embed_colour(clan.level)
     try:
@@ -176,19 +189,26 @@ async def donation_descending(clan):
 
 
 async def clan_command(clan):
-    response = {}
+    clan_compo, clan_compo_send, emoji = {}, '', ''
     players = await clan.get_detailed_members().flatten()
-    for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
-        th = player.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    cde = ""
-    for i in response:
-        a = response[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        cde += f" {emoji} {emoji_number}"
+    for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
+        if member.town_hall not in clan_compo:
+            clan_compo[member.town_hall] = 0
+        clan_compo[member.town_hall] += 1
+    for x, y in clan_compo.items():
+        if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+            emoji = peach_numbers
+        if x == 9:
+            emoji = black_numbers
+        if x == 10:
+            emoji = red_numbers
+        if x == 11:
+            emoji = yellow_numbers
+        if x == 12:
+            emoji = sky_blue_numbers
+        if x == 13:
+            emoji = blue_numbers
+        clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
 
     two = ""
     if clan.type == "inviteOnly":
@@ -215,7 +235,7 @@ async def clan_command(clan):
                     value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
                           f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                           f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}\n**Composition**\n{cde}"
+                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}\n**Composition**\n{clan_compo_send}"
                           f"", inline=False)
     embed.set_thumbnail(url=clan.badge.small)
     embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=url)
