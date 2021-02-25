@@ -2,7 +2,8 @@ import coc
 import discord
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge
+from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, red_numbers, peach_numbers, yellow_numbers, \
+    black_numbers, sky_blue_numbers
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",
                     "inviteOnly": "<:inviteonly:787927653944524822>",
@@ -14,19 +15,26 @@ url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f7910
 
 async def embed_update(clan, message):
     if message is None:
-        response = {}
+        clan_compo, clan_compo_send, emoji = {}, '', ''
         players = await clan.get_detailed_members().flatten()
         for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
-            th = member.town_hall
-            if th not in response:
-                response[th] = 0
-            response[th] += 1
-        comp = ""
-        for i in response:
-            a = response[i]
-            emoji = town_hall_emojis[i]
-            emoji_number = blue_numbers[a]
-            comp += f" {emoji} {emoji_number}"
+            if member.town_hall not in clan_compo:
+                clan_compo[member.town_hall] = 0
+            clan_compo[member.town_hall] += 1
+        for x, y in clan_compo.items():
+            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+                emoji = peach_numbers
+            if x == 9:
+                emoji = black_numbers
+            if x == 10:
+                emoji = red_numbers
+            if x == 11:
+                emoji = yellow_numbers
+            if x == 12:
+                emoji = sky_blue_numbers
+            if x == 13:
+                emoji = blue_numbers
+            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
 
         two = ""
         if clan.type == "inviteOnly":
@@ -53,24 +61,32 @@ async def embed_update(clan, message):
                         value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
                               f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                               f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{comp[:]}"
+                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}"
                               f"", inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text='Last Updated', icon_url=url)
         return embed
     else:
-        response = {}
-        async for member in clan.get_detailed_members():
-            th = member.town_hall
-            if th not in response:
-                response[th] = 0
-            response[th] += 1
-        comp = ""
-        for i in response:
-            a = response[i]
-            emoji = town_hall_emojis[i]
-            emoji_number = blue_numbers[a]
-            comp += f" {emoji} {emoji_number}"
+        clan_compo, clan_compo_send, emoji = {}, '', ''
+        players = await clan.get_detailed_members().flatten()
+        for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
+            if member.town_hall not in clan_compo:
+                clan_compo[member.town_hall] = 0
+            clan_compo[member.town_hall] += 1
+        for x, y in clan_compo.items():
+            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+                emoji = peach_numbers
+            if x == 9:
+                emoji = black_numbers
+            if x == 10:
+                emoji = red_numbers
+            if x == 11:
+                emoji = yellow_numbers
+            if x == 12:
+                emoji = sky_blue_numbers
+            if x == 13:
+                emoji = blue_numbers
+            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
 
         two = ""
         if clan.type == "inviteOnly":
@@ -98,7 +114,7 @@ async def embed_update(clan, message):
                               f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                               f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
                               f"**Clan Requirements**\n{message}\n"
-                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{comp[:]}"
+                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}"
                               f"", inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text='Last Updated', icon_url=url)
