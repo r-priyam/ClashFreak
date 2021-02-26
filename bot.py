@@ -4,7 +4,6 @@ import pytz
 import asyncio
 import aiohttp
 import discord
-import logging
 import secrets
 import datetime
 import sentry_sdk
@@ -13,7 +12,8 @@ from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-logging.basicConfig(level=logging.INFO)
+
+sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 
 initial_extensions = [
