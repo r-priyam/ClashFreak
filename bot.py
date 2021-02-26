@@ -6,7 +6,7 @@ import aiohttp
 import discord
 import secrets
 import datetime
-import sentry_sdk
+# import sentry_sdk
 import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
@@ -15,7 +15,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 IST = pytz.timezone('Asia/Kolkata')
 
-sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
+# sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 initial_extensions = [
     "admin", "config", "bot_events", "cwl",
@@ -33,46 +33,25 @@ else:
     elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
         initial_extensions.append('games')
 
-if secrets.live is False:
-    default_prefix = "++"
-    bot_token = secrets.bot_token_test
-    database = secrets.postgres_uri_test
+default_prefix = secrets.prefix
+bot_token = secrets.bot_token
+database = secrets.postgres_uri
 
-    coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client, key_names="ClashFreakTestCC",
-                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
-
-    coc_last_online = coc.login(secrets.last_online_email, 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnlineTest",
-                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
-
-    coc_client_events = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
-                                  key_names="CLashFreakTestCC", key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
-                                  cache_max_size=1000)
-
-    coc_client_imp = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
-                               key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                               cache_max_size=1000)
-    coc_war = coc.login(secrets.war_email, secrets.coc_password_live, client=coc.EventsClient,
-                        key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
-
-else:
-    default_prefix = None
-    bot_token = secrets.bot_token_live
-    database = secrets.postgres_uri_live
-
-    coc_client = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.Client, key_names="ClashFreak",
+coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
-                                  key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
-
-    coc_last_online = coc.login(secrets.last_online_email, 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
+coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient, key_names=secrets.coc_last_online_name,
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
-                               key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
+                                  key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                                  cache_max_size=None)
 
-    coc_war = coc.login(secrets.war_email, secrets.coc_password_live, client=coc.EventsClient,
-                        key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=100)
+coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
+                               key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                               cache_max_size=50)
+coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
+                        key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
 
 
 intents = discord.Intents.none()
