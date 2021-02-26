@@ -1,6 +1,7 @@
 import discord
 import time
 import pytz
+import logging
 import coc
 import asyncio
 from datetime import datetime
@@ -11,6 +12,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
 
+logging.getLogger(__name__)
 IST = pytz.timezone('Asia/Kolkata')
 
 

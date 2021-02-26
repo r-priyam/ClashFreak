@@ -4,6 +4,7 @@ import pytz
 import asyncio
 import aiohttp
 import discord
+import logging
 import secrets
 import datetime
 import sentry_sdk
@@ -11,11 +12,9 @@ import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-# from AntiSpam import AntiSpamHandler, AntiSpamTracker
 
-IST = pytz.timezone('Asia/Kolkata')
+logging.basicConfig(level=logging.INFO)
 
-sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 initial_extensions = [
     "admin", "config", "bot_events", "cwl",
@@ -28,9 +27,9 @@ if secrets.live is False:
     initial_extensions.append("experiment")
     initial_extensions.append("cwl-war_events")
 else:
-    if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
+    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
         initial_extensions.append('cwl-war_events')
-    elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
+    elif datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['23', '24', '25', '26', '27']:
         initial_extensions.append('games')
 
 default_prefix = secrets.prefix
@@ -185,6 +184,7 @@ class ClashFreak(commands.Bot):
             for extension in initial_extensions:
                 try:
                     bot.load_extension(f"cogs.{extension}")
+
                 except Exception as error:
                     traceback.print_exc(error)
             await bot.start(bot_token, reconnect=True)
