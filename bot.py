@@ -167,15 +167,15 @@ class ClashFreak(commands.Bot):
             bot.blacklisted = [n[0] for n in fetch]
 
             query = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")
             bot.last_online_tags = [n[0] for n in query]
 
             query = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_member_log WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_member_log WHERE channel_id IS NOT NULL""")
             bot.clan_member_logs_tags = [n[0] for n in query]
 
             query_clan_games = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_cg_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_cg_board WHERE channel_id IS NOT NULL""")
             bot.clan_games_tags = [n[0] for n in query_clan_games]
 
             query_war_update_tags = await bot.db.fetch(
