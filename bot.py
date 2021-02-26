@@ -5,6 +5,7 @@ import asyncio
 import aiohttp
 import discord
 import secrets
+import uvloop
 import datetime
 import sentry_sdk
 import traceback
@@ -12,7 +13,7 @@ from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-
+asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 
