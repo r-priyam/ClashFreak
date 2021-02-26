@@ -6,7 +6,7 @@ import aiohttp
 import discord
 import secrets
 import datetime
-# import sentry_sdk
+import sentry_sdk
 import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
@@ -15,7 +15,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 IST = pytz.timezone('Asia/Kolkata')
 
-# sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
+sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 initial_extensions = [
     "admin", "config", "bot_events", "cwl",
