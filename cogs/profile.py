@@ -6,6 +6,7 @@ from coc import utils
 
 error_colour = 0xb61717
 
+
 class Add(commands.Cog):
     """Commands Related to Link Profile or Clan"""
     def __init__(self, bot):
@@ -14,14 +15,14 @@ class Add(commands.Cog):
     @commands.group(name="add")
     async def add(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}add are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}add are -\n",
                               description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #BASETAG `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #CLANTAG `\n\n"
+                                          f"• `{ctx.prefix}add base/b #BASETAG `\n"
+                                          f"• `{ctx.prefix}add clan/c #CLANTAG `\n\n"
                                           f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #ABC     `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #ABC     `\n\n"
-                                          f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help profile** for more help.\n",
+                                          f"• `{ctx.prefix}add base/b #ABC     `\n"
+                                          f"• `{ctx.prefix}add clan/c #ABC     `\n\n"
+                                          f"Please run **{ctx.prefix}help profile** for more help.\n",
                               color=0x00afff)
             await ctx.send(embed=e)
 
@@ -35,9 +36,9 @@ class Add(commands.Cog):
                 e = discord.Embed(title="Error",
                                       description=f"You have not provided me the Base Tag to Link into your Profile. "
                                                   f"**The Correct Format to use this command is -**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #BASETAG `\n\n"
+                                                  f"• `{ctx.prefix}add base/b #BASETAG `\n\n"
                                                   f"**Example**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #ABC     `",
+                                                  f"• `{ctx.prefix}add base/b #ABC     `",
                                       colour=0xb61717)
                 await ctx.send(embed=e)
                 return
@@ -111,10 +112,10 @@ class Add(commands.Cog):
                 embed = discord.Embed(title="Error",
                                       description=f"You have not provided me the Clan Tag to Link into your Profile. "
                                                   f"**The Correct Format to use this command is -**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/cc #CLANTAG `\n\n"
+                                                  f"• `{ctx.prefix}add clan/cc #CLANTAG `\n\n"
                                                   f"**Example**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #ABC     `\n\n"
-                                                  f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help command name** for more help.\n",
+                                                  f"• `{ctx.prefix}add clan/c #ABC     `\n\n"
+                                                  f"Please run **{ctx.prefix}help command name** for more help.\n",
                                       colour=0xb61717)
                 await ctx.send(embed=embed)
                 return
@@ -152,14 +153,14 @@ class Remove(commands.Cog):
     @commands.group(name="remove")
     async def remove(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}remove are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}remove are -\n",
                               description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove base/b #BASETAG  `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove clan/c #CLANTAG  `\n\n"
+                                          f"• `{ctx.prefix}remove base/b #BASETAG  `\n"
+                                          f"• `{ctx.prefix}remove clan/c #CLANTAG  `\n\n"
                                           f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove base/b #ABC      `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove clan/c #ABC      `\n\n"
-                                          f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help profile** for more help.\n",
+                                          f"• `{ctx.prefix}remove base/b #ABC      `\n"
+                                          f"• `{ctx.prefix}remove clan/c #ABC      `\n\n"
+                                          f"Please run **{ctx.prefix}help profile** for more help.\n",
                               color=0x00afff)
             await ctx.send(embed=e)
 
@@ -174,10 +175,10 @@ class Remove(commands.Cog):
                 embed = discord.Embed(title="Error",
                                       description=f"You have not provided me the Player Tag to Un-Link from your Profile. "
                                                   f"**The Correct Format to use this command is -**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove base/b #BASETAG  `\n\n"
+                                                  f"• `{ctx.prefix}remove base/b #BASETAG  `\n\n"
                                                   f"**Example**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove base/b #ABC      `\n\n"
-                                                  f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help command name** for more help.\n",
+                                                  f"• `{ctx.prefix}remove base/b #ABC      `\n\n"
+                                                  f"Please run **{ctx.prefix}help command name** for more help.\n",
                                       colour=0xb61717)
                 await ctx.send(embed=embed)
                 return
@@ -228,10 +229,10 @@ class Remove(commands.Cog):
                 embed = discord.Embed(title="Error",
                                       description=f"You have not provided me the Clan Tag to Un-Link from your Profile. "
                                                   f"**The Correct Format to use this command is -**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove clan/c #CLANTAG `\n\n"
+                                                  f"• `{ctx.prefix}remove clan/c #CLANTAG `\n\n"
                                                   f"**Example**\n"
-                                                  f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}remove clan/c #ABC     `\n\n"
-                                                  f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help command name** for more help.\n",
+                                                  f"• `{ctx.prefix}remove clan/c #ABC     `\n\n"
+                                                  f"Please run **{ctx.prefix}help command name** for more help.\n",
                                       colour=0xb61717)
                 await ctx.send(embed=embed)
                 return

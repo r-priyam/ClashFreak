@@ -24,8 +24,8 @@ class Config(commands.Cog):
             return
 
         pfx = await self.bot.db.fetchrow("SELECT guild_prefix FROM guilds_prefix WHERE guild_id=$1", ctx.guild.id)
-        if new_prefix == self.bot.prefixes.get(ctx.guild.id, '+'):
-            await ctx.send(embed=discord.Embed(description=f"Bot prefix for this guild is already {self.bot.prefixes.get(ctx.guild.id, '+')}"))
+        if new_prefix == ctx.prefix:
+            await ctx.send(embed=discord.Embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
             return
         elif pfx is None:
             await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix)VALUES ($1, $2)""", ctx.guild.id, new_prefix)
@@ -109,7 +109,7 @@ class Config(commands.Cog):
         await self.bot.db.execute("""INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
                                   ctx.guild.id, ctx.author.id, ctx.channel.id)
         self.bot.disable.insert(0, ctx.channel.id)
-        e = discord.Embed(title="Success", description=f"I will not respond to commands in this channel. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}enable` command to enable this channel again.",
+        e = discord.Embed(title="Success", description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` command to enable this channel again.",
                           colour=0x00ff00)
         await ctx.send(embed=e)
 

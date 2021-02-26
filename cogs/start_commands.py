@@ -272,22 +272,22 @@ class start_log(commands.Cog):
     @commands.cooldown(2, 5, commands.BucketType.guild)
     async def start(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}start are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are -\n",
                               description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start embed #CLANTAG           `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start clanlog #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #CLANTAG      `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard #CLANTAG   `\n\n"
+                                          f"• `{ctx.prefix}start embed #CLANTAG           `\n"
+                                          f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
+                                          f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
+                                          f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
+                                          f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
+                                          f"• `{ctx.prefix}start donationboard #CLANTAG   `\n\n"
                                           f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start embed #ABC               `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start clanlog #ABC             `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start cgboard #ABC             `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start warfeed #ABC             `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start lastonline #ABC          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}start donationboard #ABC       `\n\n"
-                                          f"Run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
+                                          f"• `{ctx.prefix}start embed #ABC               `\n"
+                                          f"• `{ctx.prefix}start clanlog #ABC             `\n"
+                                          f"• `{ctx.prefix}start cgboard #ABC             `\n"
+                                          f"• `{ctx.prefix}start warfeed #ABC             `\n"
+                                          f"• `{ctx.prefix}start lastonline #ABC          `\n"
+                                          f"• `{ctx.prefix}start donationboard #ABC       `\n\n"
+                                          f"Run **{ctx.prefix}help setup** for more help.",
                               colour=0x00afff)
             await ctx.send(embed=e)
 

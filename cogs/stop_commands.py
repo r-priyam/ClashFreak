@@ -15,22 +15,22 @@ class stop_log(commands.Cog):
     @commands.has_guild_permissions(manage_guild=True)
     async def stop(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}stop are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}stop are -\n",
                               description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed #CLANTAG            `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop clanlog #CLANTAG          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop cgboard #CLANTAG          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop warfeed #CLANTAG          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline #CLANTAG       `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard #CLANTAG    `\n\n"
+                                          f"• `{ctx.prefix}stop embed #CLANTAG            `\n"
+                                          f"• `{ctx.prefix}stop clanlog #CLANTAG          `\n"
+                                          f"• `{ctx.prefix}stop cgboard #CLANTAG          `\n"
+                                          f"• `{ctx.prefix}stop warfeed #CLANTAG          `\n"
+                                          f"• `{ctx.prefix}stop lastonline #CLANTAG       `\n"
+                                          f"• `{ctx.prefix}stop donationboard #CLANTAG    `\n\n"
                                           f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop embed #ABC                `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop clanlog #ABC              `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop cgboard #ABC              `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop warfeed #ABC              `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop lastonline #ABC           `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}stop donationboard #ABC        `\n\n"
-                                          f"Run **{self.bot.prefixes.get(ctx.guild.id, '+')}help setup** for more help.",
+                                          f"• `{ctx.prefix}stop embed #ABC                `\n"
+                                          f"• `{ctx.prefix}stop clanlog #ABC              `\n"
+                                          f"• `{ctx.prefix}stop cgboard #ABC              `\n"
+                                          f"• `{ctx.prefix}stop warfeed #ABC              `\n"
+                                          f"• `{ctx.prefix}stop lastonline #ABC           `\n"
+                                          f"• `{ctx.prefix}stop donationboard #ABC        `\n\n"
+                                          f"Run **{ctx.prefix}help setup** for more help.",
                               colour=0x00afff)
             await ctx.send(embed=e)
 

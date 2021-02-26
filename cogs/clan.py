@@ -18,25 +18,25 @@ class Clan(commands.Cog):
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}clan are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}clan are -\n",
                               description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan info/i #CLANTAG           `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan badge/b #CLANTAG          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan compo/co #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan heroes/h #CLANTAG         `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan players/p #CLANTAG        `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan donation/d #CLANTAG       `\n\n"
+                                          f"• `{ctx.prefix}clan info/i #CLANTAG           `\n"
+                                          f"• `{ctx.prefix}clan badge/b #CLANTAG          `\n"
+                                          f"• `{ctx.prefix}clan compo/co #CLANTAG         `\n"
+                                          f"• `{ctx.prefix}clan heroes/h #CLANTAG         `\n"
+                                          f"• `{ctx.prefix}clan players/p #CLANTAG        `\n"
+                                          f"• `{ctx.prefix}clan donation/d #CLANTAG       `\n\n"
                                           
                                           f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan info/i #ABC               `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan badge/b #ABC              `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan compo/co #ABC             `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan heroes/h #ABC             `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan players/p #ABC            `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}clan donation/d #ABC           `\n\n"
-                                          f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help clan** for more help.\n"
-                                          f"**If you have linked any account to __Bot__ then you can\nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}clan command 1 or 2`**\n"
-                                          f"Please run **`{self.bot.prefixes.get(ctx.guild.id, '+')}help db`** for further help.",
+                                          f"• `{ctx.prefix}clan info/i #ABC               `\n"
+                                          f"• `{ctx.prefix}clan badge/b #ABC              `\n"
+                                          f"• `{ctx.prefix}clan compo/co #ABC             `\n"
+                                          f"• `{ctx.prefix}clan heroes/h #ABC             `\n"
+                                          f"• `{ctx.prefix}clan players/p #ABC            `\n"
+                                          f"• `{ctx.prefix}clan donation/d #ABC           `\n\n"
+                                          f"Please run **{ctx.prefix}help clan** for more help.\n"
+                                          f"**If you have linked any account to __Bot__ then you can\nalso do `{ctx.prefix}clan command 1 or 2`**\n"
+                                          f"Please run **`{ctx.prefix}help db`** for further help.",
                               color=0x00afff)
             await ctx.send(embed=e)
 
@@ -50,8 +50,8 @@ class Clan(commands.Cog):
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan compo/co #clantag`",
+                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                      f"To look for an individual clan please run `{ctx.prefix}clan compo/co #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -73,14 +73,14 @@ class Clan(commands.Cog):
                     pos = int(clan_tag)
                     if pos == 0:
                         e = discord.Embed(
-                            description=f"Positions start from 1 not from 0. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                            description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
                         await ctx.send(embed=e)
                         return
                     query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                     if not query:
                         embed = discord.Embed(title="Error",
-                                              description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                          f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan compo/co #clantag`",
+                                              description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                          f"To look for an individual clan please run `{ctx.prefix}clan compo/co #clantag`",
                                               colour=error_colour)
                         await ctx.send(embed=embed)
                         return
@@ -89,8 +89,8 @@ class Clan(commands.Cog):
                         clan = db_tag[pos-1]
                     except IndexError:
                         e = discord.Embed(
-                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked clans"
-                                        f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag`")
+                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
+                                        f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
                         await ctx.send(embed=e)
                         return
                     embed = discord.Embed(
@@ -104,7 +104,7 @@ class Clan(commands.Cog):
                     await msg.edit(embed=a)
                     return
                 elif clan_tag[0] == '-':
-                    e = discord.Embed(description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                    e = discord.Embed(description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                     await ctx.send(embed=e)
                     return
                 else:
@@ -143,8 +143,8 @@ class Clan(commands.Cog):
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan info/i #clantag`",
+                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                      f"To look for an individual clan please run `{ctx.prefix}clan info/i #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -166,14 +166,14 @@ class Clan(commands.Cog):
                     pos = int(clan_tag)
                     if pos == 0:
                         e = discord.Embed(
-                            description=f"Positions start from 1 not from 0. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                            description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
                         await ctx.send(embed=e)
                         return
                     query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                     if not query:
                         embed = discord.Embed(title="Error",
-                                              description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                          f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan info/i #clantag`",
+                                              description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                          f"To look for an individual clan please run `{ctx.prefix}clan info/i #clantag`",
                                               colour=error_colour)
                         await ctx.send(embed=embed)
                         return
@@ -182,8 +182,8 @@ class Clan(commands.Cog):
                         clan = db_tag[pos-1]
                     except IndexError:
                         e = discord.Embed(
-                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked clans"
-                                        f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag`")
+                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
+                                        f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
                         await ctx.send(embed=e)
                         return
                     embed = discord.Embed(
@@ -198,7 +198,7 @@ class Clan(commands.Cog):
                     return
                 elif clan_tag[0] == '-':
                     e = discord.Embed(
-                        description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                        description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                     await ctx.send(embed=e)
                     return
 
@@ -238,8 +238,8 @@ class Clan(commands.Cog):
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan players/p #clantag`",
+                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                      f"To look for an individual clan please run `{ctx.prefix}clan players/p #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -285,8 +285,8 @@ class Clan(commands.Cog):
                     query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                     if not query:
                         embed = discord.Embed(title="Error",
-                                              description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                          f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan players/p #clantag`",
+                                              description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                          f"To look for an individual clan please run `{ctx.prefix}clan players/p #clantag`",
                                               colour=error_colour)
                         await ctx.send(embed=embed)
                         return
@@ -295,8 +295,8 @@ class Clan(commands.Cog):
                         clan = db_tag[pos-1]
                     except IndexError:
                         e = discord.Embed(
-                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked clans"
-                                        f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag`")
+                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
+                                        f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
                         await ctx.send(embed=e)
                         return
                     clan = await self.bot.coc.get_clan(clan)
@@ -331,7 +331,7 @@ class Clan(commands.Cog):
                             await msg.clear_reactions()
                 elif clan_tag[0] == '-':
                     e = discord.Embed(
-                        description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                        description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                     await ctx.send(embed=e)
                     return
                 else:
@@ -543,8 +543,8 @@ class Clan(commands.Cog):
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run {self.bot.prefixes.get(ctx.guild.id, '+')}clan donation/d #clantag",
+                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                      f"To look for an individual clan please run {ctx.prefix}clan donation/d #clantag",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -563,14 +563,14 @@ class Clan(commands.Cog):
                     pos = int(clan_tag)
                     if pos == 0:
                         e = discord.Embed(
-                            description=f"Positions start from 1 not from 0. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                            description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
                         await ctx.send(embed=e)
                         return
                     query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                     if not query:
                         embed = discord.Embed(title="Error",
-                                              description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                          f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan donation/d #clantag`",
+                                              description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                          f"To look for an individual clan please run `{ctx.prefix}clan donation/d #clantag`",
                                               colour=error_colour)
                         await ctx.send(embed=embed)
                         return
@@ -579,8 +579,8 @@ class Clan(commands.Cog):
                         clan = db_tag[pos - 1]
                     except IndexError:
                         e = discord.Embed(
-                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked clans"
-                                        f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag`")
+                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
+                                        f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
                         await ctx.send(embed=e)
                         return
                     embed = discord.Embed(
@@ -593,7 +593,7 @@ class Clan(commands.Cog):
                     await self.donations_helper(ctx, clan, msg)
                 elif clan_tag[0] == '-':
                     e = discord.Embed(
-                        description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                        description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                     await ctx.send(embed=e)
                     return
                 else:
@@ -630,8 +630,8 @@ class Clan(commands.Cog):
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan heroes/h #clantag`",
+                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                      f"To look for an individual clan please run `{ctx.prefix}clan heroes/h #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -672,14 +672,14 @@ class Clan(commands.Cog):
                     pos = int(clan_tag)
                     if pos == 0:
                         e = discord.Embed(
-                            description=f"Positions start from 1 not from 0. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                            description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
                         await ctx.send(embed=e)
                         return
                     query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                     if not query:
                         embed = discord.Embed(title="Error",
-                                              description=f"No Clan is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag` "
-                                                          f"To look for an individual clan please run `{self.bot.prefixes.get(ctx.guild.id, '+')}clan heroes/h #clantag`",
+                                              description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
+                                                          f"To look for an individual clan please run `{ctx.prefix}clan heroes/h #clantag`",
                                               colour=error_colour)
                         await ctx.send(embed=embed)
                         return
@@ -688,8 +688,8 @@ class Clan(commands.Cog):
                         clan = db_tag[pos - 1]
                     except IndexError:
                         e = discord.Embed(
-                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked clans"
-                                        f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add clan/c #clantag`")
+                            description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
+                                        f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
                         await ctx.send(embed=e)
                         return
                     clan = await self.bot.coc.get_clan(clan)
@@ -725,7 +725,7 @@ class Clan(commands.Cog):
                             return
                 elif clan_tag[0] == '-':
                     e = discord.Embed(
-                        description=f"I don't take negative input. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}help db` for more help.")
+                        description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                     await ctx.send(embed=e)
                     return
                 else:
