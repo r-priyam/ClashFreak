@@ -41,7 +41,7 @@ if secrets.live is False:
     coc_client = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.Client, key_names="ClashFreakTestCC",
                            key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnlineTest",
+    coc_last_online = coc.login(secrets.last_online_email, 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnlineTest",
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=1000)
 
     coc_client_events = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
@@ -51,7 +51,7 @@ if secrets.live is False:
     coc_client_imp = coc.login(secrets.coc_email_test, secrets.coc_password_test, client=coc.EventsClient,
                                key_names="CLashFreakTestCC", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
                                cache_max_size=1000)
-    coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
+    coc_war = coc.login(secrets.war_email, secrets.coc_password_live, client=coc.EventsClient,
                         key_names="CLashFreakTest", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
 else:
@@ -65,13 +65,13 @@ else:
     coc_client_events = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient, key_names="CLashFreak",
                                   key_count=2, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_last_online = coc.login("roypriyam7991@gmail.com", 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
+    coc_last_online = coc.login(secrets.last_online_email, 'priyamroy@29', client=coc.EventsClient, key_names="CLashFreakLastOnline",
                                 key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
     coc_client_imp = coc.login(secrets.coc_email_live, secrets.coc_password_live, client=coc.EventsClient,
                                key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
 
-    coc_war = coc.login("priyamroy291201@gmail.com", secrets.coc_password_live, client=coc.EventsClient,
+    coc_war = coc.login(secrets.war_email, secrets.coc_password_live, client=coc.EventsClient,
                         key_names="CLashFreak", key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=100)
 
 
