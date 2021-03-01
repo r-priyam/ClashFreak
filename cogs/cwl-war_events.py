@@ -22,17 +22,20 @@ class cwl_war_events(commands.Cog):
     @tasks.loop(minutes=30)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND UPDATE IS NOT NULL")
+        query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND message_1 IS NULL")
         for x in [n[0] for n in query]:
-            war = await self.bot.coc_events_imp.get_current_war(x)
-            if not war:
+            try:
                 war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
+                print(x)
+            except coc.PrivateWarLog:
+                return
+            if war.is_cwl:
                 response = {}
                 for member in war.clan.members:
                     th = member.town_hall
                     if th not in response:
-                        response[th] = 0
-                    response[th] += 1
+                        response[member.town_hall] = 0
+                    response[member.town_hall] += 1
                 b = ""
                 for i in response:
                     a = response[i]
@@ -63,7 +66,7 @@ class cwl_war_events(commands.Cog):
                 e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
                             inline=False)
                 e.set_footer(text=f"Round #1", icon_url=url)
-                m = await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
+                m = await self.bot.get_channel([n[1] for n in query][0]).send(embed=e)
                 query_update = "UPDATE clan_war_feed SET update=$1, message_1=$2 WHERE clan_tag=$3"
                 await self.bot.db.execute(query_update, True, m.id, x)
         print('Checked Clans CWL War!')
