@@ -26,9 +26,8 @@ class cwl_war_events(commands.Cog):
         for x in [n[0] for n in query]:
             try:
                 war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
-                print(x)
             except coc.PrivateWarLog:
-                return
+                continue
             if war.is_cwl:
                 response = {}
                 for member in war.clan.members:
