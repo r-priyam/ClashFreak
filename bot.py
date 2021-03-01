@@ -4,6 +4,7 @@ import pytz
 import asyncio
 import aiohttp
 import discord
+import logging
 import secrets
 import uvloop
 import datetime
@@ -16,6 +17,22 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
+logging.getLogger('discord').setLevel(logging.INFO)
+logging.getLogger('discord.http').setLevel(logging.WARNING)
+logging.getLogger('discord.state').setLevel(logging.WARNING)
+logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
+logging.getLogger('coc').setLevel(logging.INFO)
+logging.getLogger('coc.events').setLevel(logging.INFO)
+logging.getLogger('coc.http').setLevel(logging.INFO)
+log = logging.getLogger()
+log.setLevel(logging.INFO)
+dt_fmt = '%d-%m-%Y %H:%M:%S'
+fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
+if secrets.live is True:
+    handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(fmt)
+    log.addHandler(handler)
 
 initial_extensions = [
     "admin", "config", "bot_events", "cwl",
