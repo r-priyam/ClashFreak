@@ -25,13 +25,12 @@ class LastOnline(commands.Cog):
                                           self.on_clan_member_update)
         self.update.cancel()
 
-    @tasks.loop(seconds=500)
+    @tasks.loop(minutes=30)
     async def update(self):
         await self.bot.wait_until_ready()
-        query_lastonline = await self.bot.db.fetch(
-            """SELECT clan_tag FROM clan_last_online_board WHERE clan_tag LIKE '#%' AND channel_id IS NOT NULL""")
-        tags = [n[0] for n in query_lastonline]
-        for x in tags:
+        query_last_online = await self.bot.db.fetch(
+            """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")
+        for x in [n[0] for n in query_last_online]:
             clan = await self.bot.coc_last_online.get_clan(x)
             data_to_send = ''
             data_not_avail = ''
@@ -83,7 +82,7 @@ class LastOnline(commands.Cog):
                 e.set_footer(text='Last updated', icon_url=url)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
-                await asyncio.sleep(0.5)
+                await asyncio.sleep(2)
                 channel = self.bot.get_channel(chn[0])
                 message = await channel.fetch_message(message[0])
                 await message.edit(embed=e)
