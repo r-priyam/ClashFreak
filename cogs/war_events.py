@@ -1,9 +1,11 @@
 import coc
+import pytz
 import asyncio
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 from cogs.utils.war_events_helper import war_message, cwl_prep_message, cwl_end_message, cwl_war_message
 
+IST = pytz.timezone('Asia/Kolkata')
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
@@ -19,9 +21,9 @@ class War_Events(commands.Cog):
         self.add_war_event.start()
         self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
-        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30'))
-        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='04', hour='13', minute='30'))
-        self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30'))
+        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30', timezone=IST))
+        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='04', hour='13', minute='30', timezone=IST))
+        self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30', timezone=IST))
 
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)

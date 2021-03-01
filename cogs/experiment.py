@@ -3,6 +3,7 @@ from discord.ext import commands
 import pytz
 import datetime
 import logging
+import coc
 from cogs.utils.emojis import blue_numbers
 IST = pytz.timezone('Asia/Kolkata')
 
@@ -12,6 +13,11 @@ log = logging.getLogger(__name__)
 class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    @commands.command()
+    async def aa(self, ctx):
+        war = await self.bot.coc.get_current_war('#LU20GURY', cwl_round=coc.WarRound.current_preparation)
+        print(war.is_cwl)
 
     @commands.command()
     async def test(self, ctx):
