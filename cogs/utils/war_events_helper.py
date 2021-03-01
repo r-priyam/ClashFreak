@@ -144,7 +144,7 @@ async def cwl_prep_message(war, round):
                       f":clock1: {time}", inline=False)
     e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
-    e.set_footer(text=f"{round}", icon_url=url)
+    e.set_footer(text=f"Round #{round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
     return e
 
@@ -201,11 +201,11 @@ async def cwl_war_message(war, round):
     e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
     if war.status == 'winning':
-        e.set_footer(text=f"Winning War {round}", icon_url=url)
+        e.set_footer(text=f"Winning War Round #{round}", icon_url=url)
     elif war.status == 'tied':
-        e.set_footer(text=f"War Tied {round}", icon_url=url)
+        e.set_footer(text=f"War Tied Round #{round}", icon_url=url)
     elif war.status == 'losing':
-        e.set_footer(text=f"Losing War {round}", icon_url=url)
+        e.set_footer(text=f"Losing War Round #{round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
     return e
 
@@ -260,10 +260,10 @@ async def cwl_end_message(war, round):
     e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
     if war.status == 'lost':
-        e.set_footer(text=f"War Lost {round}", icon_url=url)
+        e.set_footer(text=f"War Lost Round #{round}", icon_url=url)
     elif war.status == 'tie':
-        e.set_footer(text=f"War Tied {round}", icon_url=url)
+        e.set_footer(text=f"War Tied Round #{round}", icon_url=url)
     elif war.status == 'won':
-        e.set_footer(text=f"War Won {round}", icon_url=url)
+        e.set_footer(text=f"War Won Round #{round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
     return e
