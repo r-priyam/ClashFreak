@@ -48,6 +48,7 @@ class War_Events(commands.Cog):
             if war is None:
                 pass
             if war.is_cwl:
+                await asyncio.sleep(2)
                 to_fetch = await self.bot.db.fetch("SELECT channel_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
@@ -97,6 +98,7 @@ class War_Events(commands.Cog):
             if war is None:
                 pass
             if war.is_cwl:
+                await asyncio.sleep(2)
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
                 clan_tags = []
                 async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
@@ -211,6 +213,7 @@ class War_Events(commands.Cog):
             if war is None:
                 pass
             if war.is_cwl:
+                await asyncio.sleep(2)
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
                 clan_tags = []
                 async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
@@ -309,7 +312,7 @@ class War_Events(commands.Cog):
                     if war.clan.tag in self.bot.war_tags:
                         self.bot.war_tags.remove(war.clan.tag)
 
-    @tasks.loop(minutes=30)
+    @tasks.loop(minutes=50)
     async def war_message_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:
@@ -327,6 +330,7 @@ class War_Events(commands.Cog):
                         a = coc.WarRound.current_war
                     war = await self.bot.coc.get_current_war(x, cwl_round=a)
                     if not war.is_cwl:
+                        await asyncio.sleep(4)
                         if war.state == "inWar":
                             mess = await war_message(war)
                             channel = self.bot.get_channel(*[n[0] for n in to_fetch])
@@ -342,6 +346,7 @@ class War_Events(commands.Cog):
                             if x in self.bot.war_tags:
                                 self.bot.war_tags.remove(x)
                     else:
+                        await asyncio.sleep(4)
                         tags_list = [item for elem in war.league_group.rounds for item in elem]
                         clan_tags = []
                         async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
