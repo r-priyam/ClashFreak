@@ -66,6 +66,7 @@ class cwl_war_events(commands.Cog):
                 m = await self.bot.get_channel(*[n[1] for n in query]).send(embed=e)
                 query_update = "UPDATE clan_war_feed SET update=$1, message_1=$2 WHERE clan_tag=$3"
                 await self.bot.db.execute(query_update, True, m.id, x)
+        print('Checked Clans CWL War!')
 
 
 def setup(bot):
