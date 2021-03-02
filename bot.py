@@ -35,15 +35,26 @@ if secrets.live is True:
     log.addHandler(handler)
 
 initial_extensions = [
-    "admin", "config", "bot_events", "cwl",
-    "clan", "player", "misc", "profile", "war",
-    "background_management", "help", "start_commands", "stop_commands",
-    "error_handler", "last_online", "war_events"
-]
+    "cogs.admin",
+    "cogs.bot_events",
+    "cogs.cwl",
+    "cogs.clan",
+    "cogs.config",
+    "cogs.player",
+    "cogs.misc",
+    "cogs.profile",
+    "cogs.war",
+    "cogs.background_management",
+    "cogs.help",
+    "cogs.start_commands",
+    "cogs.stop_commands",
+    "cogs.error_handler",
+    "cogs.last_online",
+    "cogs.war_events"
+                        ]
 
 if secrets.live is False:
-    initial_extensions.append("experiment")
-    initial_extensions.append("cwl-war_events")
+    initial_extensions.extend(["cogs.experiment", "cogs.cwl-war_events"])
 else:
     if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
         initial_extensions.append('cwl-war_events')
@@ -55,20 +66,20 @@ bot_token = secrets.bot_token
 database = secrets.postgres_uri
 
 coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
-                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
 coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient, key_names=secrets.coc_last_online_name,
-                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
+                            key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
 coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                                  key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
-                                  cache_max_size=None)
+                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                              cache_max_size=None)
 
 coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                               key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                               cache_max_size=50)
+                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                           cache_max_size=50)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
-                        key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
+                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
 
 
 intents = discord.Intents.none()
@@ -201,8 +212,8 @@ class ClashFreak(commands.Bot):
 
             for extension in initial_extensions:
                 try:
-                    bot.load_extension(f"cogs.{extension}")
-
+                    bot.load_extension(extension)
+                    log.info(f'Loaded {extension}')
                 except Exception as error:
                     traceback.print_exc(error)
             await bot.start(bot_token, reconnect=True)
