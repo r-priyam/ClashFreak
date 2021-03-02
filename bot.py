@@ -4,33 +4,61 @@ import pytz
 import asyncio
 import aiohttp
 import discord
+import logging
 import secrets
+import uvloop
 import datetime
 import sentry_sdk
 import traceback
 from discord.ext import commands
 from cogs.utils.database import DataBase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-# from AntiSpam import AntiSpamHandler, AntiSpamTracker
 
-IST = pytz.timezone('Asia/Kolkata')
-
+asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
+logging.getLogger('discord').setLevel(logging.INFO)
+logging.getLogger('discord.http').setLevel(logging.WARNING)
+logging.getLogger('discord.state').setLevel(logging.WARNING)
+logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
+logging.getLogger('coc').setLevel(logging.INFO)
+logging.getLogger('coc.events').setLevel(logging.INFO)
+logging.getLogger('coc.http').setLevel(logging.INFO)
+log = logging.getLogger()
+log.setLevel(logging.INFO)
+dt_fmt = '%d-%m-%Y %H:%M:%S'
+fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
+if secrets.live is True:
+    handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(fmt)
+    log.addHandler(handler)
+
 initial_extensions = [
-    "admin", "config", "bot_events", "cwl",
-    "clan", "player", "misc", "profile", "war",
-    "background_management", "help", "start_commands", "stop_commands",
-    "error_handler", "last_online", "war_events"
-]
+    "cogs.admin",
+    "cogs.bot_events",
+    "cogs.cwl",
+    "cogs.clan",
+    "cogs.config",
+    "cogs.player",
+    "cogs.misc",
+    "cogs.profile",
+    "cogs.war",
+    "cogs.background_management",
+    "cogs.help",
+    "cogs.start_commands",
+    "cogs.stop_commands",
+    "cogs.error_handler",
+    "cogs.last_online",
+    "cogs.war_events"
+                        ]
 
 if secrets.live is False:
-    initial_extensions.append("experiment")
-    initial_extensions.append("cwl-war_events")
+    initial_extensions.extend(["cogs.experiment", "cogs.cwl-war_events"])
 else:
-    if datetime.datetime.now(IST).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
+    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
         initial_extensions.append('cwl-war_events')
-    elif datetime.datetime.now(IST).strftime("%d") in ['23', '24', '25', '26', '27']:
+    elif datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['23', '24', '25', '26', '27']:
         initial_extensions.append('games')
 
 default_prefix = secrets.prefix
@@ -38,20 +66,20 @@ bot_token = secrets.bot_token
 database = secrets.postgres_uri
 
 coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
-                           key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
 coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient, key_names=secrets.coc_last_online_name,
-                                key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
+                            key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
 coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                                  key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
-                                  cache_max_size=None)
+                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                              cache_max_size=None)
 
 coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                               key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                               cache_max_size=50)
+                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                           cache_max_size=50)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
-                        key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
+                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
 
 
 intents = discord.Intents.none()
@@ -76,7 +104,7 @@ class ClashFreak(commands.Bot):
         super().__init__(command_prefix=get_prefix, intents=intents, case_insensitive=True,
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False
                          )
-        self.version = "v1.5"
+        self.version = "v1.5.5"
         self.client_id = secrets.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
@@ -184,7 +212,8 @@ class ClashFreak(commands.Bot):
 
             for extension in initial_extensions:
                 try:
-                    bot.load_extension(f"cogs.{extension}")
+                    bot.load_extension(extension)
+                    log.info(f'Loaded {extension}')
                 except Exception as error:
                     traceback.print_exc(error)
             await bot.start(bot_token, reconnect=True)

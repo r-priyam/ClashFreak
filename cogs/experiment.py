@@ -3,6 +3,7 @@ from discord.ext import commands
 import pytz
 import datetime
 import logging
+import coc
 from cogs.utils.emojis import blue_numbers
 IST = pytz.timezone('Asia/Kolkata')
 
@@ -12,6 +13,11 @@ log = logging.getLogger(__name__)
 class experiment(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    @commands.command()
+    async def aa(self, ctx):
+        war = await self.bot.coc.get_current_war('#LU20GURY', cwl_round=coc.WarRound.current_preparation)
+        print(war.is_cwl)
 
     @commands.command()
     async def test(self, ctx):
@@ -28,17 +34,58 @@ class experiment(commands.Cog):
         query_donation = await self.bot.db.fetch("""SELECT clan_name, clan_tag, channel_id from clan_donation_board WHERE channel_id IS NOT NULL AND guild_id=$1""", ctx.guild.id)
         total_clans = await self.bot.db.fetch("""SELECT clan_name, clan_tag from clan_ver_conf where guild_id=$1""", ctx.guild.id)
 
+        embed_data = {n["clan_tag"]: n["channel_id"] for n in query_embed}
+        member_log_data = {n["clan_tag"]: n["channel_id"] for n in query_member_log}
+        cg_data = {n["clan_tag"]: n["channel_id"] for n in query_cg}
+        war_data = {n["clan_tag"]: n["channel_id"] for n in query_war}
+        last_online_data = {n["clan_tag"]: n["channel_id"] for n in query_last_online}
+        donation_data = {n["clan_tag"]: n["channel_id"] for n in query_donation}
+        data, embed_id, member_log_id, cg_id, war_id, last_online_id, donation_id = '', '', '', '', '', '', ''
+        for x in [n[1] for n in total_clans]:
+
+            embed_id = embed_data.get(x)
+            if embed_id:
+                embed_id = f'<#{embed_id}>'
+            embed_id = embed_id
+
+            member_log_id = member_log_data.get(x)
+            if member_log_id:
+                member_log_id = f'<#{member_log_id}>'
+            member_log_id = member_log_id
+
+            cg_id = cg_data.get(x)
+            if cg_id:
+                cg_id = f'<#{cg_id}>'
+            cg_id = cg_id
+
+            war_id = war_data.get(x)
+            if war_id:
+                war_id = f'<#{war_id}>'
+            war_id = war_id
+
+            last_online_id = last_online_data.get(x)
+            if last_online_id:
+                last_online_id = f'<#{last_online_id}>'
+            last_online_id = last_online_id
+
+            donation_id = donation_data.get(x)
+            if donation_id:
+                donation_id = f'<#{donation_id}>'
+            donation_id = donation_id
+            clan = await self.bot.coc.get_clan(x)
+            data += f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n" \
+                    f"Clan Embed - {embed_id}\n" \
+                    f"Clan War Feed - {war_id}\n"\
+                    f"Clan Member Log - {member_log_id}\n" \
+                    f"Clan Games Board - {cg_id}\n" \
+                    f"Clan Donation Board - {donation_id}\n" \
+                    f"Clan Last Online Board - {last_online_id}\n\n"
         embed = discord.Embed(title=ctx.guild.name,
-                      description=f"Owner - {ctx.guild.owner}",
+                      description=f"Owner - {ctx.guild.owner.mention}",
                       colour=0x7289da,
                       timestamp=datetime.datetime.utcnow())
-        embed.set_footer(text=f"Requested By - {ctx.author}", icon_url=self.bot.user.avatar_url)
-        embed.add_field(name='Automations running', value=f"**Clan Embed**: {blue_numbers[len([n[0] for n in query_embed])]}\n"
-                                                          f"**Clan War Feed**: {blue_numbers[len([n[0] for n in query_war])]}\n"
-                                                          f"**Clan Member Log**: {blue_numbers[len([n[0] for n in query_member_log])]}\n"
-                                                          f"**Clan Games Board**: {blue_numbers[len([n[0] for n in query_cg])]}\n"
-                                                          f"**Clan Donation Board**: {blue_numbers[len([n[0] for n in query_donation])]}\n"
-                                                          f"**Clan Last Online Board**: {blue_numbers[len([n[0] for n in query_last_online])]}\n")
+        embed.add_field(name='Clans Linked', value=f'{data}')
+        embed.set_footer(text=f"Total Clans - {len([n[0] for n in total_clans])}")
         if ctx.guild.icon:
             embed.set_thumbnail(url=ctx.guild.icon_url)
         await ctx.send(embed=embed)

@@ -14,7 +14,7 @@ class BotEvents(commands.Cog):
         bot.maintenance = False
         self._message = ' Road to 100 Servers ☘, Feel free to share!'
         self.tags_updater.start()
-        self.bot.scheduler.add_job(self.set, CronTrigger(second='10'))
+        self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
         self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00', timezone=pytz.timezone("Asia/Kolkata")))
