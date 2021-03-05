@@ -135,8 +135,8 @@ class LastOnline(commands.Cog):
         if not query:
             pass
         else:
-            query_delete = "DELETE from last_online_data WHERE player_tag=$1"
-            await self.bot.db.execute(query_delete, member.tag)
+            query_delete = "UPDATE last_online_data SET clan_name = $1, clan_tag = $1 WHERE player_tag=$2"
+            await self.bot.db.execute(query_delete, None, member.tag)
 
     # @coc.WarEvents.war_attack()
     # async def clan_member_war_attack(self, attack, war):
