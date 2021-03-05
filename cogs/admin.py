@@ -1,16 +1,16 @@
 import asyncio
-import discord
 import io
 import subprocess
 import textwrap
 import time
 import traceback
-
+from contextlib import redirect_stdout
 # noinspection PyProtectedMember
 from datetime import datetime
-from discord.utils import _string_width
-from contextlib import redirect_stdout
+
+import discord
 from discord.ext import commands
+from discord.utils import _string_width
 
 
 class TabularData:
