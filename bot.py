@@ -58,10 +58,10 @@ initial_extensions = [
 if secrets.live is False:
     initial_extensions.extend(["cogs.experiment", "cogs.cwl-war_events"])
 else:
-    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13']:
-        initial_extensions.append('cwl-war_events')
+    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04']:
+        initial_extensions.append('cogs.cwl-war_events')
     elif datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['23', '24', '25', '26', '27']:
-        initial_extensions.append('games')
+        initial_extensions.append('cogs.games')
 
 default_prefix = secrets.prefix
 bot_token = secrets.bot_token

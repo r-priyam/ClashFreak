@@ -52,7 +52,6 @@ class War_Events(commands.Cog):
             if war is None:
                 pass
             if war.is_cwl:
-                await asyncio.sleep(2)
                 to_fetch = await self.bot.db.fetch("SELECT channel_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
@@ -60,6 +59,7 @@ class War_Events(commands.Cog):
                 async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
                     clan_tags.append(x.opponent.tag)
                 cwl_round = await war_rounds(clan_tags, war.opponent.tag)
+                await asyncio.sleep(2)
                 if cwl_round == 2:
                     message = await cwl_prep_message(war, cwl_round)
                     m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
