@@ -213,7 +213,7 @@ class War_Events(commands.Cog):
                     message = await channel.fetch_message([n[1] for n in to_fetch][0])
                     await message.edit(embed=m)
                     self.bot.war_tags.append(war.clan.tag)
-        else:
+        elif war.state == 'warEnded':
             if war is None:
                 pass
             if war.is_cwl:
@@ -308,6 +308,7 @@ class War_Events(commands.Cog):
                         self.bot.war_tags.remove(war.clan.tag)
                 else:
                     m = await war_message(war)
+                    await asyncio.sleep(2)
                     channel = self.bot.get_channel([n[0] for n in to_fetch][0])
                     message = await channel.fetch_message([n[1] for n in to_fetch][0])
                     await message.edit(embed=m)
