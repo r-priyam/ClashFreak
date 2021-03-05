@@ -1,0 +1,124 @@
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.admin
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.bot_events
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.cwl
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.clan
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.config
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.player
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.misc
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.profile
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.war
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method Background_Management.on_clan_member_join of <cogs.background_management.Background_Management object at 0x7efc4ccaafd0>> event
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method Background_Management.on_clan_member_leave of <cogs.background_management.Background_Management object at 0x7efc4ccaafd0>> event
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.background_management
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.help
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.start_commands
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.stop_commands
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.error_handler
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method LastOnline.on_clan_member_update of <cogs.last_online.LastOnline object at 0x7efc4cc7a370>> event
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method LastOnline.on_clan_member_donation of <cogs.last_online.LastOnline object at 0x7efc4cc7a370>> event
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method LastOnline.on_clan_member_join of <cogs.last_online.LastOnline object at 0x7efc4cc7a370>> event
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method LastOnline.on_clan_member_leave of <cogs.last_online.LastOnline object at 0x7efc4cc7a370>> event
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.last_online
+[05-03-2021 17:30:05] [INFO   ] coc.events: Successfully registered <bound method War_Events.war_update of <cogs.war_events.War_Events object at 0x7efc4cc08e80>> event
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] apscheduler.scheduler: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+[05-03-2021 17:30:05] [INFO   ] root: Loaded cogs.war_events
+[05-03-2021 17:30:05] [INFO   ] discord.client: logging in using static token
+[05-03-2021 17:30:05] [INFO   ] discord.gateway: Shard ID None has sent the IDENTIFY payload.
+[05-03-2021 17:30:05] [INFO   ] discord.gateway: Shard ID None has connected to Gateway: ["gateway-prd-main-532j",{"micros":474692,"calls":["discord-sessions-prd-2-119",{"micros":469782,"calls":["start_session",{"micros":38104,"calls":["api-prd-main-0bhp",{"micros":34766,"calls":["get_user",{"micros":2883},"add_authorized_ip",{"micros":1518},"get_guilds",{"micros":9371},"coros_wait",{"micros":1}]}]},"guilds_connect",{"micros":58,"calls":[]},"presence_connect",{"micros":2,"calls":[]}]}]}] (Session ID: acabc159e3625df9e1edb7d6e8998dbf).
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "BotEvents.set" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "BotEvents.unload_cog_games" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "Background_Management.new_board" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "Background_Management.delete_cg_data" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "Background_Management.reset_cg_data" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "War_Events.load_cwl_checker" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "War_Events.unload_cwl_checker" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Added job "War_Events.cwl_last_war_update" to job store "default"
+[05-03-2021 17:30:08] [INFO   ] apscheduler.scheduler: Scheduler started
+[05-03-2021 17:30:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:31:10 UTC)" (scheduled at 2021-03-05 17:30:10+00:00)
+[05-03-2021 17:30:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:31:10 UTC)" executed successfully
+[05-03-2021 17:31:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:32:10 UTC)" (scheduled at 2021-03-05 17:31:10+00:00)
+[05-03-2021 17:31:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:32:10 UTC)" executed successfully
+[05-03-2021 17:32:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:33:10 UTC)" (scheduled at 2021-03-05 17:32:10+00:00)
+[05-03-2021 17:32:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:33:10 UTC)" executed successfully
+[05-03-2021 17:33:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:34:10 UTC)" (scheduled at 2021-03-05 17:33:10+00:00)
+[05-03-2021 17:33:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:34:10 UTC)" executed successfully
+[05-03-2021 17:34:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:35:10 UTC)" (scheduled at 2021-03-05 17:34:10+00:00)
+[05-03-2021 17:34:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:35:10 UTC)" executed successfully
+[05-03-2021 17:35:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:36:10 UTC)" (scheduled at 2021-03-05 17:35:10+00:00)
+[05-03-2021 17:35:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:36:10 UTC)" executed successfully
+[05-03-2021 17:35:56] [ERROR  ] coc.events: Ignoring exception in event task.
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.8/dist-packages/coc/events.py", line 832, in _war_updater
+    await asyncio.gather(*tasks)
+  File "/usr/local/lib/python3.8/dist-packages/coc/events.py", line 1031, in _run_war_update
+    await listener(cached_war, war)
+  File "/usr/local/lib/python3.8/dist-packages/coc/events.py", line 129, in wrapped
+    await callback(cached, live)
+  File "/root/ClashFreak/cogs/war_events.py", line 311, in war_update
+    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
+IndexError: list index out of range
+[05-03-2021 17:36:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:37:10 UTC)" (scheduled at 2021-03-05 17:36:10+00:00)
+[05-03-2021 17:36:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:37:10 UTC)" executed successfully
+[05-03-2021 17:37:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:38:10 UTC)" (scheduled at 2021-03-05 17:37:10+00:00)
+[05-03-2021 17:37:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:38:10 UTC)" executed successfully
+[05-03-2021 17:38:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:39:10 UTC)" (scheduled at 2021-03-05 17:38:10+00:00)
+[05-03-2021 17:38:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:39:10 UTC)" executed successfully
+[05-03-2021 17:39:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:40:10 UTC)" (scheduled at 2021-03-05 17:39:10+00:00)
+[05-03-2021 17:39:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:40:10 UTC)" executed successfully
+[05-03-2021 17:40:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:41:10 UTC)" (scheduled at 2021-03-05 17:40:10+00:00)
+[05-03-2021 17:40:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:41:10 UTC)" executed successfully
+[05-03-2021 17:41:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:42:10 UTC)" (scheduled at 2021-03-05 17:41:10+00:00)
+[05-03-2021 17:41:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:42:10 UTC)" executed successfully
+[05-03-2021 17:42:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:43:10 UTC)" (scheduled at 2021-03-05 17:42:10+00:00)
+[05-03-2021 17:42:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:43:10 UTC)" executed successfully
+[05-03-2021 17:43:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:44:10 UTC)" (scheduled at 2021-03-05 17:43:10+00:00)
+[05-03-2021 17:43:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:44:10 UTC)" executed successfully
+[05-03-2021 17:44:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:45:10 UTC)" (scheduled at 2021-03-05 17:44:10+00:00)
+[05-03-2021 17:44:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:45:10 UTC)" executed successfully
+[05-03-2021 17:45:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:46:10 UTC)" (scheduled at 2021-03-05 17:45:10+00:00)
+[05-03-2021 17:45:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:46:10 UTC)" executed successfully
+[05-03-2021 17:46:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:47:10 UTC)" (scheduled at 2021-03-05 17:46:10+00:00)
+[05-03-2021 17:46:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:47:10 UTC)" executed successfully
+[05-03-2021 17:47:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:48:10 UTC)" (scheduled at 2021-03-05 17:47:10+00:00)
+[05-03-2021 17:47:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:48:10 UTC)" executed successfully
+[05-03-2021 17:48:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:49:10 UTC)" (scheduled at 2021-03-05 17:48:10+00:00)
+[05-03-2021 17:48:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:49:10 UTC)" executed successfully
+[05-03-2021 17:49:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:50:10 UTC)" (scheduled at 2021-03-05 17:49:10+00:00)
+[05-03-2021 17:49:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:50:10 UTC)" executed successfully
+[05-03-2021 17:50:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:51:10 UTC)" (scheduled at 2021-03-05 17:50:10+00:00)
+[05-03-2021 17:50:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:51:10 UTC)" executed successfully
+[05-03-2021 17:51:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:52:10 UTC)" (scheduled at 2021-03-05 17:51:10+00:00)
+[05-03-2021 17:51:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:52:10 UTC)" executed successfully
+[05-03-2021 17:52:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:53:10 UTC)" (scheduled at 2021-03-05 17:52:10+00:00)
+[05-03-2021 17:52:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:53:10 UTC)" executed successfully
+[05-03-2021 17:53:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:54:10 UTC)" (scheduled at 2021-03-05 17:53:10+00:00)
+[05-03-2021 17:53:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:54:10 UTC)" executed successfully
+[05-03-2021 17:54:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:55:10 UTC)" (scheduled at 2021-03-05 17:54:10+00:00)
+[05-03-2021 17:54:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:55:10 UTC)" executed successfully
+[05-03-2021 17:55:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:56:10 UTC)" (scheduled at 2021-03-05 17:55:10+00:00)
+[05-03-2021 17:55:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:56:10 UTC)" executed successfully
+[05-03-2021 17:56:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:57:10 UTC)" (scheduled at 2021-03-05 17:56:10+00:00)
+[05-03-2021 17:56:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:57:10 UTC)" executed successfully
+[05-03-2021 17:57:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:58:10 UTC)" (scheduled at 2021-03-05 17:57:10+00:00)
+[05-03-2021 17:57:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:58:10 UTC)" executed successfully
+[05-03-2021 17:58:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:59:10 UTC)" (scheduled at 2021-03-05 17:58:10+00:00)
+[05-03-2021 17:58:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 17:59:10 UTC)" executed successfully
+[05-03-2021 17:59:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:00:10 UTC)" (scheduled at 2021-03-05 17:59:10+00:00)
+[05-03-2021 17:59:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:00:10 UTC)" executed successfully
+[05-03-2021 18:00:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:01:10 UTC)" (scheduled at 2021-03-05 18:00:10+00:00)
+[05-03-2021 18:00:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:01:10 UTC)" executed successfully
+[05-03-2021 18:01:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:02:10 UTC)" (scheduled at 2021-03-05 18:01:10+00:00)
+[05-03-2021 18:01:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:02:10 UTC)" executed successfully
+[05-03-2021 18:02:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:03:10 UTC)" (scheduled at 2021-03-05 18:02:10+00:00)
+[05-03-2021 18:02:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:03:10 UTC)" executed successfully
+[05-03-2021 18:03:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:04:10 UTC)" (scheduled at 2021-03-05 18:03:10+00:00)
+[05-03-2021 18:03:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:04:10 UTC)" executed successfully
+[05-03-2021 18:04:10] [INFO   ] apscheduler.executors.default: Running job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:05:10 UTC)" (scheduled at 2021-03-05 18:04:10+00:00)
+[05-03-2021 18:04:10] [INFO   ] apscheduler.executors.default: Job "BotEvents.set (trigger: cron[second='10'], next run at: 2021-03-05 18:05:10 UTC)" executed successfully
