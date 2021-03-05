@@ -241,7 +241,7 @@ class start_log(commands.Cog):
             sorted_tuples = data.items()
             sorted_dict = {k: v for k, v in sorted_tuples}
         for idx, (i, j) in enumerate(sorted_dict.items()):
-            val = f"{human_timedelta(j, brief=True, suffix=False)}"
+            val = f"{human_timedelta(j, accuracy=2, brief=True, suffix=False)}"
             data_to_send += f"{idx + 1:<3} {val:<11} {i}\n"
 
         query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is NULL", clan_tag)
