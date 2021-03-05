@@ -42,86 +42,6 @@ async def test_war(home_clan, oppo_clan, round):
     return e
 
 
-async def cwl_players_clan(war):
-    colour = await clan_embed_colour(war.clan.level)
-    embeds = []
-    max_embed = 36
-    e = discord.Embed(title="",
-                      description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
-                                  f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
-    embeds.append(e)
-    async for player in war.clan.get_detailed_members():
-        bk = player.get_hero("Barbarian King")
-        if bk is None:
-            bkl = "-"
-        else:
-            bkl = bk.level
-        aq = player.get_hero("Archer Queen")
-        if aq is None:
-            aql = "-"
-        else:
-            aql = aq.level
-        gw = player.get_hero("Grand Warden")
-        if gw is None:
-            gwl = "-"
-        else:
-            gwl = gw.level
-        rc = player.get_hero("Royal Champion")
-        if rc is None:
-            rcl = "-"
-        else:
-            rcl = rc.level
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
-                                          f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
-            embeds.append(e)
-        e.description += f'{town_hall_emojis[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
-        e.colour = colour
-        e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
-    return embeds
-
-
-async def cwl_players_clan_opponent(war):
-    colour = await clan_embed_colour(war.clan.level)
-    embeds = []
-    max_embed = 36
-    e = discord.Embed(title="",
-                      description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
-                                  f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
-    embeds.append(e)
-    async for player in war.clan.get_detailed_members():
-        bk = player.get_hero("Barbarian King")
-        if bk is None:
-            bkl = "-"
-        else:
-            bkl = bk.level
-        aq = player.get_hero("Archer Queen")
-        if aq is None:
-            aql = "-"
-        else:
-            aql = aq.level
-        gw = player.get_hero("Grand Warden")
-        if gw is None:
-            gwl = "-"
-        else:
-            gwl = gw.level
-        rc = player.get_hero("Royal Champion")
-        if rc is None:
-            rcl = "-"
-        else:
-            rcl = rc.level
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"**[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})**\n\n**War Against - {war.opponent.name}**\n\n"
-                                          f"<:join:787300698030342185>`BK AQ GW RC       Name        `\n")
-            embeds.append(e)
-        e.description += f'{town_hall_emojis[player.town_hall]}`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.name:<17}`\n'
-        e.colour = colour
-        e.set_footer(text=f'Page - 2/2', icon_url=url)
-    return embeds
-
-
 async def round_check(clan_tags, opponent_tag):
     for i, j in enumerate(clan_tags):
         if j == opponent_tag:
@@ -1514,7 +1434,6 @@ class CWL(commands.Cog):
                 colour=error_colour
             )
             await msg.edit(embed=e)
-            return
         else:
             tags_list = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
@@ -1814,7 +1733,6 @@ class CWL(commands.Cog):
                                                       f"To look for an individual clan please run `{ctx.prefix}cwl rounds #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
-                    return
                 else:
                     db_tag = [n[0] for n in query]
                     clan_tag = db_tag[0]
