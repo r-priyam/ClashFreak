@@ -3,4 +3,5 @@ __pycache__
 .idea
 secrets.py
 cogs/experiment.py
+clash_freak.log
 venv
