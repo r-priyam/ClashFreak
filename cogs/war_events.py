@@ -7,9 +7,6 @@ from discord.ext import commands, tasks
 
 from cogs.utils.war_events_helper import war_message, cwl_prep_message, cwl_end_message, cwl_war_message
 
-IST = pytz.timezone('Asia/Kolkata')
-url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
-
 
 async def war_rounds(clan_tags, opponent_tag):
     for i, j in enumerate(clan_tags):
@@ -23,9 +20,9 @@ class War_Events(commands.Cog):
         self.add_war_event.start()
         self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
-        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30', timezone=IST))
-        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='04', hour='13', minute='30', timezone=IST))
-        self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30', timezone=IST))
+        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='04', hour='13', minute='30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.cwl_last_war_update, CronTrigger(day='06, 07, 08, 09, 10, 11, 12, 13', minute='30', timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)
@@ -48,6 +45,7 @@ class War_Events(commands.Cog):
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
+        print(current_state)
         if war.state == 'preparation':
             if war is None:
                 pass
@@ -62,7 +60,7 @@ class War_Events(commands.Cog):
                     except AttributeError:
                         clan_tags.append(x.opponent.tag)
                 cwl_round = await war_rounds(clan_tags, war.opponent.tag)
-                await asyncio.sleep(2)
+                await asyncio.sleep(1)
                 if cwl_round == 2:
                     message = await cwl_prep_message(war, cwl_round)
                     m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
