@@ -7,10 +7,10 @@ import discord
 from coc import utils
 from datetime import datetime
 from discord.ext import commands
-from cogs.utils.emojis import labels
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.time_danny import human_timedelta
-from cogs.utils.tasks_helper import embed_update, donation_board
+from utils.emojis import labels
+from utils.colours import clan_embed_colour
+from utils.time_danny import human_timedelta
+from utils.tasks_helper import embed_update, donation_board
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff

@@ -3,7 +3,7 @@ import coc
 from discord.ext import commands
 from coc import utils
 import asyncio
-from cogs.utils.war_helper import war_attack, clan_war
+from utils.war_helper import war_attack, clan_war
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff

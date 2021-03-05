@@ -5,7 +5,7 @@ from datetime import datetime
 from collections import Counter
 from discord.ext import commands, tasks
 from apscheduler.triggers.cron import CronTrigger
-from cogs.utils.time_danny import human_timedelta
+from utils.time_danny import human_timedelta
 
 
 class BotEvents(commands.Cog):

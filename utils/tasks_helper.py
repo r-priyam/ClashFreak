@@ -1,8 +1,8 @@
 import coc
 import discord
 from datetime import datetime
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, red_numbers, peach_numbers, yellow_numbers, \
+from utils.colours import clan_embed_colour
+from utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, red_numbers, peach_numbers, yellow_numbers, \
     black_numbers, sky_blue_numbers
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",

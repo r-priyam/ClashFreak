@@ -2,8 +2,8 @@ import coc
 import discord
 from time import time
 from datetime import datetime
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
+from utils.colours import clan_embed_colour
+from utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
     sky_blue_numbers, yellow_numbers, red_numbers
 
 

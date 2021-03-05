@@ -1,7 +1,7 @@
 import discord
-from cogs.utils.emojis import town_hall_emojis, orange_numbers, green_numbers, red_numbers, yellow_numbers
+from utils.emojis import town_hall_emojis, orange_numbers, green_numbers, red_numbers, yellow_numbers
 from datetime import datetime
-from cogs.utils.time_danny import human_timedelta
+from utils.time_danny import human_timedelta
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 

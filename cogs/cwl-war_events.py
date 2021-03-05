@@ -5,9 +5,9 @@ import discord
 import pytz
 from discord.ext import commands, tasks
 
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import town_hall_emojis, blue_numbers
-from cogs.utils.time_danny import human_timedelta
+from utils.colours import clan_embed_colour
+from utils.emojis import town_hall_emojis, blue_numbers
+from utils.time_danny import human_timedelta
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 IST = pytz.timezone('Asia/Kolkata')

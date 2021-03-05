@@ -1,7 +1,7 @@
 import psutil
 import discord
 from discord.ext import commands
-from cogs.utils import time_danny
+from utils import time_danny
 from datetime import datetime
 
 

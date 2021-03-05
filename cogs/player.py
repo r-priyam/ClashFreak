@@ -4,8 +4,8 @@ import asyncio
 import logging
 from discord.ext import commands
 from coc import utils
-from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
-from cogs.utils.player_helper import command_player
+from utils.player_helper import player_troops, player_clan_detail, player_troops_checker
+from utils.player_helper import command_player
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff

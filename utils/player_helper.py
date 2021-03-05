@@ -2,8 +2,8 @@ import coc
 import discord
 from time import time
 from datetime import datetime
-from cogs.utils.colours import player_embed_colour, clan_embed_colour
-from cogs.utils.emojis import elixir_troops_emojis, home_dark_troops, heroes, builder_base_troops, spell_emojis, \
+from utils.colours import player_embed_colour, clan_embed_colour
+from utils.emojis import elixir_troops_emojis, home_dark_troops, heroes, builder_base_troops, spell_emojis, \
     league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis, sky_blue_numbers, yellow_numbers, red_numbers, black_numbers, peach_numbers
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'

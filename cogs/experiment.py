@@ -4,7 +4,7 @@ import pytz
 import datetime
 import logging
 import coc
-from cogs.utils.emojis import blue_numbers
+
 IST = pytz.timezone('Asia/Kolkata')
 
 log = logging.getLogger(__name__)
