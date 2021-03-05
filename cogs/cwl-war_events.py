@@ -22,8 +22,10 @@ class cwl_war_events(commands.Cog):
     @tasks.loop(minutes=30)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND message_1 IS NULL")
+        query = await self.bot.db.fetch("SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND message_1 IS NULL")
         for x in [n[0] for n in query]:
+            query = await self.bot.db.fetch(
+                "SELECT channel_id from clan_war_feed WHERE clan_tag = $1", x)
             try:
                 war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
             except coc.PrivateWarLog:
@@ -65,7 +67,7 @@ class cwl_war_events(commands.Cog):
                 e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
                             inline=False)
                 e.set_footer(text=f"Round #1", icon_url=url)
-                m = await self.bot.get_channel([n[1] for n in query][0]).send(embed=e)
+                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=e)
                 query_update = "UPDATE clan_war_feed SET update=$1, message_1=$2 WHERE clan_tag=$3"
                 await self.bot.db.execute(query_update, True, m.id, x)
                 self.bot.war_tags.append(x)
