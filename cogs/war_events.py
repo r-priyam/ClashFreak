@@ -191,22 +191,21 @@ class War_Events(commands.Cog):
             else:
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
-                if None in [n[1] for n in to_fetch]:
+                await asyncio.sleep(2)
+                m = await war_message(war)
+                try:
+                    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
+                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
+                    await message.edit(embed=m)
+                except AttributeError:
                     message = await war_message(war)
                     await asyncio.sleep(2)
                     m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_id=$1, update=$2 WHERE clan_tag=$3'
                     await self.bot.db.execute(query, m.id, True, war.clan.tag)
-                    self.bot.war_tags.append(war.clan.tag)
-                else:
-                    to_up = "UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2"
-                    await self.bot.db.execute(to_up, True, war.clan.tag)
-                    m = await war_message(war)
-                    await asyncio.sleep(2)
-                    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                    await message.edit(embed=m)
-                    self.bot.war_tags.append(war.clan.tag)
+                query = 'UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2'
+                await self.bot.db.execute(query, True, war.clan.tag)
+                self.bot.war_tags.append(war.clan.tag)
         elif war.state == 'warEnded':
             if war is None:
                 pass
@@ -288,24 +287,18 @@ class War_Events(commands.Cog):
             else:
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
-                if None in [n[1] for n in to_fetch]:
-                    m = await war_message(war)
-                    await asyncio.sleep(2)
-                    await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=m)
-                    to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
-                    await self.bot.db.execute(to_update, war.clan.tag)
-                    if war.clan.tag in self.bot.war_tags:
-                        self.bot.war_tags.remove(war.clan.tag)
-                else:
-                    m = await war_message(war)
-                    await asyncio.sleep(2)
+                await asyncio.sleep(2)
+                m = await war_message(war)
+                try:
                     channel = self.bot.get_channel([n[0] for n in to_fetch][0])
                     message = await channel.fetch_message([n[1] for n in to_fetch][0])
                     await message.edit(embed=m)
-                    to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
-                    await self.bot.db.execute(to_update, war.clan.tag)
-                    if war.clan.tag in self.bot.war_tags:
-                        self.bot.war_tags.remove(war.clan.tag)
+                except AttributeError:
+                    await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=m)
+                to_update = "UPDATE clan_war_feed SET message_id=NULL, update=NULL WHERE clan_tag=$1"
+                await self.bot.db.execute(to_update, war.clan.tag)
+                if war.clan.tag in self.bot.war_tags:
+                    self.bot.war_tags.remove(war.clan.tag)
 
     @tasks.loop(minutes=50)
     async def war_message_update(self):
