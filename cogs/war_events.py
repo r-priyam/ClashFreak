@@ -230,7 +230,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 elif cwl_round == 2:
                     query = "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -240,7 +239,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 elif cwl_round == 3:
                     query = "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -250,7 +248,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 elif cwl_round == 4:
                     query = "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -260,7 +257,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 elif cwl_round == 5:
                     query = "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -270,7 +266,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 elif cwl_round == 6:
                     query = "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -280,7 +275,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                 else:
                     query = "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -290,7 +284,6 @@ class War_Events(commands.Cog):
                         message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                     except AttributeError:
-                        m = await cwl_end_message(war, cwl_round)
                         await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, False, war.clan.tag)
