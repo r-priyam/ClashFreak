@@ -60,32 +60,32 @@ class War_Events(commands.Cog):
                 cwl_round = await war_rounds(clan_tags, war.opponent.tag)
                 if cwl_round == 2:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_2=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
                 elif cwl_round == 3:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_3=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
                 elif cwl_round == 4:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_4=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
                 elif cwl_round == 5:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_5=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
                 elif cwl_round == 6:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_6=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
                 elif cwl_round == 7:
                     message = await cwl_prep_message(war, cwl_round)
-                    m = await self.bot.get_channel(*[n[0] for n in to_fetch]).send(embed=message)
+                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
                     query = 'UPDATE clan_war_feed SET message_7=$1 WHERE clan_tag=$2'
                     await self.bot.db.execute(query, m.id, war.clan.tag)
             if not war.is_cwl:
@@ -101,7 +101,7 @@ class War_Events(commands.Cog):
                 pass
             if war.is_cwl:
                 await asyncio.sleep(2)
-                tags_list = [item for elem in war.league_group.cwl_rounds for item in elem]
+                tags_list = [item for elem in war.league_group.rounds for item in elem]
                 clan_tags = []
                 async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
                     clan_tags.append(x.opponent.tag)
@@ -110,7 +110,7 @@ class War_Events(commands.Cog):
                     query = "SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_1=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
@@ -122,72 +122,72 @@ class War_Events(commands.Cog):
                     query = "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_2=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 3:
                     query = "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_3=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 4:
                     query = "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_4=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 5:
                     query = "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_5=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 6:
                     query = "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_6=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
-                        message = await channel.fetch_message(*[n[1] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
+                        message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                 else:
                     query = "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_war_message(war, cwl_round)
-                        message = await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        message = await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                         to_update = "UPDATE clan_war_feed SET message_7=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, message.id, war.clan.tag)
                     else:
                         m = await cwl_war_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
@@ -225,21 +225,21 @@ class War_Events(commands.Cog):
                     query = "SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_end_message(war, cwl_round)
-                        await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     else:
                         m = await cwl_end_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 2:
                     query = "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_end_message(war, cwl_round)
-                        await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     else:
                         m = await cwl_end_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
-                        message = await channel.fetch_message(*[n[1] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
+                        message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                 elif cwl_round == 3:
                     query = "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -255,31 +255,31 @@ class War_Events(commands.Cog):
                     query = "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_end_message(war, cwl_round)
-                        await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     else:
                         m = await cwl_end_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
                         message = await channel.fetch_message(*[n[1] for n in query])
                         await message.edit(embed=m)
                 elif cwl_round == 5:
                     query = "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_end_message(war, cwl_round)
-                        await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     else:
                         m = await cwl_end_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
-                        message = await channel.fetch_message(*[n[1] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
+                        message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                 elif cwl_round == 6:
                     query = "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
                     if None in [n[1] for n in query]:
                         m = await cwl_end_message(war, cwl_round)
-                        await self.bot.get_channel(*[n[0] for n in query]).send(embed=m)
+                        await self.bot.get_channel([n[0] for n in query][0]).send(embed=m)
                     else:
                         m = await cwl_end_message(war, cwl_round)
-                        channel = self.bot.get_channel(*[n[0] for n in query])
-                        message = await channel.fetch_message(*[n[1] for n in query])
+                        channel = self.bot.get_channel([n[0] for n in query][0])
+                        message = await channel.fetch_message([n[1] for n in query][0])
                         await message.edit(embed=m)
                 else:
                     query = "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag=$1", war.clan.tag
@@ -335,12 +335,12 @@ class War_Events(commands.Cog):
                         await asyncio.sleep(4)
                         if war.state == "inWar":
                             mess = await war_message(war)
-                            channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                            channel = self.bot.get_channel([n[0] for n in to_fetch][0])
                             message = await channel.fetch_message(*[n[1] for n in to_fetch])
                             await message.edit(embed=mess)
                         elif war.state == "warEnded":
                             mess = await war_message(war)
-                            channel = self.bot.get_channel(*[n[0] for n in to_fetch])
+                            channel = self.bot.get_channel([n[0] for n in to_fetch][0])
                             message = await channel.fetch_message(*[n[1] for n in to_fetch])
                             await message.edit(embed=mess)
                             to_update = "UPDATE clan_war_feed SET update=NULL WHERE clan_tag=$1"
