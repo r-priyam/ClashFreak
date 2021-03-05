@@ -1433,7 +1433,7 @@ class CWL(commands.Cog):
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                await self.cwl_attacks_helper(ctx, msg, clan_tag)
+                await self.players_helper(ctx, msg, clan_tag)
             elif clan_tag is not pos is None:
                 if clan_tag.isdigit():
                     pos = int(clan_tag)
@@ -1457,7 +1457,7 @@ class CWL(commands.Cog):
                         colour=fetch_data
                     )
                     msg = await ctx.send(embed=embed)
-                    await self.cwl_attacks_helper(ctx, msg, clan_tag)
+                    await self.players_helper(ctx, msg, clan_tag)
                 elif clan_tag[0] == '-':
                     e = discord.Embed(
                         description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
@@ -1479,7 +1479,7 @@ class CWL(commands.Cog):
                         )
                         await msg.edit(embed=e)
                         return
-                    await self.cwl_attacks_helper(ctx, msg, clan_tag)
+                    await self.players_helper(ctx, msg, clan_tag)
 
     async def rounds_helper(self, ctx, msg, clan_tag):
         clan_round_1 = ""
