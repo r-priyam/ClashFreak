@@ -3,8 +3,8 @@ import discord
 import asyncio
 from discord.ext import commands
 from coc import utils
-from utils.colours import clan_embed_colour
-from utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, donation_ascending, donation_descending, clan_command
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, donation_ascending, donation_descending, clan_command
 
 error_colour = 0xb61717
 fetch_data = 0xff3333

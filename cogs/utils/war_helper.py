@@ -1,8 +1,8 @@
 import discord
 from datetime import datetime
-from utils.time_danny import human_timedelta
-from utils.colours import clan_embed_colour
-from utils.emojis import blue_numbers, town_hall_emojis
+from cogs.utils.time_danny import human_timedelta
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.emojis import blue_numbers, town_hall_emojis
 
 error_colour = 0xb61717
 

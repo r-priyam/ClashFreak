@@ -14,7 +14,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import secrets
-from utils.database import DataBase
+from cogs.utils.database import DataBase
 
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)

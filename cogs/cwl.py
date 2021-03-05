@@ -4,9 +4,9 @@ import asyncio
 from coc import utils
 from datetime import datetime
 from discord.ext import commands
-from utils.emojis import town_hall_emojis
-from utils.colours import clan_embed_colour
-from utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, \
+from cogs.utils.emojis import town_hall_emojis
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, \
     war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 
 error_colour = 0xff3333

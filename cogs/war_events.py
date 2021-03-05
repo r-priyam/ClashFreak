@@ -5,7 +5,7 @@ import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-from utils.war_events_helper import war_message, cwl_prep_message, cwl_end_message, cwl_war_message
+from cogs.utils.war_events_helper import war_message, cwl_prep_message, cwl_end_message, cwl_war_message
 
 IST = pytz.timezone('Asia/Kolkata')
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
