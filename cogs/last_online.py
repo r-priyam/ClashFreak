@@ -28,24 +28,13 @@ class LastOnline(commands.Cog):
     @tasks.loop(minutes=30)
     async def update(self):
         await self.bot.wait_until_ready()
-        query_last_online = await self.bot.db.fetch(
-            """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")
-        for x in [n[0] for n in query_last_online]:
+        for x in self.bot.last_online_tags:
             clan = await self.bot.coc_last_online.get_clan(x)
             data_to_send = ''
             data_not_avail = ''
-
-            channel_details = await self.bot.db.fetch(
-                "SELECT channel_id, message_id FROM clan_last_online_board WHERE clan_tag=$1", x)
-            chn = [n[0] for n in channel_details]
-            message = [n[1] for n in channel_details]
-
-            query = await self.bot.db.fetch(
-                "SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ",
-                x)
-            names = [n[0] for n in query]
-            online = [n[1] for n in query]
-            data = {names[i]: online[i] for i in range(len(names))}
+            channel_details = await self.bot.db.fetch("SELECT channel_id, message_id FROM clan_last_online_board WHERE clan_tag=$1", x)
+            query = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ", x)
+            data = {[n[0] for n in query][i]: [n[1] for n in query][i] for i in range(len([n[0] for n in query]))}
             try:
                 sorted_tuples = sorted(data.items(), key=lambda i: i[1], reverse=True)
                 sorted_dict = {k: v for k, v in sorted_tuples}
@@ -83,8 +72,8 @@ class LastOnline(commands.Cog):
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
                 await asyncio.sleep(2)
-                channel = self.bot.get_channel(chn[0])
-                message = await channel.fetch_message(message[0])
+                channel = self.bot.get_channel([n[0] for n in channel_details][0])
+                message = await channel.fetch_message([n[1] for n in channel_details][0])
                 await message.edit(embed=e)
             except:
                 pass
