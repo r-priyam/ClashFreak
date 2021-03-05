@@ -194,7 +194,8 @@ async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
         abcde = {3: "⭐⭐⭐",
                  2: "⭐⭐",
                  0: "🔴",
-                 1: "⭐"}
+                 1: "⭐"
+                 }
         war_attack = []
         abc = ""
         de = []

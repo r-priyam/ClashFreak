@@ -194,7 +194,7 @@ class War_Events(commands.Cog):
                         await message.edit(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, False, war.clan.tag)
-            if not war.is_cwl:
+            else:
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
@@ -295,7 +295,7 @@ class War_Events(commands.Cog):
                         await message.edit(embed=m)
                     to_up = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                     await self.bot.db.execute(to_up, False, war.clan.tag)
-            if not war.is_cwl:
+            else:
                 to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
                                                    war.clan.tag)
                 if None in [n[1] for n in to_fetch]:
