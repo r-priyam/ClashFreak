@@ -16,8 +16,9 @@ class experiment(commands.Cog):
 
     @commands.command()
     async def aa(self, ctx):
-        war = await self.bot.coc.get_current_war('#LU20GURY', cwl_round=coc.WarRound.current_preparation)
-        print(war.is_cwl)
+        query = await self.bot.db.fetch("SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", '#2GQ0UGV2')
+        if [n[1] for n in query][0] is None:
+            print('agsbas')
 
     @commands.command()
     async def test(self, ctx):
