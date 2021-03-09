@@ -80,6 +80,10 @@ class CWL(commands.Cog):
             e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
             await ctx.send(embed=e)
 
+    @cwl.before_invoke
+    async def before_activity(self, ctx):
+        await ctx.trigger_typing()
+
     async def say_squad(self, ctx, clan_tag, msg):
         try:
             test = await self.bot.coc.get_current_war(clan_tag)

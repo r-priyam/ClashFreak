@@ -107,7 +107,10 @@ class War_Events(commands.Cog):
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
                 clan_tags = []
                 async for x in self.bot.coc_events_imp.get_league_wars(war_tags=tags_list, clan_tag=war.clan.tag):
-                    clan_tags.append(x.opponent.tag)
+                    try:
+                        clan_tags.append(x.opponent.tag)
+                    except AttributeError:
+                        clan_tags.append(x.opponent.tag)
                 cwl_round = await war_rounds(clan_tags, war.opponent.tag)
                 if cwl_round == 1:
                     query = await self.bot.db.fetch("SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag=$1", war.clan.tag)
