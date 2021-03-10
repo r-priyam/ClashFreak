@@ -328,13 +328,13 @@ class Admin(commands.Cog):
                                           player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
-    @commands.group(invoke_without_command=False)
     @commands.is_owner()
+    @commands.group()
     async def ban(self, ctx):
-        await ctx.send("Please specify ban what?")
+        if ctx.invoked_subcommand is None:
+            await ctx.send("Please specify ban what?")
 
     @ban.command()
-    @commands.is_owner()
     async def user(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
         await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
@@ -342,35 +342,13 @@ class Admin(commands.Cog):
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
     @ban.command()
-    @commands.is_owner()
-    async def guild(self, ctx, guild_id: int, reason: str):
+    async def guild(self, ctx, guild_id: int):
         guild = self.bot.get_guild(guild_id)
         await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id, guild_name) VALUES ($1, $2)""",
                                   guild_id, guild.name)
-        self.bot.blacklisted_guild(guild_id)
+        self.bot.blacklisted_guilds.append(guild_id)
         await guild.leave()
         await ctx.send(f'Banned {guild.name} {guild.id} from bot')
-
-    @commands.group(invoke_without_command=False)
-    @commands.is_owner()
-    async def unban(self, ctx):
-        await ctx.send("Please specify unban what?")
-
-    @unban.command()
-    @commands.is_owner()
-    async def user(self, ctx, x: int):
-        self.bot.blacklisted.remove(x)
-        query = 'DELETE FROM blacklisted_users WHERE user_id=$1'
-        await self.bot.db.execute(query, x)
-        await ctx.send('Success')
-
-    @unban.command()
-    @commands.is_owner()
-    async def guild(self, ctx, x: int):
-        self.bot.blacklisted_guild.remove(x)
-        query = 'DELETE FROM blacklisted_guilds WHERE guild_id=$1'
-        await self.bot.db.execute(query, x)
-        await ctx.send('Success')
 
     @commands.is_owner()
     @commands.command(hidden=True)
@@ -398,5 +376,32 @@ class Admin(commands.Cog):
         await ctx.send("ok")
 
 
+class un_ban(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @commands.group(name='unban')
+    @commands.is_owner()
+    async def unban(self, ctx):
+        await ctx.send("Please specify unban what?")
+
+    @unban.command()
+    @commands.is_owner()
+    async def user(self, ctx, x: int):
+        self.bot.blacklisted.remove(x)
+        query = 'DELETE FROM blacklisted_users WHERE user_id=$1'
+        await self.bot.db.execute(query, x)
+        await ctx.send('Success')
+
+    @unban.command()
+    @commands.is_owner()
+    async def guild(self, ctx, guild_id: int):
+        self.bot.blacklisted_guilds.remove(guild_id)
+        query = 'DELETE FROM blacklisted_guilds WHERE guild_id=$1'
+        await self.bot.db.execute(query, guild_id)
+        await ctx.send('Success')
+
+
 def setup(bot):
+    bot.add_cog(un_ban(bot))
     bot.add_cog(Admin(bot))

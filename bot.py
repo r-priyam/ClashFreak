@@ -113,7 +113,7 @@ class ClashFreak(commands.Bot):
         self.prefixes = dict()
         self.disable = list()
         self.blacklisted = list()
-        self.blacklisted_guild = list()
+        self.blacklisted_guilds = list()
         # self.handler = AntiSpamHandler(self, warn_threshold=5, message_duplicate_count=0,
         #                                ignore_bots=False, no_punish=True, message_duplicate_accuracy=1)
         # self.tracker = AntiSpamTracker(self.handler, 10)
@@ -198,7 +198,7 @@ class ClashFreak(commands.Bot):
 
             query = 'SELECT guild_id from blacklisted_guilds'
             fetch = await bot.db.fetch(query)
-            bot.blacklisted_guild = [n[0] for n in fetch]
+            bot.blacklisted_guilds = [n[0] for n in fetch]
 
             query = await bot.db.fetch(
                 """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")

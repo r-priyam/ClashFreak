@@ -60,6 +60,28 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_join(self, guild):
+        if guild.id in self.bot.blacklisted_guilds:
+            if guild.system_channel:
+                try:
+                    await guild.system_channel.send("Your server is banned from the bot for because of whatever reason(s)."
+                                                    " If you think that it was a mistake then please contact the owner at Support "
+                                                    "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                    await guild.leave()
+                    return
+                except (discord.Forbidden, discord.HTTPException):
+                    await guild.leave()
+            for c in guild.channels:
+                if not isinstance(c, discord.TextChannel):
+                    continue
+                if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
+                    try:
+                        await c.send("Your server is banned from the bot for because of whatever reason(s)."
+                                                    " If you think that it was a mistake then please contact the owner at Support "
+                                                    "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                        await guild.leave()
+                    except (discord.Forbidden, discord.HTTPException):
+                        await guild.leave()
+                    return
         e = discord.Embed(title='Joined Guild', color=0x99ff66)
         e.add_field(name='Name', value=guild.name)
         e.add_field(name='ID', value=guild.id)
