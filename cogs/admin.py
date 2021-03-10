@@ -328,16 +328,16 @@ class Admin(commands.Cog):
                                           player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
-    @commands.is_owner()
     @commands.command()
+    @commands.is_owner()
     async def ban(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
         await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
-    @commands.is_owner()
     @commands.command()
+    @commands.is_owner()
     async def unban(self, ctx, x: int):
         self.bot.blacklisted.remove(x)
         query = 'DELETE FROM blacklisted_users WHERE user_id=$1'
