@@ -196,6 +196,10 @@ class ClashFreak(commands.Bot):
             fetch = await bot.db.fetch(query)
             bot.blacklisted = [n[0] for n in fetch]
 
+            query = 'SELECT guild_id from blacklisted_guilds'
+            fetch = await bot.db.fetch(query)
+            bot.blacklisted_guild = [n[0] for n in fetch]
+
             query = await bot.db.fetch(
                 """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")
             bot.last_online_tags = [n[0] for n in query]

@@ -328,19 +328,47 @@ class Admin(commands.Cog):
                                           player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
-    @commands.command()
+    @commands.group(invoke_without_command=False)
     @commands.is_owner()
-    async def ban(self, ctx, user_id: int, reason: str):
+    async def ban(self, ctx):
+        await ctx.send("Please specify ban what?")
+
+    @ban.command()
+    @commands.is_owner()
+    async def user(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
         await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
-    @commands.command()
+    @ban.command()
     @commands.is_owner()
-    async def unban(self, ctx, x: int):
+    async def guild(self, ctx, guild_id: int, reason: str):
+        guild = self.bot.get_guild(guild_id)
+        await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id, guild_name) VALUES ($1, $2)""",
+                                  guild_id, guild.name)
+        self.bot.blacklisted_guild(guild_id)
+        await guild.leave()
+        await ctx.send(f'Banned {guild.name} {guild.id} from bot')
+
+    @commands.group(invoke_without_command=False)
+    @commands.is_owner()
+    async def unban(self, ctx):
+        await ctx.send("Please specify unban what?")
+
+    @unban.command()
+    @commands.is_owner()
+    async def user(self, ctx, x: int):
         self.bot.blacklisted.remove(x)
         query = 'DELETE FROM blacklisted_users WHERE user_id=$1'
+        await self.bot.db.execute(query, x)
+        await ctx.send('Success')
+
+    @unban.command()
+    @commands.is_owner()
+    async def guild(self, ctx, x: int):
+        self.bot.blacklisted_guild.remove(x)
+        query = 'DELETE FROM blacklisted_guilds WHERE guild_id=$1'
         await self.bot.db.execute(query, x)
         await ctx.send('Success')
 
@@ -366,6 +394,7 @@ class Admin(commands.Cog):
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
         await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), update BOOLEAN, cwl BOOLEAN,"
                                   "message_1 BIGINT, message_2 BIGINT, message_3 BIGINT, message_4 BIGINT, message_5 BIGINT, message_6 BIGINT, message_7 BIGINT)")
+        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_guilds(guild_id BIGINT, guild_name VARCHAR(50), reason VARCHAR(50))")
         await ctx.send("ok")
 
 
