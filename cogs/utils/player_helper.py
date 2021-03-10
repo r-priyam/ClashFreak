@@ -607,17 +607,20 @@ async def player_troops(player):
 
     elixir = [troop for troop in player.home_troops if troop.name in elixir_troops]
     a = 0
+    level = ""
     if elixir:
         for x in elixir:
             a += 1
             emoji = elixir_troops_emojis[x.name]
             levels_max = await player_troop_max(player.town_hall)
             levels_m = levels_max[x.name]
-            if x.level > 9:
-                level = f'`{x.level}/{levels_m}`'
-            else:
+            if x.level < 10 and levels_m < 10:
                 level = f'` {x.level}/{levels_m} `'
-            elixir_troops_levels += f'{str(emoji)} {level}'
+            if x.level > 10 and levels_m > 10:
+                level = f'`{x.level}/{levels_m}`'
+            if x.level < 10 < levels_m:
+                level = f'` {x.level}/{levels_m}`'
+            elixir_troops_levels += f'{emoji} {level}'
             if a == 4:
                 a = 0
                 elixir_troops_levels += "\n"
@@ -632,11 +635,13 @@ async def player_troops(player):
             emoji = home_dark_troops[x.name]
             levels_max = await dark_troops_max(player.town_hall)
             levels_m = levels_max[x.name]
-            if x.level > 9:
-                level = f'`{x.level}/{levels_m}`'
-            else:
+            if x.level < 10 and levels_m < 10:
                 level = f'` {x.level}/{levels_m} `'
-            dark_troops_levels += f'{str(emoji)} {level}'
+            if x.level > 10 and levels_m > 10:
+                level = f'`{x.level}/{levels_m}`'
+            if x.level < 10 < levels_m:
+                level = f'` {x.level}/{levels_m}`'
+            dark_troops_levels += f'{emoji} {level}'
             if b == 4:
                 b = 0
                 dark_troops_levels += "\n"
@@ -650,7 +655,7 @@ async def player_troops(player):
             c += 1
             emoji = spell_emojis[spell.name]
             level_m = max_level[spell.name]
-            spell_levels += f"{str(emoji)}` {spell.level}/{level_m} `"
+            spell_levels += f"{emoji}` {spell.level}/{level_m} `"
             if c == 4:
                 c = 0
                 spell_levels += "\n"
@@ -663,32 +668,34 @@ async def player_troops(player):
             if hero.name in home_hero:
                 level_m = max_level[hero.name]
                 emoji = heroes[hero.name]
-                home_heroes_levels += f"{str(emoji)} `{hero.level}/{level_m}`"
+                home_heroes_levels += f"{emoji} `{hero.level}/{level_m}`"
     else:
         home_heroes_levels = None
-
-    if player.heroes:
+    her = [h for h in player.heroes if player.heroes and h in builder_hero]
+    if her:
         for hero in player.heroes:
             if hero.name in builder_hero:
                 emoji = heroes[hero.name]
                 max_level = await builder_hero_max(player.builder_hall)
-                builder_hero_level += f"{str(emoji)} `{hero.level}/{max_level}`"
+                builder_hero_level += f"{emoji} `{hero.level}/{max_level}`"
     else:
         builder_hero_level = None
 
     d = 0
     if player.builder_hall:
         if player.builder_troops:
-            for troop in player.builder_troops:
+            for x in player.builder_troops:
                 d += 1
-                emoji = builder_base_troops[troop.name]
+                emoji = builder_base_troops[x.name]
                 max_troop = await builder_troop_max(player.builder_hall)
-                max_level = max_troop[troop.name]
-                if troop.level > 9:
-                    level = f'`{troop.level}/{max_level}`'
-                else:
-                    level = f'` {troop.level}/{max_level}`'
-                builder_troops_levels += f'{str(emoji)} {level}'
+                levels_m = max_troop[x.name]
+                if x.level < 10 and levels_m < 10:
+                    level = f'` {x.level}/{levels_m} `'
+                if x.level > 10 and levels_m > 10:
+                    level = f'`{x.level}/{levels_m}`'
+                if x.level < 10 < levels_m:
+                    level = f'` {x.level}/{levels_m}`'
+                builder_troops_levels += f'{emoji} {level}'
                 if d == 4:
                     d = 0
                     builder_troops_levels += "\n"
@@ -701,7 +708,7 @@ async def player_troops(player):
         for x in sieges:
             e += 1
             emoji = siege_machines[x.name]
-            siege_machine_levels += f"{str(emoji)}` {x.level}/{x.max_level} `"
+            siege_machine_levels += f"{emoji}` {x.level}/{x.max_level} `"
             if e == 4:
                 e = 0
                 siege_machine_levels += "\n"
