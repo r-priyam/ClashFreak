@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 import pytz
-import datetime
+from datetime import datetime
 import logging
 import time
 import coc
@@ -91,6 +91,25 @@ class experiment(commands.Cog):
         if ctx.guild.icon:
             embed.set_thumbnail(url=ctx.guild.icon_url)
         await ctx.send(embed=embed)
+
+    @commands.command()
+    async def abc(self, ctx):
+        now = datetime.utcnow()
+        week_day = now.strftime("%A").lower()
+        if week_day == "sunday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET sunday = sunday + 1 WHERE clan_tag = $1", "#8UQC2RVY")
+        elif week_day == "monday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET monday = monday + 1 WHERE clan_tag = $1", "#8UQC2RVY")
+        elif week_day == "tuesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET tuesday = tuesday + 1 WHERE clan_tag = $1", 1, "#8UQC2RVY")
+        elif week_day == "wednesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET wednesday = wednesday + 1 WHERE clan_tag = $1", "#8UQC2RVY")
+        elif week_day == "thursday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET thursday = thursday + 1 WHERE clan_tag = $1", 1, "#8UQC2RVY")
+        elif week_day == "friday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET friday = friday + 1 WHERE clan_tag = $1", 1, "#8UQC2RVY")
+        elif week_day == "saturday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET saturday = saturday + 1 WHERE clan_tag = $1", 1, "#8UQC2RVY")
 
     # @commands.command()
     # async def test(self, ctx):

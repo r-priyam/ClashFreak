@@ -82,6 +82,7 @@ class LastOnline(commands.Cog):
     @coc.ClanEvents.member_versus_trophies()
     async def on_clan_member_update(self, old_member, new_member):
         now = datetime.utcnow()
+        week_day = now.strftime("%A").lower()
         query = await self.bot.db.fetch("SELECT player_tag FROM last_online_data WHERE player_tag=$1", new_member.tag)
         if not query:
             await self.bot.db.execute(
@@ -91,10 +92,25 @@ class LastOnline(commands.Cog):
         else:
             query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2, last_updated=$3 WHERE player_tag=$4"
             await self.bot.db.execute(query_update, new_member.clan.name, new_member.clan.tag, now, new_member.tag)
+        if week_day == "sunday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET sunday = sunday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "monday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET monday = monday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "tuesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET tuesday = tuesday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "wednesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET wednesday = wednesday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "thursday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET thursday = thursday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "friday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET friday = friday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "saturday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET saturday = saturday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
 
     @coc.ClanEvents.member_donations()
     async def on_clan_member_donation(self, old_member, new_member):
         now = datetime.utcnow()
+        week_day = now.strftime("%A").lower()
         if new_member.donations == 0:
             pass
         else:
@@ -107,6 +123,20 @@ class LastOnline(commands.Cog):
             else:
                 query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2, last_updated=$3 WHERE player_tag=$4"
                 await self.bot.db.execute(query_update, new_member.clan.name, new_member.clan.tag, now, new_member.tag)
+        if week_day == "sunday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET sunday = sunday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "monday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET monday = monday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "tuesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET tuesday = tuesday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "wednesday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET wednesday = wednesday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "thursday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET thursday = thursday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "friday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET friday = friday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
+        elif week_day == "saturday":
+            await self.bot.db.execute("UPDATE clan_last_online_board SET saturday = saturday + $1 WHERE clan_tag = $2", 1, new_member.clan.tag)
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
