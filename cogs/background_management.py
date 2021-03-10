@@ -70,8 +70,9 @@ class Background_Management(commands.Cog):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc_events_imp.get_players(player_tags):
             await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
-                     ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
-                                      player.clan.name, player.clan.tag)
+                     ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING""",
+                                      player.name, player.tag, player.get_achievement("Games Champion").value,
+                                      datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),player.clan.name, player.clan.tag)
         print(f'CG data reset done {(time.perf_counter() - start)*1000}ms')
         self.bot.load_extension("cogs.games")
         print("Clan games loaded!")
