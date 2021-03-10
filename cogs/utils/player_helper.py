@@ -730,7 +730,10 @@ async def player_troops(player):
             continue
         e.add_field(name=name, value=value, inline=inline)
     e.set_author(name=f'Troops of {player.name} {player.tag}', icon_url=f"{town_hall_thumbnail[player.town_hall]}")
-    e.set_footer(text="\u200b", icon_url=url)
+    if player.clan:
+        e.set_footer(text=f"{player.role} of {player.clan.name}", icon_url=url)
+    else:
+        e.set_footer(text=f"Not in a clan!", icon_url=url)
     return e
 
 
