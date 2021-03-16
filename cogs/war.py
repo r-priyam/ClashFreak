@@ -1,8 +1,10 @@
-import discord
-import coc
-from discord.ext import commands
-from coc import utils
 import asyncio
+
+import coc
+import discord
+from coc import utils
+from discord.ext import commands
+
 from cogs.utils.war_helper import war_attack, clan_war
 
 error_colour = 0xff3333
@@ -15,6 +17,9 @@ class War(commands.Cog):
 
     @commands.command()
     async def war(self, ctx, clan_tag=None, pos=None):
+        """
+        Gives information about a clan's current war.
+        """
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -57,7 +62,8 @@ class War(commands.Cog):
                     await msg.edit(embed=data)
                     return
                 except discord.errors.HTTPException:
-                    await msg.edit(embed=discord.Embed(description="Clan isn't in war? or war just Ended/Declared recently? Give API sometime to update the data."))
+                    await msg.edit(embed=discord.Embed(
+                        description="Clan isn't in war? or war just Ended/Declared recently? Give API sometime to update the data."))
                 return
             elif clan_tag is not pos is None:
                 if clan_tag.isdigit():
@@ -82,7 +88,7 @@ class War(commands.Cog):
                     msg = await ctx.send(embed=embed)
                     try:
                         db_tag = [n[0] for n in query]
-                        clan = db_tag[pos-1]
+                        clan = db_tag[pos - 1]
                     except IndexError:
                         e = discord.Embed(
                             description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
@@ -158,6 +164,9 @@ class War(commands.Cog):
 
     @commands.command()
     async def attacks(self, ctx, clan_tag=None, pos=None):
+        """
+        Gives information about the remaining attacks in a war.
+        """
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -200,7 +209,8 @@ class War(commands.Cog):
                     await msg.edit(embed=message)
                     return
                 except discord.errors.HTTPException:
-                    await msg.edit(embed=discord.Embed(description="Clan isn't in war? or war just Ended/Declared recently? Give API sometime to update the data."))
+                    await msg.edit(embed=discord.Embed(
+                        description="Clan isn't in war? or war just Ended/Declared recently? Give API sometime to update the data."))
                 return
             elif clan_tag is not pos is None:
                 if clan_tag.isdigit():
@@ -225,7 +235,7 @@ class War(commands.Cog):
                     msg = await ctx.send(embed=embed)
                     try:
                         db_tag = [n[0] for n in query]
-                        clan = db_tag[pos-1]
+                        clan = db_tag[pos - 1]
                     except IndexError:
                         e = discord.Embed(
                             description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
