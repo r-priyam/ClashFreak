@@ -1,12 +1,13 @@
 import asyncpg
 import asyncio
+import uvloop
 
 
 class DataBase(object):
     def __init__(self, bot, pool, loop=None, timeout: float = 60.0):
         self.bot = bot
         self._pool = pool
-        self._loop = loop or asyncio
+        self._loop = loop or uvloop
         self.timeout = timeout
         self._rate_limit = asyncio.Semaphore(value=self._pool._maxsize, loop=self._loop)
 
@@ -15,7 +16,7 @@ class DataBase(object):
                           timeout=60.0, loop=None, **kwargs):
         pool = await asyncpg.create_pool(url, min_size=min_connections, max_size=max_connections, **kwargs)
         self = cls(bot=bot, pool=pool, loop=loop, timeout=timeout)
-        print('Established DataBase pool with {} - {} connections'.format(min_connections, max_connections))
+        print(f'Established DataBase pool with {min_connections} - {max_connections} connections')
         return self
 
     async def fetch(self, query, *args):
