@@ -79,7 +79,7 @@ coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=co
 
 coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
                            key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                           cache_max_size=50)
+                           cache_max_size=None)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
                     key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
 
