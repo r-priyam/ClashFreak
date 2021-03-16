@@ -114,9 +114,6 @@ class ClashFreak(commands.Bot):
         self.disable = list()
         self.blacklisted = list()
         self.blacklisted_guilds = list()
-        # self.handler = AntiSpamHandler(self, warn_threshold=5, message_duplicate_count=0,
-        #                                ignore_bots=False, no_punish=True, message_duplicate_accuracy=1)
-        # self.tracker = AntiSpamTracker(self.handler, 10)
 
         self.coc = coc_client
         self.coc_events = coc_client_events
@@ -140,11 +137,6 @@ class ClashFreak(commands.Bot):
     async def on_message(self, message):
         if message.author.id in self.blacklisted:
             return
-
-        # data = await self.handler.propagate(message)
-        # self.tracker.update_cache(message, data)
-        # if self.tracker.is_spamming(message):
-        #     await message.channel.send('Test')
 
         commands_check = (datetime.datetime.utcnow() - message.author.created_at).total_seconds()
         check = commands_check // 60
