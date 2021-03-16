@@ -267,3 +267,42 @@ async def cwl_end_message(war, round):
         e.set_footer(text=f"War Won Round #{round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
     return e
+
+
+async def attacks_message(war):
+    if war.state == "warEnded":
+        numbers = ""
+        if war.status == 'lost':
+            numbers = red_numbers
+        elif war.status == 'tie':
+            numbers = yellow_numbers
+        elif war.status == 'won':
+            numbers = green_numbers
+        war_attacks = []
+        one_attack = ""
+        two_attack = ""
+        for a in war.attacks:
+            war_attacks.append(a.attacker_tag)
+        for member in war.clan.members:
+            summary = war_attacks.count(member.tag)
+            if summary == 1:
+                one_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+            else:
+                if summary == 2:
+                    continue
+                else:
+                    two_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+        if war.clan.attacks_used == 0:
+            text = f"**2 Attacks Missed -**\n{two_attack}"
+        elif not one_attack:
+            text = f"**2 Attacks Missed -** -\n{two_attack}"
+        elif not two_attack:
+            text = f"**1 Attack Missed -** -\n{one_attack}"
+        elif war.team_size * 2 == war.clan.attacks_used:
+            text = "**All attacks are completed..Well done**"
+        else:
+            text = f"**1 Attack Missed -**\n{one_attack}\n**2 Attacks Missed -**\n{two_attack}"
+
+        e = discord.Embed(description=f"**War Ended Against**\n{war.opponent.name}\n\n**War State**\nWar Ended\n\n{text}")
+        e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+        return e
