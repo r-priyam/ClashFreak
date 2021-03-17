@@ -140,6 +140,7 @@ class Help(commands.Cog):
                           description=f"**`{ctx.prefix}invite`**\nGet invite link of Bot\n\n"
                                       f"**`{ctx.prefix}stats`**\nGet stats of Bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
+                                      f"**`{ctx.prefix}serverinfo`**\nGet details about clans linked in a server\n\n"
                                       f"**[Invite Me]({self.bot.invite}) • [Support Server](https://discord.gg/VmK3hQmysq)**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
