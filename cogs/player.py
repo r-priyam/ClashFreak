@@ -16,27 +16,6 @@ class Player(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(name="player")
-    @commands.cooldown(2, 5, commands.BucketType.user)
-    async def player(self, ctx):
-        if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {self.bot.prefixes.get(ctx.guild.id, '+')}player are -\n",
-                              description=f"**Type**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player info/i #BASETAG       `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player troop/t #BASETAG      `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player clan/c #BASETAG       `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player upgrade/u #BASETAG    `\n\n"
-                                          f"**Example**\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player info/i #ABC           `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player troop/t #ABC          `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player clan/c #ABC           `\n"
-                                          f"• `{self.bot.prefixes.get(ctx.guild.id, '+')}player upgrade/u #ABC        `\n\n"
-                                          f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help player** for more help.\n"
-                                          f"**If you have linked any account to __Bot__ then you can \nalso do `{self.bot.prefixes.get(ctx.guild.id, '+')}player command 1 or 2`**\n"
-                                          f"Please run **{self.bot.prefixes.get(ctx.guild.id, '+')}help db** for further help.",
-                              color=0x00afff)
-            await ctx.send(embed=e)
-
     async def say_player(self, ctx, player):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>",
                               colour=fetch_data
@@ -82,8 +61,9 @@ class Player(commands.Cog):
             except asyncio.TimeoutError:
                 await msg.clear_reactions()
 
-    @player.command(aliases=['i'])
-    async def info(self, ctx, player_tag=None, pos=None):
+    @commands.command(aliases=['p'])
+    @commands.cooldown(2, 5, commands.BucketType.user)
+    async def player(self, ctx, player_tag=None, pos=None):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -151,8 +131,8 @@ class Player(commands.Cog):
                         return
                     await self.say_player(ctx, player)
 
-    @player.command(aliases=['t', 'units'])
-    async def troop(self, ctx, player_tag=None, pos=None):
+    @commands.command(aliases=['t', 'units'])
+    async def troops(self, ctx, player_tag=None, pos=None):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -243,7 +223,8 @@ class Player(commands.Cog):
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=a)
 
-    @player.command(aliases=['c'])
+    @commands.command()
+    @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx, player_tag=None, pos=None):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
@@ -359,8 +340,8 @@ class Player(commands.Cog):
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=a)
 
-    @player.command(aliases=['u'])
-    async def upgrade(self, ctx, player_tag=None, pos=None):
+    @commands.command(aliases=['u'])
+    async def upgrades(self, ctx, player_tag=None, pos=None):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
