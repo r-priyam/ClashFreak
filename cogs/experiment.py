@@ -10,10 +10,15 @@ class experiment(commands.Cog):
         self.bot = bot
 
     @commands.command()
-    async def aa(self, ctx):
-        query = await self.bot.db.fetch("SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", '#2GQ0UGV2')
-        if [n[1] for n in query][0] is None:
-            print('agsbas')
+    async def test(self, ctx):
+        clan = await self.bot.coc.get_clan('#LVLY9CCY')
+        abc = {}
+        async for member in clan.get_detailed_members():
+            try:
+                abc[member.tag] += {"donation": member.donations, "receive": member.received}
+            except KeyError:
+                abc[member.tag] = {"donation": member.donations, "receive": member.received}
+        print(abc.get('#8YJ8CRQVG')['donation'])
 
 
 def setup(bot):
