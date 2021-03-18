@@ -203,9 +203,8 @@ class Config(commands.Cog):
         war_data = {n["clan_tag"]: n["channel_id"] for n in query_war}
         last_online_data = {n["clan_tag"]: n["channel_id"] for n in query_last_online}
         donation_data = {n["clan_tag"]: n["channel_id"] for n in query_donation}
-        data, embed_id, member_log_id, cg_id, war_id, last_online_id, donation_id = '', '', '', '', '', '', ''
         embed = discord.Embed(title=ctx.guild.name,
-                              description=f"Owner - {ctx.guild.owner.mention}",
+                              description=f"Owner - {ctx.guild.owner.mention}\n Clans Linked -",
                               colour=0x7289da,
                               timestamp=datetime.utcnow())
         for x in [n[1] for n in total_clans]:
@@ -247,7 +246,7 @@ class Config(commands.Cog):
                     f"Clan Games Board - {cg_id}\n" \
                     f"Clan Donation Board - {donation_id}\n" \
                     f"Clan Last Online Board - {last_online_id}\n\n"
-            embed.add_field(name='Clans Linked', value=f'{data}', inline=False)
+            embed.add_field(name='\u200b', value=f'{data}', inline=False)
         embed.set_footer(text=f"Total Clans - {len([n[0] for n in total_clans])}")
         if ctx.guild.icon:
             embed.set_thumbnail(url=ctx.guild.icon_url)
