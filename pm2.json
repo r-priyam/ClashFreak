@@ -3,8 +3,7 @@
     {
       "name": "ClashFreak",
       "script": "/root/ClashFreak/bot.py",
-      "interpreter": "python3",
-      "interpreter_args": "-u"
+      "interpreter": "python3"
     }
   ]
 }
