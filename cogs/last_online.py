@@ -77,6 +77,7 @@ class LastOnline(commands.Cog):
                 await message.edit(embed=e)
             except:
                 pass
+        self.bot.last_online_sync = datetime.utcnow()
 
     @coc.ClanEvents.member_name()
     @coc.ClanEvents.member_versus_trophies()

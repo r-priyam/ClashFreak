@@ -116,6 +116,7 @@ class Background_Management(commands.Cog):
                     print(f'{e} Channel id - {[n[1] for n in query][0]}, message id - {[n[2] for n in query][0]}')
                 except AttributeError as e:
                     print(f'{e} Channel id - {[n[1] for n in query][0]}, message id - {[n[2] for n in query][0]}')
+            self.bot.clan_embed_sync = datetime.utcnow()
 
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
@@ -218,6 +219,7 @@ class Background_Management(commands.Cog):
                             print(f'{e} Channel id - {[n[0] for n in query][0]}, message id - {[n[1] for n in query][0]}')
                         except AttributeError as e:
                             print(f'{e} Channel id - {[n[0] for n in query][0]}, message id - {[n[1] for n in query][0]}')
+            self.bot.clan_donation_board = datetime.utcnow()
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):

@@ -1,6 +1,7 @@
 import asyncio
 
 import coc
+from datetime import datetime
 import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
@@ -433,6 +434,7 @@ class War_Events(commands.Cog):
                             await self.bot.db.execute(query_to_update, None, True, x)
                             if x in self.bot.war_tags:
                                 self.bot.war_tags.remove(x)
+            self.bot.war_feed_sync = datetime.utcnow()
 
     async def cwl_last_war_update(self):
         if self.bot.maintenance is True:
