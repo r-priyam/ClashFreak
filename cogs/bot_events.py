@@ -17,7 +17,6 @@ class BotEvents(commands.Cog):
         bot.war_feed_sync = datetime.utcnow()
         bot.last_online_sync = datetime.utcnow()
         self._message = ' Road to 150 Servers ☘, Feel free to share!'
-        self.tags_updater.start()
         self.stat.start()
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
@@ -27,19 +26,13 @@ class BotEvents(commands.Cog):
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
                                           self.on_maintenance_completion)
-        self.tags_updater.cancel()
+        # self.tags_updater.cancel()
         self.bot.scheduler.remove_job(self.set)
         self.bot.scheduler.remove_job(self.unload_cog_games)
 
     async def unload_cog_games(self):
         self.bot.unload_extension("cogs.games")
         print(f"Unloaded clan games cog. {datetime.now(pytz.timezone('Asia/Kolkata'))}")
-
-    @tasks.loop(seconds=5)
-    async def tags_updater(self):
-        await self.bot.wait_until_ready()
-        self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
-        self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
 
     @tasks.loop(minutes=20)
     async def stat(self):
