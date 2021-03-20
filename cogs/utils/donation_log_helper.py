@@ -133,13 +133,13 @@ def get_events_fmt(events):
     messages = []
 
     if any(n for n in events["exact"]):
-        messages.append("**Donated | Received**")
+        messages.append("<:donated:787717758762745916> **Donated | Received** <:received:787717758959091763>")
         messages.extend(events["exact"])
     if any(n for n in events["combo"]):
-        messages.append("\n**Multiple Donations | Receives**")
+        messages.append("\n<:donated:787717758762745916> **Multiple Donations | Receives** <:received:787717758959091763>")
         messages.extend(events["combo"])
     if any(n for n in events["unknown"]):
-        messages.append("\n**Unknown**")
+        messages.append("\n<:donated:787717758762745916> **Unknown** <:received:787717758959091763>")
         messages.extend(events["unknown"])
     return messages
 
