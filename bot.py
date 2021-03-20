@@ -30,11 +30,10 @@ log = logging.getLogger()
 log.setLevel(logging.INFO)
 dt_fmt = '%d-%m-%Y %H:%M:%S'
 fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-if secrets.live is True:
-    handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
-    handler.setLevel(logging.INFO)
-    handler.setFormatter(fmt)
-    log.addHandler(handler)
+handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
+handler.setLevel(logging.INFO)
+handler.setFormatter(fmt)
+log.addHandler(handler)
 
 initial_extensions = [
     "cogs.admin",
