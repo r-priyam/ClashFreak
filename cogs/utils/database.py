@@ -33,3 +33,7 @@ class DataBase(object):
         async with self._rate_limit:
             async with self._pool.acquire() as con:
                 return await con.execute(query, *args, timeout=self.timeout)
+
+    async def close(self):
+        async with self._pool.acquire() as con:
+            await con.close()

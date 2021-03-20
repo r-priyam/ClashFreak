@@ -156,6 +156,7 @@ class Admin(commands.Cog):
     @commands.is_owner()
     async def restart(self, ctx):
         await ctx.send('Restarting')
+        await self.bot.db.close()
         await self.bot.close()
 
     @commands.command(hidden=True)
