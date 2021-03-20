@@ -1,29 +1,87 @@
-import discord
-import time
-import pytz
-import logging
-import coc
 import asyncio
+import copy
+import datetime
+import itertools
+import logging
+import time
 from datetime import datetime
-from discord.ext import tasks, commands
-from apscheduler.triggers.cron import CronTrigger
-from cogs.utils.player_helper import home_hero_max
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.tasks_helper import embed_update, donation_board
-from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
+from datetime import timedelta
 
-logging.getLogger(__name__)
+import coc
+import discord
+import pytz
+from apscheduler.triggers.cron import CronTrigger
+from discord.ext import tasks, commands
+
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
+from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
+from cogs.utils.player_helper import home_hero_max
+from cogs.utils.tasks_helper import embed_update, donation_board
+
+log = logging.getLogger(__name__)
 IST = pytz.timezone('Asia/Kolkata')
+
+class LogConfig:
+    __slots__ = ('bot', 'guild_id', 'channel_id', 'interval', 'toggle', 'type', 'detailed')
+
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self.channel_id == other.channel_id and self.type == other.type
+
+    def __init__(self, *, bot, record):
+        self.bot = bot
+
+        self.guild_id: int = record['guild_id']
+        self.channel_id: int = record['channel_id']
+        self.interval: timedelta = record['interval']
+        self.toggle: bool = record['toggle']
+        self.type: str = record['type']
+        self.detailed: bool = record['detailed']
+
+    @property
+    def guild(self) -> discord.Guild:
+        return self.bot.get_guild(self.guild_id)
+
+    @property
+    def channel(self) -> discord.TextChannel:
+        return self.bot.get_channel(self.channel_id)
+
+    @property
+    def seconds(self) -> float:
+        return self.interval.total_seconds()
+
+
+class CustomClanMember(coc.ClanMember):
+    def _from_data(self, data: dict) -> None:
+        data_get = data.get
+        self.exp_level = data_get("expLevel")
+        self.trophies = data_get("trophies")
+        self.versus_trophies = data_get("versusTrophies")
+        self.donations = data_get("donations")
+        self.received = data_get("donationsReceived")
+        self.league_id = data_get("league", {}).get("id", None)
 
 
 class Background_Management(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.tags_updater.start()
         self.clan_embed.start()
         self.donation_board.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
+
+        listeners = (
+            self.on_clan_member_donation,
+            self.on_clan_member_received,
+            self.dispatch_callbacks,
+        )
+        self.bot.coc_donation.add_events(*listeners)
+        loop = asyncio.get_event_loop()
+        self.donation_log_batch_lock = asyncio.Lock(loop=loop)
+        self.donation_log_batch_data = []
+
         self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.new_board, CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.delete_cg_data, CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
@@ -37,7 +95,18 @@ class Background_Management(commands.Cog):
         self.bot.scheduler.remove_job(self.new_board,
                                       self.reset_cg_data)
 
+    @tasks.loop(seconds=5)
+    async def tags_updater(self):
+        await self.bot.wait_until_ready()
+        self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
+        self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
+        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE")
+        self.bot.coc_donation.add_clan_updates(*[n[0] for n in query])
+
     async def new_board(self):
+        """
+        Function to send new boards for clan games per month. Triggers at 22th day of the month at 1:30 am IST.
+        """
         query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_cg_board WHERE channel_id IS NOT NULL")
         clan_details = {n["clan_tag"]: n["channel_id"] for n in query}
         for x, y in clan_details.items():
@@ -54,10 +123,17 @@ class Background_Management(commands.Cog):
         print('All new board have been implemented and database updated')
 
     async def delete_cg_data(self):
+        """
+        Function to delete all the clan games data available in the database. I have plans to not delete them anyways.
+        """
         await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_name IS NOT NULL""")
         print('All clan games point deleted')
 
     async def reset_cg_data(self):
+        """
+        Function to ensure that all the players data has been initialized in the database and then to load the Cog file
+        of clan games to receive the join/leave data and then update the database eventually.
+        """
         print('Clan games data reset started')
         start = time.perf_counter()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
@@ -74,6 +150,10 @@ class Background_Management(commands.Cog):
         print("Clan games loaded!")
 
     async def check_last_online(self):
+        """
+        Function to do a full check of clan players for the last online database..in case if bot has missed any events/
+        player join and leave.
+        """
         print('Player clans check for last online data started')
         start = time.perf_counter()
         query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
@@ -114,6 +194,7 @@ class Background_Management(commands.Cog):
 
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
+        """ Function to update the clan trophy boards """
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:
             pass
@@ -146,6 +227,8 @@ class Background_Management(commands.Cog):
 
     @tasks.loop(minutes=60)
     async def donation_board(self):
+        """Function to update the clan donation boards. I have set it up in this way that it can manage the number of entries
+        according to the clan members count."""
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:
             pass
@@ -251,7 +334,7 @@ class Background_Management(commands.Cog):
                 await asyncio.sleep(2)
                 await self.bot.get_channel(*[n[0] for n in query]).send(embed=embed)
             except (discord.Forbidden, discord.NotFound):
-                await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", x)
+                await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", clan.tag)
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
@@ -278,7 +361,161 @@ class Background_Management(commands.Cog):
                 await asyncio.sleep(2)
                 await self.bot.get_channel(*room_id).send(embed=embed)
             except (discord.Forbidden, discord.NotFound):
-                await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", x)
+                await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", clan.tag)
+
+    async def safe_send(self, channel_id, content=None, embed=None):
+        if content and len(content) > 2000:
+            log.info(f"{channel_id} content {content} is too long; didn't try to send")
+            return
+        try:
+            log.debug(f'sending message to {channel_id}')
+            return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
+        except (discord.Forbidden, discord.NotFound):
+            await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = channel_id")
+            return
+        except:
+            log.exception(f"{channel_id} failed to send {content} {embed}")
+
+    @coc.ClientEvents.clan_loop_finish()
+    async def dispatch_callbacks(self, *args, **kwargs):
+        try:
+            s = time.perf_counter()
+            await self.send_donation_log_events()
+        except:
+            log.exception('sending donation log events')
+        else:
+            log.info('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
+
+    async def send_donation_log_events(self):
+        query = """SELECT channel_id, 
+                          clan_tag,
+                                  guild_id, 
+                                  "interval", 
+                                  toggle,
+                                  type,
+                                  detailed 
+                           FROM clan_donation_logs  
+                           WHERE clan_tag = ANY($1::TEXT[]) 
+                           AND clan_donation_logs.toggle = TRUE
+                           AND clan_donation_logs.type = 'donation'
+                        """
+        query2 = """SELECT channel_id, 
+                                  clan_tag,
+                                  guild_id, 
+                                  "interval", 
+                                  toggle,
+                                  type,
+                                  detailed  
+                            FROM clan_donation_logs
+                            INNER JOIN players_test
+                            ON players_test.fake_clan_tag = clan_donation_logs.clan_tag
+                            WHERE player_tag = ANY($1::TEXT[])
+                            AND clan_donation_logs.toggle = True
+                            AND clan_donation_logs.type = 'donation'
+                        """
+
+        clan_tags = list(set(n['clan_tag'] for n in self.donation_log_batch_data))
+        player_tags = list(set(p['player_tag'] for p in self.donation_log_batch_data))
+
+        log.debug(f"clan tags: {clan_tags}")
+        fetch = await self.bot.db.fetch(query, clan_tags)
+        fetch2 = await self.bot.db.fetch(query2, player_tags)
+        clan_tag_to_channel_data = {}
+        for row in itertools.chain(fetch, fetch2):
+            try:
+                clan_tag_to_channel_data[row['clan_tag']].append(LogConfig(bot=None, record=row))
+            except KeyError:
+                clan_tag_to_channel_data[row['clan_tag']] = [LogConfig(bot=None, record=row)]
+
+        query = """SELECT DISTINCT player_tag, fake_clan_tag FROM players_test WHERE fake_clan_tag is not null AND player_tag = ANY($1::TEXT[])"""
+        fetch = await self.bot.db.fetch(query, player_tags)
+        fake_clan_players = {row['player_tag']: row['fake_clan_tag'] for row in fetch}
+
+        events = []
+        data = copy.copy(self.donation_log_batch_data)
+        self.donation_log_batch_data.clear()
+        for event in data:
+            for log_config in clan_tag_to_channel_data.get(event['clan_tag'], []):
+                events.append(
+                    SlimDonationEvent2(
+                        event['donations'],
+                        event['received'],
+                        event['player_name'],
+                        event['player_tag'],
+                        event['clan_tag'],
+                        event['clan_name'],
+                        log_config
+                    )
+                )
+            try:
+                fake_clan_tag = fake_clan_players[event['player_tag']]
+            except KeyError:
+                pass
+            else:
+                for log_config in clan_tag_to_channel_data.get(fake_clan_tag, []):
+                    events.append(
+                        SlimDonationEvent2(
+                            event['donations'],
+                            event['received'],
+                            event['player_name'],
+                            event['player_tag'],
+                            event['clan_tag'],
+                            event['clan_name'],
+                            log_config
+                        )
+                    )
+
+        events.sort(key=lambda n: n.log_config.channel_id)
+
+        for config, events in itertools.groupby(events, key=lambda n: n.log_config):
+            events = list(events)
+            channel_id = config.channel_id
+            log.debug(f"running {channel_id}")
+            if config.detailed:
+                embeds = await get_detailed_log(self.bot.coc_donation, events)
+                for x in embeds:
+                    log.debug(f'Dispatching a log to channel (ID {channel_id}), {x}')
+                    await self.safe_send(channel_id, embed=x)
+
+    @coc.ClanEvents.member_donations()
+    async def on_clan_member_donation(self, old_player: CustomClanMember, player: CustomClanMember):
+        log.debug(f'Received on_clan_member_donation event for player {player} of clan {player.clan}')
+        if old_player.donations > player.donations:
+            donations = player.donations
+        else:
+            donations = player.donations - old_player.donations
+
+        async with self.donation_log_batch_lock:
+            self.donation_log_batch_data.append({
+                'player_tag': player.tag,
+                'player_name': player.name,
+                'clan_tag': player.clan and player.clan.tag,
+                'clan_name': player.clan and player.clan.name,
+                'donations': donations,
+                'received': 0,
+                'time': datetime.datetime.utcnow().isoformat(),
+            })
+
+    @coc.ClanEvents.member_received()
+    async def on_clan_member_received(self, old_player, player):
+        old_received = old_player.received
+        new_received = player.received
+        log.debug(f'Received on_clan_member_received event for player {player} of clan {player.clan}')
+        if old_received > new_received:
+            received = new_received
+        else:
+            received = new_received - old_received
+
+        async with self.donation_log_batch_lock:
+            self.donation_log_batch_data.append({
+                'player_tag': player.tag,
+                'player_name': player.name,
+                'clan_tag': player.clan and player.clan.tag,
+                'clan_name': player.clan and player.clan.name,
+                'donations': 0,
+                'received': received,
+                'time': datetime.datetime.utcnow().isoformat(),
+            })
 
 
 def setup(bot):
