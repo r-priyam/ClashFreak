@@ -1,11 +1,9 @@
 import asyncio
 import copy
-import datetime
 import itertools
 import logging
 import time
-from datetime import datetime
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import coc
 import discord
@@ -21,6 +19,7 @@ from cogs.utils.tasks_helper import embed_update, donation_board
 
 log = logging.getLogger(__name__)
 IST = pytz.timezone('Asia/Kolkata')
+
 
 class LogConfig:
     __slots__ = ('bot', 'guild_id', 'channel_id', 'interval', 'toggle', 'type', 'detailed')
@@ -493,7 +492,7 @@ class Background_Management(commands.Cog):
                 'clan_name': player.clan and player.clan.name,
                 'donations': donations,
                 'received': 0,
-                'time': datetime.datetime.utcnow().isoformat(),
+                'time': datetime.utcnow().isoformat(),
             })
 
     @coc.ClanEvents.member_received()
@@ -514,7 +513,7 @@ class Background_Management(commands.Cog):
                 'clan_name': player.clan and player.clan.name,
                 'donations': 0,
                 'received': received,
-                'time': datetime.datetime.utcnow().isoformat(),
+                'time': datetime.utcnow().isoformat(),
             })
 
 
