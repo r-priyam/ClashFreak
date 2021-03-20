@@ -82,6 +82,9 @@ coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.E
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
                     key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
 
+coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
+                    key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -119,6 +122,7 @@ class ClashFreak(commands.Bot):
         self.coc_events_imp = coc_client_imp
         self.coc_last_online = coc_last_online
         self.coc_war = coc_war
+        self.coc_donation = coc_donations
 
         self.clan_games_tags = list()
         self.last_online_tags = list()
