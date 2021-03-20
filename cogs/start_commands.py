@@ -949,6 +949,61 @@ class start_log(commands.Cog):
                     else:
                         await ctx.send(embed=clan_check)
 
+    @start.command()
+    async def donation(self, ctx, clan_tag=None):
+        if self.bot.maintenance is True:
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            await ctx.send(embed=embed)
+        else:
+            if not clan_tag:
+                await ctx.send(embed=self.tag_error())
+                return
+
+            clan_tag = coc.utils.correct_tag(clan_tag)
+            if not utils.is_valid_tag(clan_tag):
+                await ctx.send(embed=self.proper_tag_error())
+                return
+            query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_donation_logs WHERE clan_tag LIKE $1",
+                                            clan_tag)
+            try:
+                clan = await self.bot.coc_events_imp.get_clan(clan_tag)
+            except coc.NotFound:
+                await ctx.send(embed=self.error_not_found())
+                return
+            if ctx.channel.id in [n[1] for n in query]:
+                await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
+            else:
+                if not query:
+                    clan_check = await start_log.clan_verification(self, ctx, clan)
+                    if clan_check is True:
+                        await self.bot.db.execute("""INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, 
+                        clan_tag, clan_name, detailed) VALUES ($1, $2, $3, $4, $5, $6, $7)""", ctx.guild.id,
+                                                  ctx.channel.id, True, 'donation', clan.tag, clan.name, 'detailed')
+                        await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
+                    else:
+                        await ctx.send(embed=clan_check)
+                else:
+                    clan_check = await start_log.clan_verification(self, ctx, clan)
+                    if clan_check is True:
+                        if None in [n[0] for n in query]:
+                            query_update = "UPDATE clan_donation_logs SET guild_id = $1, channel_id = $2 WHERE clan_tag = $3"
+                            await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
+                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
+                        else:
+                            if ctx.channel.id in [n[0] for n in query]:
+                                await ctx.message.delete()
+                                await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
+                            else:
+                                try:
+                                    await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan donation log'))
+                                except AttributeError:
+                                    pass
+                                query_update = "UPDATE clan_member_log SET guild_id = $1, channel_id = $2 WHERE clan_tag = $3"
+                                await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
+                                await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
+                    else:
+                        await ctx.send(embed=clan_check)
+
 
 def setup(bot):
     bot.add_cog(start_log(bot))
