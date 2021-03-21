@@ -128,6 +128,7 @@ class ClashFreak(commands.Bot):
         self.last_online_tags = list()
         self.clan_member_logs_tags = list()
         self.war_tags = list()
+        self.clan_donation_tags = list()
 
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
@@ -210,6 +211,9 @@ class ClashFreak(commands.Bot):
             query_war_update_tags = await bot.db.fetch(
                 """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
             bot.war_tags = [n[0] for n in query_war_update_tags]
+
+            query = await bot.db.fetch("SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE")
+            bot.clan_donation_tags = [n[0] for n in query]
 
             for extension in initial_extensions:
                 try:

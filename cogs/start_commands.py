@@ -950,6 +950,7 @@ class start_log(commands.Cog):
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
+                    self.bot.clan_donation_tags.append(clan_tag)
                     await self.bot.db.execute("""INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, 
                         clan_tag, clan_name, detailed) VALUES ($1, $2, $3, $4, $5, $6, $7)""", ctx.guild.id,
                                               ctx.channel.id, True, 'donation', clan.tag, clan.name, 'detailed')

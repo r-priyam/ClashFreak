@@ -276,6 +276,38 @@ class stop_log(commands.Cog):
             else:
                 await ctx.send(embed=self.error_embed(clan, "clan war feed"))
 
+    @stop.command()
+    async def donation(self, ctx, clan_tag=None):
+        """
+        Command to stop the donation log for a clan in channel.
+        Uses - +stop donation #ClanTag
+        """
+        if not clan_tag:
+            await ctx.send(embed=self.tag_error())
+            return
+
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            await ctx.send(embed=self.proper_tag_error())
+            return
+
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            await ctx.send(embed=self.error_not_found())
+            return
+
+        query = await self.bot.db.fetch(
+            "SELECT guild_id FROM clan_donation_logs WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+            clan_tag)
+        if ctx.guild.id in [n[0] for n in query]:
+            self.bot.clan_donation_tags.remove(clan_tag)
+            query_update = "UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"
+            await self.bot.db.execute(query_update, clan_tag)
+            await ctx.send(embed=self.success_embed(clan, 'clan donation log', [n[1] for n in query][0]))
+        else:
+            await ctx.send(embed=self.error_embed(clan, "clan donation log"))
+
 
 def setup(bot):
     bot.add_cog(stop_log(bot))
