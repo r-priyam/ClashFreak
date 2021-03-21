@@ -21,15 +21,9 @@ class stop_log(commands.Cog):
                                           f"• `{ctx.prefix}stop clanlog #CLANTAG          `\n"
                                           f"• `{ctx.prefix}stop cgboard #CLANTAG          `\n"
                                           f"• `{ctx.prefix}stop warfeed #CLANTAG          `\n"
+                                          f"• `{ctx.prefix}stop donation #CLANTAG          `\n"
                                           f"• `{ctx.prefix}stop lastonline #CLANTAG       `\n"
                                           f"• `{ctx.prefix}stop donationboard #CLANTAG    `\n\n"
-                                          f"**Example**\n"
-                                          f"• `{ctx.prefix}stop embed #ABC                `\n"
-                                          f"• `{ctx.prefix}stop clanlog #ABC              `\n"
-                                          f"• `{ctx.prefix}stop cgboard #ABC              `\n"
-                                          f"• `{ctx.prefix}stop warfeed #ABC              `\n"
-                                          f"• `{ctx.prefix}stop lastonline #ABC           `\n"
-                                          f"• `{ctx.prefix}stop donationboard #ABC        `\n\n"
                                           f"Run **{ctx.prefix}help setup** for more help.",
                               colour=0x00afff)
             await ctx.send(embed=e)

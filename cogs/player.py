@@ -70,6 +70,13 @@ class Player(commands.Cog):
     @commands.command(aliases=['p'])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx, player_tag=None, pos=None):
+        """
+        Returns a detailed information about a player. React on the emojis and also get player clan information and
+        troops information.
+
+        Reactions timeout - 60 Seconds.
+        Example - +player #playertag
+        """
         if player_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
             if not query:

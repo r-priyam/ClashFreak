@@ -10,6 +10,25 @@ class Help(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    def get_command_signature(self, command):
+        parent = command.full_parent_name
+        if len(command.aliases) > 0:
+            aliases = ' | '.join(command.aliases)
+            fmt = f'[{command.name} | {aliases}]'
+            if parent:
+                fmt = f'{parent} {fmt}'
+            alias = fmt
+        else:
+            alias = command.name if not parent else f'{parent} {command.name}'
+        return f'{alias} {command.signature}'
+
+    def common_command_formatting(self, embed_like, command):
+        embed_like.title = self.get_command_signature(command)
+        if command.description:
+            embed_like.description = f'{command.description}\n\n{command.help}'
+        else:
+            embed_like.description = command.help or 'No help found...'
+
     @commands.group(invoke_without_command=True)
     async def help(self, ctx):
         if ctx.invoked_subcommand is None and ctx.message.content == f"{ctx.prefix}help":
@@ -27,8 +46,37 @@ class Help(commands.Cog):
             e.set_thumbnail(url=self.bot.user.avatar_url)
             await ctx.send(embed=e)
         else:
-            await ctx.send(embed=discord.Embed(description=f"<:red:770283275246632981> Couldn't find anything.\nCheck help commands by running "
-                                                           f"**`{ctx.prefix}help`**\n**Support Server - https://discord.gg/VmK3hQmysq**", colour=0xff3333))
+            await ctx.send(embed=discord.Embed(
+                description=f"<:red:770283275246632981> Couldn't find anything.\nCheck help commands by running "
+                            f"**`{ctx.prefix}help`**\n**Support Server - https://discord.gg/VmK3hQmysq**",
+                colour=0xff3333))
+    # @commands.group(invoke_without_command=True)
+    # async def help(self, ctx, command_name=None):
+    #     if ctx.invoked_subcommand is None and ctx.message.content == f"{ctx.prefix}help":
+    #         e = discord.Embed(colour=main_help)
+    #         e.add_field(name='Setup', value=f"**`{ctx.prefix}help setup`**")
+    #         e.add_field(name='Profile', value=f"**`{ctx.prefix}help profile`**")
+    #         e.add_field(name='Player', value=f"**`{ctx.prefix}help player`**")
+    #         e.add_field(name='Clan', value=f"**`{ctx.prefix}help clan`**")
+    #         e.add_field(name='Clan War', value=f"**`{ctx.prefix}help war`**")
+    #         e.add_field(name='CWL', value=f"**`{ctx.prefix}help cwl`**")
+    #         e.add_field(name='Config', value=f"**`{ctx.prefix}help config`**")
+    #         e.add_field(name='Misc', value=f"**`{ctx.prefix}help misc`**")
+    #         e.add_field(name='Support', value="**[Support Server](https://discord.gg/VmK3hQmysq)**")
+    #         e.set_author(name='Clash Freak Help commands', icon_url=self.bot.user.avatar_url)
+    #         e.set_thumbnail(url=self.bot.user.avatar_url)
+    #         await ctx.send(embed=e)
+    #     else:
+    #         command = self.bot.get_command(command_name)
+    #         if command is None:
+    #             return await ctx.send(f"No command called `{command_name}` found <:red:770283275246632981>.\n"
+    #                                   f"Check help commands by running **`{ctx.prefix}help`.")
+    #         if command_name:
+    #             embed = discord.Embed(colour=discord.Colour.blurple())
+    #             self.common_command_formatting(embed, command)
+    #             await ctx.send(embed=embed)
+            # await ctx.send(embed=discord.Embed(description=f"Couldn't find anything.\nCheck help commands by running "
+            #                                                f"**`{ctx.prefix}help`**\n**Support Server - https://discord.gg/VmK3hQmysq**", colour=0xff3333))
 
     @help.command()
     async def setup(self, ctx):
@@ -38,12 +86,14 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}start clanlog [ClanTag]`**\nStarts the clan members-log in respective channel\n\n"
                                       f"**`{ctx.prefix}start cgboard [ClanTag]`**\nStarts the clan games points board\n\n"
                                       f"**`{ctx.prefix}start warfeed [ClanTag]`**\nStarts the clan war feed for a clan in channel\n\n"
+                                      f"**`{ctx.prefix}start donation [ClanTag]`**\nStarts the donations feed for a clan in channel\n\n"
                                       f"**`{ctx.prefix}start lastonline [ClanTag]`**\nStarts the last online board for a clan in channel\n\n"
                                       f"**`{ctx.prefix}start donationboard [ClanTag]`**\nStarts the clan donation board in respective channel\n\n"
                                       f"**`{ctx.prefix}stop embed [ClanTag]`**\nStops clan embed message in a channel if enabled\n\n"
                                       f"**`{ctx.prefix}stop clanlog [ClanTag]`**\nStops clan member log in a channel if enabled\n\n"
                                       f"**`{ctx.prefix}stop cgboard [ClanTag]`**\nStops clan games points board in a channel if enabled\n\n"
                                       f"**`{ctx.prefix}stop warfeed [ClanTag]`**\nStops clan war feed in a channel if enabled\n\n"
+                                      f"**`{ctx.prefix}stop donation [ClanTag]`**\nStops donation feed in a channel if enabled\n\n"
                                       f"**`{ctx.prefix}stop lastonline [ClanTag]`**\nStops the last online board in a channel\n\n"
                                       f"**`{ctx.prefix}stop donationboard [ClanTag]`**\nStops clan donation board in a channel if enabled\n\n"
                                       f"**Liked the Bot?**\n"
@@ -91,10 +141,9 @@ class Help(commands.Cog):
     async def player(self, ctx):
         e = discord.Embed(title=f"Help for Player\n",
                           description=f""
-                                      f"**`{ctx.prefix}player info [PlayerTag]`**\nAliases - i\nGet info about a player\n\n"
-                                      f"**`{ctx.prefix}player troop [PlayerTag]`**\nAliases - t, units\nGet info about player troops\n\n"
-                                      f"**`{ctx.prefix}player clan [PlayerTag]`**\nAliases - c\nGet info about a player clan\n\n"
-                                      f"**`{ctx.prefix}player upgrade [PlayerTag]`**\nAliases - c\nGet info about player troop upgrades\n\n"
+                                      f"**`{ctx.prefix}player [PlayerTag]`**\nAliases - i\nGet info about a player\n\n"
+                                      f"**`{ctx.prefix}troops [PlayerTag]`**\nAliases - t, units\nGet info about player troops\n\n"
+                                      f"**`{ctx.prefix}upgrades [PlayerTag]`**\nAliases - c\nGet info about player troop upgrades\n\n"
                                       f"**PlayerTag** is optional if you have linked an account with bot.\n"
                                       f"**If you have linked any account to __Bot__ then you can\nalso do `{ctx.prefix}player command 1 or 2`**\n"
                                       f"Run **{ctx.prefix}help db** for further help.\n\n"
@@ -107,12 +156,12 @@ class Help(commands.Cog):
     async def clan(self, ctx):
         e = discord.Embed(title=f"Help for Clan\n",
                           description=f""
-                                      f"**`{ctx.prefix}clan info [ClanTag]`**\nAliases - i\nGet clan basic info\n\n"
-                                      f"**`{ctx.prefix}clan badge [ClanTag]`**\nAliases - b\nGet clan badge in high quality\n\n"
-                                      f"**`{ctx.prefix}clan compo [ClanTag]`**\nAliases - co\nGet clan current TownHall composition\n\n"
-                                      f"**`{ctx.prefix}clan heroes [ClanTag]`**\nAliases - h\nGet all players hero levels for a clan\n\n"
-                                      f"**`{ctx.prefix}clan players [ClanTag]`**\nAliases - p\nGet all players basic info for a clan\n\n"
-                                      f"**`{ctx.prefix}clan donation [ClanTag]`**\nAliases - d\nGet all players donations/receive for a clan\n\n"
+                                      f"**`{ctx.prefix}clan [ClanTag]`**\nAliases - i\nGet clan basic info\n\n"
+                                      f"**`{ctx.prefix}badge [ClanTag]`**\nAliases - b\nGet clan badge in high quality\n\n"
+                                      f"**`{ctx.prefix}compo [ClanTag]`**\nAliases - co\nGet clan current TownHall composition\n\n"
+                                      f"**`{ctx.prefix}heroes [ClanTag]`**\nAliases - h\nGet all players hero levels for a clan\n\n"
+                                      f"**`{ctx.prefix}players [ClanTag]`**\nAliases - p\nGet all players basic info for a clan\n\n"
+                                      f"**`{ctx.prefix}donations [ClanTag]`**\nAliases - d\nGet all players donations/receive for a clan\n\n"
                                       f"**ClanTag** is optional if you have linked a clan with bot.\n"
                                       f"**If you have linked any clan to __Bot__ then you can\nalso do `{ctx.prefix}clan command 1 or 2`**\n"
                                       f"Run {ctx.prefix}help db for further help.\n\n"
