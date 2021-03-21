@@ -21,6 +21,7 @@ class Player(commands.Cog):
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
             return False
+        return True
 
     async def say_player(self, ctx, player):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>",

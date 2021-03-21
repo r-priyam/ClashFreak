@@ -292,7 +292,7 @@ class stop_log(commands.Cog):
             return
 
         query = await self.bot.db.fetch(
-            "SELECT guild_id FROM clan_donation_logs WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+            "SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id in [n[0] for n in query]:
             self.bot.clan_donation_tags.remove(clan_tag)

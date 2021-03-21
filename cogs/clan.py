@@ -19,6 +19,7 @@ class Clan(commands.Cog):
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
             return False
+        return True
 
     @commands.command(aliases=["co"])
     @commands.cooldown(2, 5, commands.BucketType.user)

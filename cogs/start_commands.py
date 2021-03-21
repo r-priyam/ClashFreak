@@ -27,6 +27,7 @@ class start_log(commands.Cog):
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
             return False
+        return True
 
     @staticmethod
     def tag_error():
@@ -926,7 +927,6 @@ class start_log(commands.Cog):
         if not clan_tag:
             await ctx.send(embed=self.tag_error())
             return
-
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
