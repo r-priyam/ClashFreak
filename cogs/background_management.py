@@ -99,8 +99,7 @@ class Background_Management(commands.Cog):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE")
-        self.bot.coc_donation.add_clan_updates(*[n[0] for n in query])
+        self.bot.coc_donation.add_clan_updates(*self.bot.clan_donation_tags)
 
     async def new_board(self):
         """
