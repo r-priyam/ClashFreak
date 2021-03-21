@@ -5,7 +5,7 @@ import discord
 from collections import namedtuple
 from datetime import datetime
 
-from cogs.utils.emojis import blue_numbers
+from cogs.utils.emojis import green_numbers, red_numbers
 
 SlimDonationEvent = namedtuple('SlimDonationEvent', 'donations received name clan_tag log_config')
 SlimDonationEvent2 = namedtuple("SlimDonationEvent", "donations received name tag clan_tag clan_name log_config")
@@ -47,14 +47,14 @@ def get_line_chunks(lines, max_size=1950):
 def format_donation_log_message_test(player):
     if player.donations:
         emoji2 = '<:don:822863655267074068>'
-        if player.donations <= 50:
-            number = blue_numbers[player.donations]
+        if player.donations <= 100:
+            number = green_numbers[player.donations]
         else:
             number = str(player.donations)
     else:
         emoji2 = '<:rec:783289641515089951>'
-        if 0 < player.received <= 50:
-            number = blue_numbers[player.received]
+        if 0 < player.received <= 100:
+            number = red_numbers[player.received]
         else:
             number = str(player.received)
     return f'{emoji2} {number} {player.name}'
