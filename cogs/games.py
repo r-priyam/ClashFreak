@@ -70,6 +70,12 @@ class Clan_games(commands.Cog):
                 else:
                     score = player.get_achievement("Games Champion").value - player_data[player.tag]
             except KeyError:
+                to_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
+                                clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
+                await self.bot.db.execute(to_insert, player.name, player.tag,
+                                          player.get_achievement("Games Champion").value,
+                                          datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
+                                          player.clan.tag)
                 continue
             try:
                 await self.bot.db.execute(
