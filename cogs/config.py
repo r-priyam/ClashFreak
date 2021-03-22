@@ -194,6 +194,9 @@ class Config(commands.Cog):
         query_donation = await self.bot.db.fetch(
             """SELECT clan_name, clan_tag, channel_id from clan_donation_board WHERE channel_id IS NOT NULL AND guild_id=$1""",
             ctx.guild.id)
+        query_donation_logs = await self.bot.db.fetch(
+            """SELECT clan_name, clan_tag, channel_id from clan_donation_logs WHERE channel_id IS NOT NULL AND guild_id=$1""",
+            ctx.guild.id)
         total_clans = await self.bot.db.fetch("""SELECT clan_name, clan_tag from clan_ver_conf where guild_id=$1""",
                                               ctx.guild.id)
 
@@ -203,6 +206,7 @@ class Config(commands.Cog):
         war_data = {n["clan_tag"]: n["channel_id"] for n in query_war}
         last_online_data = {n["clan_tag"]: n["channel_id"] for n in query_last_online}
         donation_data = {n["clan_tag"]: n["channel_id"] for n in query_donation}
+        donation_logs_data = {n["clan_tag"]: n["channel_id"] for n in query_donation_logs}
         embed = discord.Embed(title=ctx.guild.name,
                               description=f"Owner - {ctx.guild.owner.mention}\n Clans Linked -",
                               colour=0x7289da,
@@ -213,6 +217,11 @@ class Config(commands.Cog):
             if embed_id:
                 embed_id = f'<#{embed_id}>'
             embed_id = embed_id
+
+            donation_log_id = donation_logs_data.get(x)
+            if donation_log_id:
+                donation_log_id = f'<#{embed_id}>'
+            donation_log_id = donation_log_id
 
             member_log_id = member_log_data.get(x)
             if member_log_id:
@@ -244,6 +253,7 @@ class Config(commands.Cog):
                     f"Clan War Feed - {war_id}\n" \
                     f"Clan Member Log - {member_log_id}\n" \
                     f"Clan Games Board - {cg_id}\n" \
+                    f"Clan Donation Logs - {donation_log_id}" \
                     f"Clan Donation Board - {donation_id}\n" \
                     f"Clan Last Online Board - {last_online_id}\n\n"
             embed.add_field(name='\u200b', value=f'{data}', inline=False)
