@@ -186,7 +186,7 @@ class Background_Management(commands.Cog):
                     await asyncio.sleep(2)
                     message = await channel.fetch_message([n[2] for n in query][0])
                     await message.edit(embed=message_to_update)
-                except (discord.Forbidden, discord.NotFound):
+                except (discord.Forbidden, discord.NotFound, AttributeError):
                     await self.bot.db.execute("UPDATE clanmessage SET channel_id = NULL WHERE clan_tag = $1", x)
             self.bot.clan_embed_sync = datetime.utcnow()
 
@@ -220,7 +220,7 @@ class Background_Management(commands.Cog):
                     channel = self.bot.get_channel(*[n[0] for n in query])
                     message = await channel.fetch_message(*[n[1] for n in query])
                     await message.edit(embed=embed)
-                except (discord.Forbidden, discord.NotFound):
+                except (discord.Forbidden, discord.NotFound, AttributeError):
                     await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
     @tasks.loop(minutes=60)
@@ -244,7 +244,7 @@ class Background_Management(commands.Cog):
                             channel = self.bot.get_channel([n[0] for n in query][0])
                             message = await channel.fetch_message([n[1] for n in query][0])
                             await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound):
+                        except (discord.Forbidden, discord.NotFound, AttributeError):
                             await self.bot.db.execute(
                                 "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
                     else:
@@ -258,7 +258,7 @@ class Background_Management(commands.Cog):
                             channel = self.bot.get_channel([n[0] for n in query][0])
                             message = await channel.fetch_message([n[1] for n in query][0])
                             await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound):
+                        except (discord.Forbidden, discord.NotFound, AttributeError):
                             await self.bot.db.execute(
                                 "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
                 else:
@@ -271,7 +271,7 @@ class Background_Management(commands.Cog):
                             query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
                             await self.bot.db.execute(query_update, m2.id, x)
                             await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound):
+                        except (discord.Forbidden, discord.NotFound, AttributeError):
                             await self.bot.db.execute(
                                 "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
                     else:
@@ -282,7 +282,7 @@ class Background_Management(commands.Cog):
                             message_2 = await channel.fetch_message([n[2] for n in query][0])
                             await message_1.edit(embed=update[0])
                             await message_2.edit(embed=update[1])
-                        except (discord.Forbidden, discord.NotFound):
+                        except (discord.Forbidden, discord.NotFound, AttributeError):
                             await self.bot.db.execute("UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
             self.bot.clan_donation_board = datetime.utcnow()
 
