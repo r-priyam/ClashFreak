@@ -116,6 +116,7 @@ class ClashFreak(commands.Bot):
         self.disable = list()
         self.blacklisted = list()
         self.blacklisted_guilds = list()
+        self.ready = False
 
         self.coc = coc_client
         self.coc_events = coc_client_events
@@ -135,8 +136,13 @@ class ClashFreak(commands.Bot):
         self.session = aiohttp.ClientSession(loop=self.loop)
 
     async def on_ready(self):
+        if self.ready:
+            return
+
+        self.ready = True
         self.scheduler.start()
-        print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
+
+        print(f'Started successfully. Current latency is {self.latency * 1000}ms')
 
     async def on_message(self, message):
         if message.author.id in self.blacklisted:
