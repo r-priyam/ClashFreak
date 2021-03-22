@@ -46,7 +46,6 @@ class War_Events(commands.Cog):
 
     @coc.WarEvents.state()
     async def war_update(self, current_state, war):
-        print(current_state)
         if war.state == 'preparation':
             if war is None:
                 pass
