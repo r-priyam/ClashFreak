@@ -89,6 +89,9 @@ class Error_Handler(commands.Cog):
                                                       colour=0xff3333))
         elif isinstance(error, discord.errors.Forbidden):
             pass
+        elif isinstance(error, discord.ext.commands.errors.ExpectedClosingQuoteError):
+            if ctx.command.qualified_name in ['prefix']:
+                return await ctx.send('Expected closing ".\nTry to choose a good prefix please except quotes.')
         else:
             raise error
 
