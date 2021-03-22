@@ -34,7 +34,7 @@ class BotEvents(commands.Cog):
         self.bot.unload_extension("cogs.games")
         print(f"Unloaded clan games cog. {datetime.now(pytz.timezone('Asia/Kolkata'))}")
 
-    @tasks.loop(minutes=20)
+    @tasks.loop(seconds=300)
     async def stat(self):
         await self.bot.wait_until_ready()
         players = await self.bot.db.fetch("SELECT tag FROM players")
@@ -153,7 +153,7 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        queries = ["UPDATE clanmessage SET channel_id = NULL WHERE guild_id = $1",
+        queries = ["UPDATE clanmessage SET toggle = FALSE WHERE guild_id = $1",
                    "UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_last_online_board SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_cg_board SET channel_id = NULL WHERE guild_id = $1",

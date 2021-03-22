@@ -176,7 +176,7 @@ class stop_log(commands.Cog):
                 "SELECT guild_id, channel_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
                 clan_tag)
             if ctx.guild.id in [n[0] for n in query]:
-                query_update = "UPDATE clanmessage SET channel_id=NULL WHERE clan_tag = $1"
+                query_update = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
                 await self.bot.db.execute(query_update, clan_tag)
                 await ctx.send(embed=self.success_embed(clan, 'clan embed', [n[1] for n in query][0]))
             else:

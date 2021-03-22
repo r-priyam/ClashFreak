@@ -176,7 +176,7 @@ class Background_Management(commands.Cog):
         if self.bot.maintenance is True:
             pass
         else:
-            conn = await self.bot.db.fetch("""SELECT clan_tag FROM clanmessage WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+            conn = await self.bot.db.fetch("""SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE""")
             for x in [n[0] for n in conn]:
                 clan = await self.bot.coc_events.get_clan(x)
                 query = await self.bot.db.fetch("SELECT requirements, channel_id, message_id from clanmessage where clan_tag=$1", x)
