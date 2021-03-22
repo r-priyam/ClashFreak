@@ -28,8 +28,9 @@ class misc(commands.Cog):
 
     @commands.command(name="invite")
     async def invite(self, ctx):
-        e = discord.Embed(description=f'**<{self.invite_link}>**\n\nYou can add bot to Unlimited servers you want and **Each'
-                                      f' and Everything of this Bot is Free and Unlimited**. Feel free to share :)', colour=0x1faaea)
+        e = discord.Embed(description=f'You can add bot to Unlimited servers you want and **Each '
+                                      f'and Everything of this Bot is Free and Unlimited**. Feel free to share :slight_smile:\n\n'
+                                      f'**[Invite Bot](<{self.invite_link}>)**', colour=0x1faaea)
         e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
