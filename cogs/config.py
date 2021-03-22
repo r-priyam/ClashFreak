@@ -220,7 +220,7 @@ class Config(commands.Cog):
 
             donation_log_id = donation_logs_data.get(x)
             if donation_log_id:
-                donation_log_id = f'<#{embed_id}>'
+                donation_log_id = f'<#{donation_log_id}>'
             donation_log_id = donation_log_id
 
             member_log_id = member_log_data.get(x)
@@ -253,7 +253,7 @@ class Config(commands.Cog):
                     f"Clan War Feed - {war_id}\n" \
                     f"Clan Member Log - {member_log_id}\n" \
                     f"Clan Games Board - {cg_id}\n" \
-                    f"Clan Donation Logs - {donation_log_id}" \
+                    f"Clan Donation Log - {donation_log_id}\n" \
                     f"Clan Donation Board - {donation_id}\n" \
                     f"Clan Last Online Board - {last_online_id}\n\n"
             embed.add_field(name='\u200b', value=f'{data}', inline=False)
