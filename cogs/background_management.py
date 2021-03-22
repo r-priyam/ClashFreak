@@ -116,7 +116,7 @@ class Background_Management(commands.Cog):
                 await asyncio.sleep(0.5)
                 m = await self.bot.get_channel(y).send(embed=e)
                 await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
-            except (discord.Forbidden, discord.NotFound):
+            except (discord.Forbidden, discord.NotFound, AttributeError):
                 await self.bot.db.execute("UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1", x)
         print('All new board have been implemented and database updated')
 
@@ -331,7 +331,7 @@ class Background_Management(commands.Cog):
                 embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
                 await asyncio.sleep(2)
                 await self.bot.get_channel(*[n[0] for n in query]).send(embed=embed)
-            except (discord.Forbidden, discord.NotFound):
+            except (discord.Forbidden, discord.NotFound, AttributeError):
                 await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", clan.tag)
 
     @coc.ClanEvents.member_leave()
@@ -358,7 +358,7 @@ class Background_Management(commands.Cog):
                 embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
                 await asyncio.sleep(2)
                 await self.bot.get_channel(*room_id).send(embed=embed)
-            except (discord.Forbidden, discord.NotFound):
+            except (discord.Forbidden, discord.NotFound, AttributeError):
                 await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1", clan.tag)
 
     async def safe_send(self, channel_id, content=None, embed=None):
@@ -368,7 +368,7 @@ class Background_Management(commands.Cog):
         try:
             log.debug(f'sending message to {channel_id}')
             return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
-        except (discord.Forbidden, discord.NotFound):
+        except (discord.Forbidden, discord.NotFound, AttributeError):
             await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = channel_id")
             return
         except:
