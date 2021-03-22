@@ -69,15 +69,13 @@ class Clan_games(commands.Cog):
                     score = 0
                 else:
                     score = player.get_achievement("Games Champion").value - player_data[player.tag]
-            except KeyError as e:
-                print(e)
+            except KeyError:
                 continue
             try:
                 await self.bot.db.execute(
                     "UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3",
                     score, datetime.utcnow(), player.tag)
-            except AttributeError as e:
-                print(e)
+            except AttributeError:
                 continue
         log.info('Cg Data Updated')
 
