@@ -29,7 +29,7 @@ class Clan(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}clan compo/co #clantag`",
+                                                  f"To look for an individual clan please run `{ctx.prefix}compo/co #clantag`",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -58,7 +58,7 @@ class Clan(commands.Cog):
                 if not query:
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan compo/co #clantag`",
+                                                      f"To look for an individual clan please run `{ctx.prefix}compo/co #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -84,7 +84,6 @@ class Clan(commands.Cog):
             elif clan_tag[0] == '-':
                 e = discord.Embed(description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
                 await ctx.send(embed=e)
-                return
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
@@ -119,7 +118,7 @@ class Clan(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}clan info/i #clantag`",
+                                                  f"To look for an individual clan please run `{ctx.prefix}clan #clantag`",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -148,7 +147,7 @@ class Clan(commands.Cog):
                 if not query:
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan info/i #clantag`",
+                                                      f"To look for an individual clan please run `{ctx.prefix}clan #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -211,7 +210,7 @@ class Clan(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}clan players/p #clantag`",
+                                                  f"To look for an individual clan please run `{ctx.prefix}players #clantag`",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -258,7 +257,7 @@ class Clan(commands.Cog):
                 if not query:
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan players/p #clantag`",
+                                                      f"To look for an individual clan please run `{ctx.prefix}players #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -513,7 +512,7 @@ class Clan(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run {ctx.prefix}clan donation/d #clantag",
+                                                  f"To look for an individual clan please run {ctx.prefix}donations #clantag",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -539,7 +538,7 @@ class Clan(commands.Cog):
                 if not query:
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan donation/d #clantag`",
+                                                      f"To look for an individual clan please run `{ctx.prefix}donations #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
@@ -597,7 +596,7 @@ class Clan(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}clan heroes/h #clantag`",
+                                                  f"To look for an individual clan please run `{ctx.prefix}heroes #clantag`",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -645,7 +644,7 @@ class Clan(commands.Cog):
                 if not query:
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan heroes/h #clantag`",
+                                                      f"To look for an individual clan please run `{ctx.prefix}heroes #clantag`",
                                           colour=error_colour)
                     await ctx.send(embed=embed)
                     return
