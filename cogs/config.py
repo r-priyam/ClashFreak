@@ -207,8 +207,8 @@ class Config(commands.Cog):
         last_online_data = {n["clan_tag"]: n["channel_id"] for n in query_last_online}
         donation_data = {n["clan_tag"]: n["channel_id"] for n in query_donation}
         donation_logs_data = {n["clan_tag"]: n["channel_id"] for n in query_donation_logs}
-        embed = discord.Embed(title=ctx.guild.name,
-                              description=f"Owner - {ctx.guild.owner.mention}\n Clans Linked -",
+        embed = discord.Embed(title=f"{ctx.guild.name}({ctx.guild.id})",
+                              description=f"Owner - {ctx.guild.owner.mention}",
                               colour=0x7289da,
                               timestamp=datetime.utcnow())
         for x in [n[1] for n in total_clans]:
