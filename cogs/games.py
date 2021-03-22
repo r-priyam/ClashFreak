@@ -1,9 +1,12 @@
 import discord
+import logging
 import coc
 import asyncio
 from discord.ext import tasks
 from discord.ext import commands
 from datetime import datetime
+
+log = logging.getLogger(__name__)
 
 
 class Clan_games(commands.Cog):
@@ -46,12 +49,9 @@ class Clan_games(commands.Cog):
                     await asyncio.sleep(0.5)
                     m = await self.bot.get_channel(y).send(embed=e)
                     await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
-                except AttributeError:
-                    pass
-                except discord.errors.Forbidden as e:
-                    print(e)
-                except discord.errors.NotFound as e:
-                    print(e)
+                except (AttributeError, discord.Forbidden, discord.NotFound):
+                    query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
+                    await self.bot.db.execute(query, x)
 
     @tasks.loop(minutes=30)
     async def update_cg_data(self):
@@ -75,7 +75,7 @@ class Clan_games(commands.Cog):
                                           score, datetime.utcnow(), player.tag)
             except AttributeError:
                 continue
-        print('Cg Data Updated')
+        log.info('Cg Data Updated')
 
     @tasks.loop(minutes=35)
     async def cg_board_update(self):
