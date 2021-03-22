@@ -133,6 +133,7 @@ class BotEvents(commands.Cog):
                                       f"• Help Command is `+help`\n"
                                       f"• Example: `+help setup`.\n"
                                       f"Other Info:\n"
+                                      f"**Bot service is totally free and unlimited**\n"
                                       f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
                                       f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})", colour=0x1faaea)
         if guild.system_channel:
