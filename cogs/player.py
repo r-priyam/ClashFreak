@@ -83,7 +83,7 @@ class Player(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player info/i #basetag",
+                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player #basetag",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
@@ -148,7 +148,7 @@ class Player(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player troops/t #basetag",
+                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}troops/t #basetag",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
             else:
@@ -353,7 +353,7 @@ class Player(commands.Cog):
             if not query:
                 embed = discord.Embed(title="Error",
                                       description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player troops/t #basetag",
+                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}upgrades/u #basetag",
                                       colour=error_colour)
                 await ctx.send(embed=embed)
                 return
