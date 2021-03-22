@@ -1,10 +1,10 @@
-import discord
-import logging
-import coc
 import asyncio
-from discord.ext import tasks
-from discord.ext import commands
+import logging
 from datetime import datetime
+
+import coc
+import discord
+from discord.ext import commands, tasks
 
 log = logging.getLogger(__name__)
 
@@ -68,12 +68,14 @@ class Clan_games(commands.Cog):
                     score = 0
                 else:
                     score = player.get_achievement("Games Champion").value - player_data[player.tag]
-            except KeyError:
+            except KeyError as e:
+                print(e)
                 continue
             try:
                 await self.bot.db.execute("UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3",
                                           score, datetime.utcnow(), player.tag)
-            except AttributeError:
+            except AttributeError as e:
+                print(e)
                 continue
         log.info('Cg Data Updated')
 
@@ -107,8 +109,9 @@ class Clan_games(commands.Cog):
                 channel = self.bot.get_channel(*[n[0] for n in query_cg])
                 message = await channel.fetch_message(*[n[1] for n in query_cg])
                 await message.edit(embed=e)
-            except:
-                pass
+            except (AttributeError, discord.Forbidden, discord.NotFound):
+                    query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
+                    await self.bot.db.execute(query, x)
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
@@ -120,36 +123,36 @@ class Clan_games(commands.Cog):
                 clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
                 await self.bot.db.execute(to_insert, player.name, player.tag, player.get_achievement("Games Champion").value,
                                           datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name, clan.tag)
-            except:
-                pass
+            except Exception as e:
+                print(e)
         else:
             if [n[1] for n in query][0] == 0:
                 try:
                     to_update = "UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
                     await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
-                except:
-                    pass
+                except Exception as e:
+                    print(e)
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         query = await self.bot.db.fetch("SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1", member.tag)
         if not query:
-            pass
+            pass  #  if a player will join and leave soon then it can't be tracked..
         else:
             player = await self.bot.coc_events_imp.get_player(member.tag)
             if player.get_achievement("Games Champion").value - [n[1] for n in query][0] == 0:
-                query_delete = "DELETE from clan_games_points WHERE player_tag=$1"
+                query_delete = "UPDATE clan_games_points SET clan_name = $1, clan_tag = $1 WHERE player_tag=$2"
                 try:
-                    await self.bot.db.execute(query_delete, member.tag)
-                except:
-                    pass
+                    await self.bot.db.execute(query_delete, None, member.tag)
+                except Exception as e:
+                    print(e)
             else:
                 score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
                 try:
                     await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag=$3 and clan_tag=$4",
                                               score, datetime.utcnow(), player.tag, clan.tag)
-                except:
-                    pass
+                except Exception as e:
+                    print(e)
 
 
 def setup(bot):
