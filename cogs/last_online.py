@@ -33,25 +33,26 @@ class LastOnline(commands.Cog):
             data_to_send = ''
             data_not_avail = ''
             channel_details = await self.bot.db.fetch("SELECT channel_id, message_id FROM clan_last_online_board WHERE clan_tag=$1", x)
-            query = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ", x)
-            data = {[n[0] for n in query][i]: [n[1] for n in query][i] for i in range(len([n[0] for n in query]))}
+            query = await self.bot.db.fetch("SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ", x)
+            data = {[n[2] for n in query][i]: {"name": [n[0] for n in query][i], "updated": [n[1] for n in query][i]} for i in range(len([n[0] for n in query]))}
             try:
-                sorted_tuples = sorted(data.items(), key=lambda i: i[1], reverse=True)
+                sorted_tuples = sorted(data.items(), key=lambda i: i[1]["updated"], reverse=True)
                 sorted_dict = {k: v for k, v in sorted_tuples}
             except TypeError:
                 sorted_tuples = data.items()
                 sorted_dict = {k: v for k, v in sorted_tuples}
             for idx, (i, j) in enumerate(sorted_dict.items()):
-                val = f"{human_timedelta(j, accuracy=2, brief=True, suffix=False)}"
-                data_to_send += f"{idx + 1:<3} {val:<11} {i}\n"
+                val = f"{human_timedelta(j['updated'], accuracy=2, brief=True, suffix=False)}"
+                data_to_send += f"{idx + 1:<3} {val:<11} {j['name']}\n"
 
             query_not_avail = await self.bot.db.fetch(
-                "SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is NULL", x)
+                "SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag=$1 and last_updated is NULL", x)
             names_two = [n[0] for n in query_not_avail]
+            tags_two = [n[2] for n in query_not_avail]
             online_two = [n[1] for n in query_not_avail]
-            data_two = {names_two[i]: online_two[i] for i in range(len(names_two))}
-            for idx, i in enumerate(data_two):
-                data_not_avail += f"{idx + 1:<3} {i}\n"
+            data_two = {tags_two[i]: {"name": names_two[i], "online": online_two[i]} for i in range(len(names_two))}
+            for idx, (i, j) in enumerate(data_two.items()):
+                data_not_avail += f"{idx + 1:<3} {j['name']}\n"
 
             colour = await clan_embed_colour(clan.level)
             if not query_not_avail:
