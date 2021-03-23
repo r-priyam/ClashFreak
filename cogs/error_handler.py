@@ -50,15 +50,15 @@ class Error_Handler(commands.Cog):
             time = readable_time(error.retry_after)
             return await ctx.send(embed=discord.Embed(description=f"You are on cooldown to use this command. Try again in {time}"))
 
-        if isinstance(error, BotMissingPermissions):
+        elif isinstance(error, BotMissingPermissions):
             return await ctx.send('I am missing these permissions to do this command:'
                                   f'\n{self.lts(error.missing_perms)}')
 
-        if isinstance(error, MissingRequiredArgument):
+        elif isinstance(error, MissingRequiredArgument):
             if ctx.command.qualified_name in ["badge"]:
                 return await ctx.send(embed=discord.Embed(description=f'Please provide the Clan Tag', colour=0xff3333))
 
-        if isinstance(error, CheckFailure):
+        elif isinstance(error, CheckFailure):
             if ctx.command.qualified_name in ['eval', 'reload', 'unload', 'load']:
                 message = ctx.message
                 if ctx.guild is None:
@@ -68,29 +68,28 @@ class Error_Handler(commands.Cog):
                 await self.bot.get_channel(799608233924362250).send(embed=discord.Embed(
                     description=f'{message.created_at}: {message.author} in {destination}: {message.content}', colour=0xff3333))
 
-        if isinstance(error, MissingPermissions):
+        elif isinstance(error, MissingPermissions):
             return await ctx.send('You are missing these permissions to do this command:'
                                   f'\n{self.lts(error.missing_perms)}')
 
-        if isinstance(error, (BotMissingAnyRole, BotMissingRole)):
-            print(123)
+        elif isinstance(error, (BotMissingAnyRole, BotMissingRole)):
             e = discord.Embed(description=f'I am missing these roles to do this command:'
                                           f'\n{self.lts(error.missing_roles or [error.missing_role])}')
             return await ctx.send(embed=e)
 
-        if isinstance(error, coc.errors.Maintenance):
+        elif isinstance(error, coc.errors.Maintenance):
             return await ctx.send("API is currently in maintenance, please check it after sometime")
 
-        if isinstance(error, (discord.Forbidden, discord.NotFound)):
+        elif isinstance(error, (discord.Forbidden, discord.NotFound)):
             return
-        if isinstance(error, CommandNotFound):
+        elif isinstance(error, CommandNotFound):
             return
-        if isinstance(error, discord.errors.HTTPException):
+        elif isinstance(error, discord.errors.HTTPException):
             return await ctx.send(embed=discord.Embed(description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/wCa7raUdHU",
                                                       colour=0xff3333))
-        if isinstance(error, discord.errors.Forbidden):
+        elif isinstance(error, discord.errors.Forbidden):
             pass
-        if isinstance(error, discord.ext.commands.errors.ExpectedClosingQuoteError):
+        elif isinstance(error, discord.ext.commands.errors.ExpectedClosingQuoteError):
             if ctx.command.qualified_name in ['prefix']:
                 return await ctx.send('Expected closing ".\nTry to choose a good prefix please except quotes.')
         else:

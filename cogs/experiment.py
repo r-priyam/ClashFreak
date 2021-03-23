@@ -1,6 +1,7 @@
 import logging
 
 from discord.ext import commands
+from fpdf import FPDF
 
 log = logging.getLogger(__name__)
 
