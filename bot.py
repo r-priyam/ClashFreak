@@ -1,10 +1,12 @@
 import asyncio
 import datetime
+import json
 import logging
 import re
 import traceback
 
 import aiohttp
+import asyncpg
 import coc
 import discord
 import pytz
@@ -14,7 +16,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import secrets
-from cogs.utils.database import DataBase
+from cogs.utils import context
 
 asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
@@ -53,6 +55,18 @@ initial_extensions = [
     "cogs.last_online",
     "cogs.war_events"
                         ]
+
+
+async def setup_db():
+    def _encode_jsonb(value):
+        return json.dumps(value)
+
+    def _decode_jsonb(value):
+        return json.loads(value)
+
+    async def init(con):
+        await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb, format='text')
+    return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
 
 if secrets.live is False:
     initial_extensions.extend(["cogs.experiment", "cogs.cwl-war_events"])
@@ -181,11 +195,17 @@ class ClashFreak(commands.Bot):
             except discord.errors.Forbidden:
                 pass
 
+    async def process_commands(self, message):
+        ctx = await self.get_context(message, cls=context.Context)
+
+        async with ctx.acquire():
+            await self.invoke(ctx)
+
     @classmethod
     async def setup(cls):
         bot = cls()
         try:
-            bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
+            bot.db = await setup_db()
             query = "SELECT channel_id FROM disabled_channels"
             fetch = await bot.db.fetch(query)
             bot.disable = [n[0] for n in fetch]
