@@ -402,6 +402,19 @@ class un_ban(commands.Cog):
         await self.bot.db.execute(query, guild_id)
         await ctx.send('Success')
 
+    @commands.command()
+    @commands.is_owner()
+    async def pm(self, ctx, user_id: int, *, content: str):
+        user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
+
+        fmt = content + '\n\n*This is a DM sent because i have found you running that command which does not exist!'
+        try:
+            await user.send(fmt)
+        except:
+            await ctx.send(f'Could not PM user by ID {user_id}.')
+        else:
+            await ctx.send('PM successfully sent.')
+
 
 def setup(bot):
     bot.add_cog(un_ban(bot))
