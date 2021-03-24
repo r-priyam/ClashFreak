@@ -221,7 +221,7 @@ class Help(commands.Cog):
                                       f"If 5 villages are linked with a user, You can directly\n"
                                       f"check 2, 3, 4 or 5 village by directly mentioning the\n"
                                       f"number as - \n"
-                                      f"**`+player info 2/3/4/5`**\n\n"
+                                      f"**`+player 2/3/4/5`**\n\n"
                                       f"To check the order in which villages/clans are linked, run -\n"
                                       f"**`+userinfo or +ui command`**\n\n"
                                       f"***Applicable for all Player, Clan and War commands***\n"
