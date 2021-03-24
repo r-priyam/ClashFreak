@@ -779,15 +779,15 @@ class start_log(commands.Cog):
                         player_db = await self.bot.db.fetch("SELECT new_points FROM clan_games_points WHERE player_tag=$1", player.tag)
                         if not player_db:
                             await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
-                                     ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
+                                     ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
                                                       player.clan.name, player.clan.tag)
                         else:
                             if None in [n[0] for n in player_db]:
-                                await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
+                                await self.bot.db.execute("UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6 ON CONFLICT DO NOTHING",
                                                           0, datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
                             else:
                                 await self.bot.db.execute(
-                                    "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5",
+                                    "UPDATE clan_games_points SET last_updated=$1, clan_name=$2, clan_tag=$3, cg_point=$4 WHERE player_tag=$5 ON CONFLICT DO NOTHING",
                                     datetime.utcnow(), player.clan.name, player.clan.tag, player.get_achievement("Games Champion").value, player.tag)
                     await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
                 else:
@@ -796,18 +796,18 @@ class start_log(commands.Cog):
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
                     if None in [n[1] for n in query]:
-                        query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
+                        query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5 ON CONFLICT DO NOTHING"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
                         async for player in clan.get_detailed_members():
                             player_db = await self.bot.db.fetch("SELECT new_points FROM clan_games_points WHERE player_tag=$1", player.tag)
                             if not player_db:
                                 await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
-                                 ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
+                                 ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING""", player.name, player.tag, player.get_achievement("Games Champion").value, datetime.utcnow().strftime("%B"), 0, datetime.utcnow(),
                                                           player.clan.name, player.clan.tag)
                             else:
                                 if None in [n[0] for n in player_db]:
                                     await self.bot.db.execute(
-                                        "UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6",
+                                        "UPDATE clan_games_points SET new_points = $1, last_updated = $2, clan_name = $3, clan_tag = $4, cg_point = $5 WHERE player_tag = $6 ON CONFLICT DO NOTHING",
                                         0, datetime.utcnow(), player.clan.name, player.clan.tag,
                                         player.get_achievement("Games Champion").value, player.tag)
                                 else:
