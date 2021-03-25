@@ -955,7 +955,7 @@ class start_log(commands.Cog):
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
                     if None in [n[0] for n in query]:
-                        query_update = "UPDATE clan_donation_logs SET guild_id = $1, channel_id = $2 WHERE clan_tag = $3"
+                        query_update = "UPDATE clan_donation_logs SET guild_id = $1, channel_id = $2, toggle=TRUE WHERE clan_tag = $3"
                         await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
                         await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
                     else:
@@ -967,7 +967,7 @@ class start_log(commands.Cog):
                                 await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan donation log'))
                             except AttributeError:
                                 pass
-                            query_update = "UPDATE clan_member_log SET guild_id = $1, channel_id = $2 WHERE clan_tag = $3"
+                            query_update = "UPDATE clan_member_log SET guild_id = $1, channel_id = $2, toggle=TRUE WHERE clan_tag = $3"
                             await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
                             await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
                 else:
