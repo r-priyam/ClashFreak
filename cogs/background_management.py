@@ -368,8 +368,8 @@ class Background_Management(commands.Cog):
         try:
             log.debug(f'sending message to {channel_id}')
             return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
-        except (discord.Forbidden, discord.NotFound, AttributeError):
-            await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = channel_id")
+        except (discord.Forbidden, discord.NotFound):
+            await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = $1", channel_id)
             return
         except:
             log.exception(f"{channel_id} failed to send {content} {embed}")
