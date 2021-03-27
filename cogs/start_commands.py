@@ -16,6 +16,19 @@ error_colour = 0xff3333
 fetch_data = 0x33ccff
 IST = pytz.timezone('Asia/Kolkata')
 
+query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
+                                       SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
+                                       AS x (
+                                            player_name TEXT,
+                                            player_tag TEXT,
+                                            cg_points BIGINT,
+                                            clan_name TEXT,
+                                            clan_tag TEXT
+                                            )
+                                            ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
+                                            clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
+                                    """
+
 
 class start_log(commands.Cog):
     def __init__(self, bot):
@@ -772,13 +785,6 @@ class start_log(commands.Cog):
             if not query:
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
-                    query = """
-                    INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                    SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
-                                  AS x (player_name TEXT, player_tag TEXT, cg_points INT, clan_name TEXT, clan_tag TEXT)
-                                  ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
-                                            clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
-                            """
                     to_insert = []
                     async for player in clan.get_detailed_members():
                         to_insert.append({'player_name': player.name,
@@ -788,7 +794,7 @@ class start_log(commands.Cog):
                                           'clan_tag': player.clan.tag
                                           })
                         await asyncio.sleep(0.01)
-                    await self.bot.db.execute(query, to_insert)
+                    await self.bot.db.execute(query_clan_games, to_insert)
                     self.bot.clan_games_tags.append(clan_tag)
                     await self.bot.db.execute(
                         "INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
@@ -801,13 +807,6 @@ class start_log(commands.Cog):
                 clan_check = await start_log.clan_verification(self, ctx, clan)
                 if clan_check is True:
                     if None in [n[1] for n in query]:
-                        query = """
-                                INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                                SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
-                                AS x (player_name TEXT, player_tag TEXT, cg_points INT, clan_name TEXT, clan_tag TEXT)
-                                ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
-                                            clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
-                                                    """
                         to_insert = []
                         async for player in clan.get_detailed_members():
                             to_insert.append({'player_name': player.name,
@@ -817,7 +816,7 @@ class start_log(commands.Cog):
                                               'clan_tag': player.clan.tag
                                               })
                             await asyncio.sleep(0.01)
-                        await self.bot.db.execute(query, to_insert)
+                        await self.bot.db.execute(query_clan_games, to_insert)
                         query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                   ctx.channel.id, clan_tag)
@@ -842,19 +841,7 @@ class start_log(commands.Cog):
                                                   'clan_tag': player.clan.tag
                                                   })
                                 await asyncio.sleep(0.01)
-                            query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                                       SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
-                                       AS x (
-                                            player_name TEXT,
-                                            player_tag TEXT,
-                                            cg_points BIGINT,
-                                            clan_name TEXT,
-                                            clan_tag TEXT
-                                            )
-                                            ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
-                                            clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
-                                    """
-                            await self.bot.db.execute(query, to_insert)
+                            await self.bot.db.execute(query_clan_games, to_insert)
                             query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                                       ctx.channel.id, clan_tag)
