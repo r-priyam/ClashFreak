@@ -238,22 +238,34 @@ class start_log(commands.Cog):
     @staticmethod
     async def last_online_message(self, clan_tag):
         clan = await self.bot.coc.get_clan(clan_tag)
-        async for member in clan.get_detailed_members():
-            player_check = await self.bot.db.fetch("SELECT player_name FROM last_online_data WHERE player_tag=$1",
-                                                   member.tag)
-            if not player_check:
-                await self.bot.db.execute(
-                    "INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, last_updated)"
-                    "VALUES ($1, $2, $3, $4, $5)", clan.name, clan.tag, member.name, member.tag, None)
-            else:
-                query_update = "UPDATE last_online_data SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
-                await self.bot.db.execute(query_update, clan.name, clan.tag, member.tag)
+        to_insert = []
+        query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
+                                       SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                                       AS x (
+                                            clan_name TEXT,
+                                            clan_tag TEXT,
+                                            player_name TEXT,
+                                            player_tag TEXT
+                                            )
+                                            ON CONFLICT (player_tag) 
+                                            DO UPDATE SET clan_name = excluded.clan_name,
+                                                          clan_tag = excluded.clan_tag,
+                                                          player_name = excluded.player_name
+                                    """
+        async for player in clan.get_detailed_members():
+            to_insert.append({'clan_name': player.clan.name,
+                              'clan_tag': player.clan.tag,
+                              'player_name': player.name,
+                              'player_tag': player.tag,
+                              })
+            await asyncio.sleep(0.01)
+        await self.bot.db.execute(query, to_insert)
         data_to_send = ''
         data_not_avail = ''
-        query = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ", clan_tag)
-        names = [n[0] for n in query]
-        online = [n[1] for n in query]
-        data = {names[i]: online[i] for i in range(len(names))}
+        query = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 AND "
+                                        "last_updated IS NOT NULL", clan_tag)
+
+        data = {[n[0] for n in query][i]: [n[1] for n in query][i] for i in range(len([n[0] for n in query]))}
         try:
             sorted_tuples = sorted(data.items(), key=lambda i: i[1], reverse=True)
             sorted_dict = {k: v for k, v in sorted_tuples}
@@ -264,10 +276,10 @@ class start_log(commands.Cog):
             val = f"{human_timedelta(j, accuracy=2, brief=True, suffix=False)}"
             data_to_send += f"{idx + 1:<3} {val:<11} {i}\n"
 
-        query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag=$1 and last_updated is NULL", clan_tag)
-        names_two = [n[0] for n in query_not_avail]
-        online_two = [n[1] for n in query_not_avail]
-        data_two = {names_two[i]: online_two[i] for i in range(len(names_two))}
+        query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE "
+                                                  "clan_tag=$1 AND last_updated IS NULL", clan_tag)
+
+        data_two = {[n[0] for n in query_not_avail][i]: [n[1] for n in query_not_avail][i] for i in range(len([n[0] for n in query_not_avail]))}
         for idx, i in enumerate(data_two):
             data_not_avail += f"{idx + 1:<3} {i}\n"
 
