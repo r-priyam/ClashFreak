@@ -64,7 +64,8 @@ class LastOnline(commands.Cog):
                    SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
                    AS x(clan_name TEXT, clan_tag TEXT, player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag)
                    DO UPDATE SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, player_name = excluded.player_name,
-                   donations = excluded.donations"""
+                   donations = excluded.donations
+                """
         if self.join_batch_data:
             async with self.join_batch_lock:
                 await self.bot.db.execute(query, self.join_batch_data)
@@ -72,19 +73,23 @@ class LastOnline(commands.Cog):
 
     @tasks.loop(seconds=30)
     async def insert_activity(self):
-        query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, last_updated)
-                   SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.last_updated FROM jsonb_to_recordset($1::jsonb)
-                   AS x(clan_name TEXT, clan_tag TEXT, player_name TEXT, player_tag TEXT, last_updated TIMESTAMP) ON CONFLICT (player_tag)
-                   DO UPDATE SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, player_name = excluded.player_name,
-                   last_updated = excluded.last_updated"""
+        query = """UPDATE last_online_data SET clan_name = x.clan_name,
+                                               clan_tag = x.clan_tag,
+                                               last_updated = x.last_updated
+                   FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                   AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
+                   last_online_data.player_tag = x.player_tag
+                """
 
         if self.donation_batch_data:
             async with self.donation_batch_lock:
+                print(self.donation_batch_data)
                 await self.bot.db.execute(query, self.donation_batch_data)
                 self.donation_batch_data.clear()
 
         if self.update_batch_data:
             async with self.update_batch_lock:
+                print(self.update_batch_data)
                 await self.bot.db.execute(query, self.update_batch_data)
                 self.update_batch_data.clear()
 
