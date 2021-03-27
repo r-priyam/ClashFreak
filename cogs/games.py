@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from datetime import datetime
 
 import coc
@@ -54,38 +55,45 @@ class Clan_games(commands.Cog):
                     query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
                     await self.bot.db.execute(query, x)
 
-    @tasks.loop(minutes=30)
+    @tasks.loop(minutes=20)
     async def update_cg_data(self):
         await self.bot.wait_until_ready()
-        cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
-        query = await self.bot.db.fetch("SELECT player_tag, cg_point FROM clan_games_points")
-        player_data = {n["player_tag"]: n["cg_point"] for n in query}
+        clan_games_tags = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
         player_tags = []
-        async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in cg_board)):
+        async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in clan_games_tags), update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
-        async for player in self.bot.coc_events_imp.get_players(player_tags):
-            try:
-                if player.get_achievement("Games Champion").value == player_data[player.tag]:
-                    score = 0
-                else:
-                    score = player.get_achievement("Games Champion").value - player_data[player.tag]
-            except KeyError:
-                to_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
-                                clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
-                await self.bot.db.execute(to_insert, player.name, player.tag,
-                                          player.get_achievement("Games Champion").value,
-                                          datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
-                                          player.clan.tag)
-                continue
-            try:
-                await self.bot.db.execute(
-                    "UPDATE clan_games_points SET new_points=$1, last_updated=$2 WHERE player_tag=$3",
-                    score, datetime.utcnow(), player.tag)
-            except AttributeError:
-                continue
-        log.info('Cg Data Updated')
+        query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
+                   SELECT x.player_name, x.player_tag, x.games_points, x.month, x.new_points, x.clan_name, x.clan_tag
+                   FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
+                                                           player_tag TEXT,
+                                                           games_points BIGINT,
+                                                           month TEXT,
+                                                           new_points INT,
+                                                           clan_name TEXT,
+                                                           clan_tag TEXT
+                                                           )
+                   ON CONFLICT (player_tag) DO UPDATE SET clan_name = excluded.clan_name,
+                                                          clan_tag = excluded.clan_tag,
+                                                          new_points = excluded.cg_point - clan_games_points.cg_point
+                """
+        to_insert = []
+        start = time.perf_counter()
+        log.info(f'Starting loop for player clan games updates. {len(player_tags)} players to update!')
+        async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
+            to_insert.append({
+                'player_name': player.name,
+                'player_tag': player.tag,
+                'games_points': player.get_achievement("Games Champion").value,
+                'month': datetime.utcnow().strftime("%B"),
+                'new_points': 0,
+                'clan_name': player.clan.name,
+                'clan_tag': player.clan.tag
+            })
+            await asyncio.sleep(0.01)
+        await self.bot.db.execute(query, to_insert)
+        log.info(f'Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
-    @tasks.loop(minutes=35)
+    @tasks.loop(minutes=30)
     async def cg_board_update(self):
         await self.bot.wait_until_ready()
         query_to_update = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL")

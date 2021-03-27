@@ -310,7 +310,7 @@ class start_log(commands.Cog):
                                           f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
                                           f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
                                           f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
-                                          f"• `{ctx.prefix}start donation #CLANTAG      `\n"
+                                          f"• `{ctx.prefix}start donation #CLANTAG        `\n"
                                           f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
                                           f"• `{ctx.prefix}start donationboard #CLANTAG   `\n\n"
                                           f"Run **{ctx.prefix}help setup** for more help.",
