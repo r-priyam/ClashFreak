@@ -49,7 +49,7 @@ class LastOnline(commands.Cog):
         self.insert_join_data.cancel()
         self.insert_leave_data.cancel()
 
-    @tasks.loop(seconds=30)
+    @tasks.loop(seconds=10)
     async def insert_leave_data(self):
         query = """UPDATE last_online_data SET clan_name = NULL, clan_tag = NULL
                    FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
