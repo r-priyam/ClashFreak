@@ -1,9 +1,9 @@
 import asyncio
+import logging
 from datetime import datetime
 
 import coc
 import discord
-import logging
 from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
@@ -120,8 +120,9 @@ class LastOnline(commands.Cog):
                 val = f"{human_timedelta(j['updated'], accuracy=2, brief=True, suffix=False)}"
                 data_to_send += f"{idx + 1:<3} {val:<11} {j['name']}\n"
 
-            query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated, player_tag FROM last_online_data "
-                                                      "WHERE clan_tag=$1 and last_updated is NULL", x)
+            query_not_avail = await self.bot.db.fetch(
+                "SELECT player_name, last_updated, player_tag FROM last_online_data "
+                "WHERE clan_tag=$1 and last_updated is NULL", x)
 
             data_two = {[n[2] for n in query_not_avail][i]: {"name": [n[0] for n in query_not_avail][i], "online":
                 [n[1] for n in query_not_avail][i]} for i in range(len([n[0] for n in query_not_avail]))}
@@ -191,7 +192,9 @@ class LastOnline(commands.Cog):
                                                 'clan_tag': clan.tag,
                                                 'player_name': member.name,
                                                 'player_tag': member.tag,
-                                                'donations': p.get_achievement('Friend in Need').value + p.get_achievement('Sharing is caring').value
+                                                'donations': p.get_achievement(
+                                                    'Friend in Need').value + p.get_achievement(
+                                                    'Sharing is caring').value
                                                 }]
 
     @coc.ClanEvents.member_leave()
