@@ -13,10 +13,12 @@ log = logging.getLogger(__name__)
 class Clan_games(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
         self.cg_tags.start()
         self.update_cg_data.start()
         self.cg_board_update.start()
         self.boards_checker.start()
+
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
@@ -156,24 +158,16 @@ class Clan_games(commands.Cog):
     async def on_clan_member_leave(self, member, clan):
         query = await self.bot.db.fetch("SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1",
                                         member.tag)
-        if not query:
-            pass  # if a player will join and leave soon then it can't be tracked..
-        else:
+        if query:
             player = await self.bot.coc_events_imp.get_player(member.tag)
-            if player.get_achievement("Games Champion").value - [n[1] for n in query][0] == 0:
-                query_delete = "UPDATE clan_games_points SET clan_name = $1, clan_tag = $1 WHERE player_tag=$2"
-                try:
-                    await self.bot.db.execute(query_delete, None, member.tag)
-                except Exception as e:
-                    print(e)
-            else:
-                score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
-                try:
-                    await self.bot.db.execute(
-                        "UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag=$3 and clan_tag=$4",
-                        score, datetime.utcnow(), player.tag, clan.tag)
-                except Exception as e:
-                    print(e)
+            if player:
+                if player.get_achievement("Games Champion").value - [n[1] for n in query][0] == 0:
+                    query = "UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE player_tag=$1"
+                    await self.bot.db.execute(query, member.tag)
+                else:
+                    score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
+                    query = "UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag = $3 and clan_tag = $4"
+                    await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
 
 
 def setup(bot):
