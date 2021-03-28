@@ -85,13 +85,11 @@ class LastOnline(commands.Cog):
 
         if self.donation_batch_data:
             async with self.donation_batch_lock:
-                print(self.donation_batch_data)
                 await self.bot.db.execute(query, self.donation_batch_data)
                 self.donation_batch_data.clear()
 
         if self.update_batch_data:
             async with self.update_batch_lock:
-                print(self.update_batch_data)
                 await self.bot.db.execute(query, self.update_batch_data)
                 self.update_batch_data.clear()
 
