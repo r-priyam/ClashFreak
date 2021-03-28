@@ -3,12 +3,13 @@ from datetime import datetime
 
 import coc
 import discord
+import logging
 from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
 
-url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
+log = logging.getLogger(__name__)
 
 
 class LastOnline(commands.Cog):
@@ -28,14 +29,14 @@ class LastOnline(commands.Cog):
         self.update_batch_lock = asyncio.Lock(loop=bot.loop)
 
         self.update.start()
+        self.insert_activity.start()
         self.insert_join_data.start()
         self.insert_leave_data.start()
-        self.insert_activity.start()
 
-        event_listeners = (self.on_clan_member_update,
-                           self.on_clan_member_donation,
-                           self.on_clan_member_join,
-                           self.on_clan_member_leave)
+        event_listeners = (self.on_clan_member_join,
+                           self.on_clan_member_leave,
+                           self.on_clan_member_update,
+                           self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(*event_listeners)
 
     def cog_unload(self):
@@ -44,21 +45,22 @@ class LastOnline(commands.Cog):
                                           self.on_clan_member_donation,
                                           self.on_clan_member_update)
         self.update.cancel()
+        self.insert_activity.cancel()
         self.insert_join_data.cancel()
         self.insert_leave_data.cancel()
-        self.insert_activity.cancel()
 
     @tasks.loop(seconds=30)
     async def insert_leave_data(self):
         query = """UPDATE last_online_data SET clan_name = NULL, clan_tag = NULL
                    FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x (player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag"""
+                   AS x (player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag
+                """
         if self.leave_batch_data:
             async with self.leave_batch_lock:
                 await self.bot.db.execute(query, self.leave_batch_data)
                 self.leave_batch_data.clear()
 
-    @tasks.loop(seconds=30)
+    @tasks.loop(seconds=10)
     async def insert_join_data(self):
         query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, donations)
                    SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
@@ -100,25 +102,30 @@ class LastOnline(commands.Cog):
             clan = await self.bot.coc_last_online.get_clan(x)
             data_to_send = ''
             data_not_avail = ''
-            channel_details = await self.bot.db.fetch("SELECT channel_id, message_id FROM clan_last_online_board WHERE clan_tag=$1", x)
-            query = await self.bot.db.fetch("SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag=$1 and last_updated is not null ", x)
-            data = {[n[2] for n in query][i]: {"name": [n[0] for n in query][i], "updated": [n[1] for n in query][i]} for i in range(len([n[0] for n in query]))}
+            channel_details = await self.bot.db.fetch("SELECT channel_id, message_id FROM clan_last_online_board "
+                                                      "WHERE clan_tag=$1", x)
+            query = await self.bot.db.fetch("SELECT player_name, last_updated, player_tag FROM last_online_data "
+                                            "WHERE clan_tag=$1 and last_updated is not null ", x)
+
+            data = {[n[2] for n in query][i]: {"name": [n[0] for n in query][i], "updated": [n[1] for n in query][i]}
+                    for i in range(len([n[0] for n in query]))}
             try:
                 sorted_tuples = sorted(data.items(), key=lambda i: i[1]["updated"], reverse=True)
                 sorted_dict = {k: v for k, v in sorted_tuples}
             except TypeError:
                 sorted_tuples = data.items()
                 sorted_dict = {k: v for k, v in sorted_tuples}
+
             for idx, (i, j) in enumerate(sorted_dict.items()):
                 val = f"{human_timedelta(j['updated'], accuracy=2, brief=True, suffix=False)}"
                 data_to_send += f"{idx + 1:<3} {val:<11} {j['name']}\n"
 
-            query_not_avail = await self.bot.db.fetch(
-                "SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag=$1 and last_updated is NULL", x)
-            names_two = [n[0] for n in query_not_avail]
-            tags_two = [n[2] for n in query_not_avail]
-            online_two = [n[1] for n in query_not_avail]
-            data_two = {tags_two[i]: {"name": names_two[i], "online": online_two[i]} for i in range(len(names_two))}
+            query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated, player_tag FROM last_online_data "
+                                                      "WHERE clan_tag=$1 and last_updated is NULL", x)
+
+            data_two = {[n[2] for n in query_not_avail][i]: {"name": [n[0] for n in query_not_avail][i], "online":
+                [n[1] for n in query_not_avail][i]} for i in range(len([n[0] for n in query_not_avail]))}
+
             for idx, (i, j) in enumerate(data_two.items()):
                 data_not_avail += f"{idx + 1:<3} {j['name']}\n"
 
@@ -126,32 +133,35 @@ class LastOnline(commands.Cog):
             if not query_not_avail:
                 e = discord.Embed(description=f"```#  Last Online  In Game Name\n{data_to_send}```", colour=colour,
                                   timestamp=datetime.utcnow())
-                e.set_footer(text='Last updated', icon_url=url)
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             elif not query:
                 e = discord.Embed(description=f"```No Activity recorded yet -\n{data_not_avail}```", colour=colour,
                                   timestamp=datetime.utcnow())
-                e.set_footer(text='Last updated', icon_url=url)
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             else:
                 e = discord.Embed(
                     description=f"```#  Last Online  In Game Name\n{data_to_send}\nNo Activity recorded yet -\n{data_not_avail}```",
                     colour=colour, timestamp=datetime.utcnow())
-                e.set_footer(text='Last updated', icon_url=url)
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
             try:
                 await asyncio.sleep(2)
                 channel = self.bot.get_channel([n[0] for n in channel_details][0])
                 message = await channel.fetch_message([n[1] for n in channel_details][0])
                 await message.edit(embed=e)
-            except:
-                pass
+            except(discord.Forbidden, discord.NotFound, AttributeError):
+                log.info(f"Updated channel id for clan tag {x}, Can't access the board!")
+                query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
+                await self.bot.db.execute(query, x)
         self.bot.last_online_sync = datetime.utcnow()
 
     @coc.ClanEvents.member_name()
     @coc.ClanEvents.member_versus_trophies()
     async def on_clan_member_update(self, old_member, new_member):
         async with self.update_batch_lock:
+            log.debug(f"Received event for {old_member.name}")
             self.donation_batch_data.append({'clan_name': old_member.clan.name,
                                              'clan_tag': new_member.clan.tag,
                                              'player_name': new_member.name,
@@ -164,6 +174,7 @@ class LastOnline(commands.Cog):
             pass
         else:
             async with self.donation_batch_lock:
+                log.debug(f"Received event for {old_member.name}")
                 self.donation_batch_data.append({'clan_name': old_member.clan.name,
                                                  'clan_tag': new_member.clan.tag,
                                                  'player_name': new_member.name,
@@ -175,6 +186,7 @@ class LastOnline(commands.Cog):
         p = await self.bot.coc_last_online.get_player(member.tag)
         if p:
             async with self.join_batch_lock:
+                log.debug(f"Received event for {member.name}")
                 self.join_batch_data.append = [{'clan_name': clan.name,
                                                 'clan_tag': clan.tag,
                                                 'player_name': member.name,
@@ -185,6 +197,7 @@ class LastOnline(commands.Cog):
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         async with self.leave_batch_lock:
+            log.debug(f"Received event for {member.name}")
             self.leave_batch_data.append = [{'clan_name': None,
                                              'clan_tag': None,
                                              'player_tag': member.tag
