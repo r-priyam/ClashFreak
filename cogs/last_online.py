@@ -1,15 +1,19 @@
 import asyncio
 import logging
+import time
 from datetime import datetime
 
 import coc
 import discord
+import pytz
+from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
 
 log = logging.getLogger(__name__)
+IST = pytz.timezone('Asia/Kolkata')
 
 
 class LastOnline(commands.Cog):
@@ -25,6 +29,8 @@ class LastOnline(commands.Cog):
         self.donation_batch_data = []
         self.donation_batch_lock = asyncio.Lock(loop=bot.loop)
 
+        self.last_online_batch_lock = asyncio.Lock(loop=bot.loop)
+
         self.update_batch_data = []
         self.update_batch_lock = asyncio.Lock(loop=bot.loop)
 
@@ -32,6 +38,8 @@ class LastOnline(commands.Cog):
         self.insert_activity.start()
         self.insert_join_data.start()
         self.insert_leave_data.start()
+        self.bot.scheduler.add_job(self.check_last_online,
+                                   CronTrigger(hour='18', minute='45', second='00', timezone=IST))
 
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,
@@ -92,6 +100,65 @@ class LastOnline(commands.Cog):
             async with self.update_batch_lock:
                 await self.bot.db.execute(query, self.update_batch_data)
                 self.update_batch_data.clear()
+
+    async def check_last_online(self):
+        start = time.perf_counter()
+        to_insert = []
+        to_delete = []
+        query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
+        log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
+        query = """UPDATE last_online_data SET clan_name = x.clan_name,
+                                               clan_tag = x.clan_tag
+                   FROM (SELECT x.clan_name, x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                   AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE 
+                   last_online_data.player_tag = x.player_tag"""
+        async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
+            if player.clan:
+                to_insert.append({'clan_name': player.clan.name,
+                                  'clan_tag': player.clan.tag,
+                                  'player_tag': player.tag
+                                  })
+                await asyncio.sleep(0.01)
+                await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
+                                                      player.clan.tag, player.clan.name, player.tag)
+            else:
+                to_delete.append({'clan_name': None,
+                                  'clan_tag': None,
+                                  'player_tag': player.tag
+                                  })
+                await asyncio.sleep(0.01)
+        if to_insert:
+            async with self.last_online_batch_lock:
+                await self.bot.db.execute(query, to_insert)
+                to_insert.clear()
+
+        if to_delete:
+            async with self.last_online_batch_lock:
+                await self.bot.db.execute(query, to_delete)
+                to_delete.clear()
+
+        player_tags = []
+        new_data = []
+        query = await self.bot.db.fetch("SELECT clan_tag from clan_last_online_board WHERE channel_id IS NOT NULL")
+        async for clan in self.bot.coc_events_imp.get_clans([n[0] for n in query], update_cache=False):
+            player_tags.extend((p.tag for p in clan.members))
+        async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
+            new_data.append({'clan_name': player.clan.name,
+                             'clan_tag': player.clan.tag,
+                             'player_name': player.tag,
+                             'player_tag': player.tag
+                             })
+            await asyncio.sleep(0.01)
+        query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
+                   SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb) 
+                   AS x(clan_name TEXT,
+                   clan_tag TEXT,
+                   player_name TEXT,
+                   player_tag TEXT)
+                   ON CONFLICT DO NOTHING"""
+        async with self.last_online_batch_lock:
+            await self.bot.db.execute(query, new_data)
+        log.info(f'Last online members check done in {(time.perf_counter() - start) * 1000}ms')
 
     @tasks.loop(minutes=30)
     async def update(self):
