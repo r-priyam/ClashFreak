@@ -235,7 +235,7 @@ class ClashFreak(commands.Bot):
             bot.clan_games_tags = [n[0] for n in query_clan_games]
 
             query_war_update_tags = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_war_feed WHERE update IS TRUE AND channel_id IS NOT NULL""")
             bot.war_tags = [n[0] for n in query_war_update_tags]
 
             query = await bot.db.fetch("SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE")
