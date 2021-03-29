@@ -85,6 +85,8 @@ class Background_Management(commands.Cog):
         self.bot.scheduler.add_job(self.new_board, CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.delete_cg_data, CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_cg_data, CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.test,
+                                   CronTrigger(day="27", hour='05', minute='30', second='00', timezone=IST))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
@@ -100,6 +102,30 @@ class Background_Management(commands.Cog):
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
         self.bot.coc_donation.add_clan_updates(*self.bot.clan_donation_tags)
+
+    async def test(self):
+        query = "SELECT DISTINCT player_tag FROM last_online_data"
+        fetch = await self.bot.db.fetch(query)
+
+        query = """UPDATE last_online_data
+                                  SET donations   = x.fin + x.sic
+                                  FROM (SELECT x.player_tag, x.fin, x.sic
+                                  FROM jsonb_to_recordset($1::jsonb)
+                                  AS x (player_tag TEXT, fin INTEGER, sic INTEGER))
+                                  AS x WHERE last_online_data.player_tag = x.player_tag
+                                               """
+        to_insert = []
+        print(f'Starting loop for player updates. {len(fetch)} players to update!')
+        start = time.perf_counter()
+        async for player in self.bot.coc.get_players((n[0] for n in fetch), update_cache=False):
+            to_insert.append({
+                'player_tag': player.tag,
+                'fin': player.get_achievement('Friend in Need').value,
+                'sic': player.get_achievement('Sharing is caring').value
+            })
+            await asyncio.sleep(0.01)
+        await self.bot.db.execute(query, to_insert)
+        print(f'Loop for event updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
     async def new_board(self):
         """
@@ -152,10 +178,12 @@ class Background_Management(commands.Cog):
         Function to do a full check of clan players for the last online database..in case if bot has missed any events/
         player join and leave.
         """
-        print('Player clans check for last online data started')
         start = time.perf_counter()
+        to_insert = []
         query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
-        async for player in self.bot.coc_events_imp.get_players([n[0] for n in query]):
+        print(f'Player clans check for last online data started {len([n[0] for n in query])}')
+        async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
+            to_insert.append({''})
             if player.clan:
                 await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
                                                       player.clan.tag, player.clan.name, player.tag)
