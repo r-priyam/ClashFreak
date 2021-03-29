@@ -81,7 +81,6 @@ class Background_Management(commands.Cog):
         self.donation_log_batch_lock = asyncio.Lock(loop=loop)
         self.donation_log_batch_data = []
 
-        self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.new_board, CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.delete_cg_data, CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_cg_data, CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
@@ -172,31 +171,6 @@ class Background_Management(commands.Cog):
         print(f'CG data reset done {(time.perf_counter() - start)*1000}ms')
         self.bot.load_extension("cogs.games")
         print("Clan games loaded!")
-
-    async def check_last_online(self):
-        """
-        Function to do a full check of clan players for the last online database..in case if bot has missed any events/
-        player join and leave.
-        """
-        start = time.perf_counter()
-        to_insert = []
-        query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
-        print(f'Player clans check for last online data started {len([n[0] for n in query])}')
-        async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
-            to_insert.append({''})
-            if player.clan:
-                await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
-                                                      player.clan.tag, player.clan.name, player.tag)
-            else:
-                await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$1 WHERE player_tag=$2",
-                                          None, player.tag)
-        query = await self.bot.db.fetch("SELECT clan_tag from clan_last_online_board WHERE channel_id IS NOT NULL")
-        async for clan in self.bot.coc_events_imp.get_clans([n[0] for n in query]):
-            for member in clan.members:
-                await self.bot.db.execute("INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)"
-                "VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", clan.name, clan.tag, member.name, member.tag)
-        print(f'Last online members check done in {(time.perf_counter() - start) * 1000}ms')
-        self.bot.reload_extension("cogs.last_online")
 
     @tasks.loop(minutes=40)
     async def clan_embed(self):
