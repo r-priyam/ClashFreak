@@ -35,52 +35,28 @@ class LastOnline(commands.Cog):
         self.update_batch_lock = asyncio.Lock(loop=bot.loop)
 
         self.update.start()
+        self.insert_leave_data.start()
+        self.insert_join_data.start()
+        self.insert_activity.start()
         self.bot.scheduler.add_job(self.check_last_online,
                                    CronTrigger(hour='18', minute='45', second='00', timezone=IST))
 
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,
                            self.on_clan_member_update,
-                           self.on_clan_member_donation,
-                           self.dispatch_callbacks)
+                           self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(*event_listeners)
 
     def cog_unload(self):
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,
                            self.on_clan_member_update,
-                           self.on_clan_member_donation,
-                           self.dispatch_callbacks)
+                           self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(*event_listeners)
         self.bot.coc_events.remove_events(*event_listeners)
         self.update.cancel()
 
-    @coc.ClientEvents.clan_loop_finish()
-    async def dispatch_callbacks(self, *args, **kwargs):
-        try:
-            s = time.perf_counter()
-            await self.insert_leave_data()
-        except:
-            log.exception('Starting loop to insert leave data')
-        else:
-            log.info('Ran loop to insert leave data at perf: %sms', (time.perf_counter() - s) * 1000)
-
-        try:
-            s = time.perf_counter()
-            await self.insert_join_data()
-        except:
-            log.exception('Starting loop to insert join data')
-        else:
-            log.info('Ran loop to insert join data at perf: %sms', (time.perf_counter() - s) * 1000)
-
-        try:
-            s = time.perf_counter()
-            await self.insert_activity()
-        except:
-            log.exception('Starting loop to insert activity data')
-        else:
-            log.info('Ran loop to insert activity data at perf: %sms', (time.perf_counter() - s) * 1000)
-
+    @tasks.loop(seconds=10.0)
     async def insert_leave_data(self):
         query = """UPDATE last_online_data SET clan_name = NULL, clan_tag = NULL
                    FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
@@ -91,6 +67,7 @@ class LastOnline(commands.Cog):
                 await self.bot.db.execute(query, self.leave_batch_data)
                 self.leave_batch_data.clear()
 
+    @tasks.loop(seconds=10.0)
     async def insert_join_data(self):
         query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, donations)
                    SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
@@ -103,6 +80,7 @@ class LastOnline(commands.Cog):
                 await self.bot.db.execute(query, self.join_batch_data)
                 self.join_batch_data.clear()
 
+    @tasks.loop(seconds=30.0)
     async def insert_activity(self):
         query = """UPDATE last_online_data SET clan_name = x.clan_name,
                                                clan_tag = x.clan_tag,
