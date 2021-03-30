@@ -78,14 +78,14 @@ class stop_log(commands.Cog):
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            if clan_tag in self.bot.clan_member_logs_tags:
-                self.bot.clan_member_logs_tags.remove(clan_tag)
-            query_update = "UPDATE clan_member_log SET channel_id=NULL WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan log"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan log"))
+
+        query_update = "UPDATE clan_member_log SET channel_id=NULL WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        if clan_tag in self.bot.clan_member_logs_tags:
+            self.bot.clan_member_logs_tags.remove(clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
 
     @stop.command()
     async def lastonline(self, ctx, clan_tag):
@@ -98,16 +98,17 @@ class stop_log(commands.Cog):
             return await ctx.send(embed=self.error_not_found())
 
         query = await ctx.db.fetch(
-            "SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
-            clan_tag)
-        if ctx.guild.id in [n[0] for n in query] and clan_tag in [n[0] for n in query]:
-            if clan_tag in self.bot.last_online_tags:
-                self.bot.last_online_tags.remove(clan_tag)
-            query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'last online board', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "last online board"))
+            "SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag = $1", clan_tag)
+
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "last online board"))
+
+        query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        if clan_tag in self.bot.last_online_tags:
+            self.bot.last_online_tags.remove(clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'last online board', [n[1] for n in query][0]))
+
 
     @stop.command()
     async def cgboard(self, ctx, clan_tag):
@@ -122,14 +123,14 @@ class stop_log(commands.Cog):
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            if clan_tag in self.bot.clan_games_tags:
-                self.bot.clan_games_tags.remove(clan_tag)
-            query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan games board', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan games board"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan games board"))
+
+        query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        if clan_tag in self.bot.clan_games_tags:
+            self.bot.clan_games_tags.remove(clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan games board', [n[1] for n in query][0]))
 
     @stop.command()
     async def embed(self, ctx, clan_tag):
@@ -145,12 +146,12 @@ class stop_log(commands.Cog):
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            query_update = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan embed', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan embed"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan embed"))
+
+        query_update = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan embed', [n[1] for n in query][0]))
 
     @stop.command()
     async def donationboard(self, ctx, clan_tag):
@@ -186,12 +187,12 @@ class stop_log(commands.Cog):
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_trophies_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan trophies board', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan trophies board"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan trophies board"))
+
+        query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan trophies board', [n[1] for n in query][0]))
 
     @stop.command()
     async def warfeed(self, ctx, clan_tag):
@@ -206,12 +207,12 @@ class stop_log(commands.Cog):
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag=$1 AND channel_id IS NOT NULL", clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            query_update = "UPDATE clan_war_feed SET channel_id=NULL WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan war feed', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan war feed"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan war feed"))
+
+        query_update = "UPDATE clan_war_feed SET channel_id=NULL WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan war feed', [n[1] for n in query][0]))
 
     @stop.command()
     async def donation(self, ctx, clan_tag):
@@ -229,14 +230,14 @@ class stop_log(commands.Cog):
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
-        if ctx.guild.id in [n[0] for n in query]:
-            if clan_tag in self.bot.clan_donation_tags:
-                self.bot.clan_donation_tags.remove(clan_tag)
-            query_update = "UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"
-            await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'clan donation log', [n[1] for n in query][0]))
-        else:
-            await ctx.send(embed=self.error_embed(clan, "clan donation log"))
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await ctx.send(embed=self.error_embed(clan, "clan donation log"))
+
+        query_update = "UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        if clan_tag in self.bot.clan_donation_tags:
+            self.bot.clan_donation_tags.remove(clan_tag)
+        await ctx.send(embed=self.success_embed(clan, 'clan donation log', [n[1] for n in query][0]))
 
     @embed.error
     @clanlog.error
