@@ -412,7 +412,8 @@ class start_log(commands.Cog):
 
         clan_check = await start_log.clan_verification(self, ctx, clan)
         if clan_check:
-            self.bot.clan_member_logs_tags.append(clan_tag)
+            if clan_tag not in self.bot.clan_member_logs_tags:
+                self.bot.clan_member_logs_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
             await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
@@ -453,7 +454,8 @@ class start_log(commands.Cog):
         if clan_check:
             data = await self.last_online_message(self, clan_tag)
             m = await ctx.send(embed=data)
-            self.bot.last_online_tags.append(clan_tag)
+            if clan_tag not in self.bot.last_online_tags:
+                self.bot.last_online_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag, m.id)
             await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
@@ -611,7 +613,8 @@ class start_log(commands.Cog):
                                   })
                 await asyncio.sleep(0.01)
             await ctx.db.execute(query_clan_games, to_insert)
-            self.bot.clan_games_tags.append(clan_tag)
+            if clan_tag not in self.bot.clan_games_tags:
+                self.bot.clan_games_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
             await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
@@ -687,7 +690,8 @@ class start_log(commands.Cog):
         if clan_check:
             await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, clan.name,
                                  'detailed')
-            self.bot.clan_donation_tags.append(clan_tag)
+            if clan_tag not in self.bot.clan_donation_tags:
+                self.bot.clan_donation_tags.append(clan_tag)
             await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
             try:
                 await self.bot.get_channel(*[n[0] for n in query]).send(
