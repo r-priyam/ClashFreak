@@ -1,33 +1,21 @@
-import coc
-import pytz
-import random
 import asyncio
-import discord
-
-from coc import utils
+import random
 from datetime import datetime
+
+import coc
+import discord
+import pytz
+from coc import utils
 from discord.ext import commands
-from cogs.utils.emojis import labels
+
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.time_danny import human_timedelta
+from cogs.utils.emojis import labels
 from cogs.utils.tasks_helper import embed_update, donation_board
+from cogs.utils.time_danny import human_timedelta
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
 IST = pytz.timezone('Asia/Kolkata')
-
-query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                                       SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
-                                       AS x (
-                                            player_name TEXT,
-                                            player_tag TEXT,
-                                            cg_points BIGINT,
-                                            clan_name TEXT,
-                                            clan_tag TEXT
-                                            )
-                                            ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
-                                            clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
-                                    """
 
 
 class start_log(commands.Cog):
@@ -153,8 +141,9 @@ class start_log(commands.Cog):
                     for label in clan.labels:
                         clan_labels.append(label.name)
                     if self.bot.current_queue.get(clan.tag, None) in clan_labels:
-                        await self.bot.db.execute("""INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state) VALUES ($1, $2, $3, $4, $5)""",
-                                                  ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True)
+                        await self.bot.db.execute(
+                            """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state) VALUES ($1, $2, $3, $4, $5)""",
+                            ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True)
                         self.bot.current_queue.pop(clan.tag)
                         return True
                     else:
@@ -256,8 +245,9 @@ class start_log(commands.Cog):
         await self.bot.db.execute(query, to_insert)
         data_to_send = ''
         data_not_avail = ''
-        query = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 AND "
-                                        "last_updated IS NOT NULL", clan_tag)
+        query = await self.bot.db.fetch(
+            "SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 AND "
+            "last_updated IS NOT NULL", clan_tag)
 
         data = {[n[0] for n in query][i]: [n[1] for n in query][i] for i in range(len([n[0] for n in query]))}
         try:
@@ -273,7 +263,8 @@ class start_log(commands.Cog):
         query_not_avail = await self.bot.db.fetch("SELECT player_name, last_updated FROM last_online_data WHERE "
                                                   "clan_tag=$1 AND last_updated IS NULL", clan_tag)
 
-        data_two = {[n[0] for n in query_not_avail][i]: [n[1] for n in query_not_avail][i] for i in range(len([n[0] for n in query_not_avail]))}
+        data_two = {[n[0] for n in query_not_avail][i]: [n[1] for n in query_not_avail][i] for i in
+                    range(len([n[0] for n in query_not_avail]))}
         for idx, i in enumerate(data_two):
             data_not_avail += f"{idx + 1:<3} {i}\n"
 
@@ -315,642 +306,396 @@ class start_log(commands.Cog):
     async def embed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
-        query = await self.bot.db.fetch("SELECT channel_id, clan_tag, channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
+        query = await self.bot.db.fetch("SELECT channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name,
+                       clan_tag, requirements) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag) DO UPDATE 
+                       SET guild_name = $1,
+                           guild_id = $2,
+                           channel_name = $3,
+                           channel_id = $4,
+                           message_id = $5,
+                           clan_name = $6,
+                           clan_tag = $7,
+                           requirements = $8
+                    """
         if ctx.channel.id in [n[0] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
-            return
+            return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
 
-        if not query:
-            clan_check = await start_log.clan_verification(self, ctx, clan)
-            if clan_check is True:
-                def check(abc):
-                    return abc.author.id == ctx.author.id and abc.channel == ctx.channel
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check is True:
+            def check(abc):
+                return abc.author.id == ctx.author.id and abc.channel == ctx.channel
 
-                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
-                                                               "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+            await ctx.send(
+                embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
+                                                "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+            try:
+                message = await self.bot.wait_for("message", check=check, timeout=120.0)
+            except asyncio.TimeoutError:
+                e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
+                return await ctx.send(embed=e)
 
+            if message.content.lower() == 'yes':
+                e = discord.Embed(
+                    description="What is your clan requirements? Please make sure that your clan requirements "
+                                "shouldn't exceed 100 Characters.", color=fetch_data)
+                await ctx.send(embed=e)
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
-                    e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
+                    e = discord.Embed(description="You took too long! Please run the command again",
+                                      color=error_colour)
                     return await ctx.send(embed=e)
-
-                if message.content.lower() == 'yes':
-                    e = discord.Embed(description="What is your clan requirements? Please make sure that your clan requirements "
-                                                  "shouldn't exceed 100 Characters.", color=fetch_data)
-                    await ctx.send(embed=e)
-
-                    try:
-                        message = await self.bot.wait_for("message", check=check, timeout=120.0)
-                    except asyncio.TimeoutError:
-                        e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
-                        return await ctx.send(embed=e)
-
-                    if len(message.content) > 100:
-                        e = discord.Embed(description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the moment.\n"
-                                                      f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:", color=error_colour)
-                        return await ctx.send(embed=e)
-                    else:
-                        a = await embed_update(clan, message.content)
-                        m = await ctx.send(embed=a)
-                        await self.bot.db.execute("INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
-                                                  "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", m.guild.name, m.guild.id, m.channel.name, m.channel.id,
-                                                  m.id, clan.name, clan.tag, message.content)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                elif message.content.lower() == 'no':
-                    a = await embed_update(clan, None)
-                    m = await ctx.send(embed=a)
-                    await self.bot.db.execute("INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, requirements)"
-                                              "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                              m.id, clan.name, clan.tag, None)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with "
-                                                                   "`Yes/yes or No/no`. Please run the command again!",
-                                                       color=error_colour))
-            else:
-                await ctx.send(embed=clan_check)
-        else:
-            clan_check = await start_log.clan_verification(self, ctx, clan)
-            if clan_check is True:
-                def check(abc):
-                    return abc.author.id == ctx.author.id and abc.channel == ctx.channel
-                await ctx.send(embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
-                                                               "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
-                try:
-                    message = await self.bot.wait_for("message", check=check, timeout=120.0)
-                except asyncio.TimeoutError:
-                    e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
-                    return await ctx.send(embed=e)
-                if message.content.lower() == 'yes':
+                if len(message.content) > 100:
                     e = discord.Embed(
-                        description="What is your clan requirements? Please make sure that your clan requirements "
-                                    "shouldn't exceed 100 Characters.", color=fetch_data)
-                    await ctx.send(embed=e)
-                    try:
-                        message = await self.bot.wait_for("message", check=check, timeout=120.0)
-                    except asyncio.TimeoutError:
-                        e = discord.Embed(description="You took too long! Please run the command again")
-                        return await ctx.send(embed=e)
-                    if len(message.content) > 100:
-                        e = discord.Embed(description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the moment.\n"
-                                                      f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:", color=fetch_data)
-                        await ctx.send(embed=e)
-                    else:
-                        if None in [n[0] for n in query]:
-                            a = await embed_update(clan, message.content)
-                            m = await ctx.send(embed=a)
-                            query_update = "UPDATE clanmessage SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5, requirements=$6 WHERE clan_tag=$7"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, message.content,
-                                                      clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                        else:
-                            if ctx.channel.id in [n[0] for n in query]:
-                                await ctx.message.delete()
-                                await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
-                            else:
-                                try:
-                                    await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
-                                except AttributeError:
-                                    pass
-                                a = await embed_update(clan, message.content)
-                                m = await ctx.send(embed=a)
-                                query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements = $6 WHERE clan_tag = $7"
-                                await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                          ctx.channel.id, m.id, message.content,
-                                                          clan_tag)
-                                await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                elif message.content.lower() == 'no':
-                    if None in [n[0] for n in query]:
-                        a = await embed_update(clan, None)
-                        m = await ctx.send(embed=a)
-                        query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements = $7 WHERE clan_tag = $6"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag, None)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                    else:
-                        if ctx.channel.id in [n[0] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'),
-                                           delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
-                            except AttributeError:
-                                pass
-                            a = await embed_update(clan, None)
-                            m = await ctx.send(embed=a)
-                            query_update = "UPDATE clanmessage SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, requirements=$7 WHERE clan_tag = $6"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag, None)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
+                        description=f"Your requirements char length is exceeding 100. It's {len(message.content)} "
+                                    f"at the moment.\nPlease run the command again and make sure that it "
+                                    f"shouldn't cross 100. Thank you :smiley:",
+                        color=error_colour)
+                    return await ctx.send(embed=e)
                 else:
-                    await ctx.send(embed=discord.Embed(description="I didn't expected this response..Please only reply with `Yes/yes or No/no`. Please run the command again!", color=error_colour))
+                    a = await embed_update(clan, message.content)
+                    m = await ctx.send(embed=a)
+                    await self.bot.db.execute(to_update, m.guild.name, m.guild.id, m.channel.name, m.channel.id, m.id,
+                                              clan.name, clan.tag, message.content)
+                    await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
+                    try:
+                        await self.bot.get_channel(*[n[0] for n in query]).send(
+                            embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
+                    except AttributeError:
+                        pass
+            elif message.content.lower() == 'no':
+                a = await embed_update(clan, None)
+                m = await ctx.send(embed=a)
+                await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id,
+                                     clan.name, clan.tag, None)
+                await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
+                try:
+                    await self.bot.get_channel(*[n[0] for n in query]).send(
+                        embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan embed'))
+                except AttributeError:
+                    pass
             else:
-                await ctx.send(embed=clan_check)
+                await ctx.send(
+                    embed=discord.Embed(description="I didn't expected this response..Please only reply with "
+                                                    "`Yes/yes or No/no`. Please run the command again!",
+                                        color=error_colour))
+        else:
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def clanlog(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
-        query = await self.bot.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag LIKE $1", clan_tag)
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) 
+                       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
+                                                                                            guild_id = $2,
+                                                                                            channel_name = $3,
+                                                                                            channel_id = $4,
+                                                                                            clan_name = $5,
+                                                                                            clan_tag = $6"""
         if ctx.channel.id in [n[0] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'))
+            return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'))
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            self.bot.clan_member_logs_tags.append(clan_tag)
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
+                                 clan_tag)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan log'))
+            except AttributeError:
+                pass
         else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    self.bot.clan_member_logs_tags.append(clan_tag)
-                    await self.bot.db.execute("INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
-                                              "VALUES ($1, $2, $3, $4, $5, $6)", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name, clan_tag)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
-                else:
-                    await ctx.send(embed=clan_check)
-            else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[0] for n in query]:
-                        query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                  ctx.channel.id, clan_tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
-                    else:
-                        if ctx.channel.id in [n[0] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan log'))
-                            except AttributeError:
-                                pass
-                            query_update = "UPDATE clan_member_log SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan log', 1))
-                else:
-                    await ctx.send(embed=clan_check)
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def lastonline(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_last_online_board WHERE clan_tag LIKE $1", clan_tag)
-        if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'), delete_after=10)
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_last_online_board WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clan_last_online_board (guild_name, guild_id, channel_name, channel_id, clan_name, 
+                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE 
+                       SET guild_name = $1,
+                           guild_id = $2,
+                           channel_name = $3,
+                           channel_id = $4,
+                           clan_name = $5,
+                           clan_tag = $6,
+                           message_id = $7
+                    """
+        if ctx.channel.id in [n[0] for n in query]:
+            return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'),
+                                  delete_after=10)
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            data = await self.last_online_message(self, clan_tag)
+            m = await ctx.send(embed=data)
+            self.bot.last_online_tags.append(clan_tag)
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
+                                 clan_tag, m.id)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan last online board'))
+            except AttributeError:
+                pass
         else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    data = await self.last_online_message(self, clan_tag)
-                    m = await ctx.send(embed=data)
-                    self.bot.last_online_tags.append(clan_tag)
-                    await self.bot.db.execute(
-                        "INSERT INTO clan_last_online_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag, message_id)"
-                        "VALUES ($1, $2, $3, $4, $5, $6, $7)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                        ctx.channel.id, clan.name, clan_tag, m.id)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
-            else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[1] for n in query]:
-                        data = await self.last_online_message(self, clan_tag)
-                        m = await ctx.send(embed=data)
-                        query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
-                        if clan_tag not in self.bot.last_online_tags:
-                            self.bot.last_online_tags.append(clan_tag)
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
-                    else:
-                        if ctx.channel.id in [n[1] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan last online board'))
-                            except AttributeError:
-                                pass
-                            data = await self.last_online_message(self, clan_tag)
-                            m = await ctx.send(embed=data)
-                            query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
-                            if clan_tag not in self.bot.last_online_tags:
-                                self.bot.last_online_tags.append(clan_tag)
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def trophies(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_trophies_board WHERE clan_tag LIKE $1", clan_tag)
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_trophies_board WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name, 
+                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE 
+                       SET guild_name = $1,
+                           guild_id = $2,
+                           channel_name = $3,
+                           channel_id = $4,
+                           clan_name = $5,
+                           clan_tag = $6,
+                           message_id = $7
+                    """
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
+            return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            e = ""
+            i = 00
+            colour = await clan_embed_colour(clan.level)
+            async for player in clan.get_detailed_members():
+                i += 0o1
+                name = player.name
+                attack_win = player.attack_wins
+                defense_win = player.defense_wins
+                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                  timestamp=datetime.utcnow())
+            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+            m = await ctx.send(embed=embed)
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                 clan.name, clan_tag, m.id)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan trophies boar'))
+            except AttributeError:
+                pass
         else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    e = ""
-                    i = 00
-                    colour = await clan_embed_colour(clan.level)
-                    async for player in clan.get_detailed_members():
-                        i += 0o1
-                        name = player.name
-                        attack_win = player.attack_wins
-                        defense_win = player.defense_wins
-                        e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-                    embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
-                                          timestamp=datetime.utcnow())
-                    embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-                    embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-                    m = await ctx.send(embed=embed)
-                    await self.bot.db.execute(
-                        "INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag, message_id)"
-                        "VALUES ($1, $2, $3, $4, $5, $6, $7)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                        ctx.channel.id, clan.name, clan_tag, m.id)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
-            else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[1] for n in query]:
-                        e = ""
-                        i = 00
-                        colour = await clan_embed_colour(clan.level)
-                        async for player in clan.get_detailed_members():
-                            i += 0o1
-                            name = player.name
-                            attack_win = player.attack_wins
-                            defense_win = player.defense_wins
-                            e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-                        embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
-                                              timestamp=datetime.utcnow())
-                        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-                        embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-                        m = await ctx.send(embed=embed)
-                        query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                  ctx.channel.id, m.id, clan_tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
-                    else:
-                        if ctx.channel.id in [n[1] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan trophies boar'))
-                            except AttributeError:
-                                pass
-                            e = ""
-                            i = 00
-                            colour = await clan_embed_colour(clan.level)
-                            async for player in clan.get_detailed_members():
-                                i += 0o1
-                                name = player.name
-                                attack_win = player.attack_wins
-                                defense_win = player.defense_wins
-                                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-                            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```',
-                                                  colour=colour, timestamp=datetime.utcnow())
-                            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-                            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-                            m = await ctx.send(embed=embed)
-                            query_update = "UPDATE clan_trophies_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                      ctx.channel.id, m.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan trophies board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def donationboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
+            return await ctx.send(embed=self.proper_tag_error())
 
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_donation_board WHERE clan_tag LIKE $1", clan_tag)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, 
+                       clan_name, clan_tag, message_id_2) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag) 
+                       DO UPDATE SET guild_name = $1,
+                                     guild_id = $2,
+                                     channel_name = $3,
+                                     channel_id = $4,
+                                     message_id = $5,
+                                     clan_name = $6,
+                                     clan_tag = $7,
+                                     message_id_2 = $8
+                    """
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'), delete_after=10)
-        else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if clan.member_count <= 30:
-                        donation_message = await donation_board(clan)
-                        msg_1 = await ctx.send(embed=donation_message[0])
-                        msg_2 = None
-                        await self.bot.db.execute(
-                            "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
-                            "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                            ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan embed', 0), delete_after=10)
-                    else:
-                        donation_message = await donation_board(clan)
-                        msg_1 = await ctx.send(embed=donation_message[0])
-                        msg_2 = await ctx.send(embed=donation_message[1])
-                        await self.bot.db.execute(
-                            "INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, clan_name, clan_tag, message_id_2)"
-                            "VALUES($1, $2, $3, $4, $5, $6, $7, $8)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                            ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
+            return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'),
+                                  delete_after=10)
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            if clan.member_count <= 30:
+                donation_message = await donation_board(clan)
+                msg_1 = await ctx.send(embed=donation_message[0])
+                await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                     msg_1.id, clan.name, clan.tag, None)
             else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[1] for n in query]:
-                        if clan.member_count <= 30:
-                            donation_message = await donation_board(clan)
-                            msg_1 = await ctx.send(embed=donation_message[0])
-                            msg_2 = None
-                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                      msg_1.id, msg_2, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
-                        else:
-                            donation_message = await donation_board(clan)
-                            msg_1 = await ctx.send(embed=donation_message[0])
-                            msg_2 = await ctx.send(embed=donation_message[1])
-                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                      msg_1.id, msg_2.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
-                    else:
-                        if ctx.channel.id in [n[1] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'),
-                                           delete_after=10)
-                        elif clan.member_count <= 30:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan donation board'))
-                            except AttributeError:
-                                pass
-                            donation_message = await donation_board(clan)
-                            msg_1 = await ctx.send(embed=donation_message[0])
-                            msg_2 = None
-                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                      msg_1.id, msg_2, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(
-                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan donation board'))
-                            except AttributeError:
-                                pass
-                            donation_message = await donation_board(clan)
-                            msg_1 = await ctx.send(embed=donation_message[0])
-                            msg_2 = await ctx.send(embed=donation_message[1])
-                            query_update = "UPDATE clan_donation_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4, message_id = $5, message_id_2 = $6 WHERE clan_tag = $7"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                      msg_1.id, msg_2.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
-                else:
-                    await ctx.send(embed=clan_check)
+                donation_message = await donation_board(clan)
+                msg_1 = await ctx.send(embed=donation_message[0])
+                msg_2 = await ctx.send(embed=donation_message[1])
+                await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
+                                     ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation board', 0), delete_after=10)
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan donation board'))
+            except AttributeError:
+                pass
+        else:
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_cg_board WHERE clan_tag LIKE $1", clan_tag)
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
 
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_cg_board WHERE clan_tag = $1", clan_tag)
+        query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
+                                               SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM jsonb_to_recordset($1::jsonb)
+                                               AS x (
+                                                    player_name TEXT,
+                                                    player_tag TEXT,
+                                                    cg_points BIGINT,
+                                                    clan_name TEXT,
+                                                    clan_tag TEXT
+                                                    )
+                                                    ON CONFLICT (player_tag) DO UPDATE SET cg_point = excluded.cg_point,
+                                                    clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
+                            """
+        to_update = """INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) 
+                       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
+                                                                                            guild_id = $2,
+                                                                                            channel_name = $3,
+                                                                                            channel_id = $4,
+                                                                                            clan_name = $5,
+                                                                                            clan_tag = $6
+                    """
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
+            return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            to_insert = []
+            async for player in clan.get_detailed_members():
+                to_insert.append({'player_name': player.name,
+                                  'player_tag': player.tag,
+                                  'cg_points': player.get_achievement("Games Champion").value,
+                                  'clan_name': player.clan.name,
+                                  'clan_tag': player.clan.tag
+                                  })
+                await asyncio.sleep(0.01)
+            await ctx.db.execute(query_clan_games, to_insert)
+            self.bot.clan_games_tags.append(clan_tag)
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
+                                 clan_tag)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan games board'))
+            except AttributeError:
+                pass
         else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    to_insert = []
-                    async for player in clan.get_detailed_members():
-                        to_insert.append({'player_name': player.name,
-                                          'player_tag': player.tag,
-                                          'cg_points': player.get_achievement("Games Champion").value,
-                                          'clan_name': player.clan.name,
-                                          'clan_tag': player.clan.tag
-                                          })
-                        await asyncio.sleep(0.01)
-                    await self.bot.db.execute(query_clan_games, to_insert)
-                    self.bot.clan_games_tags.append(clan_tag)
-                    await self.bot.db.execute(
-                        "INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)"
-                        "VALUES ($1, $2, $3, $4, $5, $6)", ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                        ctx.channel.id, clan.name, clan_tag)
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
-                else:
-                    await ctx.send(embed=clan_check)
-            else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[1] for n in query]:
-                        to_insert = []
-                        async for player in clan.get_detailed_members():
-                            to_insert.append({'player_name': player.name,
-                                              'player_tag': player.tag,
-                                              'cg_points': player.get_achievement("Games Champion").value,
-                                              'clan_name': player.clan.name,
-                                              'clan_tag': player.clan.tag
-                                              })
-                            await asyncio.sleep(0.01)
-                        await self.bot.db.execute(query_clan_games, to_insert)
-                        query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
-                        await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                  ctx.channel.id, clan_tag)
-                        self.bot.clan_games_tags.append(clan_tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
-                    else:
-                        if ctx.channel.id in [n[1] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(
-                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan games board'))
-                            except AttributeError:
-                                pass
-                            to_insert = []
-                            async for player in clan.get_detailed_members():
-                                to_insert.append({'player_name': player.name,
-                                                  'player_tag': player.tag,
-                                                  'cg_points': player.get_achievement("Games Champion").value,
-                                                  'clan_name': player.clan.name,
-                                                  'clan_tag': player.clan.tag
-                                                  })
-                                await asyncio.sleep(0.01)
-                            await self.bot.db.execute(query_clan_games, to_insert)
-                            query_update = "UPDATE clan_cg_board SET guild_name = $1, guild_id = $2, channel_name = $3, channel_id = $4 WHERE clan_tag = $5"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                      ctx.channel.id, clan_tag)
-                            self.bot.clan_games_tags.append(clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
-                else:
-                    await ctx.send(embed=clan_check)
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def warfeed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
+
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
+        to_update = """INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) VALUES 
+                       ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
+                                                                                     guild_id = $2,
+                                                                                     channel_name = $3,
+                                                                                     channel_id = $4,
+                                                                                     clan_name = $5,
+                                                                                     clan_tag = $6"""
 
         if ctx.channel.id in [n[1] for n in query]:
             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
-        else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if clan.public_war_log is False:
-                        await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
-                                                             ($1, $2, $3, $4, $5, $6)""", ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
-                                                  clan.tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
-                    else:
-                        await self.bot.db.execute("""INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)VALUES
-                                                                                     ($1, $2, $3, $4, $5, $6)""",
-                                                  ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                                  clan.name, clan.tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        if clan_check:
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                 clan.name, clan.tag)
+            if clan.public_war_log is False:
+                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
             else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[1] for n in query]:
-                        if clan.public_war_log is False:
-                            query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                      ctx.channel.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
-                        else:
-                            query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
-                            await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                      ctx.channel.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
-                    else:
-                        if ctx.channel.id in [n[1] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[1] for n in query]).send(
-                                    embed=self.stop_message(clan, ctx, [n[1] for n in query][0], 'Clan war feed'))
-                            except AttributeError:
-                                pass
-                            if clan.public_war_log is False:
-                                query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
-                                await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                          ctx.channel.id, clan_tag)
-                                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 2))
-                            else:
-                                query_update = "UPDATE clan_war_feed SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4 WHERE clan_tag=$5"
-                                await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                                          ctx.channel.id, clan_tag)
-                                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
-                else:
-                    await ctx.send(embed=clan_check)
+                await ctx.send(embed=self.start_message(ctx, clan, "clan war feed", 1))
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan war feed'))
+            except AttributeError:
+                pass
+        else:
+            await ctx.send(embed=clan_check)
 
     @start.command()
     async def donation(self, ctx, *, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            await ctx.send(embed=self.proper_tag_error())
-            return
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id FROM clan_donation_logs WHERE clan_tag LIKE $1",
-                                        clan_tag)
+            return await ctx.send(embed=self.proper_tag_error())
         try:
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
-            await ctx.send(embed=self.error_not_found())
-            return
+            return await ctx.send(embed=self.error_not_found())
+
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1", clan_tag)
         if ctx.channel.id in [n[1] for n in query]:
-            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
+            return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
+
+        clan_check = await start_log.clan_verification(self, ctx, clan)
+        to_update = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, clan_name, detailed) 
+                           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
+                                                                                         channel_id = $2,
+                                                                                         toggle = $3,
+                                                                                         type = $4,
+                                                                                         clan_tag = $5,
+                                                                                         clan_name = $6,
+                                                                                         detailed = $7"""
+        if clan_check:
+            await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, clan.name,
+                                 'detailed')
+            self.bot.clan_donation_tags.append(clan_tag)
+            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
+            try:
+                await self.bot.get_channel(*[n[0] for n in query]).send(
+                    embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan donation log'))
+            except AttributeError:
+                pass
         else:
-            if not query:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    self.bot.clan_donation_tags.append(clan_tag)
-                    await self.bot.db.execute("""INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, 
-                        clan_tag, clan_name, detailed) VALUES ($1, $2, $3, $4, $5, $6, $7)""", ctx.guild.id,
-                                              ctx.channel.id, True, 'donation', clan.tag, clan.name, 'detailed')
-                    await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
-                else:
-                    await ctx.send(embed=clan_check)
-            else:
-                clan_check = await start_log.clan_verification(self, ctx, clan)
-                if clan_check is True:
-                    if None in [n[0] for n in query]:
-                        query_update = "UPDATE clan_donation_logs SET guild_id = $1, channel_id = $2, toggle=TRUE WHERE clan_tag = $3"
-                        await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
-                        await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
-                    else:
-                        if ctx.channel.id in [n[0] for n in query]:
-                            await ctx.message.delete()
-                            await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
-                        else:
-                            try:
-                                await self.bot.get_channel(*[n[0] for n in query]).send(embed=self.stop_message(clan, ctx, [n[0] for n in query][0], 'Clan donation log'))
-                            except AttributeError:
-                                pass
-                            query_update = "UPDATE clan_member_log SET guild_id = $1, channel_id = $2, toggle=TRUE WHERE clan_tag = $3"
-                            await self.bot.db.execute(query_update, ctx.guild.id, ctx.channel.id, clan_tag)
-                            await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
-                else:
-                    await ctx.send(embed=clan_check)
+            await ctx.send(embed=clan_check)
 
     @embed.error
     @clanlog.error
@@ -961,7 +706,7 @@ class start_log(commands.Cog):
     @donationboard.error
     async def start_error_handler(self, ctx, error):
         if isinstance(error, commands.MissingRequiredArgument):
-            await ctx.send("**Please provide the Clan Tag!**")
+            return await ctx.send("**Please provide the Clan Tag!**")
 
 
 def setup(bot):
