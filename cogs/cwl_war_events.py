@@ -51,61 +51,55 @@ class cwl_war_events(commands.Cog):
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_1 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_1 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     elif r_check == 2:
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_2 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_2 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     elif r_check == 3:
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_3 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_3 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     elif r_check == 4:
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_4 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_4 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     elif r_check == 5:
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_5 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_5 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     elif r_check == 6 and war.state == 'preparation':
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
-                                message = await cwl_prep_message(war, r_check)
-                                m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
-                                query = 'UPDATE clan_war_feed SET message_6 = $1, cwl = TRUE WHERE clan_tag=$2'
-                                await self.bot.db.execute(query, m.id, war.clan.tag)
+                            message = await cwl_prep_message(war, r_check)
+                            m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
+                            query = 'UPDATE clan_war_feed SET message_6 = $1, cwl = TRUE WHERE clan_tag=$2'
+                            await self.bot.db.execute(query, m.id, war.clan.tag)
                     else:
                         query = await self.bot.db.fetch(
                             "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1", x)
                         if None in [n[1] for n in query]:
-                            if war.state == 'preparation':
+                            if war.state == 'preparation':  # To fetch last day battle/pre or end we have to sue rounds.Prep, So a check.
                                 message = await cwl_prep_message(war, r_check)
                                 m = await self.bot.get_channel([n[0] for n in query][0]).send(embed=message)
                                 query = 'UPDATE clan_war_feed SET message_7 = $1, cwl = TRUE WHERE clan_tag=$2'
