@@ -31,6 +31,9 @@ class LastOnline(commands.Cog):
 
         self.last_online_batch_lock = asyncio.Lock(loop=bot.loop)
 
+        self.activity_tracker_batch_data = []
+        self.activity_tracker_batch_lock = asyncio.Lock(loop=bot.loop)
+
         self.update_batch_data = []
         self.update_batch_lock = asyncio.Lock(loop=bot.loop)
 
@@ -38,6 +41,7 @@ class LastOnline(commands.Cog):
         self.insert_leave_data.start()
         self.insert_join_data.start()
         self.insert_activity.start()
+        self.insert_activity_track.start()
         self.bot.scheduler.add_job(self.check_last_online,
                                    CronTrigger(hour='18', minute='45', second='00', timezone=IST))
 
@@ -66,6 +70,17 @@ class LastOnline(commands.Cog):
             async with self.leave_batch_lock:
                 await self.bot.db.execute(query, self.leave_batch_data)
                 self.leave_batch_data.clear()
+
+    @tasks.loop(seconds=30.0)
+    async def insert_activity_track(self):
+        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at)
+                           SELECT x.clan_tag, x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb)
+                           AS x(clan_tag TEXT, player_tag TEXT, recorded_at TIMESTAMP)
+                """
+        if self.activity_tracker_batch_data:
+            async with self.activity_tracker_batch_lock:
+                await self.bot.db.execute(query, self.activity_tracker_batch_data)
+                self.activity_tracker_batch_data.clear()
 
     @tasks.loop(seconds=10.0)
     async def insert_join_data(self):
@@ -233,6 +248,11 @@ class LastOnline(commands.Cog):
                                              'player_tag': new_member.tag,
                                              'last_updated': datetime.utcnow().isoformat()
                                              })
+        async with self.activity_tracker_batch_lock:
+            self.activity_tracker_batch_data.append({'clan_tag': new_member.clan.tag,
+                                                     'player_tag': new_member.tag,
+                                                     'recorded_at': datetime.utcnow()
+                                                     })
 
     @coc.ClanEvents.member_donations()
     async def on_clan_member_donation(self, old_member, new_member):
@@ -247,6 +267,11 @@ class LastOnline(commands.Cog):
                                                  'player_tag': new_member.tag,
                                                  'last_updated': datetime.utcnow().isoformat()
                                                  })
+            async with self.activity_tracker_batch_lock:
+                self.activity_tracker_batch_data.append({'clan_tag': new_member.clan.tag,
+                                                         'player_tag': new_member.tag,
+                                                         'recorded_at': datetime.utcnow()
+                                                         })
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
