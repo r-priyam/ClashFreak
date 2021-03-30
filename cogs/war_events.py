@@ -36,11 +36,11 @@ class War_Events(commands.Cog):
         self.war_message_update.cancel()
 
     async def load_cwl_checker(self):
-        self.bot.load_extension("cogs.cwl-war_events")
+        self.bot.load_extension("cogs.cwl_war_events")
         log.info('Loaded Cog file to check CWL War')
 
     async def unload_cwl_checker(self):
-        self.bot.unload_extension("cogs.cwl-war_events")
+        self.bot.unload_extension("cogs.cwl_war_events")
         log.info('Unloaded Cog file to check CWL War')
 
     async def delete_cwl_data(self):
