@@ -43,12 +43,6 @@ class start_log(commands.Cog):
         return True
 
     @staticmethod
-    def tag_error():
-        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
-        embed.description = "Please provide the clan tag!"
-        return embed
-
-    @staticmethod
     def proper_tag_error():
         embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
         embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
@@ -318,11 +312,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=e)
 
     @start.command()
-    async def embed(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def embed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -334,7 +324,7 @@ class start_log(commands.Cog):
             await ctx.send(embed=self.error_not_found())
             return
 
-        query = await self.bot.db.fetch("SELECT channel_id, clan_tag, channel_id FROM clanmessage WHERE clan_tag=$1", clan_tag)
+        query = await self.bot.db.fetch("SELECT channel_id, clan_tag, channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
         if ctx.channel.id in [n[0] for n in query]:
             await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
             return
@@ -467,11 +457,7 @@ class start_log(commands.Cog):
                 await ctx.send(embed=clan_check)
 
     @start.command()
-    async def clanlog(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def clanlog(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -520,11 +506,7 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def lastonline(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def lastonline(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -560,6 +542,8 @@ class start_log(commands.Cog):
                         data = await self.last_online_message(self, clan_tag)
                         m = await ctx.send(embed=data)
                         query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag=$6"
+                        if clan_tag not in self.bot.last_online_tags:
+                            self.bot.last_online_tags.append(clan_tag)
                         await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
                         await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
                     else:
@@ -574,17 +558,15 @@ class start_log(commands.Cog):
                             data = await self.last_online_message(self, clan_tag)
                             m = await ctx.send(embed=data)
                             query_update = "UPDATE clan_last_online_board SET guild_name=$1, guild_id=$2, channel_name=$3, channel_id=$4, message_id=$5 WHERE clan_tag = $6"
+                            if clan_tag not in self.bot.last_online_tags:
+                                self.bot.last_online_tags.append(clan_tag)
                             await self.bot.db.execute(query_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id, clan_tag)
                             await ctx.send(embed=self.start_message(ctx, clan, 'clan last online board', 0), delete_after=10)
                 else:
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def trophies(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def trophies(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -677,11 +659,7 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def donationboard(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def donationboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -774,11 +752,7 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def cgboard(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -863,11 +837,7 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def warfeed(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
-
+    async def warfeed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -935,10 +905,7 @@ class start_log(commands.Cog):
                     await ctx.send(embed=clan_check)
 
     @start.command()
-    async def donation(self, ctx, clan_tag=None):
-        if not clan_tag:
-            await ctx.send(embed=self.tag_error())
-            return
+    async def donation(self, ctx, *, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             await ctx.send(embed=self.proper_tag_error())
@@ -984,6 +951,17 @@ class start_log(commands.Cog):
                             await ctx.send(embed=self.start_message(ctx, clan, 'clan donation log', 1))
                 else:
                     await ctx.send(embed=clan_check)
+
+    @embed.error
+    @clanlog.error
+    @cgboard.error
+    @warfeed.error
+    @donation.error
+    @lastonline.error
+    @donationboard.error
+    async def start_error_handler(self, ctx, error):
+        if isinstance(error, commands.MissingRequiredArgument):
+            await ctx.send("**Please provide the Clan Tag!**")
 
 
 def setup(bot):
