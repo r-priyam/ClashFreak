@@ -251,7 +251,7 @@ class LastOnline(commands.Cog):
         async with self.activity_tracker_batch_lock:
             self.activity_tracker_batch_data.append({'clan_tag': new_member.clan.tag,
                                                      'player_tag': new_member.tag,
-                                                     'recorded_at': datetime.utcnow()
+                                                     'recorded_at': datetime.utcnow().isoformat()
                                                      })
 
     @coc.ClanEvents.member_donations()
@@ -270,7 +270,7 @@ class LastOnline(commands.Cog):
             async with self.activity_tracker_batch_lock:
                 self.activity_tracker_batch_data.append({'clan_tag': new_member.clan.tag,
                                                          'player_tag': new_member.tag,
-                                                         'recorded_at': datetime.utcnow()
+                                                         'recorded_at': datetime.utcnow().isoformat()
                                                          })
 
     @coc.ClanEvents.member_join()
