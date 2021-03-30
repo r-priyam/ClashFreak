@@ -54,7 +54,7 @@ initial_extensions = [
     "cogs.error_handler",
     "cogs.last_online",
     "cogs.war_events"
-                        ]
+]
 
 
 async def setup_db():
@@ -65,8 +65,11 @@ async def setup_db():
         return json.loads(value)
 
     async def init(con):
-        await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb, format='text')
+        await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
+                                 format='text')
+
     return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
+
 
 if secrets.live is False:
     initial_extensions.extend(["cogs.experiment", "cogs.cwl_war_events"])
@@ -83,22 +86,26 @@ database = secrets.postgres_uri
 coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
                        key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
-coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient, key_names=secrets.coc_last_online_name,
+coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient,
+                            key_names=secrets.coc_last_online_name,
                             key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
 coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
+                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20,
+                              throttler=coc.BatchThrottler,
                               cache_max_size=None)
 
 coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30,
+                           throttler=coc.BatchThrottler,
                            cache_max_size=None)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
-                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
+                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+                    cache_max_size=50)
 
 coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
-                    key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
-
+                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30,
+                          throttler=coc.BatchThrottler, cache_max_size=None)
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -180,7 +187,8 @@ class ClashFreak(commands.Bot):
                 embed = discord.Embed(description=f"Hello {message.author.mention}!\n"
                                                   f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
                                                   f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
-                                                  f"**[Support Server](https://discord.gg/VmK3hQmysq)**", colour=0x1faaea)
+                                                  f"**[Support Server](https://discord.gg/VmK3hQmysq)**",
+                                      colour=0x1faaea)
                 await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
@@ -190,7 +198,8 @@ class ClashFreak(commands.Bot):
         elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
             try:
                 embed = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                                  f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
+                                                  f"Please wait for at least 30 minutes before using my commands. Thank you!",
+                                      colour=0x1faaea)
                 await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
