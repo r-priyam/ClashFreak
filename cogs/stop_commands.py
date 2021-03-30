@@ -109,7 +109,6 @@ class stop_log(commands.Cog):
             self.bot.last_online_tags.remove(clan_tag)
         await ctx.send(embed=self.success_embed(clan, 'last online board', [n[1] for n in query][0]))
 
-
     @stop.command()
     async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
