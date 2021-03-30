@@ -1,5 +1,5 @@
 import asyncio
-
+import logging
 import coc
 from datetime import datetime
 import pytz
@@ -7,6 +7,8 @@ from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
 from cogs.utils.war_events_helper import war_message, attacks_message
+
+log = logging.getLogger(__name__)
 
 
 async def war_rounds(clan_tags, opponent_tag):
@@ -21,8 +23,12 @@ class War_Events(commands.Cog):
         self.add_war_event.start()
         self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
-        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30', timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='15', hour='13', minute='30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00',
+                                                                     timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30',
+                                                                      timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='15', hour='13', minute='30',
+                                                                        timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)
@@ -31,11 +37,16 @@ class War_Events(commands.Cog):
 
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl-war_events")
-        print('Loaded Cog file to check CWL War')
+        log.info('Loaded Cog file to check CWL War')
 
     async def unload_cwl_checker(self):
         self.bot.unload_extension("cogs.cwl-war_events")
-        print('Unloaded Cog file to check CWL War')
+        log.info('Unloaded Cog file to check CWL War')
+
+    async def delete_cwl_data(self):
+        query = """UPDATE clan_war_feed SET message_1 = NULL, message_2 = NULL, message_3 = NULL, message_4 = NULL, message_5 = NULL,
+        message_6 = NULL, message_7 = NULL WHERE clan_tag IS NOT NULL"""
+        await self.bot.db.execute(query)
 
     @tasks.loop(seconds=10)
     async def add_war_event(self):
