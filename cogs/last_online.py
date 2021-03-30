@@ -141,7 +141,7 @@ class LastOnline(commands.Cog):
                                   })
                 await asyncio.sleep(0.01)
                 await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
-                                                      player.clan.tag, player.clan.name, player.tag)
+                                          player.clan.tag, player.clan.name, player.tag)
             else:
                 to_delete.append({'clan_name': None,
                                   'clan_tag': None,
@@ -253,7 +253,8 @@ class LastOnline(commands.Cog):
                                              'clan_tag': new_member.clan.tag,
                                              'player_name': new_member.name,
                                              'player_tag': new_member.tag,
-                                             'last_updated': datetime.utcnow().isoformat()})
+                                             'last_updated': datetime.utcnow().isoformat()
+                                             })
 
     @coc.ClanEvents.member_donations()
     async def on_clan_member_donation(self, old_member, new_member):
@@ -266,7 +267,8 @@ class LastOnline(commands.Cog):
                                                  'clan_tag': new_member.clan.tag,
                                                  'player_name': new_member.name,
                                                  'player_tag': new_member.tag,
-                                                 'last_updated': datetime.utcnow().isoformat()})
+                                                 'last_updated': datetime.utcnow().isoformat()
+                                                 })
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
@@ -274,23 +276,23 @@ class LastOnline(commands.Cog):
         if p:
             async with self.join_batch_lock:
                 log.debug(f"Received event for {member.name}")
-                self.join_batch_data.append = [{'clan_name': clan.name,
-                                                'clan_tag': clan.tag,
-                                                'player_name': member.name,
-                                                'player_tag': member.tag,
-                                                'donations': p.get_achievement(
-                                                    'Friend in Need').value + p.get_achievement(
-                                                    'Sharing is caring').value
-                                                }]
+                self.join_batch_data.append({'clan_name': clan.name,
+                                             'clan_tag': clan.tag,
+                                             'player_name': member.name,
+                                             'player_tag': member.tag,
+                                             'donations': p.get_achievement(
+                                                 'Friend in Need').value + p.get_achievement(
+                                                 'Sharing is caring').value
+                                             })
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         async with self.leave_batch_lock:
             log.debug(f"Received event for {member.name}")
-            self.leave_batch_data.append = [{'clan_name': None,
-                                             'clan_tag': None,
-                                             'player_tag': member.tag
-                                             }]
+            self.leave_batch_data.append({'clan_name': None,
+                                          'clan_tag': None,
+                                          'player_tag': member.tag
+                                          })
 
 
 def setup(bot):
