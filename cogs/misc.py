@@ -55,7 +55,7 @@ class misc(commands.Cog):
         embed.set_thumbnail(url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
-    @commands.command()
+    @commands.command(hidden=True)
     @commands.is_owner()
     async def echo(self, ctx, *, message=None):
         message = message or "Please provide the message to be repeated."
