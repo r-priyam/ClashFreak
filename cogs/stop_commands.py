@@ -8,7 +8,7 @@ from discord.ext import commands
 error_colour = 0xff3333
 
 
-class stop_log(commands.Cog):
+class SetupStop(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -251,4 +251,4 @@ class stop_log(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(stop_log(bot))
+    bot.add_cog(SetupStop(bot))
