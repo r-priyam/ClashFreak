@@ -117,7 +117,7 @@ class GlobalChannel(commands.Converter):
                 return channel
 
 
-class Admin(commands.Cog):
+class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     """Admin-only commands that make the bot dynamic."""
 
     def __init__(self, bot):
@@ -377,7 +377,7 @@ class Admin(commands.Cog):
         await ctx.send("ok")
 
 
-class un_ban(commands.Cog):
+class un_ban(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
 
