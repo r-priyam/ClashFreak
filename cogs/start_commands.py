@@ -18,7 +18,7 @@ fetch_data = 0x33ccff
 IST = pytz.timezone('Asia/Kolkata')
 
 
-class start_log(commands.Cog):
+class SetupStart(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.current_queue = dict()
@@ -714,4 +714,4 @@ class start_log(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(start_log(bot))
+    bot.add_cog(SetupStart(bot))
