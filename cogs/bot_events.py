@@ -8,7 +8,7 @@ from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.time_danny import human_timedelta
 
 
-class BotEvents(commands.Cog):
+class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
         bot.maintenance = False
