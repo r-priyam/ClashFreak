@@ -327,7 +327,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan embed'), delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check is True:
             def check(abc):
                 return abc.author.id == ctx.author.id and abc.channel == ctx.channel
@@ -410,7 +410,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'))
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             if clan_tag not in self.bot.clan_member_logs_tags:
                 self.bot.clan_member_logs_tags.append(clan_tag)
@@ -450,7 +450,7 @@ class SetupStart(commands.Cog):
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan last online board'),
                                   delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             data = await self.last_online_message(self, clan_tag)
             m = await ctx.send(embed=data)
@@ -491,7 +491,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[1] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             e = ""
             i = 00
@@ -545,7 +545,7 @@ class SetupStart(commands.Cog):
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'),
                                   delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             if clan.member_count <= 30:
                 donation_message = await donation_board(clan)
@@ -601,7 +601,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[1] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             to_insert = []
             async for player in clan.get_detailed_members():
@@ -648,7 +648,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[1] for n in query]:
             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         if clan_check:
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan.tag)
@@ -678,7 +678,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[1] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
 
-        clan_check = await start_log.clan_verification(self, ctx, clan)
+        clan_check = await SetupStart.clan_verification(self, ctx, clan)
         to_update = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, clan_name, detailed) 
                            VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
                                                                                          channel_id = $2,
