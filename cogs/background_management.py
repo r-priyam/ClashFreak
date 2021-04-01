@@ -61,7 +61,7 @@ class CustomClanMember(coc.ClanMember):
         self.league_id = data_get("league", {}).get("id", None)
 
 
-class Background_Management(commands.Cog):
+class BackgroundManagement(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.tags_updater.start()
@@ -519,4 +519,4 @@ class Background_Management(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(Background_Management(bot))
+    bot.add_cog(BackgroundManagement(bot))
