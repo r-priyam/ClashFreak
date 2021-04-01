@@ -47,6 +47,19 @@ CREATE TABLE public.blacklisted_users (
 ALTER TABLE public.blacklisted_users OWNER TO postgres;
 
 --
+-- Name: clan_activity_tracker; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clan_activity_tracker (
+    clan_tag text,
+    player_tag text,
+    recorded_at timestamp without time zone
+);
+
+
+ALTER TABLE public.clan_activity_tracker OWNER TO postgres;
+
+--
 -- Name: clan_cg_board; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -57,7 +70,7 @@ CREATE TABLE public.clan_cg_board (
     channel_id bigint,
     message_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20)
+    clan_tag character varying(20) NOT NULL
 );
 
 
@@ -75,7 +88,7 @@ CREATE TABLE public.clan_donation_board (
     message_id bigint,
     message_id_2 bigint,
     clan_name character varying(20),
-    clan_tag character varying(20)
+    clan_tag character varying(20) NOT NULL
 );
 
 
@@ -86,7 +99,6 @@ ALTER TABLE public.clan_donation_board OWNER TO postgres;
 --
 
 CREATE TABLE public.clan_donation_logs (
-    id integer NOT NULL,
     guild_id bigint,
     channel_id bigint,
     toggle boolean,
@@ -94,34 +106,11 @@ CREATE TABLE public.clan_donation_logs (
     clan_tag text NOT NULL,
     clan_name text,
     detailed text,
-    in_event boolean DEFAULT false,
     "interval" interval DEFAULT ((0 || ' minutes'::text))::interval
 );
 
 
 ALTER TABLE public.clan_donation_logs OWNER TO postgres;
-
---
--- Name: clan_donation_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
-
-CREATE SEQUENCE public.clan_donation_logs_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER TABLE public.clan_donation_logs_id_seq OWNER TO postgres;
-
---
--- Name: clan_donation_logs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.clan_donation_logs_id_seq OWNED BY public.clan_donation_logs.id;
-
 
 --
 -- Name: clan_games_points; Type: TABLE; Schema: public; Owner: postgres
@@ -132,10 +121,10 @@ CREATE TABLE public.clan_games_points (
     player_tag character varying(16) NOT NULL,
     cg_point bigint,
     month character varying(12),
-    new_points bigint,
-    last_updated timestamp without time zone,
+    new_points bigint DEFAULT 0 NOT NULL,
     clan_name character varying(20),
-    clan_tag character varying(15)
+    clan_tag character varying(20),
+    last_updated timestamp without time zone
 );
 
 
@@ -149,7 +138,7 @@ CREATE TABLE public.clan_last_online_board (
     guild_name character varying(50),
     guild_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20),
+    clan_tag character varying(20) NOT NULL,
     channel_name character varying(50),
     channel_id bigint,
     message_id bigint,
@@ -175,7 +164,8 @@ CREATE TABLE public.clan_member_log (
     channel_name character varying(50),
     channel_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20)
+    clan_tag character varying(20) NOT NULL,
+    toggle boolean
 );
 
 
@@ -189,7 +179,7 @@ CREATE TABLE public.clan_trophies_board (
     guild_name character varying(50),
     guild_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20),
+    clan_tag character varying(20) NOT NULL,
     channel_name character varying(50),
     channel_id bigint,
     message_id bigint
@@ -224,7 +214,7 @@ CREATE TABLE public.clan_war_feed (
     channel_id bigint,
     message_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20),
+    clan_tag character varying(20) NOT NULL,
     update boolean,
     cwl boolean,
     message_1 bigint,
@@ -251,8 +241,9 @@ CREATE TABLE public.clanmessage (
     channel_id bigint,
     message_id bigint,
     clan_name character varying(20),
-    clan_tag character varying(20),
-    requirements text
+    clan_tag character varying(20) NOT NULL,
+    requirements character varying(100),
+    toggle boolean
 );
 
 
@@ -306,7 +297,8 @@ CREATE TABLE public.last_online_data (
     clan_tag character varying(20),
     player_name character varying(20),
     player_tag character varying(16) NOT NULL,
-    last_updated timestamp without time zone
+    last_updated timestamp without time zone,
+    donations bigint DEFAULT 0 NOT NULL
 );
 
 
@@ -339,16 +331,28 @@ CREATE TABLE public.players_test (
 ALTER TABLE public.players_test OWNER TO postgres;
 
 --
--- Name: clan_donation_logs id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: test; Type: TABLE; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.clan_donation_logs ALTER COLUMN id SET DEFAULT nextval('public.clan_donation_logs_id_seq'::regclass);
+CREATE TABLE public.test (
+    guild_name character varying(50),
+    guild_id bigint,
+    channel_name character varying(50),
+    channel_id bigint,
+    message_id bigint,
+    clan_name character varying(20),
+    clan_tag character varying(20)
+);
+
+
+ALTER TABLE public.test OWNER TO postgres;
 
 --
--- Name: clan_donation_logs_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+-- Name: clan_cg_board clan_cg_board_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.clan_donation_logs_id_seq', 1, false);
+ALTER TABLE ONLY public.clan_cg_board
+    ADD CONSTRAINT clan_cg_board_pk PRIMARY KEY (clan_tag);
 
 
 --
@@ -360,6 +364,14 @@ ALTER TABLE ONLY public.clan_donation_logs
 
 
 --
+-- Name: clan_donation_board clan_fonation_board_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_donation_board
+    ADD CONSTRAINT clan_fonation_board_pk PRIMARY KEY (clan_tag);
+
+
+--
 -- Name: clan_games_points clan_games_points_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -368,11 +380,51 @@ ALTER TABLE ONLY public.clan_games_points
 
 
 --
+-- Name: clan_last_online_board clan_last_online_board_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_last_online_board
+    ADD CONSTRAINT clan_last_online_board_pk PRIMARY KEY (clan_tag);
+
+
+--
+-- Name: clan_member_log clan_member_log_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_member_log
+    ADD CONSTRAINT clan_member_log_pk PRIMARY KEY (clan_tag);
+
+
+--
+-- Name: clan_trophies_board clan_trophies_board_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_trophies_board
+    ADD CONSTRAINT clan_trophies_board_pk PRIMARY KEY (clan_tag);
+
+
+--
 -- Name: clan_ver_conf clan_ver_conf_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.clan_ver_conf
     ADD CONSTRAINT clan_ver_conf_pk PRIMARY KEY (clan_tag);
+
+
+--
+-- Name: clan_war_feed clan_war_feed_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clan_war_feed
+    ADD CONSTRAINT clan_war_feed_pk PRIMARY KEY (clan_tag);
+
+
+--
+-- Name: clanmessage clanmessage_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clanmessage
+    ADD CONSTRAINT clanmessage_pk PRIMARY KEY (clan_tag);
 
 
 --
@@ -392,11 +444,11 @@ ALTER TABLE ONLY public.guilds_prefix
 
 
 --
--- Name: last_online_data last_online_data_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: last_online_data last_online_data_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.last_online_data
-    ADD CONSTRAINT last_online_data_pk PRIMARY KEY (player_tag);
+    ADD CONSTRAINT last_online_data_pkey PRIMARY KEY (player_tag);
 
 
 --
