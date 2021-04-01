@@ -20,12 +20,16 @@ class CwlWarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.check_cwl_war.start()
+        self.update_cwl_war_message.start()
+        self.update_cwl_end_message.start()
         self.bot.scheduler.add_job(self.cwl_last_war_update,
                                    CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='30',
                                                timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.check_cwl_war.cancel()
+        self.update_cwl_war_message.cancel()
+        self.update_cwl_end_message.cancel()
 
     async def safe_send(self, clan_tag, channel_id, embed, round_check):
         try:
@@ -67,7 +71,7 @@ class CwlWarEvents(commands.Cog):
         except(discord.Forbidden, discord.NotFound):
             return
 
-    @tasks.loop(minutes=10)
+    @tasks.loop(minutes=10.0)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()
         query = await self.bot.db.fetch(
@@ -135,6 +139,7 @@ class CwlWarEvents(commands.Cog):
                                 await self.safe_send(x, [n[0] for n in query][0], message, r_check)
         print('Checked Clans CWL War!')
 
+    @tasks.loop(minutes=60.0)
     async def update_cwl_war_message(self):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE")
@@ -180,6 +185,7 @@ class CwlWarEvents(commands.Cog):
                     elif r_check == 7:
                         await self.safe_edit([n[0] for n in fetch][0], [n[7] for n in fetch][0], message)
 
+    @tasks.loop(minutes=45.0)
     async def update_cwl_end_message(self):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE")
