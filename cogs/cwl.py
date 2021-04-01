@@ -57,6 +57,7 @@ class CWL(commands.Cog):
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
             return False
+        return True
 
     @commands.group(name="cwl")
     @commands.cooldown(2, 5, commands.BucketType.user)
