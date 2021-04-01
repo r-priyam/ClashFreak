@@ -18,13 +18,13 @@ except ImportError:
     pass
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import secrets
 from cogs.utils import context
 
-asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 
 logging.getLogger('discord').setLevel(logging.INFO)
