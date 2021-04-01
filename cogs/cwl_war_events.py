@@ -239,18 +239,16 @@ class CwlWarEvents(commands.Cog):
             else:
                 for x in [n[0] for n in query]:
                     war = await self.bot.coc_events_imp.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
-                    m = ''
+                    message = ''
                     to_fetch = await self.bot.db.fetch(
                         "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag=$1", x)
                     if war.state == 'inWar':
-                        m = await cwl_war_message(war, 7)
+                        message = await cwl_war_message(war, 7)
                     elif war.state == 'warEnded':
-                        m = await cwl_end_message(war, 7)
+                        message = await cwl_end_message(war, 7)
                         to_update = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
                         await self.bot.db.execute(to_update, None, x)
-                    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                    await message.edit(embed=m)
+                    await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
 
 
 def setup(bot):
