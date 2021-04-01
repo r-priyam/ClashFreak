@@ -13,6 +13,7 @@ import pytz
 import sentry_sdk
 
 try:
+    # noinspection PyUnresolvedReferences
     import uvloop
 except ImportError:
     pass
@@ -183,18 +184,20 @@ class ClashFreak(commands.Bot):
         if message.author.id in self.blacklisted:
             return
 
-        if message.content == f"{self.prefixes.get(message.guild.id, '+')}enable" and message.channel.id in self.disable:
+        if message.content == f"{self.prefixes.get(message.guild.id, '+')}enable" and message.channel.id \
+                in self.disable:
             await self.process_commands(message)
 
         if message.channel.id in self.disable:
             return
         elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
-                embed = discord.Embed(description=f"Hello {message.author.mention}!\n"
-                                                  f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
-                                                  f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
-                                                  f"**[Support Server](https://discord.gg/VmK3hQmysq)**",
-                                      colour=0x1faaea)
+                embed = discord.Embed(
+                    description=f"Hello {message.author.mention}!\n"
+                                f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
+                                f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
+                                f"**[Support Server](https://discord.gg/VmK3hQmysq)**",
+                    colour=0x1faaea)
                 await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
@@ -203,9 +206,10 @@ class ClashFreak(commands.Bot):
             await self.process_commands(message)
         elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
             try:
-                embed = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                                  f"Please wait for at least 30 minutes before using my commands. Thank you!",
-                                      colour=0x1faaea)
+                embed = discord.Embed(
+                    description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
+                                f"Please wait for at least 30 minutes before using my commands. Thank you!",
+                    colour=0x1faaea)
                 await message.channel.send(embed=embed)
             except discord.errors.Forbidden:
                 pass
