@@ -55,6 +55,18 @@ class CwlWarEvents(commands.Cog):
             await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
 
+    async def safe_edit(self, channel_id, message_id, embed):
+        try:
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+        except discord.HTTPException:
+            await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
+            return
+        try:
+            mess = await channel.fetch_message(message_id)
+            await mess.edit(embed=embed)
+        except(discord.Forbidden, discord.NotFound):
+            return
+
     @tasks.loop(minutes=10)
     async def check_cwl_war(self):
         await self.bot.wait_until_ready()
@@ -143,84 +155,72 @@ class CwlWarEvents(commands.Cog):
                         except AttributeError:
                             clan_tags.append(y.opponent.tag)
                     r_check = await war_rounds(clan_tags, war.opponent.tag)
+                    query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6, 
+                               message_7 from clan_war_feed WHERE clan_tag = $1
+                            """
+                    fetch = await self.bot.db.fetch(query, x)
+                    message = ""
+                    if war.state == 'inWar':
+                        message = await cwl_war_message(war, r_check)
+                    elif war.state == 'warEnded':
+                        message = await cwl_end_message(war, r_check)
+
                     if r_check == 1:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
-                        elif war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[1] for n in fetch][0], message)
                     elif r_check == 2:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
-                        elif war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[2] for n in fetch][0], message)
                     elif r_check == 3:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
-                        elif war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[3] for n in fetch][0], message)
                     elif r_check == 4:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
-                        elif war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[4] for n in fetch][0], message)
                     elif r_check == 5:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
-                        elif war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[5] for n in fetch][0], message)
                     elif r_check == 6:
-                        query = await self.bot.db.fetch(
-                            "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag=$1", x)
-                        if war.state == 'inWar':
-                            m = await cwl_war_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                        await self.safe_edit([n[0] for n in fetch][0], [n[6] for n in fetch][0], message)
+                    elif r_check == 7:
+                        await self.safe_edit([n[0] for n in fetch][0], [n[7] for n in fetch][0], message)
+
+    async def update_cwl_end_message(self):
+        query = await self.bot.db.fetch(
+            "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE")
+        if len([n[0] for n in query]) == 0:
+            pass
+        else:
+            for x in [n[0] for n in query]:
+                try:
+                    war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.previous_war)
+                except coc.PrivateWarLog:
+                    continue
+                if war:
+                    if war.is_cwl:
+                        tags_list = [item for elem in war.league_group.rounds for item in elem]
+                        clan_tags = []
+                        async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
+                            try:
+                                clan_tags.append(y.opponent.tag)
+                            except AttributeError:
+                                clan_tags.append(y.opponent.tag)
+                        round_check = await war_rounds(clan_tags, war.opponent.tag)
+                        query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6
+                                   FROM clan_war_feed WHERE clan_tag = $1
+                                """
+                        fetch = await self.bot.db.fetch(query, x)
+                        message = ""
                         if war.state == 'warEnded':
-                            m = await cwl_end_message(war, r_check)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=m)
+                            message = await cwl_end_message(war, round_check)
+
+                        if round_check == 1:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[1] for n in fetch][0], message)
+                        elif round_check == 2:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[2] for n in fetch][0], message)
+                        elif round_check == 3:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[3] for n in fetch][0], message)
+                        elif round_check == 4:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[4] for n in fetch][0], message)
+                        elif round_check == 5:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[5] for n in fetch][0], message)
+                        elif round_check == 6:
+                            await self.safe_edit([n[0] for n in fetch][0], [n[6] for n in fetch][0], message)
 
     async def cwl_last_war_update(self):
         if self.bot.maintenance is True:
