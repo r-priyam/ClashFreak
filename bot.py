@@ -11,7 +11,13 @@ import coc
 import discord
 import pytz
 import sentry_sdk
-import uvloop
+
+try:
+    import uvloop
+except ImportError:
+    pass
+else:
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
