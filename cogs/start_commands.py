@@ -411,7 +411,7 @@ class SetupStart(commands.Cog):
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan log'))
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             if clan_tag not in self.bot.clan_member_logs_tags:
                 self.bot.clan_member_logs_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
@@ -451,7 +451,7 @@ class SetupStart(commands.Cog):
                                   delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             data = await self.last_online_message(self, clan_tag)
             m = await ctx.send(embed=data)
             if clan_tag not in self.bot.last_online_tags:
@@ -488,11 +488,11 @@ class SetupStart(commands.Cog):
                            clan_tag = $6,
                            message_id = $7
                     """
-        if ctx.channel.id in [n[1] for n in query]:
+        if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan trophies board'), delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             e = ""
             i = 00
             colour = await clan_embed_colour(clan.level)
@@ -541,12 +541,12 @@ class SetupStart(commands.Cog):
                                      clan_tag = $7,
                                      message_id_2 = $8
                     """
-        if ctx.channel.id in [n[1] for n in query]:
+        if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 1, clan, 'Clan donation board'),
                                   delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             if clan.member_count <= 30:
                 donation_message = await donation_board(clan)
                 msg_1 = await ctx.send(embed=donation_message[0])
@@ -598,11 +598,11 @@ class SetupStart(commands.Cog):
                                                                                             clan_name = $5,
                                                                                             clan_tag = $6
                     """
-        if ctx.channel.id in [n[1] for n in query]:
+        if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan games board'), delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             to_insert = []
             async for player in clan.get_detailed_members():
                 to_insert.append({'player_name': player.name,
@@ -627,7 +627,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
-    async def warfeed(self, ctx, clan_tag):
+    async def warfeed(self, ctx, *, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             return await ctx.send(embed=self.proper_tag_error())
@@ -635,7 +635,6 @@ class SetupStart(commands.Cog):
             clan = await self.bot.coc_events_imp.get_clan(clan_tag)
         except coc.NotFound:
             return await ctx.send(embed=self.error_not_found())
-
         query = await ctx.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
         to_update = """INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) VALUES 
                        ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
@@ -645,11 +644,11 @@ class SetupStart(commands.Cog):
                                                                                      clan_name = $5,
                                                                                      clan_tag = $6"""
 
-        if ctx.channel.id in [n[1] for n in query]:
+        if ctx.channel.id in [n[0] for n in query]:
             await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan war feed'), delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
-        if clan_check:
+        if clan_check is True:
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan.tag)
             if clan.public_war_log is False:
@@ -665,7 +664,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
-    async def donation(self, ctx, *, clan_tag):
+    async def donation(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
             return await ctx.send(embed=self.proper_tag_error())
@@ -675,7 +674,7 @@ class SetupStart(commands.Cog):
             return await ctx.send(embed=self.error_not_found())
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1", clan_tag)
-        if ctx.channel.id in [n[1] for n in query]:
+        if ctx.channel.id in [n[0] for n in query]:
             return await ctx.send(embed=self.already_running_error(ctx, 0, clan, 'Clan donation log'), delete_after=10)
 
         clan_check = await SetupStart.clan_verification(self, ctx, clan)
@@ -687,7 +686,7 @@ class SetupStart(commands.Cog):
                                                                                          clan_tag = $5,
                                                                                          clan_name = $6,
                                                                                          detailed = $7"""
-        if clan_check:
+        if clan_check is True:
             await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, clan.name,
                                  'detailed')
             if clan_tag not in self.bot.clan_donation_tags:
@@ -710,7 +709,7 @@ class SetupStart(commands.Cog):
     @donationboard.error
     async def start_error_handler(self, ctx, error):
         if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send("**Please provide the Clan Tag!**")
+            await ctx.send("**Please provide the Clan Tag!**")
 
 
 def setup(bot):
