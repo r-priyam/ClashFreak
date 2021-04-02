@@ -175,6 +175,7 @@ class CwlWarEvents(commands.Cog):
                             elif r_check == 3:
                                 await self.safe_edit([n[0] for n in fetch][0], [n[3] for n in fetch][0], message)
                             elif r_check == 4:
+                                
                                 await self.safe_edit([n[0] for n in fetch][0], [n[4] for n in fetch][0], message)
                             elif r_check == 5:
                                 await self.safe_edit([n[0] for n in fetch][0], [n[5] for n in fetch][0], message)
