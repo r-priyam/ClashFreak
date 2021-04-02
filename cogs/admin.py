@@ -10,6 +10,7 @@ from datetime import datetime
 
 import discord
 from discord.ext import commands
+# noinspection PyProtectedMember
 from discord.utils import _string_width
 
 

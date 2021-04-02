@@ -13,9 +13,11 @@ class _ContextDBAcquire:
         self.timeout = timeout
 
     def __await__(self):
+        # noinspection PyProtectedMember
         return self.ctx._acquire(self.timeout).__await__()
 
     async def __aenter__(self):
+        # noinspection PyProtectedMember
         await self.ctx._acquire(self.timeout)
         return self.ctx.db
 

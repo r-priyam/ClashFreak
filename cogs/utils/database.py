@@ -9,6 +9,7 @@ class DataBase(object):
         self._pool = pool
         self._loop = loop or uvloop
         self.timeout = timeout
+        # noinspection PyProtectedMember
         self._rate_limit = asyncio.Semaphore(value=self._pool._maxsize, loop=self._loop)
 
     @classmethod

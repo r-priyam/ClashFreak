@@ -11,10 +11,15 @@ from quickchart import QuickChart
 log = logging.getLogger(__name__)
 
 
-class experiment(commands.Cog, command_attrs=dict(hidden=True)):
+class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
         self.process = psutil.Process()
+
+    @commands.command()
+    async def abc(self, ctx, clan_tag):
+        w = await self.bot.coc.get_current_war(clan_tag, war_round=coc.WarRound.previous_war)
+        print(w)
 
     def change_time(self, time):
         res = []
@@ -202,4 +207,4 @@ class experiment(commands.Cog, command_attrs=dict(hidden=True)):
 
 
 def setup(bot):
-    bot.add_cog(experiment(bot))
+    bot.add_cog(Experiment(bot))
