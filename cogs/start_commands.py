@@ -710,6 +710,8 @@ class SetupStart(commands.Cog):
     async def start_error_handler(self, ctx, error):
         if isinstance(error, commands.MissingRequiredArgument):
             await ctx.send("**Please provide the Clan Tag!**")
+        else:
+            raise error
 
 
 def setup(bot):
