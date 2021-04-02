@@ -104,7 +104,7 @@ class SetupStart(commands.Cog):
 
     @staticmethod
     async def clan_verification(self, ctx, clan):
-        if ctx.author.id in [554882868091027456, 753235286066200596]:
+        if ctx.author.id in [753235286066200596]:
             return True
         else:
             total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
@@ -368,7 +368,6 @@ class SetupStart(commands.Cog):
                                               clan.name, clan.tag, message.content)
                     await self.start_message(ctx, clan, 'clan embed', 0)
                     await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan embed')
-
             elif message.content.lower() == 'no':
                 a = await embed_update(clan, None)
                 m = await ctx.send(embed=a)
