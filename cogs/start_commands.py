@@ -334,7 +334,8 @@ class SetupStart(commands.Cog):
 
             await ctx.send(
                 embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
-                                                "Please only reply with `Yes/yes or No/no`.", color=fetch_data))
+                                                "Please only reply with `Yes/yes or No/no`.",
+                                    color=self.success_colour))
             try:
                 message = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
@@ -345,7 +346,7 @@ class SetupStart(commands.Cog):
             if message.content.lower() == 'yes':
                 e = discord.Embed(
                     description="What is your clan requirements? Please make sure that your clan requirements "
-                                "shouldn't exceed 100 Characters.", color=fetch_data)
+                                "shouldn't exceed 100 Characters.", color=self.success_colour)
                 await ctx.send(embed=e)
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
