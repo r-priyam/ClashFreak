@@ -12,8 +12,6 @@ from cogs.utils.emojis import labels
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
 
-fetch_data = 0x33ccff
-
 
 class SetupStart(commands.Cog):
     def __init__(self, bot):
