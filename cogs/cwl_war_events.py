@@ -5,7 +5,7 @@ import coc
 import discord
 import pytz
 from apscheduler.triggers.cron import CronTrigger
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from cogs.utils.war_events_helper import cwl_prep_message, cwl_end_message, cwl_war_message
 
@@ -21,23 +21,17 @@ async def war_rounds(clan_tags, opponent_tag):
 class CwlWarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.scheduler.add_job(self.check_cwl_war,
-                                   CronTrigger(day='01, 02, 03, 04, 05, 06, 07, 08, 09, 10', minute='10',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.update_cwl_war_message,
-                                   CronTrigger(day='02, 03, 04, 05, 06, 07'
-                                                   ', 08, 09, 10, 11, 12, 13, 14', minute='45',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.update_cwl_end_message,
-                                   CronTrigger(day='03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15', minute='00',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
+        self.check_cwl_war.start()
+        self.update_cwl_war_message.start()
+        self.update_cwl_end_message.start()
         self.bot.scheduler.add_job(self.cwl_last_war_update,
-                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='45',
+                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='30',
                                                timezone=pytz.timezone('Asia/Kolkata')))
 
-    # def cog_unload(self):
-    #     self.update_cwl_war_message.cancel()
-    #     self.update_cwl_end_message.cancel()
+    def cog_unload(self):
+        self.check_cwl_war.stop()
+        self.update_cwl_war_message.cancel()
+        self.update_cwl_end_message.cancel()
 
     async def safe_send(self, clan_tag, channel_id, embed, round_check):
         try:
@@ -80,6 +74,7 @@ class CwlWarEvents(commands.Cog):
         except(discord.Forbidden, discord.NotFound):
             return
 
+    @tasks.loop(minutes=10)
     async def check_cwl_war(self):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL")
@@ -147,6 +142,7 @@ class CwlWarEvents(commands.Cog):
                                     await self.safe_send(x, [n[0] for n in query][0], message, r_check)
             log.info('Checked CWL Wars!')
 
+    @tasks.loop(minutes=35)
     async def update_cwl_war_message(self):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE")
@@ -188,6 +184,7 @@ class CwlWarEvents(commands.Cog):
                                 await self.safe_edit([n[0] for n in fetch][0], [n[6] for n in fetch][0], message)
             log.info('Updated CWL War messages')
 
+    @tasks.loop(minutes=50)
     async def update_cwl_end_message(self):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE")
