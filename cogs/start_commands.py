@@ -314,15 +314,16 @@ class SetupStart(commands.Cog):
 
         query = await self.bot.db.fetch("SELECT channel_id FROM clanmessage WHERE clan_tag = $1", clan_tag)
         to_update = """INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name,
-                       clan_tag, requirements) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag) DO UPDATE 
-                       SET guild_name = $1,
+                       clan_tag, requirements, toggle) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (clan_tag)
+                        DO UPDATE SET guild_name = $1,
                            guild_id = $2,
                            channel_name = $3,
                            channel_id = $4,
                            message_id = $5,
                            clan_name = $6,
                            clan_tag = $7,
-                           requirements = $8
+                           requirements = $8,
+                           toggle = $9
                     """
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan embed')
