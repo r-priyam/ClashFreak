@@ -15,7 +15,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
 from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
 from cogs.utils.player_helper import home_hero_max
-from cogs.utils.tasks_helper import embed_update, donation_board
+from cogs.utils.tasks_helper import donation_board
 
 log = logging.getLogger(__name__)
 IST = pytz.timezone('Asia/Kolkata')
@@ -65,7 +65,6 @@ class BackgroundManagement(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.tags_updater.start()
-        self.clan_embed.start()
         self.donation_board.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
@@ -81,16 +80,18 @@ class BackgroundManagement(commands.Cog):
         self.donation_log_batch_lock = asyncio.Lock(loop=loop)
         self.donation_log_batch_data = []
 
-        self.bot.scheduler.add_job(self.new_board, CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
-        self.bot.scheduler.add_job(self.delete_cg_data, CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
-        self.bot.scheduler.add_job(self.reset_cg_data, CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.new_board,
+                                   CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.delete_cg_data,
+                                   CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.reset_cg_data,
+                                   CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.test,
                                    CronTrigger(day="27", hour='05', minute='30', second='00', timezone=IST))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
-        self.clan_embed.cancel()
         self.donation_board.cancel()
         self.bot.scheduler.remove_job(self.new_board,
                                       self.reset_cg_data)
@@ -172,26 +173,6 @@ class BackgroundManagement(commands.Cog):
         self.bot.load_extension("cogs.games")
         print("Clan games loaded!")
 
-    @tasks.loop(minutes=40)
-    async def clan_embed(self):
-        await self.bot.wait_until_ready()
-        if self.bot.maintenance is True:
-            pass
-        else:
-            conn = await self.bot.db.fetch("""SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE""")
-            for x in [n[0] for n in conn]:
-                clan = await self.bot.coc_events.get_clan(x)
-                query = await self.bot.db.fetch("SELECT requirements, channel_id, message_id from clanmessage where clan_tag=$1", x)
-                message_to_update = await embed_update(clan, [n[0] for n in query][0])
-                try:
-                    channel = self.bot.get_channel([n[1] for n in query][0])
-                    await asyncio.sleep(2)
-                    message = await channel.fetch_message([n[2] for n in query][0])
-                    await message.edit(embed=message_to_update)
-                except (discord.Forbidden, discord.NotFound, AttributeError):
-                    await self.bot.db.execute("UPDATE clanmessage SET channel_id = NULL WHERE clan_tag = $1", x)
-            self.bot.clan_embed_sync = datetime.utcnow()
-
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
         """ Function to update the clan trophy boards """
@@ -225,68 +206,7 @@ class BackgroundManagement(commands.Cog):
                 except (discord.Forbidden, discord.NotFound, AttributeError):
                     await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
-    @tasks.loop(minutes=60)
-    async def donation_board(self):
-        """Function to update the clan donation boards. I have set it up in this way that it can manage the number of entries
-        according to the clan members count."""
-        await self.bot.wait_until_ready()
-        if self.bot.maintenance is True:
-            pass
-        else:
-            conn = await self.bot.db.fetch(
-                """SELECT clan_tag FROM clan_donation_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
-            for x in [n[0] for n in conn]:
-                clan = await self.bot.coc_events.get_clan(x)
-                update = await donation_board(clan)
-                query = await self.bot.db.fetch("SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag=$1", x)
-                if clan.member_count <= 30:
-                    if not [n[2] for n in query][0]:
-                        try:
-                            await asyncio.sleep(2)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound, AttributeError):
-                            await self.bot.db.execute(
-                                "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
-                    else:
-                        try:
-                            await asyncio.sleep(2)
-                            d_channel = self.bot.get_channel([n[0] for n in query][0])
-                            d_message = await d_channel.fetch_message([n[2] for n in query][0])
-                            await d_message.delete()
-                            query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
-                            await self.bot.db.execute(query_update, None, x)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound, AttributeError):
-                            await self.bot.db.execute(
-                                "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
-                else:
-                    if not [n[2] for n in query][0]:
-                        try:
-                            await asyncio.sleep(2)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message = await channel.fetch_message([n[1] for n in query][0])
-                            m2 = await channel.send(embed=update[1])
-                            query_update = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
-                            await self.bot.db.execute(query_update, m2.id, x)
-                            await message.edit(embed=update[0])
-                        except (discord.Forbidden, discord.NotFound, AttributeError):
-                            await self.bot.db.execute(
-                                "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
-                    else:
-                        try:
-                            await asyncio.sleep(2)
-                            channel = self.bot.get_channel([n[0] for n in query][0])
-                            message_1 = await channel.fetch_message([n[1] for n in query][0])
-                            message_2 = await channel.fetch_message([n[2] for n in query][0])
-                            await message_1.edit(embed=update[0])
-                            await message_2.edit(embed=update[1])
-                        except (discord.Forbidden, discord.NotFound, AttributeError):
-                            await self.bot.db.execute("UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1", x)
-            self.bot.clan_donation_board = datetime.utcnow()
+
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
@@ -384,7 +304,7 @@ class BackgroundManagement(commands.Cog):
         except:
             log.exception('sending donation log events')
         else:
-            log.info('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
+            log.debug('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
 
     async def send_donation_log_events(self):
         query = """SELECT channel_id, 
