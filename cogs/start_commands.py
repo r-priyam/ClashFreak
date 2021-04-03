@@ -29,7 +29,7 @@ class SetupStart(commands.Cog):
 
     async def proper_tag_error(self, ctx):
         embed = discord.Embed(colour=self.error_colour, timestamp=datetime.utcnow())
-        embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
+        embed.description = "Looks like clan tag is invalid? Provide me the correct tag please!"
         await ctx.send(embed=embed)
 
     async def error_not_found(self, ctx):
