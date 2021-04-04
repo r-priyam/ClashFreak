@@ -2,8 +2,13 @@ from discord.ext import commands
 from discord.ext import tasks
 import discord
 import asyncio
+import logging
 from cogs.utils.tasks_helper import embed_update, donation_board
 from datetime import datetime
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.time_danny import human_timedelta
+
+log = logging.getLogger(__name__)
 
 
 class BoardsSyncer(commands.Cog):
@@ -11,14 +16,16 @@ class BoardsSyncer(commands.Cog):
         self.bot = bot
         self.clan_embed_update.start()
         self.donation_board_update.start()
+        self.last_online_board_update.start()
 
     def cog_unload(self):
         self.clan_embed_update.canecl()
         self.donation_board_update.cancel()
+        self.last_online_board_update.cancel()
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
-        query = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
         await asyncio.sleep(2.5)
+        query = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
         except discord.HTTPException:
@@ -107,8 +114,81 @@ class BoardsSyncer(commands.Cog):
                 fetch(query, clan_tag)
                 await self.safe_edit_donation_board(clan, updated_message, [n[0] for n in fetch][0],
                                                     [n[1] for n in fetch][0], [n[2] for n in fetch][0])
-
             self.bot.clan_donation_board = datetime.utcnow()
+
+    async def safe_edit_last_online_board(self, clan_tag, channel_id, message_id, data):
+        await asyncio.sleep(2.5)
+        query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
+        try:
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+        except discord.HTTPException:
+            await self.bot.db.execute(query, clan_tag)
+            return
+        try:
+            message = await channel.fetch_message(message_id)
+            await message.edit(embed=data)
+        except(discord.Forbidden, discord.NotFound):
+            await self.bot.db.execute(query, clan_tag)
+            return
+
+    @tasks.loop(minutes=30)
+    async def last_online_board_update(self):
+        await self.bot.wait_until_ready()
+        for clan_tag in self.bot.last_online_tags:
+            clan = await self.bot.coc_last_online.get_clan(clan_tag)
+            colour = await clan_embed_colour(clan.level)
+            data_available = ""
+            data_not_available = ""
+            query = "SELECT channel_id, message_id FROM clan_last_online_board WHERE clan_tag = $1"
+            channel_details = await self.bot.db.fetch(query, clan_tag)
+            query = "SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag=$1 AND " \
+                    "last_updated IS NOT NULL"
+            fetch_data = await self.bot.db.fetch(query, clan_tag)
+
+            data = {[n[2] for n in fetch_data][i]: {"name": [n[0] for n in fetch_data][i],
+                                                    "updated": [n[1] for n in fetch_data][i]}
+                    for i in range(len([n[0] for n in fetch_data]))}
+            try:
+                sorted_last_online = sorted(data.items(), key=lambda i: i[1]["updated"], reverse=True)
+                sorted_data = {k: v for k, v in sorted_last_online}
+            except TypeError:
+                sorted_last_online = data.items()
+                sorted_data = {k: v for k, v in sorted_last_online}
+
+            for idx, (i, j) in enumerate(sorted_data.items()):
+                time_data = f"{human_timedelta(j['updated'], accuracy=2, brief=True, suffix=False)}"
+                data_available += f"{idx + 1:<3} {time_data:<11} {j['name']}\n"
+
+            query = "SELECT player_name, last_updated, player_tag FROM last_online_data WHERE clan_tag = $1 AND " \
+                    "last_updated IS NULL"
+            fetch = await self.bot.db.fetch(query, clan_tag)
+
+            data_two = {[n[2] for n in fetch][i]: {"name": [n[0] for n in fetch][i], "online":
+                        [n[1] for n in fetch][i]} for i in range(len([n[0] for n in fetch]))}
+
+            for idx, (i, j) in enumerate(data_two.items()):
+                data_not_available += f"{idx + 1:<3} {j['name']}\n"
+
+            if not fetch:
+                e = discord.Embed(description=f"```#  Last Online  In Game Name\n{data_available}```", colour=colour,
+                                  timestamp=datetime.utcnow())
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+            elif not fetch_data:
+                e = discord.Embed(description=f"```No Activity recorded yet -\n{data_not_available}```", colour=colour,
+                                  timestamp=datetime.utcnow())
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+            else:
+                e = discord.Embed(
+                    description=f"```#  Last Online  In Game Name\n{data_available}\n"
+                                f"No Activity recorded yet -\n{data_not_available}```",
+                    colour=colour, timestamp=datetime.utcnow())
+                e.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+            await self.safe_edit_last_online_board(clan_tag, [n[0] for n in channel_details][0],
+                                                   [n[1] for n in channel_details][0], e)
+        self.bot.last_online_sync = datetime.utcnow()
 
 
 def setup(bot):
