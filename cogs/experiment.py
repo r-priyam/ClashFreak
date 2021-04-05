@@ -1,6 +1,5 @@
 import logging
 import os
-import asyncio
 import psutil
 import coc
 import discord
