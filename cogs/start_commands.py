@@ -56,22 +56,6 @@ class SetupStart(commands.Cog):
             embed.set_thumbnail(url=clan.badge.small)
             await ctx.send(embed=embed, delete_after=10.0)
 
-    async def stop_message(self, ctx, clan, channel_id, detail):
-        embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
-        embed.title = clan.name
-        embed.url = clan.share_link
-        embed.description = f"Stopped {detail} in <#{channel_id}>\nStarted {detail} in {ctx.channel.mention}"
-        embed.set_footer(text=f"Action By {ctx.author}")
-        embed.set_thumbnail(url=clan.badge.small)
-        try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
-        except discord.HTTPException:
-            return
-        try:
-            await channel.send(embed=embed)
-        except discord.HTTPException:
-            return
-
     @staticmethod
     async def start_message(ctx, clan, detail, check: int):
         if check == 1:
@@ -81,7 +65,7 @@ class SetupStart(commands.Cog):
             embed.description = f"Started {detail} in {ctx.channel.mention}"
             embed.set_footer(text=f"Action By {ctx.author}")
             embed.set_thumbnail(url=clan.badge.small)
-            return embed
+            await ctx.send(embed=embed)
         elif check == 2:
             embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
             embed.title = clan.name
@@ -156,11 +140,11 @@ class SetupStart(commands.Cog):
                         emoji = labels[to_send_label]
                         e = discord.Embed(title='Clan Verification',
                                           description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                f" done this already then please wait for at least 2 minutes before "
-                                                f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader clan.**",
+                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                      f" done this already then please wait for at least 2 minutes before "
+                                                      f"running any start command again. **This is a one time process to "
+                                                      f"verify that you are the Leader or Co-leader clan.**",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -185,11 +169,11 @@ class SetupStart(commands.Cog):
 
                         e = discord.Embed(title='Clan Verification',
                                           description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                f" done this already then please wait for at least 2 minutes before "
-                                                f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader clan.**",
+                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                      f" done this already then please wait for at least 2 minutes before "
+                                                      f"running any start command again. **This is a one time process to "
+                                                      f"verify that you are the Leader or Co-leader clan.**",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -214,11 +198,11 @@ class SetupStart(commands.Cog):
                             emoji = labels[to_send_label]
                             e = discord.Embed(title='Clan Verification',
                                               description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                              f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                              f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                              f" done this already then please wait for at least 2 minutes before "
-                                                    f"running any start command again. **This is a one time process to "
-                                                    f"verify that you are the Leader or Co-leader clan.**",
+                                                          f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                          f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                          f" done this already then please wait for at least 2 minutes before "
+                                                          f"running any start command again. **This is a one time process to "
+                                                          f"verify that you are the Leader or Co-leader clan.**",
                                               timestamp=datetime.utcnow())
                             e.set_thumbnail(url=clan.badge.url)
                             return e
@@ -368,14 +352,12 @@ class SetupStart(commands.Cog):
                     await self.bot.db.execute(to_update, m.guild.name, m.guild.id, m.channel.name, m.channel.id, m.id,
                                               clan.name, clan.tag, message.content)
                     await self.start_message(ctx, clan, 'clan embed', 0)
-                    await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan embed')
             elif message.content.lower() == 'no':
                 a = await embed_update(clan, None)
                 m = await ctx.send(embed=a)
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id,
                                      clan.name, clan.tag, None)
                 await self.start_message(ctx, clan, 'clan embed', 0)
-                await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan embed')
             else:
                 await ctx.send(
                     embed=discord.Embed(description="I didn't expected this response..Please only reply with "
@@ -409,7 +391,6 @@ class SetupStart(commands.Cog):
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
             await self.start_message(ctx, clan, 'clan log', 1)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan log')
         else:
             await ctx.send(embed=clan_check)
 
@@ -446,7 +427,6 @@ class SetupStart(commands.Cog):
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag, m.id)
             await self.start_message(ctx, clan, 'clan last online board', 0)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan last online board')
         else:
             await ctx.send(embed=clan_check)
 
@@ -493,7 +473,6 @@ class SetupStart(commands.Cog):
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan_tag, m.id)
             await self.start_message(ctx, clan, 'clan trophies board', 0)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan trophies board')
         else:
             await ctx.send(embed=clan_check)
 
@@ -536,7 +515,6 @@ class SetupStart(commands.Cog):
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                      ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
             await self.start_message(ctx, clan, 'clan donation board', 0)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan donation board')
         else:
             await ctx.send(embed=clan_check)
 
@@ -582,7 +560,6 @@ class SetupStart(commands.Cog):
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
             await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan games board')
         else:
             await ctx.send(embed=clan_check)
 
@@ -611,7 +588,6 @@ class SetupStart(commands.Cog):
                 await self.start_message(ctx, clan, "clan war feed", 2)
             else:
                 await self.start_message(ctx, clan, "clan war feed", 1)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan war feed')
         else:
             await ctx.send(embed=clan_check)
 
@@ -639,7 +615,6 @@ class SetupStart(commands.Cog):
             if clan_tag not in self.bot.clan_donation_tags:
                 self.bot.clan_donation_tags.append(clan_tag)
             await self.start_message(ctx, clan, 'clan donation log', 1)
-            await self.stop_message(ctx, clan, [n[0] for n in query][0], 'Clan donation log')
         else:
             await ctx.send(embed=clan_check)
 
@@ -651,8 +626,10 @@ class SetupStart(commands.Cog):
     @lastonline.error
     @donationboard.error
     async def start_error_handler(self, ctx, error):
+        command_name = ctx.command.qualified_name
         if isinstance(error, commands.MissingRequiredArgument):
-            await ctx.send("**Please provide the Clan Tag!**")
+            await ctx.send(f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
+                           f"**Correct way - {ctx.prefix}{command_name} #ClanTag**")
         else:
             raise error
 
