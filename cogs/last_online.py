@@ -265,16 +265,16 @@ class LastOnline(commands.Cog):
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
-        p = await self.bot.coc_last_online.get_player(member.tag)
-        if p:
+        player = await self.bot.coc_last_online.get_player(member.tag)
+        if player:
             async with self.join_batch_lock:
                 log.debug(f"Received event for {member.name}")
                 self.join_batch_data.append({'clan_name': clan.name,
                                              'clan_tag': clan.tag,
                                              'player_name': member.name,
                                              'player_tag': member.tag,
-                                             'donations': p.get_achievement(
-                                                 'Friend in Need').value + p.get_achievement(
+                                             'donations': player.get_achievement(
+                                                 'Friend in Need').value + player.get_achievement(
                                                  'Sharing is caring').value
                                              })
 
