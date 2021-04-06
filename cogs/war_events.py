@@ -21,7 +21,6 @@ class WarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.add_war_event.start()
-        self.war_message_update.start()
         self.bot.coc_war.add_events(self.war_update)
         self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00',
                                                                      timezone=pytz.timezone('Asia/Kolkata')))
@@ -33,7 +32,6 @@ class WarEvents(commands.Cog):
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)
         self.add_war_event.cancel()
-        self.war_message_update.cancel()
 
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl_war_events")
@@ -117,45 +115,6 @@ class WarEvents(commands.Cog):
                 await self.bot.db.execute(to_update, war.clan.tag)
                 if war.clan.tag in self.bot.war_tags:
                     self.bot.war_tags.remove(war.clan.tag)
-
-    @tasks.loop(minutes=45)
-    async def war_message_update(self):
-        await self.bot.wait_until_ready()
-        if self.bot.maintenance is True:
-            pass
-        else:
-            if len(self.bot.war_tags) == 0:
-                pass
-            else:
-                for x in self.bot.war_tags:
-                    war = await self.bot.coc_war.get_current_war(x)
-                    to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id, missed_message from "
-                                                       "clan_war_feed WHERE clan_tag=$1", x)
-                    if war is None:
-                        a = coc.WarRound.current_preparation
-                    else:
-                        a = coc.WarRound.current_war
-                    war = await self.bot.coc.get_current_war(x, cwl_round=a)
-                    if not war.is_cwl:
-                        await asyncio.sleep(2)
-                        if war.state == "inWar":
-                            mess = await war_message(war)
-                            channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                            message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                            await message.edit(embed=mess)
-                        elif war.state == "warEnded":
-                            mess = await war_message(war)
-                            channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                            message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                            await message.edit(embed=mess)
-                            if [n[2] for n in to_fetch][0] is False:
-                                missed_message = await attacks_message(war)
-                                await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=missed_message)
-                            to_update = "UPDATE clan_war_feed SET update=NULL, missed_message=TRUE WHERE clan_tag=$1"
-                            await self.bot.db.execute(to_update, war.clan.tag)
-                            if x in self.bot.war_tags:
-                                self.bot.war_tags.remove(x)
-            self.bot.war_feed_sync = datetime.utcnow()
 
 
 def setup(bot):
