@@ -3,9 +3,10 @@ import logging
 from datetime import datetime
 
 import discord
+import pytz
 from discord.ext import commands
 from discord.ext import tasks
-import pytz
+
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
