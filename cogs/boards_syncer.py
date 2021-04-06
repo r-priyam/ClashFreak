@@ -17,11 +17,13 @@ class BoardsSyncer(commands.Cog):
         self.clan_embed_update.start()
         self.donation_board_update.start()
         self.last_online_board_update.start()
+        self.clan_games_board_update.start()
 
     def cog_unload(self):
         self.clan_embed_update.canecl()
         self.donation_board_update.cancel()
         self.last_online_board_update.cancel()
+        self.clan_games_board_update.cancel()
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
         await asyncio.sleep(2.5)
@@ -189,6 +191,53 @@ class BoardsSyncer(commands.Cog):
             await self.safe_edit_last_online_board(clan_tag, [n[0] for n in channel_details][0],
                                                    [n[1] for n in channel_details][0], e)
         self.bot.last_online_sync = datetime.utcnow()
+
+    async def safe_edit_clan_games_board(self, clan_tag, channel_id, message_id, data):
+        await asyncio.sleep(2.5)
+        query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
+        try:
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+        except discord.HTTPException:
+            await self.bot.db.execute(query, clan_tag)
+            return
+        try:
+            message = await channel.fetch_message(message_id)
+            await message.edit(embed=data)
+        except(discord.Forbidden, discord.NotFound):
+            await self.bot.db.execute(query, clan_tag)
+            return
+
+    @tasks.loop(minutes=30)
+    async def clan_games_board_update(self):
+        await self.bot.wait_until_ready()
+        if self.bot.clan_games:
+            query = "SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL"
+            fetch = await self.bot.db.fetch(query)
+            for clan_tag in [n[0] for n in fetch]:
+                query = "SELECT channel_id, message_id FROM clan_cg_board WHERE clan_tag = $1"
+                fetch = await self.bot.db.fetch(query, clan_tag)
+                query = "SELECT player_name, player_tag, new_points FROM clan_games_points WHERE clan_tag = $1"
+                data_to_fetch = await self.bot.db.fetch(query, clan_tag)
+                names = {n["player_tag"]: {'name': n["player_name"], 'point': n["new_points"]} for n in data_to_fetch}
+                sorted_tuples = sorted(names.items(), key=lambda item: item[1]["point"], reverse=True)
+                sorted_dict = {k: v for k, v in sorted_tuples}
+                final_points = ""
+                point = 0
+                for idx, (i, j) in enumerate(sorted_dict.items()):
+                    if j["point"] > 4000:
+                        j["point"] = 4000
+                    final_points += f'{idx + 1:<3}{j["point"]:>5}  {j["name"]}\n'
+                    point += j['point']
+                clan = await self.bot.coc_events_imp.get_clan(clan_tag)
+                e = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+                if len(final_points) == 0:
+                    e.description = f'No one started yet'
+                else:
+                    e.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
+                                    f"```# Points  In Game Name\n{final_points}```"
+                    e.set_footer(text=f'Total Points - {point}')
+                await self.safe_edit_clan_games_board(clan_tag, *[n[0] for n in fetch], *[n[1] for n in fetch], e)
 
 
 def setup(bot):
