@@ -60,7 +60,8 @@ initial_extensions = [
     "cogs.stop_commands",
     "cogs.error_handler",
     "cogs.last_online",
-    "cogs.war_events"
+    "cogs.war_events",
+    "cogs.boards_syncer"
 ]
 
 
@@ -74,7 +75,6 @@ async def setup_db():
     async def init(con):
         await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
                                  format='text')
-
     return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
 
 
