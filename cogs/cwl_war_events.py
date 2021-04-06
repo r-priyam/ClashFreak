@@ -18,6 +18,7 @@ async def war_rounds(clan_tags, opponent_tag):
             return i + 1
 
 
+# noinspection PyBroadException
 class CwlWarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -79,7 +80,7 @@ class CwlWarEvents(commands.Cog):
         query = await self.bot.db.fetch(
             "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL")
         if len([n[0] for n in query]) == 0:
-            pass
+            return
         else:
             for x in [n[0] for n in query]:
                 try:
@@ -93,8 +94,8 @@ class CwlWarEvents(commands.Cog):
                         async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
                             try:
                                 clan_tags.append(y.opponent.tag)
-                            except AttributeError:
-                                clan_tags.append(y.opponent.tag)
+                            except Exception:
+                                pass
                         r_check = await war_rounds(clan_tags, war.opponent.tag)
                         if r_check == 1:
                             query = await self.bot.db.fetch(
@@ -161,8 +162,8 @@ class CwlWarEvents(commands.Cog):
                         async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
                             try:
                                 clan_tags.append(y.opponent.tag)
-                            except AttributeError:
-                                clan_tags.append(y.opponent.tag)
+                            except Exception:
+                                pass
                         r_check = await war_rounds(clan_tags, war.opponent.tag)
                         query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6, 
                                    message_7 from clan_war_feed WHERE clan_tag = $1
@@ -203,8 +204,8 @@ class CwlWarEvents(commands.Cog):
                         async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
                             try:
                                 clan_tags.append(y.opponent.tag)
-                            except AttributeError:
-                                clan_tags.append(y.opponent.tag)
+                            except Exception:
+                                pass
                         round_check = await war_rounds(clan_tags, war.opponent.tag)
                         query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6
                                    FROM clan_war_feed WHERE clan_tag = $1
