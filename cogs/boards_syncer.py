@@ -3,6 +3,7 @@ from discord.ext import tasks
 import discord
 import asyncio
 import logging
+from cogs.utils.war_events_helper import war_message, attacks_message
 from cogs.utils.tasks_helper import embed_update, donation_board
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
@@ -44,18 +45,17 @@ class BoardsSyncer(commands.Cog):
     @tasks.loop(minutes=40)
     async def clan_embed_update(self):
         await self.bot.wait_until_ready()
-        if self.bot.maintenance is True:
+        if self.bot.maintenance:
             return
-        else:
-            query = "SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE"
-            fetch = await self.bot.db.fetch(query)
-            for clan_tag in [n[0] for n in fetch]:
-                clan = await self.bot.coc_events.get_clan(clan_tag)
-                query = "SELECT requirements, channel_id, message_id FROM clanmessage WHERE clan_tag = $1"
-                fetch = await self.bot.db.fetch(query, clan_tag)
-                message = await embed_update(clan, [n[0] for n in fetch][0])
-                await self.safe_update_embed(clan_tag, [n[1] for n in fetch][0], [n[2] for n in fetch][0], message)
-            self.bot.clan_embed_sync = datetime.utcnow()
+        query = "SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE"
+        fetch = await self.bot.db.fetch(query)
+        for clan_tag in [n[0] for n in fetch]:
+            clan = await self.bot.coc_events.get_clan(clan_tag)
+            query = "SELECT requirements, channel_id, message_id FROM clanmessage WHERE clan_tag = $1"
+            fetch = await self.bot.db.fetch(query, clan_tag)
+            message = await embed_update(clan, [n[0] for n in fetch][0])
+            await self.safe_update_embed(clan_tag, [n[1] for n in fetch][0], [n[2] for n in fetch][0], message)
+        self.bot.clan_embed_sync = datetime.utcnow()
 
     async def safe_edit_donation_board(self, clan, embed, channel_id, message_one, message_two=None):
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -105,19 +105,18 @@ class BoardsSyncer(commands.Cog):
     @tasks.loop(minutes=60)
     async def donation_board_update(self):
         await self.bot.wait_until_ready()
-        if self.bot.maintenance is True:
+        if self.bot.maintenance:
             return
-        else:
-            query = "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
-            fetch = await self.bot.db.fetch(query)
-            for clan_tag in [n[0] for n in fetch]:
-                clan = await self.bot.coc_events.get_clan(clan_tag)
-                updated_message = await donation_board(clan)
-                query = "SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag = $1"
-                fetch(query, clan_tag)
-                await self.safe_edit_donation_board(clan, updated_message, [n[0] for n in fetch][0],
-                                                    [n[1] for n in fetch][0], [n[2] for n in fetch][0])
-            self.bot.clan_donation_board = datetime.utcnow()
+        query = "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
+        fetch = await self.bot.db.fetch(query)
+        for clan_tag in [n[0] for n in fetch]:
+            clan = await self.bot.coc_events.get_clan(clan_tag)
+            updated_message = await donation_board(clan)
+            query = "SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag = $1"
+            fetch(query, clan_tag)
+            await self.safe_edit_donation_board(clan, updated_message, [n[0] for n in fetch][0],
+                                                [n[1] for n in fetch][0], [n[2] for n in fetch][0])
+        self.bot.clan_donation_board = datetime.utcnow()
 
     async def safe_edit_last_online_board(self, clan_tag, channel_id, message_id, data):
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -137,6 +136,8 @@ class BoardsSyncer(commands.Cog):
     @tasks.loop(minutes=30)
     async def last_online_board_update(self):
         await self.bot.wait_until_ready()
+        if self.bot.maintenance:
+            return
         for clan_tag in self.bot.last_online_tags:
             clan = await self.bot.coc_last_online.get_clan(clan_tag)
             colour = await clan_embed_colour(clan.level)
@@ -211,6 +212,8 @@ class BoardsSyncer(commands.Cog):
     @tasks.loop(minutes=30)
     async def clan_games_board_update(self):
         await self.bot.wait_until_ready()
+        if self.bot.maintenance:
+            return
         if self.bot.clan_games:
             query = "SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL"
             fetch = await self.bot.db.fetch(query)
@@ -239,6 +242,41 @@ class BoardsSyncer(commands.Cog):
                                     f"```# Points  In Game Name\n{final_points}```"
                     e.set_footer(text=f'Total Points - {point}')
                 await self.safe_edit_clan_games_board(clan_tag, *[n[0] for n in fetch], *[n[1] for n in fetch], e)
+
+    @tasks.loop(minutes=45)
+    async def war_message_update(self):
+        await self.bot.wait_until_ready()
+        if self.bot.maintenance:
+            return
+        if len(self.bot.war_tags) == 0:
+            return
+        else:
+            for x in self.bot.war_tags:
+                war = await self.bot.coc_war.get_current_war(x)
+                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id, missed_message from "
+                                                   "clan_war_feed WHERE clan_tag=$1", x)
+                if war is None:
+                    pass
+                if not war.is_cwl:
+                    await asyncio.sleep(2)
+                    if war.state == "inWar":
+                        mess = await war_message(war)
+                        channel = self.bot.get_channel([n[0] for n in to_fetch][0])
+                        message = await channel.fetch_message([n[1] for n in to_fetch][0])
+                        await message.edit(embed=mess)
+                    elif war.state == "warEnded":
+                        mess = await war_message(war)
+                        channel = self.bot.get_channel([n[0] for n in to_fetch][0])
+                        message = await channel.fetch_message([n[1] for n in to_fetch][0])
+                        await message.edit(embed=mess)
+                        if [n[2] for n in to_fetch][0] is False:
+                            missed_message = await attacks_message(war)
+                            await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=missed_message)
+                        to_update = "UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE clan_tag = $1"
+                        await self.bot.db.execute(to_update, war.clan.tag)
+                        if x in self.bot.war_tags:
+                            self.bot.war_tags.remove(x)
+        self.bot.war_feed_sync = datetime.utcnow()
 
 
 def setup(bot):
