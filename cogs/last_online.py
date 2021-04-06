@@ -37,7 +37,8 @@ class LastOnline(commands.Cog):
         self.insert_leave_data.start()
         self.insert_join_data.start()
         self.insert_activity.start()
-        self.insert_activity_track.start()
+        self.insert_activity_tracker_data.start()
+        self.insert_activity_donation.start()
         self.bot.scheduler.add_job(self.check_last_online,
                                    CronTrigger(hour='18', minute='45', second='00', timezone=IST))
 
@@ -48,67 +49,125 @@ class LastOnline(commands.Cog):
         self.bot.coc_last_online.add_events(*event_listeners)
 
     def cog_unload(self):
+        self.insert_leave_data.cancel()
+        self.insert_join_data.cancel()
+        self.insert_activity.cancel()
+        self.insert_activity_tracker_data.cancel()
+        self.insert_activity_donation.cancel()
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,
                            self.on_clan_member_update,
                            self.on_clan_member_donation)
-        self.bot.coc_last_online.add_events(*event_listeners)
-        self.bot.coc_events.remove_events(*event_listeners)
+        self.bot.coc_last_online.remove_events(*event_listeners)
 
-    @tasks.loop(seconds=10.0)
-    async def insert_leave_data(self):
+    async def bulk_insert_leave_data(self):
         query = """UPDATE last_online_data SET clan_name = NULL, clan_tag = NULL
-                   FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x (player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag
-                """
+                           FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                           AS x (player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag
+                        """
+
         if self.leave_batch_data:
-            async with self.leave_batch_lock:
-                await self.bot.db.execute(query, self.leave_batch_data)
-                self.leave_batch_data.clear()
+            await self.bot.db.execute(query, self.leave_batch_data)
+            self.leave_batch_data.clear()
 
-    @tasks.loop(seconds=30.0)
-    async def insert_activity_track(self):
-        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at)
-                           SELECT x.clan_tag, x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb)
-                           AS x(clan_tag TEXT, player_tag TEXT, recorded_at TIMESTAMP)
-                """
-        if self.activity_tracker_batch_data:
-            async with self.activity_tracker_batch_lock:
-                await self.bot.db.execute(query, self.activity_tracker_batch_data)
-                self.activity_tracker_batch_data.clear()
-
-    @tasks.loop(seconds=10.0)
-    async def insert_join_data(self):
+    async def bulk_insert_join_data(self):
         query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag, donations)
-                   SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
-                   AS x(clan_name TEXT, clan_tag TEXT, player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag)
-                   DO UPDATE SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, player_name = excluded.player_name,
-                   donations = excluded.donations
+                           SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
+                           AS x(clan_name TEXT, clan_tag TEXT, player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag)
+                           DO UPDATE SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, player_name = excluded.player_name,
+                           donations = excluded.donations
                 """
-        if self.join_batch_data:
-            async with self.join_batch_lock:
-                await self.bot.db.execute(query, self.join_batch_data)
-                self.join_batch_data.clear()
 
-    @tasks.loop(seconds=30.0)
-    async def insert_activity(self):
+        if self.join_batch_data:
+            await self.bot.db.execute(query, self.join_batch_data)
+            self.join_batch_data.clear()
+
+    async def bulk_insert_activity_tracker_data(self):
+        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at)
+                                   SELECT x.clan_tag, x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb)
+                                   AS x(clan_tag TEXT, player_tag TEXT, recorded_at TIMESTAMP)
+                """
+
+        if self.activity_tracker_batch_data:
+            await self.bot.db.execute(query, self.activity_tracker_batch_data)
+            self.activity_tracker_batch_data.clear()
+
+    async def bulk_insert_activity_data(self):
         query = """UPDATE last_online_data SET clan_name = x.clan_name,
-                                               clan_tag = x.clan_tag,
-                                               last_updated = x.last_updated
-                   FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
-                   last_online_data.player_tag = x.player_tag
+                                                       clan_tag = x.clan_tag,
+                                                       last_updated = x.last_updated
+                           FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                           AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
+                           last_online_data.player_tag = x.player_tag
+                """
+
+        if self.update_batch_data:
+            await self.bot.db.execute(query, self.update_batch_data)
+            self.update_batch_data.clear()
+
+    async def bulk_insert_activity_donation(self):
+        query = """UPDATE last_online_data SET clan_name = x.clan_name,
+                                                               clan_tag = x.clan_tag,
+                                                               last_updated = x.last_updated
+                                   FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                                   AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
+                                   last_online_data.player_tag = x.player_tag
                 """
 
         if self.donation_batch_data:
-            async with self.donation_batch_lock:
-                await self.bot.db.execute(query, self.donation_batch_data)
-                self.donation_batch_data.clear()
+            await self.bot.db.execute(query, self.donation_batch_data)
+            self.donation_batch_data.clear()
 
-        if self.update_batch_data:
+    @tasks.loop(seconds=10.0)
+    async def insert_join_data(self):
+        async with self.join_batch_lock:
+            await self.bulk_insert_join_data()
+
+    @tasks.loop(seconds=30.0)
+    async def insert_leave_data(self):
+        async with self.leave_batch_lock:
+            await self.bulk_insert_leave_data()
+
+    @tasks.loop(seconds=20.0)
+    async def insert_activity_tracker_data(self):
+        async with self.activity_tracker_batch_lock:
+            await self.bulk_insert_activity_tracker_data()
+
+    @tasks.loop(seconds=10.0)
+    async def insert_activity(self):
+        async with self.update_batch_lock:
+            await self.bulk_insert_activity_data()
+
+    @tasks.loop(seconds=10.0)
+    async def insert_activity_donation(self):
+        async with self.donation_batch_lock:
+            await self.bulk_insert_activity_donation()
+
+    @insert_activity.after_loop
+    @insert_join_data.after_loop
+    @insert_leave_data.after_loop
+    @insert_activity_donation.after_loop
+    @insert_activity_tracker_data.after_loop
+    async def on_bulks_cancel(self):
+        if self.insert_activity.is_being_cancelled() and len(self.update_batch_data) != 0:
             async with self.update_batch_lock:
-                await self.bot.db.execute(query, self.update_batch_data)
-                self.update_batch_data.clear()
+                await self.bulk_insert_activity_data()
+
+        if self.insert_join_data.is_being_cancelled() and len(self.join_batch_data) != 0:
+            async with self.join_batch_lock:
+                await self.bulk_insert_join_data()
+
+        if self.insert_leave_data.is_being_cancelled() and len(self.leave_batch_data) != 0:
+            async with self.leave_batch_lock:
+                await self.bulk_insert_leave_data()
+
+        if self.insert_activity_donation.is_being_cancelled() and len(self.donation_batch_data) != 0:
+            async with self.donation_batch_lock:
+                await self.bulk_insert_activity_donation()
+
+        if self.insert_activity_tracker_data.is_being_cancelled() and len(self.activity_tracker_batch_data) != 0:
+            async with self.activity_tracker_batch_lock:
+                await self.bulk_insert_activity_tracker_data()
 
     async def check_last_online(self):
         start = time.perf_counter()
