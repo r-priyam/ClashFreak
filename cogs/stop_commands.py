@@ -247,7 +247,9 @@ class SetupStop(commands.Cog):
     @donationboard.error
     async def start_error_handler(self, ctx, error):
         if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send("**Please provide the Clan Tag!**")
+            return await ctx.send(
+                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
+                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
 
 def setup(bot):
