@@ -309,7 +309,8 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         async for clan in self.bot.coc.get_clans((n[0] for n in cg_board)):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc.get_players(player_tags):
-            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
+            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, 
+            new_points, last_updated, clan_name, clan_tag)VALUES
                          ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag,
                                       player.get_achievement("Games Champion").value, month, 0, now,
                                       player.clan.name, player.clan.tag)
@@ -346,11 +347,13 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @ban.command()
     async def guild(self, ctx, guild_id: int):
         guild = self.bot.get_guild(guild_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id, guild_name) VALUES ($1, $2)""",
-                                  guild_id, guild.name)
+        await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id) VALUES ($1)""", guild_id)
         self.bot.blacklisted_guilds.append(guild_id)
-        await guild.leave()
-        await ctx.send(f'Banned {guild.name} {guild.id} from bot')
+        try:
+            await guild.leave()
+        except AttributeError:
+            pass
+        await ctx.send(f'Banned Guild id - {guild_id} from bot')
 
     @commands.is_owner()
     @commands.command(hidden=True)
@@ -399,7 +402,7 @@ class un_ban(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.is_owner()
     async def guild(self, ctx, guild_id: int):
         self.bot.blacklisted_guilds.remove(guild_id)
-        query = 'DELETE FROM blacklisted_guilds WHERE guild_id=$1'
+        query = "DELETE FROM blacklisted_guilds WHERE guild_id = $1"
         await self.bot.db.execute(query, guild_id)
         await ctx.send('Success')
 
