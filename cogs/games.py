@@ -95,42 +95,6 @@ class Clan_games(commands.Cog):
         await self.bot.db.execute(query, to_insert)
         log.info(f'Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
-    @tasks.loop(minutes=30)
-    async def cg_board_update(self):
-        await self.bot.wait_until_ready()
-        query_to_update = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL")
-        for x in [n[0] for n in query_to_update]:
-            query_cg = await self.bot.db.fetch(
-                "SELECT channel_id, message_id from clan_cg_board WHERE message_id is not null and clan_tag=$1", x)
-            query = await self.bot.db.fetch(
-                "SELECT player_name, player_tag, new_points from clan_games_points where clan_tag=$1", x)
-            names = {n["player_tag"]: {'name': n["player_name"], 'point': n["new_points"]} for n in query}
-            sorted_tuples = sorted(names.items(), key=lambda item: item[1]["point"], reverse=True)
-            sorted_dict = {k: v for k, v in sorted_tuples}
-            final_points = ""
-            point = 0
-            for idx, (i, j) in enumerate(sorted_dict.items()):
-                if j["point"] > 4000:
-                    j["point"] = 4000
-                final_points += f'{idx + 1:<3}{j["point"]:>5}  {j["name"]}\n'
-                point += j['point']
-            clan = await self.bot.coc_events_imp.get_clan(x)
-            e = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
-            e.set_author(name=clan.name, icon_url=clan.badge.url)
-            if len(final_points) == 0:
-                e.description = f'No one started yet'
-            else:
-                e.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
-                                f"```# Points  In Game Name\n{final_points}```"
-                e.set_footer(text=f'Total Points - {point}')
-            try:
-                channel = self.bot.get_channel(*[n[0] for n in query_cg])
-                message = await channel.fetch_message(*[n[1] for n in query_cg])
-                await message.edit(embed=e)
-            except (AttributeError, discord.Forbidden, discord.NotFound):
-                query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
-                await self.bot.db.execute(query, x)
-
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
         query = await self.bot.db.fetch("SELECT clan_tag, new_points FROM clan_games_points WHERE player_tag=$1",
