@@ -1,13 +1,15 @@
-from discord.ext import commands
-from discord.ext import tasks
-import discord
 import asyncio
 import logging
-from cogs.utils.war_events_helper import war_message, attacks_message
-from cogs.utils.tasks_helper import embed_update, donation_board
 from datetime import datetime
+
+import discord
+from discord.ext import commands
+from discord.ext import tasks
+
 from cogs.utils.colours import clan_embed_colour
+from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
+from cogs.utils.war_events_helper import war_message, attacks_message
 
 log = logging.getLogger(__name__)
 DEFAULT_SLEEP = 2.5
