@@ -9,6 +9,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.time_danny import human_timedelta
 
 log = logging.getLogger(__name__)
+DEFAULT_SLEEP = 2.5
 
 
 class BoardsSyncer(commands.Cog):
@@ -26,7 +27,7 @@ class BoardsSyncer(commands.Cog):
         self.clan_games_board_update.cancel()
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
-        await asyncio.sleep(2.5)
+        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
@@ -57,7 +58,7 @@ class BoardsSyncer(commands.Cog):
             self.bot.clan_embed_sync = datetime.utcnow()
 
     async def safe_edit_donation_board(self, clan, embed, channel_id, message_one, message_two=None):
-        await asyncio.sleep(2.5)
+        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
@@ -119,7 +120,7 @@ class BoardsSyncer(commands.Cog):
             self.bot.clan_donation_board = datetime.utcnow()
 
     async def safe_edit_last_online_board(self, clan_tag, channel_id, message_id, data):
-        await asyncio.sleep(2.5)
+        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
@@ -193,7 +194,7 @@ class BoardsSyncer(commands.Cog):
         self.bot.last_online_sync = datetime.utcnow()
 
     async def safe_edit_clan_games_board(self, clan_tag, channel_id, message_id, data):
-        await asyncio.sleep(2.5)
+        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
