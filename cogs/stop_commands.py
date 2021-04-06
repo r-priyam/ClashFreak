@@ -250,6 +250,8 @@ class SetupStop(commands.Cog):
             return await ctx.send(
                 f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
                 f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+        else:
+            raise error
 
 
 def setup(bot):
