@@ -15,7 +15,6 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
 from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
 from cogs.utils.player_helper import home_hero_max
-from cogs.utils.tasks_helper import donation_board
 
 log = logging.getLogger(__name__)
 IST = pytz.timezone('Asia/Kolkata')
@@ -29,7 +28,6 @@ class LogConfig:
 
     def __init__(self, *, bot, record):
         self.bot = bot
-
         self.guild_id: int = record['guild_id']
         self.channel_id: int = record['channel_id']
         self.interval: timedelta = record['interval']
@@ -65,7 +63,6 @@ class BackgroundManagement(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.tags_updater.start()
-        self.donation_board.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
         self.bot.coc_events.add_events(self.on_clan_member_leave)
@@ -92,7 +89,6 @@ class BackgroundManagement(commands.Cog):
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
-        self.donation_board.cancel()
         self.bot.scheduler.remove_job(self.new_board,
                                       self.reset_cg_data)
 
