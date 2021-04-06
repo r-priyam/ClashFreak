@@ -88,7 +88,7 @@ class SetupStart(commands.Cog):
 
     @staticmethod
     async def clan_verification(self, ctx, clan):
-        if ctx.author.id in [753235286066200596]:
+        if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
         else:
             total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
@@ -559,7 +559,7 @@ class SetupStart(commands.Cog):
                 self.bot.clan_games_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
-            await ctx.send(embed=self.start_message(ctx, clan, 'clan games board', 1))
+            await self.start_message(ctx, clan, 'clan games board', 1)
         else:
             await ctx.send(embed=clan_check)
 
@@ -626,10 +626,9 @@ class SetupStart(commands.Cog):
     @lastonline.error
     @donationboard.error
     async def start_error_handler(self, ctx, error):
-        command_name = ctx.command.qualified_name
         if isinstance(error, commands.MissingRequiredArgument):
             await ctx.send(f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                           f"**Correct way - {ctx.prefix}{command_name} #ClanTag**")
+                           f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
         else:
             raise error
 
