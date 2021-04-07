@@ -350,13 +350,13 @@ class SetupStart(commands.Cog):
                     a = await embed_update(clan, message.content)
                     m = await ctx.send(embed=a)
                     await self.bot.db.execute(to_update, m.guild.name, m.guild.id, m.channel.name, m.channel.id, m.id,
-                                              clan.name, clan.tag, message.content)
+                                              clan.name, clan.tag, message.content, True)
                     await self.start_message(ctx, clan, 'clan embed', 0)
             elif message.content.lower() == 'no':
                 a = await embed_update(clan, None)
                 m = await ctx.send(embed=a)
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id,
-                                     clan.name, clan.tag, None)
+                                     clan.name, clan.tag, None, True)
                 await self.start_message(ctx, clan, 'clan embed', 0)
             else:
                 await ctx.send(
