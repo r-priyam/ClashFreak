@@ -44,10 +44,10 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
             "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL")
         war_feeds = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL")
 
-        last_synced = f"<:01:813801187727245422> Clan Embed - {human_timedelta(self.bot.clan_embed_sync, accuracy=None, brief=False, suffix=False)}\n" \
-                      f"<:02:813801187992141824> Clan Donation Board - {human_timedelta(self.bot.clan_donation_board, accuracy=None, brief=False, suffix=False)}\n" \
-                      f"<:03:813801187882172466> Clan War Feed - {human_timedelta(self.bot.war_feed_sync, accuracy=None, brief=False, suffix=False)}\n" \
-                      f"<:04:813801188809375764> Clan Last Online Board - {human_timedelta(self.bot.last_online_sync, accuracy=None, brief=False, suffix=False)}"
+        last_synced = f"<:01:813801187727245422> Clan Embed - {human_timedelta(self.bot.clan_embed_sync, accuracy=None, suffix=False)}\n" \
+                      f"<:02:813801187992141824> Clan Donation Board - {human_timedelta(self.bot.clan_donation_board, accuracy=None, suffix=False)}\n" \
+                      f"<:03:813801187882172466> Clan War Feed - {human_timedelta(self.bot.war_feed_sync, accuracy=None, suffix=False)}\n" \
+                      f"<:04:813801188809375764> Clan Last Online Board - {human_timedelta(self.bot.last_online_sync, accuracy=None, suffix=False)}"
 
         count_stats = f"<:01:813801187727245422> Total Players Account Linked - {len([n[0] for n in players])}\n" \
                       f"<:02:813801187992141824> Total Clans Linked - {len([n[0] for n in clans])}\n" \
@@ -225,7 +225,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
         self.bot.maintenance = False
-        await self.bot.get_channel(777866542489927732).send(f"Maintenance Ended, Started - {human_timedelta(time_started, brief=False, suffix=True)}")
+        await self.bot.get_channel(777866542489927732).send(f"Maintenance Ended, Started - {human_timedelta(time_started)}")
 
 
 def setup(bot):
