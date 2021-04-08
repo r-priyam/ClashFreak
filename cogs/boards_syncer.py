@@ -60,7 +60,7 @@ class BoardsSyncer(commands.Cog):
         current_date = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d")
         current_time = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%H:%M")
         if '08' <= current_date <= '28':
-            if current_date == '08' and current_time > '13:29':
+            if current_date == '08' and current_time > '13:10':
                 self.bot.clan_games = True
             if current_date == '28' and current_time > '14:59':
                 self.bot.clan_games = False
