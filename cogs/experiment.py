@@ -15,21 +15,15 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
         self.bot = bot
         self.process = psutil.Process()
 
-    @commands.command()
-    async def abc(self, ctx, clan_tag):
-        w = await self.bot.coc.get_current_war(clan_tag, war_round=coc.WarRound.previous_war)
-        print(w)
-
-    def change_time(self, time):
-        res = []
+    async def change_time_to_offset(self, time):
+        result = []
         for x in time:
             my_timestamp = x
             old_timezone = pytz.timezone("UTC")
             new_timezone = pytz.timezone("Asia/Kolkata")
             new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
-            res.append(new_timezone_timestamp.strftime("%H:%M%p"))
-        print(res)
-        return res
+            result.append(new_timezone_timestamp.strftime("%H:%M%p"))
+        return result
 
     @commands.command()
     async def test(self, ctx, clan_tag):
@@ -52,7 +46,7 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        a = self.change_time([n[0] for n in fetch])
+        a = await self.change_time_to_offset([n[0] for n in fetch])
         b = [n[1] for n in fetch]
         qc.config = {'type': 'line',
                      'data': {
@@ -112,97 +106,13 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
                          }
                      }
                      }
-        abc = "player_name"
-        qc.to_file(f'{abc}.png')
-        await ctx.send(file=discord.File(f'{abc}.png'))
-        os.remove(f"{abc}.png")
+        qc.to_file(f'{clan.name}.png')
+        await ctx.send(file=discord.File(f'{clan.name}.png'))
+        os.remove(f"{clan.name}.png")
 
     @test.before_invoke
     async def before_test_invoke(self, ctx):
         await ctx.trigger_typing()
-
-    # async def player_syncer(self):
-    #     now = datetime.utcnow()
-    #     week_day = now.strftime("%A").lower()
-    #
-    #     query = "SELECT DISTINCT player_tag FROM last_online_data WHERE clan_tag IS NOT NULL"
-    #     fetch = await self.bot.db.fetch(query)
-    #
-    #     to_insert = []
-    #     log.info(f'Starting loop for player updates. {len(fetch)} players to update!')
-    #     start = time.perf_counter()
-    #     async for player in self.bot.coc.get_players((n[0] for n in fetch), update_cache=False):
-    #         to_insert.append({
-    #             'player_tag': player.tag,
-    #             'donation': player.donations,
-    #             'receive': player.received,
-    #         })
-    #         await asyncio.sleep(0.01)
-    #     if week_day == 'sunday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'monday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'tuesday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'wednesday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'thursday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'friday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     elif week_day == 'saturday':
-    #         query = """UPDATE last_online_data
-    #                    SET donations   = x.donation,
-    #                        receive     = x.receive
-    #                    FROM (SELECT x.player_tag, x.donation, x.receive
-    #                    FROM jsonb_to_recordset($1::jsonb)
-    #                    AS x (player_tag TEXT, donation INTEGER, receive INTEGER))
-    #                    AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                 """
-    #     await self.bot.db.execute(query, to_insert)
-    #     log.info(f'Loop for event updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
 
 def setup(bot):
