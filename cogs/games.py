@@ -95,7 +95,7 @@ class ClanGames(commands.Cog):
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
-        if self.bot.clan_games
+        if self.bot.clan_games:
             query = await self.bot.db.fetch("SELECT clan_tag, new_points FROM clan_games_points WHERE player_tag=$1",
                                             member.tag)
             if not query:
