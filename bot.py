@@ -90,8 +90,8 @@ default_prefix = secrets.prefix
 bot_token = secrets.bot_token
 database = secrets.postgres_uri
 
-coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
-                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
+coc_client = coc.login(secrets.coc_email, secrets.def_password, key_names=secrets.coc_client_name,
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
 
 coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient,
                             key_names=secrets.coc_last_online_name,
@@ -108,7 +108,7 @@ coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.E
                            cache_max_size=None)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
                     key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                    cache_max_size=50)
+                    cache_max_size=None)
 
 coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
                           key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30,
