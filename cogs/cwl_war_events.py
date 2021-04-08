@@ -26,7 +26,7 @@ class CwlWarEvents(commands.Cog):
         self.update_cwl_war_message.start()
         self.update_cwl_end_message.start()
         self.bot.scheduler.add_job(self.cwl_last_war_update,
-                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='30',
+                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30',
                                                timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
@@ -237,16 +237,16 @@ class CwlWarEvents(commands.Cog):
             else:
                 for x in [n[0] for n in query]:
                     war = await self.bot.coc_events_imp.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
-                    message = ''
                     to_fetch = await self.bot.db.fetch(
-                        "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag=$1", x)
+                        "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1", x)
                     if war.state == 'inWar':
                         message = await cwl_war_message(war, 7)
+                        await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
                     elif war.state == 'warEnded':
                         message = await cwl_end_message(war, 7)
-                        to_update = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag=$2"
+                        to_update = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag = $2"
                         await self.bot.db.execute(to_update, None, x)
-                    await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
+                        await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
         log.info('Last war message updated')
 
 
