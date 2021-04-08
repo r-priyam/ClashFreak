@@ -411,7 +411,7 @@ class un_ban(commands.Cog, command_attrs=dict(hidden=True)):
     async def pm(self, ctx, user_id: int, *, content: str):
         user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
 
-        fmt = content + '\n\n**This is a DM sent because i have found a bug in a command which you ran earlier!**\n' \
+        fmt = content + '\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you ran earlier!**\n' \
                         '**I do not monitor this DM**'
         try:
             await user.send(fmt)
