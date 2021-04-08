@@ -64,7 +64,6 @@ class BoardsSyncer(commands.Cog):
                 self.bot.clan_games = True
             if current_date == '28' and current_time > '14:59':
                 self.bot.clan_games = False
-        print(self.bot.clan_games)
 
     async def clan_embed_update(self):
         await self.bot.wait_until_ready()
