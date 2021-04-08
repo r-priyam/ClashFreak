@@ -19,6 +19,8 @@ class DataSyncer(commands.Cog):
                                    CronTrigger(day="22", hour='13', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clan_games_new_board,
                                    CronTrigger(day="22", hour='12', minute='30', second='00', timezone=IST))
+        self.bot.scheduler.add_job(self.clear_clan_activity_data,
+                                   CronTrigger(day="22", hour='05', minute='30', second='00', timezone=IST))
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
         await asyncio.sleep(1.3)
@@ -86,6 +88,10 @@ class DataSyncer(commands.Cog):
         log.info(f'Clan games data reset done {(time.perf_counter() - start) * 1000}ms')
         self.bot.load_extension("cogs.games")
         print("Clan games loaded!")
+
+    async def clear_clan_activity_data(self):
+        query = "DELETE FROM clan_activity_tracker WHERE recorded_at < now() - INTERVAL '2 DAYS'"
+        await self.bot.db.execute(query)
 
 
 def setup(bot):
