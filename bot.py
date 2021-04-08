@@ -111,7 +111,7 @@ coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsCl
                     cache_max_size=None)
 
 coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
-                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30,
+                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=40,
                           throttler=coc.BatchThrottler, cache_max_size=None)
 
 intents = discord.Intents.none()
