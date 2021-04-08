@@ -77,20 +77,12 @@ class BackgroundManagement(commands.Cog):
         self.donation_log_batch_lock = asyncio.Lock(loop=loop)
         self.donation_log_batch_data = []
 
-        self.bot.scheduler.add_job(self.new_board,
-                                   CronTrigger(day="22", hour='01', minute='30', second='00', timezone=IST))
-        self.bot.scheduler.add_job(self.delete_cg_data,
-                                   CronTrigger(day="22", hour='01', minute='50', second='00', timezone=IST))
-        self.bot.scheduler.add_job(self.reset_cg_data,
-                                   CronTrigger(day="22", hour='02', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.test,
                                    CronTrigger(day="27", hour='05', minute='30', second='00', timezone=IST))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
-        self.bot.scheduler.remove_job(self.new_board,
-                                      self.reset_cg_data)
 
     @tasks.loop(seconds=5)
     async def tags_updater(self):
@@ -122,52 +114,6 @@ class BackgroundManagement(commands.Cog):
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query, to_insert)
         print(f'Loop for event updates finished. Took {(time.perf_counter() - start) * 1000}ms')
-
-    async def new_board(self):
-        """
-        Function to send new boards for clan games per month. Triggers at 22th day of the month at 1:30 am IST.
-        """
-        query = await self.bot.db.fetch("SELECT clan_tag, channel_id from clan_cg_board WHERE channel_id IS NOT NULL")
-        clan_details = {n["clan_tag"]: n["channel_id"] for n in query}
-        for x, y in clan_details.items():
-            clan = await self.bot.coc_events_imp.get_clan(x)
-            e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
-                                          f"Data will be updated soon!", colour=0x7289da)
-            e.set_author(name=clan.name, icon_url=clan.badge.url)
-            try:
-                await asyncio.sleep(0.5)
-                m = await self.bot.get_channel(y).send(embed=e)
-                await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
-            except (discord.Forbidden, discord.NotFound, AttributeError):
-                await self.bot.db.execute("UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1", x)
-        print('All new board have been implemented and database updated')
-
-    async def delete_cg_data(self):
-        """
-        Function to delete all the clan games data available in the database. I have plans to not delete them anyways.
-        """
-        await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_name IS NOT NULL""")
-        print('All clan games point deleted')
-
-    async def reset_cg_data(self):
-        """
-        Function to ensure that all the players data has been initialized in the database and then to load the Cog file
-        of clan games to receive the join/leave data and then update the database eventually.
-        """
-        print('Clan games data reset started')
-        start = time.perf_counter()
-        cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
-        player_tags = []
-        async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in cg_board)):
-            player_tags.extend((p.tag for p in clan.members))
-        async for player in self.bot.coc_events_imp.get_players(player_tags):
-            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
-                     ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING""",
-                                      player.name, player.tag, player.get_achievement("Games Champion").value,
-                                      datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name, player.clan.tag)
-        print(f'CG data reset done {(time.perf_counter() - start)*1000}ms')
-        self.bot.load_extension("cogs.games")
-        print("Clan games loaded!")
 
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
