@@ -1,7 +1,7 @@
 import asyncio
 import logging
+
 import coc
-from datetime import datetime
 import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
@@ -31,6 +31,7 @@ class WarEvents(commands.Cog):
 
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)
+        self.add_war_event.cancel()
         self.add_war_event.cancel()
 
     async def load_cwl_checker(self):
