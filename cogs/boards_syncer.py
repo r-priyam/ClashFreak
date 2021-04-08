@@ -25,6 +25,7 @@ class BoardsSyncer(commands.Cog):
         self.last_online_board_update.start()
         self.clan_games_board_update.start()
         self.war_message_update.start()
+        self.check_clan_games_time.start()
 
     def cog_unload(self):
         self.clan_embed_update.canecl()
@@ -52,11 +53,12 @@ class BoardsSyncer(commands.Cog):
     async def check_clan_games_time(self):
         current_date = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d")
         current_time = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%H:%M")
-        if '22' <= current_date <= '28':
-            if current_date == '22' and current_time > '13:29':
+        if '08' <= current_date <= '28':
+            if current_date == '08' and current_time > '13:29':
                 self.bot.clan_games = True
             if current_date == '28' and current_time > '14:59':
                 self.bot.clan_games = False
+        print(self.bot.clan_games)
 
     @tasks.loop(minutes=60)
     async def clan_embed_update(self):
@@ -229,6 +231,7 @@ class BoardsSyncer(commands.Cog):
     async def clan_games_board_update(self):
         await self.bot.wait_until_ready()
         if self.bot.clan_games:
+
             if self.bot.maintenance:
                 return
             query = "SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL"
