@@ -7,6 +7,7 @@ import pytz
 from discord.ext import commands
 from discord.ext import tasks
 
+from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
@@ -20,19 +21,24 @@ class BoardsSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.clan_games = False
-        self.clan_embed_update.start()
-        self.donation_board_update.start()
-        self.last_online_board_update.start()
-        self.clan_games_board_update.start()
-        self.war_message_update.start()
         self.check_clan_games_time.start()
+        self.bot.scheduler.add_job(self.clan_embed_update,
+                                   CronTrigger(minute='00', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.donation_board_update,
+                                   CronTrigger(minute='00', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.last_online_board_update,
+                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.clan_games_board_update,
+                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.war_message_update,
+                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
-        self.clan_embed_update.canecl()
-        self.donation_board_update.cancel()
-        self.last_online_board_update.cancel()
-        self.clan_games_board_update.cancel()
-        self.war_message_update.cancel()
+        self.bot.scheduler.remove_job(self.clan_embed_update)
+        self.bot.scheduler.remove_job(self.donation_board_update)
+        self.bot.scheduler.remove_job(self.last_online_board_update)
+        self.bot.scheduler.remove_job(self.clan_games_board_update)
+        self.bot.scheduler.remove_job(self.war_message_update)
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -60,7 +66,6 @@ class BoardsSyncer(commands.Cog):
                 self.bot.clan_games = False
         print(self.bot.clan_games)
 
-    @tasks.loop(minutes=60)
     async def clan_embed_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
@@ -120,7 +125,6 @@ class BoardsSyncer(commands.Cog):
                     await self.bot.db.execute(query, clan.tag)
                     return
 
-    @tasks.loop(minutes=60)
     async def donation_board_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
@@ -151,7 +155,6 @@ class BoardsSyncer(commands.Cog):
             await self.bot.db.execute(query, clan_tag)
             return
 
-    @tasks.loop(minutes=30)
     async def last_online_board_update(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
@@ -227,7 +230,6 @@ class BoardsSyncer(commands.Cog):
             await self.bot.db.execute(query, clan_tag)
             return
 
-    @tasks.loop(minutes=30)
     async def clan_games_board_update(self):
         await self.bot.wait_until_ready()
         if self.bot.clan_games:
@@ -279,7 +281,6 @@ class BoardsSyncer(commands.Cog):
             except discord.HTTPException:
                 return
 
-    @tasks.loop(minutes=45)
     async def war_message_update(self):
         await self.bot.wait_until_ready()
         if len(self.bot.war_tags) == 0:
