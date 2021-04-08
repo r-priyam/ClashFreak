@@ -10,13 +10,12 @@ from discord.ext import commands, tasks
 log = logging.getLogger(__name__)
 
 
-class Clan_games(commands.Cog):
+class ClanGames(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-        self.cg_tags.start()
+        self.clan_games_event_adder.start()
         self.update_cg_data.start()
-        self.cg_board_update.start()
         self.boards_checker.start()
 
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
@@ -25,17 +24,17 @@ class Clan_games(commands.Cog):
     def cog_unload(self):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
                                               self.on_clan_member_leave)
-        self.cg_tags.cancel()
+        self.clan_games_event_adder.cancel()
         self.boards_checker.cancel()
         self.update_cg_data.cancel()
-        self.cg_board_update.cancel()
 
-    @tasks.loop(seconds=10)
-    async def cg_tags(self):
+    @tasks.loop(seconds=0.0)
+    async def clan_games_event_adder(self):
         self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
 
     @tasks.loop(minutes=10)
     async def boards_checker(self):
+        print(self.bot.clan_games)
         await self.bot.wait_until_ready()
         cg_board = await self.bot.db.fetch(
             "SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND "
@@ -47,7 +46,7 @@ class Clan_games(commands.Cog):
             for x, y in clan_details.items():
                 clan = await self.bot.coc_events_imp.get_clan(x)
                 e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
-                                              f"Data will be updated soon!", colour=0x7289da)
+                                              f"Data will be  updated soon!", colour=0x7289da)
                 e.set_author(name=clan.name, icon_url=clan.badge.url)
                 try:
                     await asyncio.sleep(0.5)
@@ -101,15 +100,14 @@ class Clan_games(commands.Cog):
                                         member.tag)
         if not query:
             player = await self.bot.coc_events_imp.get_player(member.tag)
-            try:
+            if player:
                 to_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
                 clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
                 await self.bot.db.execute(to_insert, player.name, player.tag,
                                           player.get_achievement("Games Champion").value,
                                           datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
                                           clan.tag)
-            except Exception as e:
-                print(e)
+
         else:
             if [n[1] for n in query][0] == 0:
                 try:
@@ -135,4 +133,4 @@ class Clan_games(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(Clan_games(bot))
+    bot.add_cog(ClanGames(bot))
