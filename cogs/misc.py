@@ -44,6 +44,9 @@ class misc(commands.Cog):
             title=f"{self.bot.user.name} Stats",
             colour=ctx.author.colour
         )
+        support_guild = self.bot.get_guild(788481959835729920)
+        owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
+        embed.set_author(name=str(owner), icon_url=owner.avatar_url)
         embed.add_field(name="Bot Version", value=self.bot.version)
         embed.add_field(name="Total Servers", value=f"{server_count}")
 
@@ -51,7 +54,6 @@ class misc(commands.Cog):
         embed.add_field(name='RAM Usage', value=f'{memory_usage:.2f} MB')
         embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
         embed.set_footer(text=f'Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
-        embed.set_author(name="NiCk#8044", icon_url='https://cdn.discordapp.com/avatars/753235286066200596/a30c3f3a18371f44a4b32d9096242148.webp?size=1024')
         embed.set_thumbnail(url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
