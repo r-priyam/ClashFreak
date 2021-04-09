@@ -64,7 +64,24 @@ async def league_emoji(trophies):
 
 
 async def player_troop_max(town_hall):
-    if town_hall == 13:
+    if town_hall == 14:
+        levels = {
+            "Barbarian": 10,
+            "Archer": 10,
+            "Giant": 10,
+            "Goblin": 8,
+            "Wall Breaker": 10,
+            "Balloon": 9,
+            "Wizard": 10,
+            "Healer": 7,
+            "Dragon": 8,
+            "P.E.K.K.A": 9,
+            "Baby Dragon": 8,
+            "Miner": 7,
+            "Electro Dragon": 4,
+            "Yeti": 3}
+        return levels
+    elif town_hall == 13:
         levels = {
             "Barbarian": 9,
             "Archer": 9,
@@ -226,7 +243,22 @@ async def player_troop_max(town_hall):
 
 
 async def player_spell_max(town_hall):
-    if town_hall == 13:
+    if town_hall == 14:
+        levels = {'Lightning Spell': 9,
+                  'Healing Spell': 8,
+                  'Rage Spell': 6,
+                  'Jump Spell': 4,
+                  'Freeze Spell': 7,
+                  'Clone Spell': 7,
+                  'Invisibility Spell': 4,
+                  'Poison Spell': 8,
+                  'Earthquake Spell': 5,
+                  'Haste Spell': 5,
+                  'Skeleton Spell': 7,
+                  'Bat Spell': 5
+                  }
+        return levels
+    elif town_hall == 13:
         levels = {'Lightning Spell': 9,
                   'Healing Spell': 8,
                   'Rage Spell': 6,
@@ -322,7 +354,14 @@ async def player_spell_max(town_hall):
 
 
 async def home_hero_max(town_hall):
-    if town_hall == 13:
+    if town_hall == 14:
+        levels = {"Barbarian King": 80,
+                  "Archer Queen": 80,
+                  "Grand Warden": 55,
+                  "Royal Champion": 30
+                  }
+        return levels
+    elif town_hall == 13:
         levels = {"Barbarian King": 75,
                   "Archer Queen": 75,
                   "Grand Warden": 50,
@@ -377,7 +416,19 @@ async def builder_hero_max(builder_hall):
 
 
 async def dark_troops_max(town_hall):
-    if town_hall == 13:
+    if town_hall == 14:
+        levels = {"Minion": 10,
+                  "Hog Rider": 10,
+                  "Valkyrie": 9,
+                  "Golem": 10,
+                  "Witch": 5,
+                  "Lava Hound": 6,
+                  "Bowler": 5,
+                  "Ice Golem": 6,
+                  "Headhunter": 3
+                  }
+        return levels
+    elif town_hall == 13:
         levels = {"Minion": 9,
                   "Hog Rider": 10,
                   "Valkyrie": 8,
