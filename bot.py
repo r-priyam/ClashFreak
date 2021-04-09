@@ -172,6 +172,16 @@ class ClashFreak(commands.Bot):
 
         print(f'Started successfully. Current latency is {self.latency * 1000}ms')
 
+    @staticmethod
+    async def get_or_fetch_member(guild, member_id):
+        member = guild.get_member(member_id)
+        if member is not None:
+            return member
+        members = await guild.query_members(limit=1, user_ids=[member_id], cache=True)
+        if not members:
+            return None
+        return members[0]
+
     async def on_message(self, message):
         if message.author.id in self.blacklisted:
             return
