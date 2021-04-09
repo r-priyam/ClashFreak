@@ -1,11 +1,13 @@
-import coc
-import discord
 import asyncio
 import logging
-from discord.ext import commands
+
+import coc
+import discord
 from coc import utils
-from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
+from discord.ext import commands
+
 from cogs.utils.player_helper import command_player
+from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
@@ -29,18 +31,14 @@ class Player(commands.Cog):
                               )
         msg = await ctx.send(embed=embed)
         data = await command_player(player)
-        await asyncio.sleep(0.5)
         await msg.edit(embed=data)
         await msg.add_reaction(f"<:barracks:773511808173473843>")
         await msg.add_reaction(f"<:clan_castle:761846013623009290>")
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add",
-                                                         check=lambda r, u: r.message.id == msg.id and
-                                                                            str(r) in
-                                                                            ["<:barracks:773511808173473843>",
-                                                                             "<:clan_castle:761846013623009290>"] and u == ctx.author,
-                                                         timeout=60.0)
+                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(r) in
+                                                         ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"]
+                                                         and u == ctx.author, timeout=80.0)
 
                 if str(reaction) == "<:barracks:773511808173473843>":
                     a = await player_troops(player)
@@ -68,252 +66,195 @@ class Player(commands.Cog):
             except asyncio.TimeoutError:
                 await msg.clear_reactions()
 
+    @staticmethod
+    async def account_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description=f"No Player Account is Linked to your profile. To link one please do "
+                                          f"`{ctx.prefix}add base #BaseTag`.\n To look for an individual player run "
+                                          f"{ctx.prefix}{ctx.command.qualified_name} #BaseTag",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
+    @staticmethod
+    async def zero_position_error(ctx):
+        e = discord.Embed(
+            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def position_error(ctx, pos):
+        e = discord.Embed(
+            description=f"No account is linked at {pos} position in your Profile. Run `{ctx.prefix}userinfo` to check the "
+                        f"position of linked accounts. To link a new account use `{ctx.prefix}add base #BaseTag`")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def negative_error(ctx):
+        e = discord.Embed(
+            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def proper_tag_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description="You didn't give me a proper tag! Please check your tag!",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
+    @staticmethod
+    async def not_found_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description="Player for the provided tag doesn't exist. Please check your tag!",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
     @commands.command(aliases=['p'])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx, player_tag=None, pos=None):
-        """
-        Returns a detailed information about a player. React on the emojis and also get player clan information and
-        troops information.
-
-        Reactions timeout - 60 Seconds.
-        Example - +player #playertag
-        """
+        query = "SELECT tag FROM players WHERE user_id = $1"
         if player_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player #basetag",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            if not fetch:
+                return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                player_tag = db_tag[0]
+                player_tag = [n[0] for n in fetch][0]
             player = await self.bot.coc.get_player(player_tag)
             await self.say_player(ctx, player)
         elif player_tag is not pos is None:
             if player_tag.isdigit():
                 pos = int(player_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-                if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                      f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}player #basetag",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.zero_position_error(ctx)
+                fetch = await ctx.db.fetch(query, ctx.author.id)
+                if not fetch:
+                    return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    player = db_tag[pos - 1]
+                    player_tag = [n[0] for n in fetch][pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Base is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked bases"
-                                    f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag`")
-                    await ctx.send(embed=e)
-                    return
-                await self.say_player(ctx, player)
+                    return await self.position_error(ctx, pos)
+                await self.say_player(ctx, player_tag)
             elif player_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                await ctx.send(embed=e)
-                return
+                return await self.negative_error(ctx)
             else:
                 player_tag = coc.utils.correct_tag(player_tag)
                 if not utils.is_valid_tag(player_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.proper_tag_error(ctx)
                 try:
-                    player = await self.bot.coc.get_player(player_tag)
+                    player = await ctx.coc.get_player(player_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Player for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 await self.say_player(ctx, player)
 
     @commands.command(aliases=['t', 'units'])
     async def troops(self, ctx, player_tag=None, pos=None):
+        query = "SELECT tag FROM players WHERE user_id = $1"
         if player_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}troops/t #basetag",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            if not fetch:
+                return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                player_tag = db_tag[0]
+                player_tag = [n[0] for n in fetch][0]
             embed = discord.Embed(
                 description="Fetching Data <a:loading:784651381419409408>",
                 colour=fetch_data
             )
             msg = await ctx.send(embed=embed)
-            player = await self.bot.coc.get_player(player_tag)
+            player = await ctx.coc.get_player(player_tag)
             a = await player_troops(player)
-            await asyncio.sleep(0.5)
             await msg.edit(embed=a)
             return
         elif player_tag is not pos is None:
             if player_tag.isdigit():
                 pos = int(player_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-                if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                      f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}troops/t #basetag",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.zero_position_error(ctx)
+                fetch = await ctx.db.fetch(query, ctx.author.id)
+                if not fetch:
+                    return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    player = db_tag[pos - 1]
+                    player = [n[0] for n in fetch][pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Base is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked bases"
-                                    f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag`")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                player = await self.bot.coc.get_player(player)
+                player = await ctx.coc.get_player(player)
                 a = await player_troops(player)
-                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
                 return
             elif player_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                await ctx.send(embed=e)
-                return
+                return await self.negative_error(ctx)
             else:
                 player_tag = coc.utils.correct_tag(player_tag)
                 if not utils.is_valid_tag(player_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.proper_tag_error(ctx)
                 try:
-                    player = await self.bot.coc.get_player(player_tag)
+                    player = await ctx.coc.get_player(player_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Player for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops(player)
-                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
 
     @commands.command(aliases=['u'])
     async def upgrades(self, ctx, player_tag=None, pos=None):
+        query = "SELECT tag FROM players WHERE user_id=$1"
         if player_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                  f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}upgrades/u #basetag",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            if not fetch:
+                return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                player_tag = db_tag[0]
-            player = await self.bot.coc.get_player(player_tag)
+                player_tag = [n[0] for n in fetch][0]
+            player = await ctx.coc.get_player(player_tag)
             embed = discord.Embed(
                 description="Fetching Data <a:loading:784651381419409408>",
                 colour=fetch_data
             )
             msg = await ctx.send(embed=embed)
             a = await player_troops_checker(player)
-            await asyncio.sleep(0.5)
             await msg.edit(embed=a)
         elif player_tag is not pos is None:
             if player_tag.isdigit():
                 pos = int(player_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
-                if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Base is Linked for your profile. To link one please do `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag` "
-                                                      f"To look for an individual player please run {self.bot.prefixes.get(ctx.guild.id, '+')}troops/t #basetag",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.zero_position_error(ctx)
+                fetch = await ctx.db.fetch(query, ctx.author.id)
+                if not fetch:
+                    return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    player = db_tag[pos - 1]
+                    player_tag = [n[0] for n in fetch][pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Base is linked at {pos}th position for your Profile. Run `{self.bot.prefixes.get(ctx.guild.id, '+')}userinfo/ui` to check the list of linked bases"
-                                    f"To link a new base use `{self.bot.prefixes.get(ctx.guild.id, '+')}add base/b #basetag`")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
-                player = await self.bot.coc.get_player(player)
+                player = await self.bot.coc.get_player(player_tag)
                 a = await player_troops_checker(player)
-                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
             elif player_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run {self.bot.prefixes.get(ctx.guild.id, '+')}help db for more help.")
-                await ctx.send(embed=e)
-                return
+                return await self.negative_error(ctx)
             else:
                 player_tag = coc.utils.correct_tag(player_tag)
                 if not utils.is_valid_tag(player_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.proper_tag_error(ctx)
                 try:
-                    player = await self.bot.coc.get_player(player_tag)
+                    player = await ctx.coc.get_player(player_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Player for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops_checker(player)
-                await asyncio.sleep(0.5)
                 await msg.edit(embed=a)
 
 
