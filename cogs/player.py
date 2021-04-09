@@ -97,7 +97,7 @@ class Player(commands.Cog):
     @staticmethod
     async def proper_tag_error(ctx):
         embed = discord.Embed(title="Error",
-                              description="You didn't give me a proper tag! Please check your tag!",
+                              description="You didn't give me a proper tag, Please check your tag!",
                               colour=error_colour)
         await ctx.send(embed=embed)
 
