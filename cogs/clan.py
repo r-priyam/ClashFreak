@@ -75,7 +75,7 @@ class Clan(commands.Cog):
             if not fetch:
                 return await self.account_error(ctx)
             else:
-                clan_tag = [n[0] for n in query][0]
+                clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
             return await clan_composition(ctx, clan)
         elif clan_tag is not pos is None:
