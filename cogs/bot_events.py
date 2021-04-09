@@ -188,21 +188,6 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         except AttributeError:
             pass
 
-    @commands.Cog.listener()
-    async def on_command(self, ctx):
-        if ctx.command is None:
-            return
-        if ctx.author.id in [554882868091027456, 753235286066200596]:
-            return
-        command = ctx.command.qualified_name
-        self.bot.command_stats[command] += 1
-        message = ctx.message
-        if ctx.guild is None:
-            destination = 'Private Message'
-        else:
-            destination = f'#{message.channel} ({message.guild})'
-        print(f'{datetime.now(pytz.timezone("Asia/Kolkata"))}: {message.author}({message.author.id}) in {destination}: {message.content}')
-
     @commands.is_owner()
     @commands.command(name='commandstats')
     async def command_stats(self, ctx, limit=20):
@@ -229,6 +214,4 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
 
 def setup(bot):
-    if not hasattr(bot, 'command_stats'):
-        bot.command_stats = Counter()
     bot.add_cog(BotEvents(bot))
