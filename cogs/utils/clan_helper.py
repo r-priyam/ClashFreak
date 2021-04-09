@@ -15,7 +15,9 @@ clan_type_emojis = {"open": "<:open:787927605109325824>",
                     }
 
 
-async def clan_composition(clan):
+async def clan_composition(ctx, clan):
+    embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+    message = await ctx.send(embed=embed)
     start = time()
     clan_compo, clan_compo_send, emoji = {}, '', ''
     players = await clan.get_detailed_members().flatten()
@@ -47,7 +49,7 @@ async def clan_composition(clan):
         e.set_footer(text=f"Fetched in {(end-start)*1000:.2f} ms", icon_url=url)
     except:
         e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n**0 Clan Members**")
-    return e
+    await message.edit(embed=e)
 
 
 async def players_command(clan):

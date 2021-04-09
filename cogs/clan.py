@@ -69,46 +69,29 @@ class Clan(commands.Cog):
     @commands.command(aliases=["co"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, clan_tag=None, pos=None):
+        query = "SELECT tag FROM clans WHERE user_id = $1"
         if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            if not fetch:
                 return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            clan = await self.bot.coc.get_clan(clan_tag)
-            a = await clan_composition(clan)
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=a)
-            return
+                clan_tag = [n[0] for n in query][0]
+            clan = await ctx.coc.get_clan(clan_tag)
+            return await clan_composition(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
                     return await self.zero_position_error(ctx)
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                if not query:
+                fetch = await ctx.db.fetch(query, ctx.author.id)
+                if not fetch:
                     return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    clan = db_tag[pos - 1]
+                    clan_tag = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     return self.position_error(ctx, pos)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                clan = await self.bot.coc.get_clan(clan)
-                a = await clan_composition(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a)
-                return
+                clan = await ctx.coc.get_clan(clan_tag)
+                return await clan_composition(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -116,17 +99,10 @@ class Clan(commands.Cog):
                 if not utils.is_valid_tag(clan_tag):
                     return await self.proper_tag_error(ctx)
                 try:
-                    clan = await self.bot.coc.get_clan(clan_tag)
+                    clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                m = await ctx.send(embed=embed)
-                a = await clan_composition(clan)
-                await asyncio.sleep(0.5)
-                await m.edit(embed=a)
+                return await clan_composition(ctx, clan)
 
     @commands.command(aliases=['c'])
     @commands.cooldown(2, 5, commands.BucketType.user)
