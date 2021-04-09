@@ -3,6 +3,8 @@ import logging
 
 import asyncpg
 import psutil
+import discord
+import re
 import pytz
 from collections import Counter
 from datetime import datetime
@@ -12,10 +14,14 @@ log = logging.getLogger(__name__)
 
 IST = datetime.now(pytz.timezone("Asia/Kolkata"))
 
+_INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invite)?\/[A-Za-z0-9]+')
+
+
+def censor_invite(obj, *, _regex=_INVITE_REGEX):
+    return _regex.sub('[censored-invite]', str(obj))
+
 
 class Stats(commands.Cog):
-    """Bot usage statistics."""
-
     def __init__(self, bot):
         self.bot = bot
         self.process = psutil.Process()
@@ -33,7 +39,7 @@ class Stats(commands.Cog):
                 """
 
         if self._data_batch:
-            await self.bot.pool.execute(query, self._data_batch)
+            await self.bot.db.execute(query, self._data_batch)
             total = len(self._data_batch)
             if total > 1:
                 log.info('Registered %s commands to the database.', total)
@@ -77,24 +83,78 @@ class Stats(commands.Cog):
     async def on_command_completion(self, ctx):
         await self.register_command(ctx)
 
-    @commands.command(hidden=True)
+    def censor_object(self, obj):
+        if not isinstance(obj, str) and obj.id in self.bot.blacklisted_guilds:
+            return '[censored]'
+        return censor_invite(obj)
+
+    @commands.command(name='global')
     @commands.is_owner()
-    async def commandstats(self, ctx, limit=20):
-        """Shows command stats.
-        Use a negative number for bottom instead of top.
-        This is only for the current session.
-        """
-        counter = self.bot.command_stats
-        width = len(max(counter, key=len))
+    async def stats_global(self, ctx):
+        """Global all time command statistics."""
 
-        if limit > 0:
-            common = counter.most_common(limit)
-        else:
-            common = counter.most_common()[limit:]
+        query = "SELECT COUNT(*) FROM commands;"
+        total = await ctx.db.fetchrow(query)
 
-        output = '\n'.join(f'{k:<{width}}: {c}' for k, c in common)
+        e = discord.Embed(title='Command Stats', colour=discord.Colour.blurple())
+        e.description = f'{total[0]} commands used.'
 
-        await ctx.send(f'```\n{output}\n```')
+        lookup = (
+            '\N{FIRST PLACE MEDAL}',
+            '\N{SECOND PLACE MEDAL}',
+            '\N{THIRD PLACE MEDAL}',
+            '\N{SPORTS MEDAL}',
+            '\N{SPORTS MEDAL}'
+        )
+
+        query = """SELECT command, COUNT(*) AS "uses"
+                       FROM commands
+                       GROUP BY command
+                       ORDER BY "uses" DESC
+                       LIMIT 5;
+                    """
+
+        records = await ctx.db.fetch(query)
+        value = '\n'.join(
+            f'{lookup[index]}: {command} ({uses} uses)' for (index, (command, uses)) in enumerate(records))
+        e.add_field(name='Top Commands', value=value, inline=False)
+
+        query = """SELECT guild_id, COUNT(*) AS "uses"
+                       FROM commands WHERE guild_id != $1
+                       GROUP BY guild_id
+                       ORDER BY "uses" DESC
+                       LIMIT 5;
+                    """
+
+        records = await ctx.db.fetch(query, 761282970983596072)
+        value = []
+        for (index, (guild_id, uses)) in enumerate(records):
+            if guild_id is None:
+                guild = 'Private Message'
+            else:
+                guild = self.censor_object(self.bot.get_guild(guild_id) or f'<Unknown {guild_id}>')
+
+            emoji = lookup[index]
+            value.append(f'{emoji}: {guild} ({uses} uses)')
+
+        e.add_field(name='Top Guilds', value='\n'.join(value), inline=False)
+
+        query = """SELECT author_id, COUNT(*) AS "uses"
+                       FROM commands
+                       GROUP BY author_id
+                       ORDER BY "uses" DESC
+                       LIMIT 5;
+                    """
+
+        records = await ctx.db.fetch(query)
+        value = []
+        for (index, (author_id, uses)) in enumerate(records):
+            user = self.censor_object(self.bot.get_user(author_id) or f'<Unknown {author_id}>')
+            emoji = lookup[index]
+            value.append(f'{emoji}: {user} ({uses} uses)')
+
+        e.add_field(name='Top Users', value='\n'.join(value), inline=False)
+        await ctx.send(embed=e)
 
 
 def setup(bot):
