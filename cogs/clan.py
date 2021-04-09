@@ -1,10 +1,13 @@
+import asyncio
+
 import coc
 import discord
-import asyncio
-from discord.ext import commands
 from coc import utils
+from discord.ext import commands
+
+from cogs.utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, \
+    donation_ascending, donation_descending, clan_command
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, donation_ascending, donation_descending, clan_command
 
 error_colour = 0xb61717
 fetch_data = 0xff3333
@@ -21,18 +24,55 @@ class Clan(commands.Cog):
             return False
         return True
 
+    @staticmethod
+    async def account_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description=f"No Clan is Linked to your profile. To link one please do "
+                                          f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
+                                          f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
+    @staticmethod
+    async def zero_position_error(ctx):
+        e = discord.Embed(
+            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def position_error(ctx, pos):
+        e = discord.Embed(
+            description=f"No clan is linked at {pos} position in your Profile. Run `{ctx.prefix}userinfo` to check the "
+                        f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def negative_error(ctx):
+        e = discord.Embed(
+            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
+        await ctx.send(embed=e)
+
+    @staticmethod
+    async def proper_tag_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description="You didn't give me a proper tag, Please check your tag!",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
+    @staticmethod
+    async def not_found_error(ctx):
+        embed = discord.Embed(title="Error",
+                              description="Clan for the provided tag doesn't exist. Please check your tag!",
+                              colour=error_colour)
+        await ctx.send(embed=embed)
+
     @commands.command(aliases=["co"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}compo/co #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+                return await self.account_error(ctx)
             else:
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
@@ -50,27 +90,15 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.zero_position_error(ctx)
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}compo/co #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
-                    clan = db_tag[pos-1]
+                    clan = db_tag[pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
+                    return self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -82,25 +110,15 @@ class Clan(commands.Cog):
                 await msg.edit(embed=a)
                 return
             elif clan_tag[0] == '-':
-                e = discord.Embed(description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
+                return self.negative_error(ctx)
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
-
+                    return await self.proper_tag_error(ctx)
                 try:
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -116,12 +134,7 @@ class Clan(commands.Cog):
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}clan #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+                return await self.account_error(ctx)
             else:
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
@@ -139,27 +152,15 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.zero_position_error(ctx)
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}clan #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
-                    clan = db_tag[pos-1]
+                    clan = db_tag[pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
+                    return self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -171,28 +172,15 @@ class Clan(commands.Cog):
                 await msg.edit(embed=a)
                 return
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
-
+                return self.negative_error(ctx)
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
-
+                    return await self.proper_tag_error(ctx)
                 try:
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -208,17 +196,13 @@ class Clan(commands.Cog):
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}players #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+                return await self.account_error(ctx)
             else:
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
             clan = await self.bot.coc.get_clan(clan_tag)
-            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
+            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
+                                  colour=0x2fa5c6)
             msg = await ctx.send(embed=embed)
             a = await players_command(clan)
             await asyncio.sleep(0.5)
@@ -230,8 +214,9 @@ class Clan(commands.Cog):
                 await msg.add_reaction("▶️")
             while True:
                 try:
-                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(
-                        r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
+                    reaction, user = await self.bot.wait_for("reaction_add",
+                                                             check=lambda r, u: r.message.id == msg.id and str(
+                                                                 r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
                     if str(reaction) == "◀️":
                         await asyncio.sleep(0.5)
                         await msg.edit(embed=a[0])
@@ -251,25 +236,15 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    await ctx.send("Positions are from 1 not from 0")
-                    return
+                    return await self.zero_position_error(ctx)
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}players #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
-                    clan = db_tag[pos-1]
+                    clan = db_tag[pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
+                    return self.position_error(ctx, pos)
                 clan = await self.bot.coc.get_clan(clan)
                 embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
                                       colour=0x2fa5c6)
@@ -301,27 +276,17 @@ class Clan(commands.Cog):
                     except asyncio.TimeoutError:
                         await msg.clear_reactions()
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
+                return self.negative_error(ctx)
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.proper_tag_error(ctx)
                 try:
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
+                    return await self.not_found_error(ctx)
+                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
+                                      colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await players_command(clan)
                 await asyncio.sleep(0.5)
@@ -510,12 +475,7 @@ class Clan(commands.Cog):
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run {ctx.prefix}donations #clantag",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+                return await self.account_error(ctx)
             else:
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
@@ -530,27 +490,15 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.zero_position_error(ctx)
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}donations #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
                     clan = db_tag[pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
+                    return self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -560,26 +508,15 @@ class Clan(commands.Cog):
                 await asyncio.sleep(0.5)
                 await self.donations_helper(ctx, clan, msg)
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
+                return self.negative_error(ctx)
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.proper_tag_error(ctx)
                 try:
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
                     colour=fetch_data
@@ -594,17 +531,13 @@ class Clan(commands.Cog):
         if clan_tag is pos is None:
             query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
             if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}heroes #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
+                return await self.account_error(ctx)
             else:
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
             clan = await self.bot.coc.get_clan(clan_tag)
-            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
+            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
+                                  colour=0x2fa5c6)
             msg = await ctx.send(embed=embed)
             a = await heroes_command(clan)
             await asyncio.sleep(0.5)
@@ -636,27 +569,15 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
+                    return await self.zero_position_error(ctx)
                 query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
-                    embed = discord.Embed(title="Error",
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}heroes #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                    return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
                     clan = db_tag[pos - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new base use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
+                    return self.position_error(ctx, pos)
                 clan = await self.bot.coc.get_clan(clan)
                 embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
                                       colour=0x2fa5c6)
@@ -689,28 +610,17 @@ class Clan(commands.Cog):
                         await msg.clear_reactions()
                         return
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
+                return self.negative_error(ctx)
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
-
+                    return await self.proper_tag_error(ctx)
                 try:
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist. Please check your tag!",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>", colour=0x2fa5c6)
+                    return await self.not_found_error(ctx)
+                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
+                                      colour=0x2fa5c6)
                 msg = await ctx.send(embed=embed)
                 a = await heroes_command(clan)
                 await asyncio.sleep(0.5)
@@ -744,20 +654,11 @@ class Clan(commands.Cog):
     async def badge(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(title="Error",
-                                  description="You didn't give me a proper tag! Please check your tag!",
-                                  colour=error_colour)
-            await ctx.send(embed=embed)
-            return
-
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            embed = discord.Embed(title="Error",
-                                  description="Clan for provided tag doesn't exist. Please check your tag!",
-                                  colour=error_colour)
-            await ctx.send(embed=embed)
-            return
+            return await self.not_found_error(ctx)
         color = await clan_embed_colour(clan.level)
         embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
         embed.set_image(url=clan.badge.url)
