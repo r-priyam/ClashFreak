@@ -40,15 +40,14 @@ async def clan_composition(ctx, clan):
             emoji = blue_numbers
         clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
     end = time()
-    colour = await clan_embed_colour(clan.level)
     try:
-        e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n{clan_compo_send}\n"
-                                      f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:780766896025763870>",
-                          colour=colour)
+        e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
+                                      f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:813801189258035210>",
+                          )
         e.set_thumbnail(url=clan.badge.small)
         e.set_footer(text=f"Fetched in {(end-start)*1000:.2f} ms", icon_url=url)
-    except:
-        e = discord.Embed(description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n**0 Clan Members**")
+    except KeyError:
+        e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n\n**Clan is having 0 Clan Members**")
     await message.edit(embed=e)
 
 
