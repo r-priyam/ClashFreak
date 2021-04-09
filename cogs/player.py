@@ -71,7 +71,7 @@ class Player(commands.Cog):
         embed = discord.Embed(title="Error",
                               description=f"No Player Account is Linked to your profile. To link one please do "
                                           f"`{ctx.prefix}add base #BaseTag`.\n To look for an individual player run "
-                                          f"{ctx.prefix}{ctx.command.qualified_name} #BaseTag",
+                                          f"`{ctx.prefix}{ctx.command.qualified_name} #BaseTag`",
                               colour=error_colour)
         await ctx.send(embed=embed)
 
