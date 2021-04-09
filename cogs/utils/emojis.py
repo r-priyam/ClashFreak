@@ -14,7 +14,8 @@ elixir_troops_emojis = {'Barbarian': "<:Barbarian:763014679139581953>",
                         'Yeti': "<:yeti:763265088857178116>"
                         }
 
-town_hall_emojis = {13: "<:13:768828624538697728>",
+town_hall_emojis = {14: "<:14:830151945200992256>",
+                    13: "<:13:768828624538697728>",
                     12: "<:12:768856866314780713>",
                     11: "<:11:768856818679414794>",
                     10: "<:10:768856818361171968>",
@@ -112,7 +113,8 @@ league = {'Unranked': "<:ur:773483055226683393>",
           'Legend League': "<:le:773480348981788673>"
           }
 
-town_hall_thumbnail = {13: "https://cdn.discordapp.com/emojis/704082689816395787.png?v=1",
+town_hall_thumbnail = {14: "https://cdn.discordapp.com/emojis/830151945200992256.png?v=1",
+                       13: "https://cdn.discordapp.com/emojis/704082689816395787.png?v=1",
                        12: "https://cdn.discordapp.com/emojis/701579365162418188.png?v=1",
                        11: "https://cdn.discordapp.com/emojis/701579365699551293.png?v=1",
                        10: "https://www.nicepng.com/png/full/64-640332_clash-of-clans-town-hall-10-icon.png",
