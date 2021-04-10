@@ -4,7 +4,7 @@ from time import time
 from datetime import datetime
 from cogs.utils.colours import player_embed_colour, clan_embed_colour
 from cogs.utils.emojis import elixir_troops_emojis, home_dark_troops, heroes, builder_base_troops, spell_emojis, \
-    league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis, sky_blue_numbers, yellow_numbers, red_numbers, black_numbers, peach_numbers
+    league, siege_machines, labels, town_hall_thumbnail, blue_numbers, town_hall_emojis, sky_blue_numbers, yellow_numbers, red_numbers, black_numbers, peach_numbers, light_green_emojis
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -600,13 +600,13 @@ async def command_player(player):
     else:
         player_clan = f"[{player.clan}]({player.clan.share_link})"
 
-    lab = ""
+    player_labels = ""
     if player.labels:
         a = [label.name for label in player.labels]
         for b in a:
-            lab += f"{labels[b]} `{b}`\n"
+            player_labels += f"{labels[b]} `{b}`\n"
     else:
-        lab = None
+        player_labels = None
 
     pos = {"Leader": "<:leader:787700344788484104>",
            "Co-Leader": "<:co:787700369156210688>",
@@ -621,7 +621,7 @@ async def command_player(player):
                                           f"\n**Clan**\n**{player_clan}**\n**Position**\n{pos[str(player.role)]}`{str(player.role)}`\n**Best Trophies**\n{league_e} `{player.best_trophies}`\n"
                                           f"**Received/Donated**\n`[{player.received}/{player.donations}]`\n"
                                           f"**Attack Wins / Defense Wins**\n`[{player.attack_wins} / {player.defense_wins}]`\n"
-                                          f"**Labels**\n{lab}",
+                                          f"**Labels**\n{player_labels}",
                               colour=colour, timestamp=datetime.utcnow())
         embed.set_thumbnail(url=f"{town_hall_thumbnail[player.town_hall]}")
         embed.set_footer(text=f"Response time: {(end-start)*1000:.2f} ms", icon_url=url)
@@ -632,7 +632,7 @@ async def command_player(player):
                                           f"**Best Trophies**\n{league_e} `{player.best_trophies}`\n"
                                           f"**Received/Donated**\n`[{player.received}/{player.donations}]`\n"
                                           f"**Attack Wins / Defense Wins**\n`[{player.attack_wins}/{player.defense_wins}]`\n"
-                                          f"**Labels**\n{lab}",
+                                          f"**Labels**\n{player_labels}",
                               colour=colour, timestamp=datetime.utcnow())
         embed.set_thumbnail(url=f"{town_hall_thumbnail[player.town_hall]}")
         embed.set_footer(text=f"Response time: {(end - start) * 1000:.2f} ms", icon_url=url)
@@ -789,7 +789,7 @@ async def player_troops(player):
 
 
 async def player_clan_detail(clan):
-    clan_compo, clan_compo_send = {}, ''
+    clan_compo, clan_compo_send = {}, ""
     players = await clan.get_detailed_members().flatten()
     for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
         if player.town_hall not in clan_compo:
@@ -810,6 +810,8 @@ async def player_clan_detail(clan):
             emoji = sky_blue_numbers
         if x == 13:
             emoji = blue_numbers
+        if x == 14:
+            emoji = light_green_emojis
         clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
 
     two = ""
@@ -993,7 +995,8 @@ async def player_troops_checker(player):
         siege_machine_levels = None
     colour = await player_embed_colour(player.town_hall)
 
-    if elixir_troops_levels == spell_levels == siege_machine_levels == home_heroes_levels == dark_troops_levels == builder_troops_levels == builder_hero_level is None:
+    if elixir_troops_levels == spell_levels == siege_machine_levels == home_heroes_levels == dark_troops_levels == \
+            builder_troops_levels == builder_hero_level is None:
         e = discord.Embed(description='**Everything of laboratory is maxed....Go and wait for TH14 release**', colour=colour)
         e.set_author(name=f'{player.name} {player.tag}',
                      icon_url=f"{town_hall_thumbnail[player.town_hall]}")
@@ -1002,8 +1005,7 @@ async def player_troops_checker(player):
     elif elixir_troops_levels == spell_levels == siege_machine_levels == home_heroes_levels == dark_troops_levels is None:
         e = discord.Embed(description='**Home Base Army is maxed**', colour=colour)
         fields = [("**Builder Troops**", builder_troops_levels, False),
-                  ("**Battle Machine**", builder_hero_level, False)
-                  ]
+                  ("**Battle Machine**", builder_hero_level, False)]
         for name, value, inline in fields:
             if value is None:
                 continue
@@ -1018,8 +1020,7 @@ async def player_troops_checker(player):
                   ("**Dark Troops**", dark_troops_levels, False),
                   ("**Spells**", spell_levels, False),
                   ("**Siege Machines**", siege_machine_levels, False),
-                  ("**Heroes**", home_heroes_levels, False)
-                  ]
+                  ("**Heroes**", home_heroes_levels, False)]
         for name, value, inline in fields:
             if value is None:
                 continue
@@ -1036,8 +1037,7 @@ async def player_troops_checker(player):
                   ("**Siege Machines**", siege_machine_levels, False),
                   ("**Heroes**", home_heroes_levels, False),
                   ("**Builder Troops**", builder_troops_levels, False),
-                  ("**Battle Machine**", builder_hero_level, False)
-                  ]
+                  ("**Battle Machine**", builder_hero_level, False)]
         for name, value, inline in fields:
             if value is None:
                 continue

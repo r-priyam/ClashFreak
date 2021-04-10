@@ -3,7 +3,7 @@ import discord
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, red_numbers, peach_numbers, yellow_numbers, \
-    black_numbers, sky_blue_numbers
+    black_numbers, sky_blue_numbers, light_green_emojis
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",
                     "inviteOnly": "<:inviteonly:787927653944524822>",
@@ -34,6 +34,8 @@ async def embed_update(clan, message):
                 emoji = sky_blue_numbers
             if x == 13:
                 emoji = blue_numbers
+            if x == 14:
+                emoji = light_green_emojis
             clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
 
         two = ""

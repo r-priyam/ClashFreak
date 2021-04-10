@@ -4,7 +4,7 @@ from time import time
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
-    sky_blue_numbers, yellow_numbers, red_numbers
+    sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis
 
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
@@ -38,6 +38,8 @@ async def clan_composition(ctx, clan):
             emoji = sky_blue_numbers
         if x == 13:
             emoji = blue_numbers
+        if x == 14:
+            emoji = light_green_emojis
         clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
     end = time()
     try:
@@ -209,6 +211,8 @@ async def clan_command(clan):
             emoji = sky_blue_numbers
         if x == 13:
             emoji = blue_numbers
+        if x == 14:
+            emoji = light_green_emojis
         clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
 
     two = ""
