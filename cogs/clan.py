@@ -5,7 +5,7 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-from cogs.utils.clan_helper import clan_composition, players_command, heroes_command, donation_command, \
+from cogs.utils.clan_helper import clan_composition, players_command, donation_command, \
     donation_ascending, donation_descending, clan_command
 from cogs.utils.colours import clan_embed_colour
 
@@ -501,7 +501,74 @@ class Clan(commands.Cog):
                 await asyncio.sleep(0.5)
                 await self.donations_helper(ctx, clan, msg)
 
+    async def heroes_command_say(self, ctx, clan):
+        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        msg = await ctx.send(embed=embed)
+        colour = await clan_embed_colour(clan.level)
+        embeds = []
+        max_embed = 28
+        e = discord.Embed(title="",
+                          description=f"`BK AQ GW RC  TH      Name        `\n")
+        embeds.append(e)
+        async for player in clan.get_detailed_members():
+            bk = player.get_hero("Barbarian King")
+            if bk is None:
+                bkl = "-"
+            else:
+                bkl = bk.level
+            aq = player.get_hero("Archer Queen")
+            if aq is None:
+                aql = "-"
+            else:
+                aql = aq.level
+            gw = player.get_hero("Grand Warden")
+            if gw is None:
+                gwl = "-"
+            else:
+                gwl = gw.level
+            rc = player.get_hero("Royal Champion")
+            if rc is None:
+                rcl = "-"
+            else:
+                rcl = rc.level
+            if len(e.description.splitlines()) >= max_embed:
+                e = discord.Embed(title="",
+                                  description=f"`BK AQ GW RC  TH      Name        `\n")
+                embeds.append(e)
+            e.description += f'`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.town_hall:<3}{player.name:<17}`\n'
+            e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+            e.colour = colour
+            if clan.member_count <= 25:
+                e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=self.bot.user.avatar_url)
+            else:
+                e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=self.bot.user.avatar_url)
+        await msg.edit(embed=embeds[0])
+        if clan.member_count <= 25:
+            return
+        else:
+            await msg.add_reaction("◀️")
+            await msg.add_reaction("▶️")
+        while True:
+            try:
+                reaction, user = await self.bot.wait_for("reaction_add",
+                                                         check=lambda r, u: r.message.id == msg.id and str(
+                                                             r) in ["▶️", "◀️"] and u == ctx.author, timeout=80.0)
+                if str(reaction) == "◀️":
+                    await msg.edit(embed=embeds[0])
+                    await msg.remove_reaction(reaction, user)
+                elif str(reaction) == "▶️":
+                    if clan.member_count <= 25:
+                        await msg.remove_reaction(reaction, user)
+                    else:
+                        await msg.edit(embed=embeds[1])
+                        await msg.remove_reaction(reaction, user)
+                elif str(reaction) == "<:10:768856818361171968>":
+                    break
+            except asyncio.TimeoutError:
+                return await msg.clear_reactions()
+
     @commands.command()
+    @commands.bot_has_permissions(manage_messages=True)
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def heroes(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
@@ -512,35 +579,7 @@ class Clan(commands.Cog):
                 db_tag = [n[0] for n in query]
                 clan_tag = db_tag[0]
             clan = await self.bot.coc.get_clan(clan_tag)
-            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                  colour=0x2fa5c6)
-            msg = await ctx.send(embed=embed)
-            a = await heroes_command(clan)
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=a[0])
-            if clan.member_count <= 25:
-                return
-            else:
-                await msg.add_reaction("◀️")
-                await msg.add_reaction("▶️")
-            while True:
-                try:
-                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                          u: r.message.id == msg.id and str(
-                        r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                    if str(reaction) == "◀️":
-                        await msg.edit(embed=a[0])
-                        await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "▶️":
-                        if clan.member_count <= 25:
-                            await msg.remove_reaction(reaction, user)
-                        else:
-                            await msg.edit(embed=a[1])
-                            await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "<:10:768856818361171968>":
-                        break
-                except asyncio.TimeoutError:
-                    await msg.clear_reactions()
+            await self.heroes_command_say(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -551,40 +590,11 @@ class Clan(commands.Cog):
                     return await self.account_error(ctx)
                 try:
                     db_tag = [n[0] for n in query]
-                    clan = db_tag[pos - 1]
+                    clan_tag = db_tag[pos - 1]
                 except IndexError:
                     return self.position_error(ctx, pos)
-                clan = await self.bot.coc.get_clan(clan)
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                      colour=0x2fa5c6)
-                msg = await ctx.send(embed=embed)
-                a = await heroes_command(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a[0])
-                if clan.member_count <= 25:
-                    return
-                else:
-                    await msg.add_reaction("◀️")
-                    await msg.add_reaction("▶️")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                            r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                        if str(reaction) == "◀️":
-                            await msg.edit(embed=a[0])
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "▶️":
-                            if clan.member_count <= 25:
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                await msg.edit(embed=a[1])
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
-                        return
+                clan = await self.bot.coc.get_clan(clan_tag)
+                await self.heroes_command_say(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -595,35 +605,7 @@ class Clan(commands.Cog):
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                      colour=0x2fa5c6)
-                msg = await ctx.send(embed=embed)
-                a = await heroes_command(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a[0])
-                if clan.member_count <= 25:
-                    return
-                else:
-                    await msg.add_reaction("◀️")
-                    await msg.add_reaction("▶️")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                            r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                        if str(reaction) == "◀️":
-                            await msg.edit(embed=a[0])
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "▶️":
-                            if clan.member_count <= 25:
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                await msg.edit(embed=a[1])
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
+                await self.heroes_command_say(ctx, clan)
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
