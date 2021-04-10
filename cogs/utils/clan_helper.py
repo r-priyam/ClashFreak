@@ -1,11 +1,13 @@
+import asyncio
+from datetime import datetime
+from time import time
+
 import coc
 import discord
-from time import time
-from datetime import datetime
+
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import league, town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
     sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis
-
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -47,9 +49,10 @@ async def clan_composition(ctx, clan):
                                       f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:813801189258035210>",
                           )
         e.set_thumbnail(url=clan.badge.small)
-        e.set_footer(text=f"Fetched in {(end-start)*1000:.2f} ms", icon_url=url)
+        e.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=url)
     except KeyError:
-        e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n\n**Clan is having 0 Clan Members**")
+        e = discord.Embed(
+            description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n\n**Clan is having 0 Clan Members**")
     await message.edit(embed=e)
 
 
@@ -65,48 +68,6 @@ async def players_command(clan):
                               description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
             embeds.append(e)
         e.description += f'{league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
-        e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-        e.colour = colour
-        if clan.member_count <= 25:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=url)
-        else:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
-    return embeds
-
-
-async def heroes_command(clan):
-    colour = await clan_embed_colour(clan.level)
-    embeds = []
-    max_embed = 28
-    e = discord.Embed(title="",
-                      description=f"`BK AQ GW RC  TH      Name        `\n")
-    embeds.append(e)
-    async for player in clan.get_detailed_members():
-        bk = player.get_hero("Barbarian King")
-        if bk is None:
-            bkl = "-"
-        else:
-            bkl = bk.level
-        aq = player.get_hero("Archer Queen")
-        if aq is None:
-            aql = "-"
-        else:
-            aql = aq.level
-        gw = player.get_hero("Grand Warden")
-        if gw is None:
-            gwl = "-"
-        else:
-            gwl = gw.level
-        rc = player.get_hero("Royal Champion")
-        if rc is None:
-            rcl = "-"
-        else:
-            rcl = rc.level
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"`BK AQ GW RC  TH      Name        `\n")
-            embeds.append(e)
-        e.description += f'`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.town_hall:<3}{player.name:<17}`\n'
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         e.colour = colour
         if clan.member_count <= 25:
@@ -240,7 +201,8 @@ async def clan_command(clan):
                     value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
                           f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                           f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}", inline=False)
+                          f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}",
+                    inline=False)
     embed.set_thumbnail(url=clan.badge.small)
     embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=url)
     return embed
