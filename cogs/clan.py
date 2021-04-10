@@ -66,7 +66,7 @@ class Clan(commands.Cog):
                               colour=error_colour)
         await ctx.send(embed=embed)
 
-    @commands.command(aliases=["co"])
+    @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, clan_tag=None, pos=None):
         query = "SELECT tag FROM clans WHERE user_id = $1"
