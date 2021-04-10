@@ -5,7 +5,7 @@ from cogs.utils import time_danny
 from datetime import datetime
 
 
-class misc(commands.Cog):
+class Misc(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.invite = self.invite_link
@@ -114,4 +114,4 @@ class misc(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(misc(bot))
+    bot.add_cog(Misc(bot))
