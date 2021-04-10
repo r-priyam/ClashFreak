@@ -5,7 +5,7 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-error_colour = 0xb61717
+error_colour = 0xff3333
 
 
 class Add(commands.Cog):
@@ -14,7 +14,7 @@ class Add(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    def cog_check(self, ctx):
+    async def cog_check(self, ctx):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -39,13 +39,13 @@ class Add(commands.Cog):
                               description=f"You have not provided me the Base Tag to Link into your Profile. "
                                           f"**The Correct Format to use this command is -**\n"
                                           f"• `{ctx.prefix}add base #BaseTag`",
-                              colour=0xb61717)
+                              colour=0xff3333)
             await ctx.send(embed=e)
             return
         if not utils.is_valid_tag(player_tag):
             embed = discord.Embed(title="Error",
                                   description="You didn't give me a proper tag! Please check your tag!",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         try:
@@ -55,7 +55,7 @@ class Add(commands.Cog):
         except coc.NotFound:
             embed = discord.Embed(title="Error",
                                   description="Player Not Found! Please check your tag!",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         if query is None:
@@ -90,18 +90,18 @@ class Add(commands.Cog):
             else:
                 embed = discord.Embed(title="Error",
                                       description=f"Verification failed! Please cross check your account API token :)",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
         else:
             if ctx.author.id in [n for n in query]:
                 embed = discord.Embed(title="Error",
                                       description=f"Player Tag {player_tag} is already linked to your Profile, Please give me the another tag of yours to link :)",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
             else:
                 embed = discord.Embed(title="Error",
                                       description=f"Player Tag {player_tag} is already linked to an User. Please double check your tag",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
 
     @add.command(name="clan", aliases=["c"])
@@ -114,13 +114,13 @@ class Add(commands.Cog):
                                               f"**The Correct Format to use this command is -**\n"
                                               f"• `{ctx.prefix}add clan #ClanTag`"
                                               f"Run `{ctx.prefix}help profile` for more help.\n",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         if not utils.is_valid_tag(clan_tag):
             embed = discord.Embed(title="Error",
                                   description="You didn't give me a proper tag! Please check your tag!",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         try:
@@ -128,7 +128,7 @@ class Add(commands.Cog):
         except coc.NotFound:
             embed = discord.Embed(title="Error",
                                   description="Clan Not Found! Please check your tag!",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         db_tag = [n[0] for n in query]
@@ -149,7 +149,7 @@ class Remove(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    def cog_check(self, ctx):
+    async def cog_check(self, ctx):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
             await ctx.send(embed=embed)
@@ -176,20 +176,20 @@ class Remove(commands.Cog):
                                               f"**The Correct Format to use this command is -**\n"
                                               f"• `{ctx.prefix}remove base #BaseTag`"
                                               f"Run **{ctx.prefix}help profile** for more help.\n",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         query = await self.bot.db.fetch("SELECT user_id FROM players WHERE user_id=$1", ctx.author.id)
         if query is None:
             embed = discord.Embed(title="Error",
                                   description="No Player is Linked to your Profile. Please link one first and then try to unlink.",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
         else:
             if not utils.is_valid_tag(player_tag):
                 embed = discord.Embed(title="Error",
                                       description="You didn't give me a proper tag! Please check your tag!",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
                 return
             try:
@@ -197,7 +197,7 @@ class Remove(commands.Cog):
             except coc.NotFound:
                 embed = discord.Embed(title="Error",
                                       description="Player Not Found! Please check your tag!",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
                 return
             query_tag = await self.bot.db.fetch("SELECT tag FROM players WHERE user_id=$1", ctx.author.id)
@@ -213,7 +213,7 @@ class Remove(commands.Cog):
                 embed = discord.Embed(title="Error",
                                       description=f"You have not provided me the **correct tag** which is linked to your profile. "
                                                   f"Please provide me the correct tag to unlink.",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
 
     @remove.command(name="clan", aliases=['c'])
@@ -225,20 +225,20 @@ class Remove(commands.Cog):
                                               f"**The Correct Format to use this command is -**\n"
                                               f"• `{ctx.prefix}remove clan #ClanTag`"
                                               f"Please run **{ctx.prefix}help ** for more help.\n",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
             return
         query = await self.bot.db.fetchrow("SELECT user_id FROM clans WHERE user_id=$1", ctx.author.id)
         if not query:
             embed = discord.Embed(title="Error",
                                   description="No Clan is Linked to your Profile. Please link one first and then try to unlink.",
-                                  colour=0xb61717)
+                                  colour=0xff3333)
             await ctx.send(embed=embed)
         else:
             if not utils.is_valid_tag(clan_tag):
                 embed = discord.Embed(title="Error",
                                       description="You didn't give me a proper tag! Please check your tag!",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
                 return
             try:
@@ -246,7 +246,7 @@ class Remove(commands.Cog):
             except coc.NotFound:
                 embed = discord.Embed(title="Error",
                                       description="Clan Not Found! Please check your tag!",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
                 return
             query_tag = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
@@ -261,7 +261,7 @@ class Remove(commands.Cog):
                 embed = discord.Embed(title="Error",
                                       description=f"You have not provided me the **correct tag** which is linked to your profile. "
                                                   f"Please provide me the correct tag to unlink.",
-                                      colour=0xb61717)
+                                      colour=0xff3333)
                 await ctx.send(embed=embed)
 
 
