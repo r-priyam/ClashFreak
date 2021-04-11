@@ -45,26 +45,27 @@ handler.setLevel(logging.INFO)
 handler.setFormatter(fmt)
 log.addHandler(handler)
 
-initial_extensions = [
-    "cogs.admin",
-    "cogs.bot_events",
-    "cogs.cwl",
-    "cogs.clan",
-    "cogs.config",
-    "cogs.player",
-    "cogs.misc",
-    "cogs.profile",
-    "cogs.war",
-    "cogs.background_management",
-    "cogs.help",
-    "cogs.start_commands",
-    "cogs.stop_commands",
-    # "cogs.error_handler",
-    "cogs.last_online",
-    "cogs.war_events",
-    "cogs.boards_syncer",
-    "cogs.stats",
-]
+initial_extensions = ['cogs.admin',
+                      'cogs.background_management',
+                      'cogs.boards_syncer',
+                      'cogs.bot_events',
+                      'cogs.clan',
+                      'cogs.config',
+                      'cogs.cwl',
+                      'cogs.cwl_war_events',
+                      'cogs.data_syncer',
+                      'cogs.experiment',
+                      'cogs.games',
+                      'cogs.help',
+                      'cogs.last_online',
+                      'cogs.misc',
+                      'cogs.player',
+                      'cogs.profile',
+                      'cogs.start_commands',
+                      'cogs.stats',
+                      'cogs.stop_commands',
+                      'cogs.war',
+                      'cogs.war_events']
 
 
 async def setup_db():
