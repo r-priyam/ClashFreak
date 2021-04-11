@@ -24,6 +24,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import secrets
+from cogs.utils.error_handler import error_handler, discord_event_error
 from cogs.utils import context
 
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
@@ -61,7 +62,8 @@ initial_extensions = [
     # "cogs.error_handler",
     "cogs.last_online",
     "cogs.war_events",
-    "cogs.boards_syncer"
+    "cogs.boards_syncer",
+    "cogs.stats",
 ]
 
 
@@ -75,6 +77,7 @@ async def setup_db():
     async def init(con):
         await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
                                  format='text')
+
     return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
 
 
@@ -229,6 +232,15 @@ class ClashFreak(commands.Bot):
 
         async with ctx.acquire():
             await self.invoke(ctx)
+
+    async def on_command_error(self, context, exception):
+        try:
+            return await error_handler(context, exception)
+        except Exception as exc:
+            log.exception('exception when logging command error', exc_info=exc)
+
+    async def on_error(self, event_method, *args, **kwargs):
+        return await discord_event_error(self, event_method, *args, **kwargs)
 
     @classmethod
     async def setup(cls):

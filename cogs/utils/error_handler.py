@@ -1,0 +1,123 @@
+import datetime
+import io
+import logging
+import textwrap
+import traceback
+
+import coc
+import discord
+from discord.ext import commands
+
+import secrets
+
+log = logging.getLogger()
+
+
+def readable_time(delta_seconds):
+    if delta_seconds < 0:
+        ago = True
+        delta_seconds = - delta_seconds
+    else:
+        ago = False
+
+    hours, remainder = divmod(int(delta_seconds), 3600)
+    minutes, seconds = divmod(remainder, 60)
+    days, hours = divmod(hours, 24)
+
+    if days == 1:
+        fmt = '{d}d {h}h {m}m'
+    elif hours:
+        fmt = '{h}h {m}m'
+    elif minutes:
+        fmt = '{m}m {s}s'
+    else:
+        fmt = '{s}s'
+
+    fmt = fmt.format(d=days, h=hours, m=minutes, s=seconds)
+    if ago:
+        return f'{fmt} ago'
+    return fmt
+
+
+async def error_handler(ctx, error):
+    error = getattr(error, 'original', error)
+
+    if hasattr(ctx.command, 'on_error'):
+        return
+
+    if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
+        log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
+        return await ctx.send(
+            str(error) if error else f"Please cross check the bot permission in channel and try again. "
+                                     f"Run {ctx.prefix}permissions to check permissions")
+
+    if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
+        if str(error):
+            return await ctx.send(str(error))
+        else:
+            return
+
+    if isinstance(error, commands.CommandOnCooldown):
+        if await ctx.bot.is_owner(ctx.author):
+            return await ctx.reinvoke()
+        time = readable_time(error.retry_after)
+        log.info('command raised cool down error: %s', ctx.invoked_with)
+        return await ctx.send(f'You\'re on cool down. Try running command again in - {time}')
+    if isinstance(error, coc.HTTPException):
+        log.info('coc api raised %s for command %s', error, ctx.invoked_with)
+        return await ctx.send(f"COC API returned {error.message}. "
+                              f"If this continues then please join the support server!")
+
+    ctx.command.reset_cooldown(ctx)
+
+    if isinstance(error, (discord.Forbidden, discord.NotFound)):
+        return
+
+    e = discord.Embed(title='Command Error', colour=0xff3333)
+    e.add_field(name='Name', value=ctx.command.qualified_name)
+    e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+
+    fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+    if ctx.guild:
+        fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+
+    e.add_field(name='Location', value=fmt, inline=False)
+    e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+
+    exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
+
+    log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
+
+    if len(exc) > 2000:
+        fp = io.BytesIO(exc.encode('utf-8'))
+        e.description = "Traceback was too long."
+        return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
+
+    e.description = f'```py\n{exc}\n```'
+
+    e.timestamp = datetime.datetime.utcnow()
+    if not secrets.live:
+        raise error
+    await ctx.bot.error_webhook.send(embed=e)
+    try:
+        await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
+                       "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU")
+    except discord.Forbidden:
+        pass
+
+
+async def discord_event_error(bot, event_method, *args, **kwargs):
+    e = discord.Embed(title='Discord Event Error', colour=0xff3333)
+    e.add_field(name='Event', value=event_method)
+    e.description = f'```py\n{traceback.format_exc()}\n```'
+    e.timestamp = datetime.datetime.utcnow()
+
+    args_str = ['```py']
+    for index, arg in enumerate(args):
+        args_str.append(f'[{index}]: {arg!r}')
+    args_str.append('```')
+    e.add_field(name='Args', value='\n'.join(args_str), inline=False)
+    try:
+        await bot.error_webhook.send(embed=e)
+    except:
+        pass
