@@ -6,6 +6,8 @@ from datetime import datetime
 
 import asyncpg
 import discord
+import textwrap
+import secrets
 import psutil
 import pytz
 from discord.ext import commands, tasks
@@ -47,6 +49,12 @@ class Stats(commands.Cog):
     def cog_unload(self):
         self.bulk_insert_loop.stop()
 
+    @discord.utils.cached_property
+    def webhook(self):
+        wh_id, wh_token = secrets.command_webhook
+        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
+        return hook
+
     @tasks.loop(seconds=10.0)
     async def bulk_insert_loop(self):
         async with self._batch_lock:
@@ -66,7 +74,6 @@ class Stats(commands.Cog):
             destination = f'#{message.channel} ({message.guild})'
             guild_id = ctx.guild.id
 
-        log.info(f'{IST}: {message.author}({message.author.id}) in {destination}: {message.content}')
         async with self._batch_lock:
             self._data_batch.append({
                 'guild': guild_id,
@@ -77,6 +84,24 @@ class Stats(commands.Cog):
                 'command': command,
                 'failed': ctx.command_failed,
             })
+
+        e = discord.Embed(title='Command', colour=discord.Colour.green())
+        e.add_field(name='Name', value=ctx.command.qualified_name)
+        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+        if ctx.guild:
+            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+        e.add_field(name='Destination', value=destination)
+        e.add_field(name='Location', value=fmt, inline=False)
+        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+
+        e.timestamp = datetime.utcnow()
+        if not await self.bot.is_owner(ctx.author):
+            if not secrets.live:
+                return
+            await self.webhook.send(embed=e)
+
+        # log.info(f'{IST}: {message.author}({message.author.id}) in {destination}: {message.content}')
 
     @commands.Cog.listener()
     async def on_command_completion(self, ctx):
