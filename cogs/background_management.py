@@ -148,8 +148,6 @@ class BackgroundManagement(commands.Cog):
                 except (discord.Forbidden, discord.NotFound, AttributeError):
                     await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
-
-
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
         home_heroes_levels = ""
@@ -235,16 +233,16 @@ class BackgroundManagement(commands.Cog):
         except (discord.Forbidden, discord.NotFound):
             await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = $1", channel_id)
             return
-        except:
-            log.exception(f"{channel_id} failed to send {content} {embed}")
+        except Exception as e:
+            log.exception(f"{channel_id} failed to send {content} {embed} {e}")
 
     @coc.ClientEvents.clan_loop_finish()
     async def dispatch_callbacks(self, *args, **kwargs):
         try:
             s = time.perf_counter()
             await self.send_donation_log_events()
-        except:
-            log.exception('sending donation log events')
+        except Exception as e:
+            log.exception(f'sending donation log events {e}')
         else:
             log.debug('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
 
