@@ -41,10 +41,8 @@ def readable_time(delta_seconds):
 
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
-
     if hasattr(ctx.command, 'on_error'):
         return
-
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
         return await ctx.send(
@@ -69,7 +67,7 @@ async def error_handler(ctx, error):
                               f"If this continues then please join the support server!")
     elif isinstance(error, discord.errors.HTTPException):
         return await ctx.send(embed=discord.Embed(
-            description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/wCa7raUdHU",
+            description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq",
             colour=0xff3333))
 
     ctx.command.reset_cooldown(ctx)
@@ -101,11 +99,13 @@ async def error_handler(ctx, error):
 
     e.timestamp = datetime.datetime.utcnow()
     if not secrets.live:
-        raise error
+        print(error)
     await ctx.bot.error_webhook.send(embed=e)
+    if isinstance(error, commands.CheckFailure):
+        return
     try:
         await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                       "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU")
+                       "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
     except discord.Forbidden:
         pass
 
