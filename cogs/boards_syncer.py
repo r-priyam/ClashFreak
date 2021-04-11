@@ -244,6 +244,7 @@ class BoardsSyncer(commands.Cog):
                 names = {n["player_tag"]: {'name': n["player_name"], 'point': n["new_points"]} for n in data_to_fetch}
                 sorted_tuples = sorted(names.items(), key=lambda item: item[1]["point"], reverse=True)
                 sorted_dict = {k: v for k, v in sorted_tuples}
+
                 final_points = ""
                 point = 0
                 for idx, (i, j) in enumerate(sorted_dict.items()):
