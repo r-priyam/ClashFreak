@@ -1,7 +1,10 @@
 import coc
 import discord
 from discord.ext import commands
+import logging
 from discord.ext.commands.errors import *
+
+log = logging.getLogger(__name__)
 
 
 def readable_time(delta_seconds):
@@ -30,7 +33,7 @@ def readable_time(delta_seconds):
     return fmt
 
 
-class Error_Handler(commands.Cog):
+class ErrorHandler(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -40,6 +43,9 @@ class Error_Handler(commands.Cog):
 
         if hasattr(ctx.command, 'on_error'):
             return
+        if isinstance(error, CheckFailure):
+            log.info('command raised checks failure: %s, author: %s', ctx.invoked_with, ctx.author.id)
+            return await ctx.send(str(error))
         if isinstance(error, (BadUnionArgument, PrivateMessageOnly,
                               NoPrivateMessage, ConversionError)):
             return await ctx.send(embed=discord.Embed(description=f'{str(error)}', colour=0xff3333))
@@ -101,4 +107,4 @@ class Error_Handler(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(Error_Handler(bot))
+    bot.add_cog(ErrorHandler(bot))
