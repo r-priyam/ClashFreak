@@ -99,7 +99,7 @@ async def error_handler(ctx, error):
 
     e.timestamp = datetime.datetime.utcnow()
     if not secrets.live:
-        print(error)
+        return print(error)
     await ctx.bot.error_webhook.send(embed=e)
     if isinstance(error, commands.CheckFailure):
         return
