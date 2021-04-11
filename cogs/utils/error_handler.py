@@ -67,6 +67,10 @@ async def error_handler(ctx, error):
         log.info('coc api raised %s for command %s', error, ctx.invoked_with)
         return await ctx.send(f"COC API returned {error.message}. "
                               f"If this continues then please join the support server!")
+    elif isinstance(error, discord.errors.HTTPException):
+        return await ctx.send(embed=discord.Embed(
+            description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/wCa7raUdHU",
+            colour=0xff3333))
 
     ctx.command.reset_cooldown(ctx)
 
