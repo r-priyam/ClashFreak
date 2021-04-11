@@ -134,7 +134,7 @@ class BoardsSyncer(commands.Cog):
             clan = await self.bot.coc_events.get_clan(clan_tag)
             updated_message = await donation_board(clan)
             query = "SELECT channel_id, message_id, message_id_2 from clan_donation_board where clan_tag = $1"
-            fetch(query, clan_tag)
+            fetch = await self.bot.db.fetch(query, clan.tag)
             await self.safe_edit_donation_board(clan, updated_message, [n[0] for n in fetch][0],
                                                 [n[1] for n in fetch][0], [n[2] for n in fetch][0])
         self.bot.clan_donation_board = datetime.utcnow()
