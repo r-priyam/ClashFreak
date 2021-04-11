@@ -57,7 +57,7 @@ class ClanGames(commands.Cog):
 
     @tasks.loop(minutes=20)
     async def update_cg_data(self):
-        if not self.bot.clan_games:
+        if self.bot.clan_games is True:
             clan_games_tags = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
             player_tags = []
             async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in clan_games_tags), update_cache=False):
@@ -95,7 +95,7 @@ class ClanGames(commands.Cog):
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
-        if self.bot.clan_games:
+        if self.bot.clan_games is True:
             query = await self.bot.db.fetch("SELECT clan_tag, new_points FROM clan_games_points WHERE player_tag=$1",
                                             member.tag)
             if not query:
@@ -118,7 +118,7 @@ class ClanGames(commands.Cog):
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
-        if self.bot.clan_games:
+        if self.bot.clan_games is True:
             query = await self.bot.db.fetch("SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1",
                                             member.tag)
             if query:
