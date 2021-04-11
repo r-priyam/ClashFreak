@@ -1,9 +1,12 @@
-import coc
-import pytz
-import discord
 from datetime import datetime
-from discord.ext import commands, tasks
+
+import coc
+import discord
+import pytz
 from apscheduler.triggers.cron import CronTrigger
+from discord.ext import commands, tasks
+
+import secrets
 from cogs.utils.time_danny import human_timedelta
 
 
@@ -20,18 +23,24 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
-        self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00', timezone=pytz.timezone("Asia/Kolkata")))
+        self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00',
+                                                                      timezone=pytz.timezone("Asia/Kolkata")))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
                                           self.on_maintenance_completion)
-        # self.tags_updater.cancel()
         self.bot.scheduler.remove_job(self.set)
         self.bot.scheduler.remove_job(self.unload_cog_games)
 
     async def unload_cog_games(self):
         self.bot.unload_extension("cogs.games")
         print(f"Unloaded clan games cog. {datetime.now(pytz.timezone('Asia/Kolkata'))}")
+
+    @discord.utils.cached_property
+    def webhook(self):
+        wh_id, wh_token = secrets.stat_webhook
+        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
+        return hook
 
     @tasks.loop(seconds=300)
     async def stat(self):
@@ -78,7 +87,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     async def set(self):
         _type, _name = self.message.split(" ", maxsplit=1)
-        await self.bot.change_presence(activity=discord.Activity(name=_name, type=getattr(discord.ActivityType, _type, discord.ActivityType.playing)))
+        await self.bot.change_presence(activity=discord.Activity(name=_name, type=getattr(discord.ActivityType, _type,
+                                                                                          discord.ActivityType.playing)))
 
     @commands.is_owner()
     @commands.command(name="activity")
@@ -87,14 +97,34 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         await self.set()
         await ctx.send(embed=discord.Embed(description='Success!'))
 
+    async def send_guild_stats(self, e, guild):
+        e.add_field(name='Name', value=guild.name)
+        e.add_field(name='ID', value=guild.id)
+        e.add_field(name='Shard ID', value=guild.shard_id or 'N/A')
+        e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner_id})')
+
+        bots = sum(m.bot for m in guild.members)
+        total = guild.member_count
+        e.add_field(name='Members', value=str(total))
+        e.add_field(name='Bots', value=f'{bots} ({bots / total:.2%})')
+
+        if guild.icon:
+            e.set_thumbnail(url=guild.icon_url)
+
+        if guild.me:
+            e.timestamp = guild.me.joined_at
+
+        await self.webhook.send(embed=e)
+
     @commands.Cog.listener()
     async def on_guild_join(self, guild):
         if guild.id in self.bot.blacklisted_guilds:
             if guild.system_channel:
                 try:
-                    await guild.system_channel.send("Your server is banned from the bot for because of whatever reason(s)."
-                                                    " If you think that it was a mistake then please contact the owner at Support "
-                                                    "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                    await guild.system_channel.send(
+                        "Your server is banned from the bot for because of whatever reason(s)."
+                        " If you think that it was a mistake then please contact the owner at Support "
+                        "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
                     await guild.leave()
                     return
                 except (discord.Forbidden, discord.HTTPException):
@@ -105,36 +135,24 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                 if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
                     try:
                         await c.send("Your server is banned from the bot for because of whatever reason(s)."
-                                                    " If you think that it was a mistake then please contact the owner at Support "
-                                                    "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                                     " If you think that it was a mistake then please contact the owner at Support "
+                                     "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
                         await guild.leave()
                     except (discord.Forbidden, discord.HTTPException):
                         await guild.leave()
                     return
-        e = discord.Embed(title='Joined Guild', color=0x99ff66)
-        e.add_field(name='Name', value=guild.name)
-        e.add_field(name='ID', value=guild.id)
-        e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
-
-        bots = sum(m.bot for m in guild.members)
-        total = guild.member_count
-        online = sum(m.status is discord.Status.online for m in guild.members)
-        e.add_field(name='Members', value=str(total))
-        e.add_field(name='Bots', value=f'{bots} ({bots / total:.2%})')
-        e.add_field(name='Online', value=f'{online} ({online / total:.2%})')
-
-        if guild.icon:
-            e.set_thumbnail(url=guild.icon_url)
-        await self.bot.get_channel(786606908613984296).send(embed=e)
-
-        e = discord.Embed(description=f"Hello there 👋! I am Clash Freak, Thanks for giving me a small place in your Server 😃\n"
-                                      f"• My prefix is `+` You can change the prefix with `+prefix`\n"
-                                      f"• Help Command is `+help`\n"
-                                      f"• Example: `+help setup`.\n"
-                                      f"Other Info:\n"
-                                      f"**Bot service is totally free and unlimited**\n"
-                                      f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
-                                      f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})", colour=0x1faaea)
+        e = discord.Embed(colour=0x53dda4, title='New Guild')  # green colour
+        await self.send_guild_stats(e, guild)
+        e = discord.Embed(
+            description=f"Hello there 👋! I am Clash Freak, Thanks for giving me a small place in your Server 😃\n"
+                        f"• My prefix is `+` You can change the prefix with `+prefix`\n"
+                        f"• Help Command is `+help`\n"
+                        f"• Example: `+help setup`.\n"
+                        f"Other Info:\n"
+                        f"**Bot service is totally free and unlimited**\n"
+                        f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
+                        f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})",
+            colour=0x1faaea)
         if guild.system_channel:
             try:
                 await guild.system_channel.send(embed=e)
@@ -169,23 +187,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
             del self.bot.prefixes[guild.id]
         except KeyError:
             pass
-        try:
-            e = discord.Embed(title='Left Guild', color=0xff3333)
-            e.add_field(name='Name', value=guild.name)
-            e.add_field(name='ID', value=guild.id)
-            e.add_field(name='Owner', value=f'{guild.owner} (ID: {guild.owner and guild.owner.id})')
-            bots = sum(m.bot for m in guild.members)
-            total = guild.member_count
-            online = sum(m.status is discord.Status.online for m in guild.members)
-            e.add_field(name='Members', value=str(total))
-            e.add_field(name='Bots', value=f'{bots} ({bots / total:.2%})')
-            e.add_field(name='Online', value=f'{online} ({online / total:.2%})')
-
-            if guild.icon:
-                e.set_thumbnail(url=guild.icon_url)
-            await self.bot.get_channel(786606908613984296).send(embed=e)
-        except AttributeError:
-            pass
+        e = discord.Embed(colour=0xdd5f53, title='Left Guild')  # red colour
+        await self.send_guild_stats(e, guild)
 
     @commands.is_owner()
     @commands.command(name='commandstats')
@@ -204,12 +207,14 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
-        await self.bot.get_channel(777866542489927732).send("Maintenance break started. Commands will not work for a while!")
+        await self.bot.get_channel(777866542489927732).send(
+            "Maintenance break started. Commands will not work for a while!")
 
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
         self.bot.maintenance = False
-        await self.bot.get_channel(777866542489927732).send(f"Maintenance Ended, Started - {human_timedelta(time_started)}")
+        await self.bot.get_channel(777866542489927732).send(
+            f"Maintenance Ended, Started - {human_timedelta(time_started)}")
 
 
 def setup(bot):
