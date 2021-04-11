@@ -9,6 +9,10 @@ from discord.ext import commands
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import labels
+import textwrap
+import traceback
+import secrets
+from cogs.utils import checks
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
 
@@ -268,9 +272,8 @@ class SetupStart(commands.Cog):
             e.set_author(name=clan.name, icon_url=clan.badge.url)
         return e
 
-    @commands.group(name="start")
-    @commands.has_guild_permissions(manage_guild=True)
-    @commands.cooldown(2, 5, commands.BucketType.guild)
+    @commands.group()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def start(self, ctx):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are -\n",
@@ -287,6 +290,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=e)
 
     @start.command()
+    @checks.manage_guild()
     async def embed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -367,6 +371,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def clanlog(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -395,6 +400,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def lastonline(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -431,6 +437,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def trophies(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -477,6 +484,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def donationboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -519,6 +527,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -564,6 +573,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def warfeed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -592,6 +602,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.command()
+    @checks.manage_guild()
     async def donation(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -618,6 +629,7 @@ class SetupStart(commands.Cog):
         else:
             await ctx.send(embed=clan_check)
 
+    @start.error
     @embed.error
     @clanlog.error
     @cgboard.error
@@ -625,12 +637,41 @@ class SetupStart(commands.Cog):
     @donation.error
     @lastonline.error
     @donationboard.error
-    async def start_error_handler(self, ctx, error):
+    async def start_error_handler(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):
-            await ctx.send(f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                           f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            return await ctx.send(f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
+                                  f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+        if isinstance(error, commands.CommandOnCooldown):
+            if await ctx.bot.is_owner(ctx.author):
+                return await ctx.reinvoke()
+            return await ctx.send(str(error))
+        if isinstance(error, commands.CheckFailure):
+            return await ctx.send(str(error))
         else:
-            raise error
+            await ctx.send(embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
+                                                           "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
+                                               colour=0xff3333))
+
+            e = discord.Embed(title='Command Error', colour=0xff3333)
+            e.add_field(name='Name', value=ctx.command.qualified_name)
+            e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+
+            fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+            if ctx.guild:
+                fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+
+            e.add_field(name='Location', value=fmt, inline=False)
+            e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+
+            exc = ''.join(
+                traceback.format_exception(type(error), error, error.__traceback__, chain=False))
+            e.description = f'```py\n{exc}\n```'
+
+            e.timestamp = datetime.utcnow()
+            if not secrets.live:
+                return await ctx.send(embed=e)
+            await ctx.bot.error_webhook.send(embed=e)
 
 
 def setup(bot):
