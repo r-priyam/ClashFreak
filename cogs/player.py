@@ -1,11 +1,16 @@
 import asyncio
 import logging
+import textwrap
+import traceback
+from datetime import datetime
 
 import coc
+import secrets
 import discord
 from coc import utils
 from discord.ext import commands
 
+from cogs.utils import checks
 from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
@@ -32,19 +37,20 @@ class Player(commands.Cog):
         msg = await ctx.send(embed=embed)
         data = await command_player(player)
         await msg.edit(embed=data)
-        await msg.add_reaction(f"<:barracks:773511808173473843>")
-        await msg.add_reaction(f"<:clan_castle:761846013623009290>")
+        reactions = ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"]
+        for reaction in reactions:
+            await msg.add_reaction(reaction)
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(r) in
-                                                         ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"]
-                                                         and u == ctx.author, timeout=80.0)
+                reaction, user = await self.bot.wait_for("reaction_add",
+                                                         check=lambda r, u: r.message.id == msg.id and str(r) in
+                                                         reactions and u == ctx.author, timeout=80.0)
 
-                if str(reaction) == "<:barracks:773511808173473843>":
+                if str(reaction) == reactions[0]:
                     a = await player_troops(player)
                     await msg.edit(embed=a)
                     await msg.remove_reaction(reaction, user)
-                elif str(reaction) == "<:clan_castle:761846013623009290>":
+                elif str(reaction) == reactions[1]:
                     if not player.clan:
                         embed = discord.Embed(title="**Oops**",
                                               description="Player isn't in a Clan!",
@@ -109,6 +115,7 @@ class Player(commands.Cog):
         await ctx.send(embed=embed)
 
     @commands.command(aliases=['p'])
+    @checks.start_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx, player_tag=None, pos=None):
         query = "SELECT tag FROM players WHERE user_id = $1"
@@ -256,6 +263,40 @@ class Player(commands.Cog):
                 msg = await ctx.send(embed=embed)
                 a = await player_troops_checker(player)
                 await msg.edit(embed=a)
+
+    @player.error
+    @troops.error
+    @upgrades.error
+    async def player_error_handler(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+
+        if isinstance(error, commands.BotMissingPermissions):
+            return await ctx.send(str(error))
+        else:
+            await ctx.send(
+                embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
+                                                "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
+                                    colour=0xff3333))
+
+            e = discord.Embed(title='Command Error', colour=0xff3333)
+            e.add_field(name='Name', value=ctx.command.qualified_name)
+            e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+
+            fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+            if ctx.guild:
+                fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+
+            e.add_field(name='Location', value=fmt, inline=False)
+            e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+
+            exc = ''.join(
+                traceback.format_exception(type(error), error, error.__traceback__, chain=False))
+            e.description = f'```py\n{exc}\n```'
+
+            e.timestamp = datetime.utcnow()
+            if not secrets.live:
+                return await ctx.send(embed=e)
+            await ctx.bot.error_webhook.send(embed=e)
 
 
 def setup(bot):
