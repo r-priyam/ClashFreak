@@ -58,7 +58,7 @@ initial_extensions = [
     "cogs.help",
     "cogs.start_commands",
     "cogs.stop_commands",
-    "cogs.error_handler",
+    # "cogs.error_handler",
     "cogs.last_online",
     "cogs.war_events",
     "cogs.boards_syncer"
@@ -233,6 +233,10 @@ class ClashFreak(commands.Bot):
     @classmethod
     async def setup(cls):
         bot = cls()
+        bot.error_webhook = discord.Webhook.partial(id=secrets.error_hook_id,
+                                                    token=secrets.error_hook_token,
+                                                    adapter=discord.AsyncWebhookAdapter
+                                                    (session=bot.session))
         try:
             bot.db = await setup_db()
             query = "SELECT channel_id FROM disabled_channels"
