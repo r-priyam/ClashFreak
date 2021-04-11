@@ -28,9 +28,10 @@ class ClanGames(commands.Cog):
         self.boards_checker.cancel()
         self.update_cg_data.cancel()
 
-    @tasks.loop(seconds=0.0)
+    @tasks.loop(seconds=5.0)
     async def clan_games_event_adder(self):
-        self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
+        if self.bot.clan_games is True:
+            self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
 
     @tasks.loop(minutes=10)
     async def boards_checker(self):
