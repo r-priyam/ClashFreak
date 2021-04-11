@@ -81,15 +81,6 @@ async def setup_db():
 
     return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
 
-
-if secrets.live is False:
-    initial_extensions.extend(["cogs.experiment", "cogs.cwl_war_events"])
-else:
-    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04']:
-        initial_extensions.append('cogs.cwl_war_events')
-    elif datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['23', '24', '25', '26', '27']:
-        initial_extensions.append('cogs.games')
-
 default_prefix = secrets.prefix
 bot_token = secrets.bot_token
 database = secrets.postgres_uri
