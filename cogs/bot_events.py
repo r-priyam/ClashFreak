@@ -19,7 +19,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         bot.war_feed_sync = datetime.utcnow()
         bot.last_online_sync = datetime.utcnow()
         self._message = ' Road to 150 Servers ☘, Feel free to share!'
-        self.stat.start()
+        self.stats.start()
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
@@ -43,7 +43,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         return hook
 
     @tasks.loop(seconds=300)
-    async def stat(self):
+    async def stats(self):
         await self.bot.wait_until_ready()
         players = await self.bot.db.fetch("SELECT tag FROM players")
         clans = await self.bot.db.fetch("SELECT tag FROM clans")
