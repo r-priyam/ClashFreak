@@ -1,5 +1,7 @@
 import asyncio
 import random
+import textwrap
+import traceback
 from datetime import datetime
 
 import coc
@@ -7,12 +9,10 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import labels
-import textwrap
-import traceback
 import secrets
 from cogs.utils import checks
+from cogs.utils.colours import clan_embed_colour
+from cogs.utils.emojis import labels
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
 
@@ -145,12 +145,12 @@ class SetupStart(commands.Cog):
                         emoji = labels[to_send_label]
                         e = discord.Embed(title='Clan Verification',
                                           description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                f" done this already then please wait for at least 2 minutes before "
-                                                f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                f"change the *Clan Labels* after verification! 😃",
+                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                      f" done this already then please wait for at least 2 minutes before "
+                                                      f"running any start command again. **This is a one time process to "
+                                                      f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                      f"change the *Clan Labels* after verification! 😃",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -175,12 +175,12 @@ class SetupStart(commands.Cog):
 
                         e = discord.Embed(title='Clan Verification',
                                           description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                f" done this already then please wait for at least 2 minutes before "
-                                                f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                f"change the *Clan Labels* after verification! 😃",
+                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                      f" done this already then please wait for at least 2 minutes before "
+                                                      f"running any start command again. **This is a one time process to "
+                                                      f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                      f"change the *Clan Labels* after verification! 😃",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -205,12 +205,12 @@ class SetupStart(commands.Cog):
                             emoji = labels[to_send_label]
                             e = discord.Embed(title='Clan Verification',
                                               description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                              f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                              f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                              f" done this already then please wait for at least 2 minutes before "
-                                              f"running any start command again. **This is a one time process to "
-                                              f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                              f"change the *Clan Labels* after verification! 😃",
+                                                          f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                                          f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
+                                                          f" done this already then please wait for at least 2 minutes before "
+                                                          f"running any start command again. **This is a one time process to "
+                                                          f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                          f"change the *Clan Labels* after verification! 😃",
                                               timestamp=datetime.utcnow())
                             e.set_thumbnail(url=clan.badge.url)
                             return e
@@ -644,8 +644,9 @@ class SetupStart(commands.Cog):
     async def start_error_handler(self, ctx, exception):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send(f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                                  f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            return await ctx.send(
+                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
+                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
         if isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()
@@ -653,9 +654,10 @@ class SetupStart(commands.Cog):
         if isinstance(error, commands.CheckFailure):
             return await ctx.send(str(error))
         else:
-            await ctx.send(embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
-                                                           "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
-                                               colour=0xff3333))
+            await ctx.send(
+                embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
+                                                "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
+                                    colour=0xff3333))
 
             e = discord.Embed(title='Command Error', colour=0xff3333)
             e.add_field(name='Name', value=ctx.command.qualified_name)
