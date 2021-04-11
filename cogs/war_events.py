@@ -26,8 +26,6 @@ class WarEvents(commands.Cog):
                                                                      timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30',
                                                                       timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.unload_cwl_checker, CronTrigger(day='15', hour='13', minute='30',
-                                                                        timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.bot.coc_war.remove_events(self.war_update)
@@ -37,10 +35,6 @@ class WarEvents(commands.Cog):
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl_war_events")
         log.info('Loaded Cog file to check CWL War')
-
-    async def unload_cwl_checker(self):
-        self.bot.unload_extension("cogs.cwl_war_events")
-        log.info('Unloaded Cog file to check CWL War')
 
     async def delete_cwl_data(self):
         query = """UPDATE clan_war_feed SET message_1 = NULL, message_2 = NULL, message_3 = NULL, message_4 = NULL, 

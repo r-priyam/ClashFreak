@@ -2,7 +2,6 @@ from datetime import datetime
 
 import coc
 import discord
-import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
@@ -23,18 +22,11 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
         self.bot.coc_events.add_events(self.on_maintenance_completion)
-        self.bot.scheduler.add_job(self.unload_cog_games, CronTrigger(day="28", hour='15', minute='00',
-                                                                      timezone=pytz.timezone("Asia/Kolkata")))
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
                                           self.on_maintenance_completion)
         self.bot.scheduler.remove_job(self.set)
-        self.bot.scheduler.remove_job(self.unload_cog_games)
-
-    async def unload_cog_games(self):
-        self.bot.unload_extension("cogs.games")
-        print(f"Unloaded clan games cog. {datetime.now(pytz.timezone('Asia/Kolkata'))}")
 
     @discord.utils.cached_property
     def webhook(self):
