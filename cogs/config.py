@@ -4,6 +4,7 @@ import coc
 from typing import Optional
 from datetime import datetime
 import asyncio
+from cogs.utils import checks
 from coc import utils
 
 error_colour = 0xb61717
@@ -15,8 +16,7 @@ class Config(commands.Cog):
         self.bot = bot
 
     @commands.command()
-    @commands.has_guild_permissions(administrator=True)
-    @commands.cooldown(1, 20 * 60, commands.BucketType.guild)
+    @checks.is_admin()
     async def prefix(self, ctx, new_prefix=None):
         if not new_prefix:
             await ctx.send(embed=discord.Embed(description="You haven't provided me any Prefix to change. Please provide me the new Prefix"))
@@ -30,22 +30,20 @@ class Config(commands.Cog):
         elif pfx is None:
             await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix)VALUES ($1, $2)""", ctx.guild.id, new_prefix)
             self.bot.prefixes[ctx.guild.id] = new_prefix
-            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.\n"
-                                          f"Change prefix won't work in this server for next 20 minutes.",
+            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
                               colour=0x1faaea,
                               timestamp=datetime.utcnow())
             await ctx.send(embed=e)
         else:
             await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", new_prefix, ctx.guild.id)
             self.bot.prefixes[ctx.guild.id] = new_prefix
-            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.\n"
-                                          f"Change prefix won't work in this server for next 20 minutes.",
+            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
                               colour=0x1faaea,
                               timestamp=datetime.utcnow())
             await ctx.send(embed=e)
 
     @commands.command()
-    @commands.has_guild_permissions(administrator=True)
+    @checks.is_admin()
     async def resetprefix(self, ctx):
         pfx = await self.bot.db.fetchrow("SELECT guild_prefix FROM guilds_prefix WHERE guild_id=$1", ctx.guild.id)
         if pfx is None:
@@ -105,6 +103,7 @@ class Config(commands.Cog):
             await ctx.send(embed=e)
 
     @commands.command()
+    @checks.is_admin()
     async def disable(self, ctx):
         await self.bot.db.execute("""INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
                                   ctx.guild.id, ctx.author.id, ctx.channel.id)
@@ -114,6 +113,7 @@ class Config(commands.Cog):
         await ctx.send(embed=e)
 
     @commands.command()
+    @checks.is_admin()
     async def enable(self, ctx):
         try:
             await self.bot.db.execute("""DELETE FROM disabled_channels where channel_id=$1""", ctx.channel.id)
@@ -125,6 +125,7 @@ class Config(commands.Cog):
             await ctx.send(embed=e)
 
     @commands.command()
+    @checks.manage_guild()
     async def requirements(self, ctx, clan_tag=None):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not clan_tag:
