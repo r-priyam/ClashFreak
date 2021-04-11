@@ -87,6 +87,20 @@ class Stats(commands.Cog):
             return '[censored]'
         return censor_invite(obj)
 
+    @commands.is_owner()
+    @commands.command(name='commandstats')
+    async def command_stats(self, ctx, limit=20):
+        counter = self.bot.command_stats
+        width = len(max(counter, key=len))
+
+        if limit > 0:
+            common = counter.most_common(limit)
+        else:
+            common = counter.most_common()[limit:]
+
+        output = '\n'.join(f'{k:<{width}}: {c}' for k, c in common)
+        await ctx.send(f'```\n{output}\n```')
+
     @commands.command(name='global')
     @commands.is_owner()
     async def stats_global(self, ctx):
