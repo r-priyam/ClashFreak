@@ -5,7 +5,9 @@ import coc
 import discord
 import pytz
 from discord.ext import commands
+import time
 from quickchart import QuickChart
+import asyncio
 
 log = logging.getLogger(__name__)
 
@@ -113,6 +115,42 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
     @test.before_invoke
     async def before_test_invoke(self, ctx):
         await ctx.trigger_typing()
+
+    @commands.command()
+    async def check_last_online(self, ctx):
+        start = time.perf_counter()
+        to_insert = []
+        to_delete = []
+        query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
+        log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
+        query = """UPDATE last_online_data SET clan_name = x.clan_name,
+                                               clan_tag = x.clan_tag
+                   FROM (SELECT x.clan_name, x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                   AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE 
+                   last_online_data.player_tag = x.player_tag"""
+        async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
+            if player.clan:
+                to_insert.append({'clan_name': player.clan.name,
+                                  'clan_tag': player.clan.tag,
+                                  'player_tag': player.tag
+                                  })
+                await asyncio.sleep(0.01)
+                await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
+                                          player.clan.tag, player.clan.name, player.tag)
+            else:
+                to_delete.append({'clan_name': None,
+                                  'clan_tag': None,
+                                  'player_tag': player.tag
+                                  })
+                await asyncio.sleep(0.01)
+        if to_insert:
+            await self.bot.db.execute(query, to_insert)
+            to_insert.clear()
+
+        if to_delete:
+            await self.bot.db.execute(query, to_delete)
+            to_delete.clear()
+        print(f'Last online members check done in {(time.perf_counter() - start) * 1000}ms')
 
 
 def setup(bot):
