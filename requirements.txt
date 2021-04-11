@@ -3,6 +3,7 @@ APScheduler==3.7.0
 asyncpg~=0.22.0
 coc.py
 discord.py == 1.7.1
+Pillow
 sentry-sdk
 psutil
 python-dateutil
