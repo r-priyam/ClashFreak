@@ -34,6 +34,12 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 
+    @discord.utils.cached_property
+    def maintenance_webhook(self):
+        wh_id, wh_token = secrets.stat_webhook
+        maintenance_webhook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
+        return maintenance_webhook
+
     @tasks.loop(seconds=300)
     async def stats(self):
         await self.bot.wait_until_ready()
@@ -185,14 +191,16 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
-        await self.bot.get_channel(777866542489927732).send(
+        await self.bot.get_channel(761283707398258728).send(
             "Maintenance break started. Commands will not work for a while!")
+        await self.maintenance_webhook.send("Maintenance Break Started!")
 
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
         self.bot.maintenance = False
-        await self.bot.get_channel(777866542489927732).send(
+        await self.bot.get_channel(761283707398258728).send(
             f"Maintenance Ended, Started - {human_timedelta(time_started)}")
+        await self.maintenance_webhook.send(f"Maintenance Break Ended, Started - {human_timedelta(time_started)}")
 
 
 def setup(bot):
