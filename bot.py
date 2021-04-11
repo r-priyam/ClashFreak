@@ -9,7 +9,6 @@ import aiohttp
 import asyncpg
 import coc
 import discord
-import pytz
 import sentry_sdk
 
 try:
@@ -117,18 +116,24 @@ intents.members = True
 intents.emojis = True
 
 
-async def get_prefix(bot, message):
-    if default_prefix:
-        return default_prefix
-
-    prefix = bot.prefixes.get(message.guild.id, "+")
-
-    return commands.when_mentioned_or(prefix)(bot, message)
+def _prefix_callable(bot, msg):
+    user_id = bot.user.id
+    base = []
+    if secrets.prefix is None:
+        if msg.author.id in bot.owner_ids:
+            base.extend([f'<@!{user_id}> ', f'<@{user_id}> '])
+        else:
+            base.extend(bot.prefixes.get(msg.guild.id, ['+']))
+    else:
+        if msg.author.id in bot.owner_ids:
+            base.extend([f'<@!{user_id}> ', f'<@{user_id}> '])
+        base.append('++')
+    return base
 
 
 class ClashFreak(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix=get_prefix, intents=intents, case_insensitive=True,
+        super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False
                          )
         self.version = "v1.5.5"
