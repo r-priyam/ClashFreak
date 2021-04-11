@@ -124,7 +124,8 @@ class SetupStart(commands.Cog):
                                                   f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
                                                   f" done this already then please wait for at least 2 minutes before "
                                                   f"running any start command again. **This is a one time process to "
-                                                  f"verify that you are the Leader or Co-leader clan.**",
+                                                  f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                  f"change the *Clan Labels* after verification! 😃",
                                       timestamp=datetime.utcnow())
                     e.set_thumbnail(url=clan.badge.url)
                     return e
@@ -148,7 +149,8 @@ class SetupStart(commands.Cog):
                                                 f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
                                                 f" done this already then please wait for at least 2 minutes before "
                                                 f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader clan.**",
+                                                f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                f"change the *Clan Labels* after verification! 😃",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -177,7 +179,8 @@ class SetupStart(commands.Cog):
                                                 f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
                                                 f" done this already then please wait for at least 2 minutes before "
                                                 f"running any start command again. **This is a one time process to "
-                                                f"verify that you are the Leader or Co-leader clan.**",
+                                                f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                                f"change the *Clan Labels* after verification! 😃",
                                           timestamp=datetime.utcnow())
                         e.set_thumbnail(url=clan.badge.url)
                         return e
@@ -206,7 +209,8 @@ class SetupStart(commands.Cog):
                                               f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
                                               f" done this already then please wait for at least 2 minutes before "
                                               f"running any start command again. **This is a one time process to "
-                                              f"verify that you are the Leader or Co-leader clan.**",
+                                              f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                              f"change the *Clan Labels* after verification! 😃",
                                               timestamp=datetime.utcnow())
                             e.set_thumbnail(url=clan.badge.url)
                             return e
