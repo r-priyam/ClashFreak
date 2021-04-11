@@ -58,7 +58,7 @@ class Help(commands.Cog):
                 colour=0xff3333))
 
     @help.command()
-    @checks.bot_has_permissions(manage_messages=True)
+    @checks.bot_req_perms()
     async def setup(self, ctx):
         e = discord.Embed(title=f"Help for Start Commands\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}start embed ClanTag`**\nStarts the auto-updating clan promotional embed message in channel\n\n" \
@@ -233,6 +233,14 @@ class Help(commands.Cog):
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
+
+    @setup.error
+    async def help_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+        if isinstance(error, commands.BotMissingPermissions):
+            return await ctx.send(str(error))
+        else:
+            raise error
 
 
 def setup(bot):
