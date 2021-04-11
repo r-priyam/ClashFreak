@@ -295,6 +295,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def embed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -376,6 +377,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def clanlog(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -405,6 +407,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def lastonline(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -442,6 +445,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def trophies(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -489,6 +493,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def donationboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -532,6 +537,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -578,6 +584,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def warfeed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -607,6 +614,7 @@ class SetupStart(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
+    @checks.start_required_perms()
     async def donation(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
@@ -652,6 +660,8 @@ class SetupStart(commands.Cog):
                 return await ctx.reinvoke()
             return await ctx.send(str(error))
         if isinstance(error, commands.CheckFailure):
+            return await ctx.send(str(error))
+        if isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
             await ctx.send(
