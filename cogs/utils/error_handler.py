@@ -74,41 +74,41 @@ async def error_handler(ctx, error):
 
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
+    else:
+        e = discord.Embed(title='Command Error', colour=0xff3333)
+        e.add_field(name='Name', value=ctx.command.qualified_name)
+        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
 
-    e = discord.Embed(title='Command Error', colour=0xff3333)
-    e.add_field(name='Name', value=ctx.command.qualified_name)
-    e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+        if ctx.guild:
+            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
 
-    fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-    if ctx.guild:
-        fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+        e.add_field(name='Location', value=fmt, inline=False)
+        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
 
-    e.add_field(name='Location', value=fmt, inline=False)
-    e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+        exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
 
-    exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
+        log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
 
-    log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
+        if len(exc) > 2000:
+            fp = io.BytesIO(exc.encode('utf-8'))
+            e.description = "Traceback was too long."
+            return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
 
-    if len(exc) > 2000:
-        fp = io.BytesIO(exc.encode('utf-8'))
-        e.description = "Traceback was too long."
-        return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
+        e.description = f'```py\n{exc}\n```'
 
-    e.description = f'```py\n{exc}\n```'
-
-    e.timestamp = datetime.datetime.utcnow()
-    if not secrets.live:
-        return await ctx.send(embed=e)
-    await ctx.bot.error_webhook.send(embed=e)
-    if isinstance(error, commands.CheckFailure):
-        return
-    if secrets.live:
-        try:
-            await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                           "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
-        except discord.Forbidden:
-            pass
+        e.timestamp = datetime.datetime.utcnow()
+        if not secrets.live:
+            return await ctx.send(embed=e)
+        await ctx.bot.error_webhook.send(embed=e)
+        if isinstance(error, commands.CheckFailure):
+            return
+        if secrets.live:
+            try:
+                await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
+                               "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
+            except discord.Forbidden:
+                pass
 
 
 async def discord_event_error(bot, event_method, *args, **kwargs):
