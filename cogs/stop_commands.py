@@ -289,7 +289,7 @@ class SetupStop(commands.Cog):
             e.description = f'```py\n{exc}\n```'
             e.timestamp = datetime.utcnow()
             if not secrets.live:
-                return await ctx.send(embed=e)
+                raise error
             await ctx.bot.error_webhook.send(embed=e)
 
 

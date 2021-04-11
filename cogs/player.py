@@ -295,7 +295,7 @@ class Player(commands.Cog):
 
             e.timestamp = datetime.utcnow()
             if not secrets.live:
-                return await ctx.send(embed=e)
+                raise error
             await ctx.bot.error_webhook.send(embed=e)
 
 
