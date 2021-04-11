@@ -3,6 +3,7 @@ from datetime import datetime
 
 import discord
 from discord.ext import commands
+from cogs.utils import checks
 
 main_help = 0x1faaea
 sub_help = 0x1faaea
@@ -56,35 +57,8 @@ class Help(commands.Cog):
                             f"**`{ctx.prefix}help`**\n**[Join Bot Support Server]({self.support})**",
                 colour=0xff3333))
 
-    # @commands.group(invoke_without_command=True)
-    # async def help(self, ctx, command_name=None):
-    #     if ctx.invoked_subcommand is None and ctx.message.content == f"{ctx.prefix}help":
-    #         e = discord.Embed(colour=main_help)
-    #         e.add_field(name='Setup', value=f"**`{ctx.prefix}help setup`**")
-    #         e.add_field(name='Profile', value=f"**`{ctx.prefix}help profile`**")
-    #         e.add_field(name='Player', value=f"**`{ctx.prefix}help player`**")
-    #         e.add_field(name='Clan', value=f"**`{ctx.prefix}help clan`**")
-    #         e.add_field(name='Clan War', value=f"**`{ctx.prefix}help war`**")
-    #         e.add_field(name='CWL', value=f"**`{ctx.prefix}help cwl`**")
-    #         e.add_field(name='Config', value=f"**`{ctx.prefix}help config`**")
-    #         e.add_field(name='Misc', value=f"**`{ctx.prefix}help misc`**")
-    #         e.add_field(name='Support', value="**[Support Server](self.support)**")
-    #         e.set_author(name='Clash Freak Help commands', icon_url=self.bot.user.avatar_url)
-    #         e.set_thumbnail(url=self.bot.user.avatar_url)
-    #         await ctx.send(embed=e)
-    #     else:
-    #         command = self.bot.get_command(command_name)
-    #         if command is None:
-    #             return await ctx.send(f"No command called `{command_name}` found <:red:770283275246632981>.\n"
-    #                                   f"Check help commands by running **`{ctx.prefix}help`.")
-    #         if command_name:
-    #             embed = discord.Embed(colour=discord.Colour.blurple())
-    #             self.common_command_formatting(embed, command)
-    #             await ctx.send(embed=embed)
-    # await ctx.send(embed=discord.Embed(description=f"Couldn't find anything.\nCheck help commands by running "
-    #                                                f"**`{ctx.prefix}help`**\n**Support Server - self.support**", colour=0xff3333))
-
     @help.command()
+    @checks.bot_has_permissions(manage_messages=True)
     async def setup(self, ctx):
         e = discord.Embed(title=f"Help for Start Commands\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}start embed ClanTag`**\nStarts the auto-updating clan promotional embed message in channel\n\n" \
