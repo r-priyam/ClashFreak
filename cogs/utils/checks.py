@@ -1,21 +1,6 @@
 from discord.ext import commands
 
 
-async def check_permissions(ctx, perms, *, check=all):
-    is_owner = await ctx.bot.is_owner(ctx.author)
-    if is_owner:
-        return True
-
-    resolved = ctx.channel.permissions_for(ctx.author)
-    return check(getattr(resolved, name, None) == value for name, value in perms.items())
-
-
-def has_permissions(*, check=all, **perms):
-    async def pred(ctx):
-        return await check_permissions(ctx, perms, check=check)
-    return commands.check(pred)
-
-
 async def check_guild_permissions(ctx, perms, *, check=all):
     is_owner = await ctx.bot.is_owner(ctx.author)
     if is_owner:
@@ -26,12 +11,6 @@ async def check_guild_permissions(ctx, perms, *, check=all):
 
     resolved = ctx.author.guild_permissions
     return check(getattr(resolved, name, None) == value for name, value in perms.items())
-
-
-def has_guild_permissions(*, check=all, **perms):
-    async def pred(ctx):
-        return await check_guild_permissions(ctx, perms, check=check)
-    return commands.check(pred)
 
 
 async def check_bot_guild_permissions(ctx, perms, *, check=all):
@@ -45,15 +24,7 @@ async def check_bot_guild_permissions(ctx, perms, *, check=all):
     return check(getattr(resolved, name, None) == value for name, value in perms.items())
 
 
-def bot_has_permissions(*, check=all, **perms):
-    async def pred(ctx):
-        return await check_bot_guild_permissions(ctx, perms, check=check)
-    return commands.check(pred)
-
-################################################################
-
-
-def bot_required_perms():
+def bot_required_perms():  # Required permissions by bot to run commands. IMPORTANT for BOT. Raises BotMissingPerms
     async def pred(ctx):
         perms = await check_bot_guild_permissions(ctx, {'external_emojis': True, 'manage_messages': True,
                                                         'embed_links': True, 'add_reactions': True})
@@ -66,7 +37,7 @@ def bot_required_perms():
     return commands.check(pred)
 
 
-def start_required_perms():
+def start_required_perms():  # Required permissions to run start commands. IMPORTANT for BOT. Raises BotMissingPerms
     async def pred(ctx):
         perms = await check_bot_guild_permissions(ctx, {'manage_messages': True, 'embed_links': True})
         if not perms:
@@ -77,7 +48,7 @@ def start_required_perms():
     return commands.check(pred)
 
 
-def manage_guild():
+def manage_guild():  # Required permissions to run some command
     async def pred(ctx):
         is_owner = await ctx.bot.is_owner(ctx.author)
         if is_owner:
@@ -85,6 +56,19 @@ def manage_guild():
 
         perms = await check_guild_permissions(ctx, {'manage_guild': True})
         if not perms:
-            raise commands.CheckFailure('You are missing **Manage Server** permission to run this command!')
+            raise commands.MissingPermissions(["**Manage Server**"])
+        return True
+    return commands.check(pred)
+
+
+def is_admin():
+    async def pred(ctx):
+        is_owner = await ctx.bot.is_owner(ctx.author)
+        if is_owner:
+            return True
+
+        perms = await check_guild_permissions(ctx, {'administrator': True})
+        if not perms:
+            raise commands.MissingPermissions(["**Administrator**"])
         return True
     return commands.check(pred)
