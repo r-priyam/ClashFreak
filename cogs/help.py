@@ -3,6 +3,7 @@ from datetime import datetime
 
 import discord
 from discord.ext import commands
+
 from cogs.utils import checks
 
 main_help = 0x1faaea
@@ -58,7 +59,7 @@ class Help(commands.Cog):
                 colour=0xff3333))
 
     @help.command()
-    @checks.bot_req_perms()
+    @checks.bot_required_perms()
     async def setup(self, ctx):
         e = discord.Embed(title=f"Help for Start Commands\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}start embed ClanTag`**\nStarts the auto-updating clan promotional embed message in channel\n\n" \
