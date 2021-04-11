@@ -231,8 +231,7 @@ class BoardsSyncer(commands.Cog):
 
     async def clan_games_board_update(self):
         await self.bot.wait_until_ready()
-        if self.bot.clan_games:
-
+        if self.bot.clan_games is True:
             if self.bot.maintenance:
                 return
             query = "SELECT clan_tag from clan_cg_board WHERE message_id IS NOT NULL"
