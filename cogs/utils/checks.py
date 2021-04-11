@@ -66,6 +66,17 @@ def bot_required_perms():
     return commands.check(pred)
 
 
+def start_required_perms():
+    async def pred(ctx):
+        perms = await check_bot_guild_permissions(ctx, {'manage_messages': True, 'embed_links': True})
+        if not perms:
+            message = "some permissions to process this command. Please double check my permissions in this" \
+                      " channel. Permissions to check -\n1. Manage Messages\n2. Embed Links\nI Need These"
+            raise commands.BotMissingPermissions([message])
+        return True
+    return commands.check(pred)
+
+
 def manage_guild():
     async def pred(ctx):
         is_owner = await ctx.bot.is_owner(ctx.author)
