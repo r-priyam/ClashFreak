@@ -190,20 +190,6 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         e = discord.Embed(colour=0xdd5f53, title='Left Guild')  # red colour
         await self.send_guild_stats(e, guild)
 
-    @commands.is_owner()
-    @commands.command(name='commandstats')
-    async def command_stats(self, ctx, limit=20):
-        counter = self.bot.command_stats
-        width = len(max(counter, key=len))
-
-        if limit > 0:
-            common = counter.most_common(limit)
-        else:
-            common = counter.most_common()[limit:]
-
-        output = '\n'.join(f'{k:<{width}}: {c}' for k, c in common)
-        await ctx.send(f'```\n{output}\n```')
-
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
