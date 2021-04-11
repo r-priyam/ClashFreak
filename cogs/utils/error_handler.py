@@ -99,15 +99,16 @@ async def error_handler(ctx, error):
 
     e.timestamp = datetime.datetime.utcnow()
     if not secrets.live:
-        return print(error)
+        return await ctx.send(embed=e)
     await ctx.bot.error_webhook.send(embed=e)
     if isinstance(error, commands.CheckFailure):
         return
-    try:
-        await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                       "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
-    except discord.Forbidden:
-        pass
+    if secrets.live:
+        try:
+            await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
+                           "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
+        except discord.Forbidden:
+            pass
 
 
 async def discord_event_error(bot, event_method, *args, **kwargs):
