@@ -277,7 +277,7 @@ class SetupStart(commands.Cog):
         return e
 
     @commands.group()
-    @commands.cooldown(3, 10, commands.BucketType.user)
+    @commands.cooldown(3, 5, commands.BucketType.user)
     async def start(self, ctx):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are -\n",
