@@ -14,6 +14,7 @@ log = logging.getLogger(__name__)
 
 IST = datetime.now(pytz.timezone("Asia/Kolkata"))
 
+
 _INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invite)?\/[A-Za-z0-9]+')
 
 
@@ -29,7 +30,6 @@ class Stats(commands.Cog):
         self._data_batch = []
         self.bulk_insert_loop.add_exception_type(asyncpg.PostgresConnectionError)
         self.bulk_insert_loop.start()
-        self._gateway_queue = asyncio.Queue(loop=bot.loop)
 
     async def bulk_insert(self):
         query = """INSERT INTO commands (guild_id, channel_id, author_id, used, prefix, command, failed)
