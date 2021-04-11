@@ -1,15 +1,13 @@
-import psutil
+from datetime import datetime
+
 import discord
 from discord.ext import commands
-from cogs.utils import time_danny
-from datetime import datetime
 
 
 class Misc(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.invite = self.invite_link
-        self.process = psutil.Process()
 
     @property
     def invite_link(self):
@@ -33,29 +31,6 @@ class Misc(commands.Cog):
                                       f'**[Invite Bot](<{self.invite_link}>)**', colour=0x1faaea)
         e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
-
-    def get_bot_uptime(self, *, brief=False):
-        return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
-
-    @commands.command(name="stats")
-    async def stats(self, ctx):
-        server_count = len(self.bot.guilds)
-        embed = discord.Embed(
-            title=f"{self.bot.user.name} Stats",
-            colour=ctx.author.colour
-        )
-        support_guild = self.bot.get_guild(788481959835729920)
-        owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
-        embed.set_author(name=str(owner), icon_url=owner.avatar_url)
-        embed.add_field(name="Bot Version", value=self.bot.version)
-        embed.add_field(name="Total Servers", value=f"{server_count}")
-
-        memory_usage = self.process.memory_full_info().uss / 1024 ** 2
-        embed.add_field(name='RAM Usage', value=f'{memory_usage:.2f} MB')
-        embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
-        embed.set_footer(text=f'Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
-        embed.set_thumbnail(url=self.bot.user.avatar_url)
-        await ctx.send(embed=embed)
 
     @commands.command(hidden=True)
     @commands.is_owner()
