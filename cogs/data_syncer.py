@@ -90,7 +90,7 @@ class DataSyncer(commands.Cog):
         print("Clan games loaded!")
 
     async def clear_clan_activity_data(self):
-        query = "DELETE FROM clan_activity_tracker WHERE recorded_at < now() - INTERVAL '8 DAYS'"
+        query = "DELETE FROM clan_activity_tracker WHERE recorded_at < now() - INTERVAL '30 DAYS'"
         await self.bot.db.execute(query)
 
 
