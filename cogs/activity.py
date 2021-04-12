@@ -13,6 +13,7 @@ error_colour = 0xff3333
 fetch_data = 0x33ccff
 
 
+# noinspection DuplicatedCode
 class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
@@ -58,18 +59,27 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send(embed=embed)
 
     @staticmethod
-    async def change_time_to_offset(time):
+    async def change_time_to_offset(time, change_type):
         result = []
-        for x in time:
-            my_timestamp = x
-            old_timezone = pytz.timezone("UTC")
-            new_timezone = pytz.timezone("UTC")
-            new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
-            dt = new_timezone_timestamp.replace(tzinfo=None).strftime("%I:%M%p")
-            result.append(dt)
+        if change_type == 'clan':
+            for x in time:
+                my_timestamp = x
+                old_timezone = pytz.timezone("UTC")
+                new_timezone = pytz.timezone("UTC")
+                new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
+                dt = new_timezone_timestamp.replace(tzinfo=None).strftime("%I:%M%p")
+                result.append(dt)
+        else:
+            for x in time:
+                my_timestamp = x
+                old_timezone = pytz.timezone("UTC")
+                new_timezone = pytz.timezone("UTC")
+                new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
+                dt = new_timezone_timestamp.replace(tzinfo=None).strftime("%d %b")
+                result.append(dt)
         return result
 
-    async def send_line_graph(self, ctx, clan, graph_type):
+    async def send_line_graph_clan(self, ctx, clan, graph_type):
         query = """SELECT DATE_TRUNC('hour', recorded_at), COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
                                    WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
@@ -81,7 +91,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        a = await self.change_time_to_offset([n[0] for n in fetch])
+        a = await self.change_time_to_offset([n[0] for n in fetch], 'clan')
         b = [n[1] for n in fetch]
         qc.config = {'type': graph_type,
                      'data': {
@@ -142,6 +152,80 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             output_buffer.seek(0)
         await ctx.send(file=discord.File(fp=output_buffer, filename="my_file.png"))
 
+    async def send_line_graph_player(self, ctx, player, graph_type):
+        query = """SELECT DATE_TRUNC('day', recorded_at), COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
+        WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
+        fetch = await ctx.db.fetch(query, player.tag)
+        if len([n[0] for n in fetch]) < 6:
+            return await ctx.send(
+                "**Not Enough Data Available!**\n**Looks like this player wasn't tracked in the last 30"
+                " days!**")
+
+        qc = QuickChart()
+        qc.width = 1000
+        qc.height = 600
+        qc.device_pixel_ratio = 2.0
+        a = await self.change_time_to_offset([n[0] for n in fetch], 'player')
+        b = [n[1] for n in fetch]
+        qc.config = {'type': graph_type,
+                     'data': {
+                         'labels': a,
+                         'datasets': [{
+                             'label': f'{player.name}',
+                             'fontSize': 18,
+                             'fontStyle': 'bold',
+                             'backgroundColor': '#1FAAEA',
+                             'borderColor': '#1FAAEA',
+                             'lineTension': 0.4,
+                             'pointRadius': 3.5,
+                             'pointHoverBackgroundColor': "transparent",
+                             'pointHoverBorderColor': "#FE8C85",
+                             'data': b,
+                             'fill': False,
+                             'color': "#CCC8BC"
+                         }]
+                     },
+                     'options': {'scales': {'xAxes': [{'gridLines': {'display': True,
+                                                                     'color': "#CCC8BC",
+                                                                     'lineWidth': 1.5,
+                                                                     'drawTicks': True,
+                                                                     'tickMarkLength': 3},
+                                                       'ticks': {
+                                                           'autoSkip': False,
+                                                           'fontSize': 17,
+                                                           'fontStyle': "bold",
+                                                           'fontColor': "#000000",
+                                                           'padding': 18, }}],
+                                            'yAxes':
+                                                [{'gridLines':
+                                                    {
+                                                        'display': True,
+                                                        'color': "#CCC8BC",
+                                                        'lineWidth': 1.5,
+                                                        'drawTicks': True,
+                                                        'tickMarkLength': 3},
+                                                    'ticks': {
+                                                        'autoSkip': False,
+                                                        'maxRotation': 79,
+                                                        'fontSize': 17,
+                                                        'fontStyle': "bold",
+                                                        'fontColor': "#000000",
+                                                        'padding': 18, }}]},
+                                 'title': {
+                                     'display': True,
+                                     'fontSize': 20,
+                                     'fontStyle': 'bold',
+                                     'color': "#CCC8BC",
+                                     'text': "Player Activity Recorded for Last 30 Days",
+                                 }
+                                 }
+                     }
+        with Image.open(BytesIO(qc.get_bytes())) as my_image:
+            output_buffer = BytesIO()
+            my_image.save(output_buffer, "png")
+            output_buffer.seek(0)
+        await ctx.send(file=discord.File(fp=output_buffer, filename="my_file.png"))
+
     @commands.group()
     async def activity(self, ctx):
         if ctx.invoked_subcommand is not None:
@@ -160,13 +244,27 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         try:
             clan = await ctx.coc.get_clan(tag)
         except coc.NotFound:
-            return await self.not_found_error(ctx)
+            clan = None
 
-        if clan:
+        try:
+            player = await ctx.coc.get_player(tag)
+        except coc.NotFound:
+            player = None
+
+        if clan and player:
             if clan.member_count == 0:
-                return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag")
+                await self.send_line_graph_player(ctx, player, 'line')
             else:
-                await self.send_line_graph(ctx, clan, 'line')
+                await self.send_line_graph_clan(ctx, clan, 'line')
+
+        elif clan is not None and player is None:
+            if clan.member_count == 0:
+                return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
+            await self.send_line_graph_clan(ctx, clan, 'line')
+        elif clan is None and player is not None:
+            await self.send_line_graph_player(ctx, player, 'line')
+        elif clan and player is None:
+            return await self.not_found_error(ctx)
 
     @activity.group(name='bar', invoke_without_command=True)
     async def activity_bar(self, ctx, tag):
@@ -177,13 +275,27 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         try:
             clan = await ctx.coc.get_clan(tag)
         except coc.NotFound:
-            return await self.not_found_error(ctx)
+            clan = None
 
-        if clan:
+        try:
+            player = await ctx.coc.get_player(tag)
+        except coc.NotFound:
+            player = None
+
+        if clan and player:
             if clan.member_count == 0:
-                return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag")
+                await self.send_line_graph_player(ctx, player, 'bar')
             else:
-                await self.send_line_graph(ctx, clan, 'bar')
+                await self.send_line_graph_clan(ctx, clan, 'bar')
+
+        elif clan is not None and player is None:
+            if clan.member_count == 0:
+                return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
+            await self.send_line_graph_clan(ctx, clan, 'bar')
+        elif clan is None and player is not None:
+            await self.send_line_graph_player(ctx, player, 'bar')
+        elif clan and player is None:
+            return await self.not_found_error(ctx)
 
     @activity_line.before_invoke
     @activity_bar.before_invoke
