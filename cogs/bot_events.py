@@ -89,7 +89,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                                                                                           discord.ActivityType.playing)))
 
     @commands.is_owner()
-    @commands.command(name="activity")
+    @commands.command(name="botactivity")
     async def set_activity_message(self, ctx, *, text: str):
         self.message = text
         await self.set()
