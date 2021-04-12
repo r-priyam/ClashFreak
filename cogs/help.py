@@ -40,6 +40,7 @@ class Help(commands.Cog):
         if ctx.invoked_subcommand is None and ctx.message.content == f"{ctx.prefix}help":
             e = discord.Embed(colour=main_help)
             e.add_field(name='Setup', value=f"**`{ctx.prefix}help setup`**")
+            e.add_field(name='Clan/Player Activity', value=f"**`{ctx.prefix}help activity`**")
             e.add_field(name='Profile', value=f"**`{ctx.prefix}help profile`**")
             e.add_field(name='Player', value=f"**`{ctx.prefix}help player`**")
             e.add_field(name='Clan', value=f"**`{ctx.prefix}help clan`**")
@@ -135,6 +136,21 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}remove base PlayerTag`**\nAliases - b\nRemoves linked account from user\n\n"
                                       f"**`{ctx.prefix}remove clan ClanTag`**\nAliases - c\nRemoves linked clan from user\n\n"
                                       f"**`{ctx.prefix}userinfo (optional member)`**\nAliases - ui\nGives a list of bases/clans linked with user\n\n"
+                                      f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
+                          color=sub_help, timestamp=datetime.utcnow())
+        e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
+        await ctx.send(embed=e)
+
+    @help.command()
+    async def activity(self, ctx):
+        e = discord.Embed(title=f"Help for Clan/Player Activity\n",
+                          description=f"**`{ctx.prefix}activity bar ClanTag`**\nGet average activity recorded data for a clan in Bar graph format\n\n"
+                                      f"**`{ctx.prefix}activity bar PlayerTag`**\nGet average activity recorded data for a player in Bar graph format\n\n"
+                                      f"**`{ctx.prefix}activity line ClanTag`**\nGet average activity recorded data for a clan in Line graph format\n\n"
+                                      f"**`{ctx.prefix}activity line PlayerTag`**\nGet average activity recorded data for a player in Line graph format\n\n"
+                                      f"**IN BETA TEST MODE**\n"
+                                      # f"`PlayerTag` is optional if you have linked an account with bot. "
+                                      # f"Run `{ctx.prefix}help profile` for more info.\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
