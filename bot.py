@@ -23,6 +23,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import secrets
+
 from cogs.utils.error_handler import error_handler, discord_event_error
 from cogs.utils import context
 
@@ -79,6 +80,7 @@ async def setup_db():
                                  format='text')
 
     return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
+
 
 default_prefix = secrets.prefix
 bot_token = secrets.bot_token
