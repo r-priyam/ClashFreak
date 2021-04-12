@@ -45,7 +45,8 @@ handler.setLevel(logging.INFO)
 handler.setFormatter(fmt)
 log.addHandler(handler)
 
-initial_extensions = ['cogs.admin',
+initial_extensions = ['cogs.activity',
+                      'cogs.admin',
                       'cogs.background_management',
                       'cogs.boards_syncer',
                       'cogs.bot_events',
