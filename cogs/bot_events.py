@@ -36,7 +36,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @discord.utils.cached_property
     def maintenance_webhook(self):
-        wh_id, wh_token = secrets.stat_webhook
+        wh_id, wh_token = secrets.maintenance_webhook
         maintenance_webhook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return maintenance_webhook
 
