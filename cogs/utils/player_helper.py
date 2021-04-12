@@ -726,7 +726,7 @@ async def player_troops(player):
                 level_m = max_level[hero.name]
                 emoji = heroes[hero.name]
 
-                if hero.level > 10:
+                if hero.level < 10:
                     level = f'` {hero.level}/{level_m}`'
                 else:
                     level = f'`{hero.level}/{level_m}`'
