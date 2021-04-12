@@ -227,6 +227,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send(file=discord.File(fp=output_buffer, filename="my_file.png"))
 
     @commands.group()
+    @commands.cooldown(2, 10, commands.BucketType.user)
     async def activity(self, ctx):
         if ctx.invoked_subcommand is not None:
             return
