@@ -30,31 +30,34 @@ class ClanGames(commands.Cog):
 
     @tasks.loop(seconds=5.0)
     async def clan_games_event_adder(self):
-        if self.bot.clan_games is True:
-            self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
+        if not self.bot.clan_games:
+            return
+        self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
 
     @tasks.loop(minutes=10)
     async def boards_checker(self):
-        if self.bot.clan_games is True:
-            cg_board = await self.bot.db.fetch(
-                "SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND "
-                "channel_id IS NOT NULL")
-            if None in [n[0] for n in cg_board]:
-                return
-            else:
-                clan_details = {n["clan_tag"]: n["channel_id"] for n in cg_board}
-                for x, y in clan_details.items():
-                    clan = await self.bot.coc_events_imp.get_clan(x)
-                    e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
-                                                  f"Data will be  updated soon!", colour=0x7289da)
-                    e.set_author(name=clan.name, icon_url=clan.badge.url)
-                    try:
-                        await asyncio.sleep(0.5)
-                        m = await self.bot.get_channel(y).send(embed=e)
-                        await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
-                    except (AttributeError, discord.Forbidden, discord.NotFound):
-                        query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
-                        await self.bot.db.execute(query, x)
+        if not self.bot.clan_games:
+            return
+
+        cg_board = await self.bot.db.fetch(
+            "SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND "
+            "channel_id IS NOT NULL")
+        if None in [n[0] for n in cg_board]:
+            return
+        else:
+            clan_details = {n["clan_tag"]: n["channel_id"] for n in cg_board}
+            for x, y in clan_details.items():
+                clan = await self.bot.coc_events_imp.get_clan(x)
+                e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
+                                              f"Data will be  updated soon!", colour=0x7289da)
+                e.set_author(name=clan.name, icon_url=clan.badge.url)
+                try:
+                    await asyncio.sleep(0.5)
+                    m = await self.bot.get_channel(y).send(embed=e)
+                    await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
+                except (AttributeError, discord.Forbidden, discord.NotFound):
+                    query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
+                    await self.bot.db.execute(query, x)
 
     @tasks.loop(minutes=20)
     async def update_cg_data(self):
