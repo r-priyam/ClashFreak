@@ -62,7 +62,7 @@ class Stats(commands.Cog):
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 
-    @tasks.loop(seconds=10.0)
+    @tasks.loop(seconds=100.0)
     async def bulk_insert_loop(self):
         async with self._batch_lock:
             await self.bulk_insert()
