@@ -84,7 +84,7 @@ class BackgroundManagement(commands.Cog):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
 
-    @tasks.loop(seconds=5)
+    @tasks.loop(seconds=5.0)
     async def tags_updater(self):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
