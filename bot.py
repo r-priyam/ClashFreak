@@ -53,10 +53,10 @@ initial_extensions = ['cogs.activity',
                       'cogs.clan',
                       'cogs.config',
                       'cogs.cwl',
-                      'cogs.cwl_war_events',
+                      # 'cogs.cwl_war_events',
                       'cogs.data_syncer',
                       'cogs.experiment',
-                      'cogs.games',
+                      # 'cogs.games',
                       'cogs.help',
                       'cogs.last_online',
                       'cogs.misc',
@@ -88,7 +88,7 @@ bot_token = secrets.bot_token
 database = secrets.postgres_uri
 
 coc_client = coc.login(secrets.coc_email, secrets.def_password, key_names=secrets.coc_client_name,
-                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=1000)
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
 
 coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient,
                             key_names=secrets.coc_last_online_name,
@@ -100,7 +100,7 @@ coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=co
                               cache_max_size=None)
 
 coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30,
+                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=20,
                            throttler=coc.BatchThrottler,
                            cache_max_size=None)
 coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
@@ -108,7 +108,7 @@ coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsCl
                     cache_max_size=None)
 
 coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
-                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=40,
+                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=20,
                           throttler=coc.BatchThrottler, cache_max_size=None)
 
 intents = discord.Intents.none()
