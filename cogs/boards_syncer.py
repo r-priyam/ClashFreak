@@ -23,15 +23,15 @@ class BoardsSyncer(commands.Cog):
         bot.clan_games = False
         self.check_clan_games_time.start()
         self.bot.scheduler.add_job(self.clan_embed_update,
-                                   CronTrigger(minute='00', timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(minute='59', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.donation_board_update,
-                                   CronTrigger(minute='00', timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(minute='59', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.last_online_board_update,
-                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.clan_games_board_update,
-                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.war_message_update,
-                                   CronTrigger(minute='00, 30', timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.bot.scheduler.remove_job(self.clan_embed_update)
@@ -55,7 +55,7 @@ class BoardsSyncer(commands.Cog):
             await self.bot.db.execute(query, clan_tag)
             return
 
-    @tasks.loop(seconds=0.0)
+    @tasks.loop(seconds=5.0)
     async def check_clan_games_time(self):
         current_date = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d")
         current_time = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%H:%M")
