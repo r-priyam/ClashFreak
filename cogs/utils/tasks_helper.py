@@ -88,6 +88,8 @@ async def embed_update(clan, message):
                 emoji = sky_blue_numbers
             if x == 13:
                 emoji = blue_numbers
+            if x == 14:
+                emoji = light_green_emojis
             clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
 
         two = ""
