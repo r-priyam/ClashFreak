@@ -43,6 +43,8 @@ async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
     if hasattr(ctx.command, 'on_error'):
         return
+    if isinstance(error, commands.CommandNotFound):
+        return
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
         return await ctx.send(
@@ -74,22 +76,19 @@ async def error_handler(ctx, error):
         return
     else:
         e = discord.Embed(title='Command Error', colour=0xff3333)
-        try:
-            e.add_field(name='Name', value=ctx.command.qualified_name)
-            e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+        e.add_field(name='Name', value=ctx.command.qualified_name)
+        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
 
-            fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-            if ctx.guild:
-                fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+        if ctx.guild:
+            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
 
-            e.add_field(name='Location', value=fmt, inline=False)
-            e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-        except AttributeError:
-            pass
+        e.add_field(name='Location', value=fmt, inline=False)
+        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
 
         exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
 
-        # log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
+        log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
 
         if len(exc) > 2000:
             fp = io.BytesIO(exc.encode('utf-8'))
