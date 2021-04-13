@@ -70,8 +70,6 @@ async def error_handler(ctx, error):
             description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq",
             colour=0xff3333))
 
-    ctx.command.reset_cooldown(ctx)
-
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
     else:
