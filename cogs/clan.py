@@ -5,6 +5,7 @@ import discord
 from coc import utils
 from discord.ext import commands
 
+from cogs.utils import checks
 from cogs.utils.clan_helper import clan_composition, players_command, donation_command, \
     donation_ascending, donation_descending, clan_command
 from cogs.utils.colours import clan_embed_colour
@@ -16,6 +17,7 @@ fetch_data = 0x33ccff
 class Clan(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.reactions = ["<:backward:830474679411933216>", "<:forward:830474647463002162>"]
 
     async def cog_check(self, ctx):
         if self.bot.maintenance is True:
@@ -105,6 +107,7 @@ class Clan(commands.Cog):
                 return await clan_composition(ctx, clan)
 
     @commands.command(aliases=['c'])
+    @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
@@ -167,6 +170,7 @@ class Clan(commands.Cog):
                 await m.edit(embed=a)
 
     @commands.command()
+    @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def players(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
@@ -186,28 +190,25 @@ class Clan(commands.Cog):
             if clan.member_count <= 25:
                 return
             else:
-                await msg.add_reaction("◀️")
-                await msg.add_reaction("▶️")
+                for reaction in self.reactions:
+                    await msg.add_reaction(reaction)
             while True:
                 try:
-                    reaction, user = await self.bot.wait_for("reaction_add",
-                                                             check=lambda r, u: r.message.id == msg.id and str(
-                                                                 r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                    if str(reaction) == "◀️":
-                        await asyncio.sleep(0.5)
+                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id
+                                                             and str(r) in self.reactions and u == ctx.author, timeout=60.0)
+                    if str(reaction) == self.reactions[0]:
                         await msg.edit(embed=a[0])
                         await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "▶️":
+                    elif str(reaction) == self.reactions[1]:
                         if clan.member_count <= 25:
                             await msg.remove_reaction(reaction, user)
                         else:
-                            await asyncio.sleep(0.5)
                             await msg.edit(embed=a[1])
                             await msg.remove_reaction(reaction, user)
                     elif str(reaction) == "<:10:768856818361171968>":
                         break
                 except asyncio.TimeoutError:
-                    await msg.clear_reactions()
+                    return await msg.clear_reactions()
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -291,198 +292,55 @@ class Clan(commands.Cog):
                     except asyncio.TimeoutError:
                         await msg.clear_reactions()
 
-    async def donations_helper(self, ctx, clan, msg):
-        a = await donation_command(clan)
-        await asyncio.sleep(0.5)
-        await msg.edit(embed=a[0])
-        if clan.member_count <= 25:
-            await msg.add_reaction("🔻")
-            await msg.add_reaction("🔼")
-        else:
-            for emoji in ("◀️", "▶️", "🔻", "🔼"):
-                await msg.add_reaction(emoji)
+    async def donations_helper(self, ctx, clan):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        message = await ctx.send(embed=embed)
+        data = await donation_command(clan)
+        await message.edit(embed=data)
+        for emoji in ("<:ascending:831803197550100521>", "<:descending:831803230128308224>"):
+            await message.add_reaction(emoji)
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                      u: r.message.id == msg.id and str(
-                    r) in ["🔻", "🔼", "◀️", "▶️"] and u == ctx.author, timeout=60.0)
-                if str(reaction) == "◀️":
-                    await msg.edit(embed=a[0])
-                    await asyncio.sleep(0.5)
-                    await msg.remove_reaction(reaction, user)
-                elif str(reaction) == "▶️":
-                    if clan.member_count <= 25:
-                        await asyncio.sleep(0.5)
-                        await msg.remove_reaction(reaction, user)
-                    else:
-                        await msg.edit(embed=a[1])
-                        await msg.remove_reaction(reaction, user)
-                elif str(reaction) == "🔻":
-                    await msg.clear_reactions()
-                    b = await donation_ascending(clan)
-                    await msg.edit(embed=b[0])
-                    if clan.member_count <= 25:
-                        return
-                    else:
-                        for emoji in ("◀️", "▶️", "🔼"):
-                            await asyncio.sleep(0.5)
-                            await msg.add_reaction(emoji)
-                    while True:
-                        try:
-                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                  u: r.message.id == msg.id and str(
-                                r) in ["▶️", "◀️", "🔼"] and u == ctx.author, timeout=60.0)
-                            if str(reaction) == "◀️":
-                                await asyncio.sleep(0.5)
-                                await msg.edit(embed=b[0])
-                                await msg.remove_reaction(reaction, user)
-                            elif str(reaction) == "▶️":
-                                await asyncio.sleep(0.5)
-                                if clan.member_count <= 25:
-                                    await msg.remove_reaction(reaction, user)
-                                else:
-                                    await msg.edit(embed=b[1])
-                                    await asyncio.sleep(0.5)
-                                    await msg.remove_reaction(reaction, user)
-                            elif str(reaction) == "🔼":
-                                await asyncio.sleep(0.5)
-                                await msg.clear_reactions()
-                                c = await donation_descending(clan)
-                                await msg.edit(embed=c[0])
-                                if clan.member_count <= 25:
-                                    return
-                                else:
-                                    for emoji in ("◀️", "▶️"):
-                                        await asyncio.sleep(0.5)
-                                        await msg.add_reaction(emoji)
-                                while True:
-                                    try:
-                                        reaction, user = await self.bot.wait_for("reaction_add",
-                                                                                 check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                                                                                     r) in ["▶️", "◀️",
-                                                                                            "🔻"] and u == ctx.author,
-                                                                                 timeout=60.0)
-                                        if str(reaction) == "◀️":
-                                            await asyncio.sleep(0.5)
-                                            await msg.edit(embed=c[0])
-                                            await msg.remove_reaction(reaction, user)
-                                        elif str(reaction) == "▶️":
-                                            await asyncio.sleep(0.5)
-                                            if clan.member_count <= 25:
-                                                await msg.remove_reaction(reaction, user)
-                                            else:
-                                                await msg.edit(embed=c[1])
-                                                await msg.remove_reaction(reaction, user)
-                                        elif str(reaction) == "<:10:768856818361171968>":
-                                            break
-                                    except asyncio.TimeoutError:
-                                        await msg.clear_reactions()
-                                        return
-                            elif str(reaction) == "<:10:768856818361171968>":
-                                break
-                        except asyncio.TimeoutError:
-                            await msg.clear_reactions()
-                            return
-                elif str(reaction) == "🔼":
-                    await msg.clear_reactions()
-                    c = await donation_descending(clan)
-                    await asyncio.sleep(0.5)
-                    await msg.edit(embed=c[0])
-                    if clan.member_count <= 25:
-                        return
-                    else:
-                        for emoji in ("◀️", "▶️", "🔻"):
-                            await msg.add_reaction(emoji)
-                    while True:
-                        try:
-                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                  u: r.message.id == msg.id and str(
-                                r) in ["▶️", "◀️", "🔻"] and u == ctx.author, timeout=60.0)
-                            if str(reaction) == "◀️":
-                                await msg.edit(embed=c[0])
-                                await msg.remove_reaction(reaction, user)
-                            elif str(reaction) == "▶️":
-                                if clan.member_count <= 25:
-                                    await msg.remove_reaction(reaction, user)
-                                else:
-                                    await msg.edit(embed=c[1])
-                                    await msg.remove_reaction(reaction, user)
-                            elif str(reaction) == "🔻":
-                                await msg.clear_reactions()
-                                b = await donation_ascending(clan)
-                                await msg.edit(embed=b[0])
-                                if clan.member_count <= 25:
-                                    return
-                                else:
-                                    for emoji in ("◀️", "▶️"):
-                                        await msg.add_reaction(emoji)
-                                while True:
-                                    try:
-                                        reaction, user = await self.bot.wait_for("reaction_add",
-                                                                                 check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                                                                                     r) in ["▶️", "◀️",
-                                                                                            "🔼"] and u == ctx.author,
-                                                                                 timeout=60.0)
-                                        if str(reaction) == "◀️":
-                                            await msg.edit(embed=b[0])
-                                            await msg.remove_reaction(reaction, user)
-                                        elif str(reaction) == "▶️":
-                                            if clan.member_count <= 25:
-                                                await msg.remove_reaction(reaction, user)
-                                            else:
-                                                await msg.edit(embed=b[1])
-                                                await msg.remove_reaction(reaction, user)
-                                        elif str(reaction) == "<:10:768856818361171968>":
-                                            break
-                                    except asyncio.TimeoutError:
-                                        await msg.clear_reactions()
-                            elif str(reaction) == "<:10:768856818361171968>":
-                                break
-                        except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
+                                                         and str(r) in ["<:ascending:831803197550100521>",
+                                                                        "<:descending:831803230128308224>"]
+                                                         and u == ctx.author, timeout=80.0)
+                if str(reaction) == "<:ascending:831803197550100521>":
+                    await message.clear_reactions()
+                    data_ascending = await donation_ascending(clan)
+                    return await message.edit(embed=data_ascending)
+                elif str(reaction) == "<:descending:831803230128308224>":
+                    await message.clear_reactions()
+                    data_descending = await donation_descending(clan)
+                    return await message.edit(embed=data_descending)
             except asyncio.TimeoutError:
-                await msg.clear_reactions()
+                return await message.clear_reactions()
 
     @commands.command()
-    @commands.cooldown(2, 5, commands.BucketType.user)
+    @checks.bot_required_perms()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def donations(self, ctx, clan_tag=None, pos=None):
+        query = "SELECT tag FROM clans WHERE user_id = $1"
+        fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
+            if not fetch:
                 return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            clan = await self.bot.coc.get_clan(clan_tag)
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            await self.donations_helper(ctx, clan, msg)
+                clan_tag = [n[0] for n in fetch][0]
+            clan = await ctx.coc.get_clan(clan_tag)
+            await self.donations_helper(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
                     return await self.zero_position_error(ctx)
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                if not query:
+                if not fetch:
                     return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    clan = db_tag[pos - 1]
+                    clan = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     return self.position_error(ctx, pos)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                clan = await self.bot.coc.get_clan(clan)
-                await asyncio.sleep(0.5)
-                await self.donations_helper(ctx, clan, msg)
+                await self.donations_helper(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -493,13 +351,7 @@ class Clan(commands.Cog):
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                await asyncio.sleep(0.5)
-                await self.donations_helper(ctx, clan, msg)
+                await self.donations_helper(ctx, clan)
 
     async def heroes_command_say(self, ctx, clan):
         embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
@@ -546,17 +398,17 @@ class Clan(commands.Cog):
         if clan.member_count <= 25:
             return
         else:
-            await msg.add_reaction("◀️")
-            await msg.add_reaction("▶️")
+            for reaction in self.reactions:
+                await msg.add_reaction(reaction)
         while True:
             try:
                 reaction, user = await self.bot.wait_for("reaction_add",
                                                          check=lambda r, u: r.message.id == msg.id and str(
-                                                             r) in ["▶️", "◀️"] and u == ctx.author, timeout=80.0)
-                if str(reaction) == "◀️":
+                                                             r) in self.reactions and u == ctx.author, timeout=80.0)
+                if str(reaction) == self.reactions[0]:
                     await msg.edit(embed=embeds[0])
                     await msg.remove_reaction(reaction, user)
-                elif str(reaction) == "▶️":
+                elif str(reaction) == self.reactions[1]:
                     if clan.member_count <= 25:
                         await msg.remove_reaction(reaction, user)
                     else:
@@ -568,7 +420,7 @@ class Clan(commands.Cog):
                 return await msg.clear_reactions()
 
     @commands.command()
-    @commands.bot_has_permissions(manage_messages=True)
+    @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def heroes(self, ctx, clan_tag=None, pos=None):
         if clan_tag is pos is None:
