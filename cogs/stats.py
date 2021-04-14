@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 
 IST = datetime.now(pytz.timezone("Asia/Kolkata"))
 
+# noinspection RegExpRedundantEscape
 _INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invite)?\/[A-Za-z0-9]+')
 
 
@@ -656,10 +657,10 @@ class Stats(commands.Cog):
                 self.failed = 0
                 self.total = 0
 
-            def add(self, record):
-                self.success += record['success']
-                self.failed += record['failed']
-                self.total += record['total']
+            def add(self, total_records):
+                self.success += total_records['success']
+                self.failed += total_records['failed']
+                self.total += total_records['total']
 
         data = defaultdict(Count)
         records = await ctx.db.fetch(query, interval)
