@@ -1,4 +1,6 @@
 import asyncio
+from datetime import datetime
+from time import time
 
 import coc
 import discord
@@ -6,12 +8,16 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.clan_helper import clan_composition, players_command, donation_command, \
-    donation_ascending, donation_descending, clan_command
 from cogs.utils.colours import clan_embed_colour
+from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
+    sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis, league
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
+clan_type_emojis = {"open": "<:open:787927605109325824>",
+                    "inviteOnly": "<:inviteonly:787927653944524822>",
+                    "closed": "<:close:787927741558816798>"
+                    }
 
 
 class Clan(commands.Cog):
@@ -68,6 +74,44 @@ class Clan(commands.Cog):
                               colour=error_colour)
         await ctx.send(embed=embed)
 
+    async def clan_composition(self, ctx, clan):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        message = await ctx.send(embed=embed)
+        start = time()
+        clan_compo, clan_compo_send, emoji = {}, '', ''
+        players = await clan.get_detailed_members().flatten()
+        for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
+            if member.town_hall not in clan_compo:
+                clan_compo[member.town_hall] = 0
+            clan_compo[member.town_hall] += 1
+        for x, y in clan_compo.items():
+            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+                emoji = peach_numbers
+            if x == 9:
+                emoji = black_numbers
+            if x == 10:
+                emoji = red_numbers
+            if x == 11:
+                emoji = yellow_numbers
+            if x == 12:
+                emoji = sky_blue_numbers
+            if x == 13:
+                emoji = blue_numbers
+            if x == 14:
+                emoji = light_green_emojis
+            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
+        end = time()
+        try:
+            e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
+                                          f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:813801189258035210>",
+                              )
+            e.set_thumbnail(url=clan.badge.small)
+            e.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
+        except KeyError:
+            e = discord.Embed(
+                description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n\n**Clan is having 0 Clan Members**")
+        await message.edit(embed=e)
+
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, clan_tag=None, pos=None):
@@ -79,7 +123,7 @@ class Clan(commands.Cog):
             else:
                 clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
-            return await clan_composition(ctx, clan)
+            return await self.clan_composition(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -93,7 +137,7 @@ class Clan(commands.Cog):
                 except IndexError:
                     return self.position_error(ctx, pos)
                 clan = await ctx.coc.get_clan(clan_tag)
-                return await clan_composition(ctx, clan)
+                return await self.clan_composition(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -104,52 +148,92 @@ class Clan(commands.Cog):
                     clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                return await clan_composition(ctx, clan)
+                return await self.clan_composition(ctx, clan)
+
+    async def clan_say(self, ctx, clan):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        message = await ctx.send(embed=embed)
+        clan_compo, clan_compo_send, emoji = {}, '', ''
+        players = await clan.get_detailed_members().flatten()
+        for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
+            if member.town_hall not in clan_compo:
+                clan_compo[member.town_hall] = 0
+            clan_compo[member.town_hall] += 1
+        for x, y in clan_compo.items():
+            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+                emoji = peach_numbers
+            if x == 9:
+                emoji = black_numbers
+            if x == 10:
+                emoji = red_numbers
+            if x == 11:
+                emoji = yellow_numbers
+            if x == 12:
+                emoji = sky_blue_numbers
+            if x == 13:
+                emoji = blue_numbers
+            if x == 14:
+                emoji = light_green_emojis
+            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
+
+        two = ""
+        if clan.type == "inviteOnly":
+            two = "Invite Only"
+        elif clan.type == "open":
+            two = "Open"
+        elif clan.type == "closed":
+            two = "Closed"
+
+        lab = ""
+        a = [label.name for label in clan.labels]
+        for b in a:
+            lab += f"{labels[b]} {b}\n"
+
+        a = clan.war_league.name
+        b = cwl_badge[a]
+
+        colour = await clan_embed_colour(clan.level)
+
+        embed = discord.Embed(
+            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\n{clan.description}",
+            colour=colour)
+        embed.add_field(name="**General**",
+                        value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
+                              f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n"
+                              f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>"
+                              f"{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
+                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}",
+                        inline=False)
+        embed.set_thumbnail(url=clan.badge.small)
+        embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
+        await message.edit(embed=embed)
 
     @commands.command(aliases=['c'])
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx, clan_tag=None, pos=None):
+        query = "SELECT tag FROM clans WHERE user_id = $1"
+        fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
+            if not fetch:
                 return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            clan = await self.bot.coc.get_clan(clan_tag)
-            a = await clan_command(clan)
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=a)
-            return
+                clan_tag = [n[0] for n in fetch][0]
+            clan = await ctx.coc.get_clan(clan_tag)
+            return await self.clan_say(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
                     return await self.zero_position_error(ctx)
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                if not query:
+                if not fetch:
                     return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    clan = db_tag[pos - 1]
+                    clan = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     return self.position_error(ctx, pos)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
                 clan = await self.bot.coc.get_clan(clan)
-                a = await clan_command(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a)
-                return
+                return await self.clan_say(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -160,98 +244,78 @@ class Clan(commands.Cog):
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                m = await ctx.send(embed=embed)
-                a = await clan_command(clan)
-                await asyncio.sleep(0.5)
-                await m.edit(embed=a)
+                await self.clan_say(ctx, clan)
+
+    async def players_command(self, ctx, clan):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        message = await ctx.send(embed=embed)
+        embeds = []
+        max_embed = 26
+        e = discord.Embed(title="", description=f"<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
+        embeds.append(e)
+        colour = await clan_embed_colour(clan.level)
+        async for player in clan.get_detailed_members():
+            if len(e.description.splitlines()) >= max_embed:
+                e = discord.Embed(title="",
+                                  description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
+                embeds.append(e)
+            e.description += f'{league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
+            e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+            e.colour = colour
+            if clan.member_count <= 25:
+                e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=self.bot.user.avatar_url)
+            else:
+                e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=self.bot.user.avatar_url)
+        await message.edit(embed=embeds[0])
+        if clan.member_count <= 25:
+            return
+        else:
+            for reaction in self.reactions:
+                await message.add_reaction(reaction)
+        while True:
+            try:
+                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
+                                                         and str(r) in self.reactions and u == ctx.author, timeout=80.0)
+                if str(reaction) == self.reactions[0]:
+                    await message.edit(embed=embeds[0])
+                    await message.remove_reaction(reaction, user)
+                elif str(reaction) == self.reactions[1]:
+                    if clan.member_count <= 25:
+                        await message.remove_reaction(reaction, user)
+                    else:
+                        await message.edit(embed=embeds[1])
+                        await message.remove_reaction(reaction, user)
+                elif str(reaction) == "<:10:768856818361171968>":
+                    break
+            except asyncio.TimeoutError:
+                return await message.clear_reactions()
 
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def players(self, ctx, clan_tag=None, pos=None):
+        query = "SELECT tag FROM clans WHERE user_id = $1"
+        fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
+            if not fetch:
                 return await self.account_error(ctx)
             else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
+                clan_tag = [n[0] for n in fetch][0]
             clan = await self.bot.coc.get_clan(clan_tag)
-            embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                  colour=0x2fa5c6)
-            msg = await ctx.send(embed=embed)
-            a = await players_command(clan)
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=a[0])
-            if clan.member_count <= 25:
-                return
-            else:
-                for reaction in self.reactions:
-                    await msg.add_reaction(reaction)
-            while True:
-                try:
-                    reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id
-                                                             and str(r) in self.reactions and u == ctx.author, timeout=60.0)
-                    if str(reaction) == self.reactions[0]:
-                        await msg.edit(embed=a[0])
-                        await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == self.reactions[1]:
-                        if clan.member_count <= 25:
-                            await msg.remove_reaction(reaction, user)
-                        else:
-                            await msg.edit(embed=a[1])
-                            await msg.remove_reaction(reaction, user)
-                    elif str(reaction) == "<:10:768856818361171968>":
-                        break
-                except asyncio.TimeoutError:
-                    return await msg.clear_reactions()
+            await self.players_command(ctx, clan)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
                     return await self.zero_position_error(ctx)
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
                 if not query:
                     return await self.account_error(ctx)
                 try:
-                    db_tag = [n[0] for n in query]
-                    clan = db_tag[pos - 1]
+                    clan = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     return self.position_error(ctx, pos)
                 clan = await self.bot.coc.get_clan(clan)
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                      colour=0x2fa5c6)
-                msg = await ctx.send(embed=embed)
-                a = await players_command(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a[0])
-                if clan.member_count <= 25:
-                    return
-                else:
-                    await msg.add_reaction("◀️")
-                    await msg.add_reaction("▶️")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                            r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                        if str(reaction) == "◀️":
-                            await msg.edit(embed=a[0])
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "▶️":
-                            if clan.member_count <= 25:
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                await msg.edit(embed=a[1])
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
+                await self.players_command(ctx, clan)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
@@ -262,40 +326,50 @@ class Clan(commands.Cog):
                     clan = await self.bot.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     return await self.not_found_error(ctx)
-                embed = discord.Embed(description=f"Loading Data <a:717121066358800414:776463360090701884>",
-                                      colour=0x2fa5c6)
-                msg = await ctx.send(embed=embed)
-                a = await players_command(clan)
-                await asyncio.sleep(0.5)
-                await msg.edit(embed=a[0])
-                if clan.member_count <= 25:
-                    return
-                else:
-                    await msg.add_reaction("◀️")
-                    await msg.add_reaction("▶️")
-                while True:
-                    try:
-                        reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                              u: r.message.id == msg.id and str(
-                            r) in ["▶️", "◀️"] and u == ctx.author, timeout=60.0)
-                        if str(reaction) == "◀️":
-                            await msg.edit(embed=a[0])
-                            await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "▶️":
-                            if clan.member_count <= 25:
-                                await msg.remove_reaction(reaction, user)
-                            else:
-                                await msg.edit(embed=a[1])
-                                await msg.remove_reaction(reaction, user)
-                        elif str(reaction) == "<:10:768856818361171968>":
-                            break
-                    except asyncio.TimeoutError:
-                        await msg.clear_reactions()
+                await self.players_command(ctx, clan)
+
+    @staticmethod
+    async def donation_say(clan):
+        colour = await clan_embed_colour(clan.level)
+        data = ""
+        async for player in clan.get_detailed_members():
+            data += f'{player.donations:<7}{player.received:<7}{player.name:<16}\n'
+
+        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed.description = f"```Don.    Rec.  Name\n{data}```"
+        embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+        return embed
+
+    @staticmethod
+    async def donation_ascending(clan):
+        colour = await clan_embed_colour(clan.level)
+        players = await clan.get_detailed_members().flatten()
+        data = ""
+        for player in sorted(players, key=lambda p: p.donations, reverse=False):
+            data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
+
+        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed.description = f"```Don.   Rec.   Name\n{data}```"
+        embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+        return embed
+
+    @staticmethod
+    async def donation_descending(clan):
+        colour = await clan_embed_colour(clan.level)
+        players = await clan.get_detailed_members().flatten()
+        data = ""
+        for player in sorted(players, key=lambda p: p.donations, reverse=True):
+            data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
+
+        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed.description = f"```Don.   Rec.   Name\n{data}```"
+        embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+        return embed
 
     async def donations_helper(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
         message = await ctx.send(embed=embed)
-        data = await donation_command(clan)
+        data = await self.donation_say(clan)
         await message.edit(embed=data)
         for emoji in ("<:ascending:831803197550100521>", "<:descending:831803230128308224>"):
             await message.add_reaction(emoji)
@@ -304,14 +378,15 @@ class Clan(commands.Cog):
                 reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
                                                          and str(r) in ["<:ascending:831803197550100521>",
                                                                         "<:descending:831803230128308224>"]
-                                                         and u == ctx.author, timeout=80.0)
+                                                         and u == ctx.author,
+                                                         timeout=80.0)
                 if str(reaction) == "<:ascending:831803197550100521>":
                     await message.clear_reactions()
-                    data_ascending = await donation_ascending(clan)
+                    data_ascending = await self.donation_ascending(clan)
                     return await message.edit(embed=data_ascending)
                 elif str(reaction) == "<:descending:831803230128308224>":
                     await message.clear_reactions()
-                    data_descending = await donation_descending(clan)
+                    data_descending = await self.donation_descending(clan)
                     return await message.edit(embed=data_descending)
             except asyncio.TimeoutError:
                 return await message.clear_reactions()
