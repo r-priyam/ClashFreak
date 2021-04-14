@@ -78,77 +78,40 @@ async def players_command(clan):
 
 async def donation_command(clan):
     colour = await clan_embed_colour(clan.level)
-    embeds = []
-    max_embed = 27
-    e = discord.Embed(title="",
-                      description=f"`Don. Rec.    Tag         Name         `\n")
-    embeds.append(e)
+    data = ""
     async for player in clan.get_detailed_members():
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"`Don. Rec.    Tag         Name         `\n")
-            embeds.append(e)
-        e.description += f'`{player.donations:<5}{player.received:<5}{player.tag:<12}{player.name:<16}`\n'
-        e.colour = colour
-        e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-        e.timestamp = datetime.utcnow()
-        if clan.member_count <= 25:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=url)
-        else:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
-    return embeds
+        data += f'{player.donations:<7}{player.received:<7}{player.name:<16}\n'
+
+    embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    embed.description = f"```Don.    Rec.  Name\n{data}```"
+    embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+    return embed
 
 
 async def donation_ascending(clan):
     colour = await clan_embed_colour(clan.level)
-    embeds = []
-    max_embed = 27
-    e = discord.Embed(title="",
-                      description=f"`Don. Rec.    Tag         Name         `\n")
-    embeds.append(e)
     players = await clan.get_detailed_members().flatten()
+    data = ""
     for player in sorted(players, key=lambda p: p.donations, reverse=False):
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"`Don. Rec.    Tag         Name         `\n")
-            embeds.append(e)
-        e.description += f'`{player.donations:<5}{player.received:<5}{player.tag:<12}{player.name:<16}`\n'
-        e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-        e.colour = colour
-        e.timestamp = datetime.utcnow()
-        if clan.member_count <= 25:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=url)
-        else:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
-    return embeds
+        data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
+
+    embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    embed.description = f"```Don.   Rec.   Name\n{data}```"
+    embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+    return embed
 
 
 async def donation_descending(clan):
     colour = await clan_embed_colour(clan.level)
-    embeds = []
-    max_embed = 27
-    e = discord.Embed(title="",
-                      description=f"`Don. Rec.    Tag         Name         `\n")
-    embeds.append(e)
     players = await clan.get_detailed_members().flatten()
+    data = ""
     for player in sorted(players, key=lambda p: p.donations, reverse=True):
-        name = player.name
-        tag = player.tag
-        donation = player.donations
-        receive = player.received
-        if len(e.description.splitlines()) >= max_embed:
-            e = discord.Embed(title="",
-                              description=f"`Don. Rec.    Tag         Name         `\n")
-            embeds.append(e)
-        e.description += f'`{donation:<5}{receive:<5}{tag:<12}{name:<16}`\n'
-        e.colour = colour
-        e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-        e.timestamp = datetime.utcnow()
-        if clan.member_count <= 25:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}', icon_url=url)
-        else:
-            e.set_footer(text=f'Page - {embeds.index(e) + 1}/2', icon_url=url)
-    return embeds
+        data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
+
+    embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    embed.description = f"```Don.   Rec.   Name\n{data}```"
+    embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+    return embed
 
 
 async def clan_command(clan):
