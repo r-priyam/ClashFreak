@@ -2,6 +2,7 @@ import asyncio
 import datetime
 import io
 import logging
+import os
 import re
 import textwrap
 import typing
@@ -9,6 +10,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 
 import asyncpg
+import gc
 import discord
 import psutil
 import pytz
@@ -27,6 +29,17 @@ _INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invi
 
 def censor_invite(obj, *, _regex=_INVITE_REGEX):
     return _regex.sub('[censored-invite]', str(obj))
+
+
+def hex_value(arg):
+    return int(arg, base=16)
+
+
+def object_at(addr):
+    for o in gc.get_objects():
+        if id(o) == addr:
+            return o
+    return None
 
 
 class Stats(commands.Cog):
@@ -62,7 +75,7 @@ class Stats(commands.Cog):
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 
-    @tasks.loop(seconds=100.0)
+    @tasks.loop(seconds=60.0)
     async def bulk_insert_loop(self):
         async with self._batch_lock:
             await self.bulk_insert()
@@ -133,7 +146,8 @@ class Stats(commands.Cog):
         output = '\n'.join(f'{k:<{width}}: {c}' for k, c in common)
         await ctx.send(f'```\n{output}\n```')
 
-    async def show_guild_stats(self, ctx):
+    @staticmethod
+    async def show_guild_stats(ctx):
         lookup = (
             '\N{FIRST PLACE MEDAL}',
             '\N{SECOND PLACE MEDAL}',
@@ -218,7 +232,8 @@ class Stats(commands.Cog):
         embed.add_field(name='Top Command Users Today', value=value)
         await ctx.send(embed=embed)
 
-    async def show_member_stats(self, ctx, member):
+    @staticmethod
+    async def show_member_stats(ctx, member):
         lookup = (
             '\N{FIRST PLACE MEDAL}',
             '\N{SECOND PLACE MEDAL}',
@@ -453,7 +468,8 @@ class Stats(commands.Cog):
     async def before_stats_invoke(self, ctx):
         await ctx.trigger_typing()
 
-    async def tabulate_query(self, ctx, query, *args):
+    @staticmethod
+    async def tabulate_query(ctx, query, *args):
         records = await ctx.db.fetch(query, *args)
 
         if len(records) == 0:
@@ -664,6 +680,111 @@ class Stats(commands.Cog):
         table.add_rows(data)
         render = table.render()
         await ctx.safe_send(f'```\n{render}\n```')
+
+    @commands.command(hidden=True)
+    @commands.is_owner()
+    async def bothealth(self, ctx):
+        healthy = discord.Colour(value=0x43B581)
+        unhealthy = discord.Colour(value=0xF04947)
+        warning = discord.Colour(value=0xF09E47)
+        total_warnings = 0
+
+        embed = discord.Embed(title='Bot Health Report', colour=healthy)
+
+        # Check the connection pool health.
+        pool = self.bot.db
+        total_waiting = len(pool._queue._getters)
+        current_generation = pool._generation
+
+        description = [
+            f'Total `Pool.acquire` Waiters: {total_waiting}',
+            f'Current Pool Generation: {current_generation}',
+            f'Connections In Use: {len(pool._holders) - pool._queue.qsize()}'
+        ]
+
+        questionable_connections = 0
+        connection_value = []
+        for index, holder in enumerate(pool._holders, start=1):
+            generation = holder._generation
+            in_use = holder._in_use is not None
+            is_closed = holder._con is None or holder._con.is_closed()
+            display = f'gen={holder._generation} in_use={in_use} closed={is_closed}'
+            questionable_connections += any((in_use, generation != current_generation))
+            connection_value.append(f'<Holder i={index} {display}>')
+
+        joined_value = '\n'.join(connection_value)
+        embed.add_field(name='Connections', value=f'```py\n{joined_value}\n```', inline=False)
+
+        all_tasks = []
+        try:
+            task_retriever = asyncio.Task.all_tasks
+        except AttributeError:
+            # future proofing for 3.9 I guess
+            task_retriever = asyncio.all_tasks
+        else:
+            all_tasks = task_retriever(loop=self.bot.loop)
+        event_tasks = [
+            t for t in all_tasks
+            if 'Client._run_event' in repr(t) and not t.done()
+        ]
+
+        cogs_directory = os.path.dirname(__file__)
+        tasks_directory = os.path.join('discord', 'ext', 'tasks', '__init__.py')
+        inner_tasks = [
+            t for t in all_tasks
+            if cogs_directory in repr(t) or tasks_directory in repr(t)
+        ]
+
+        bad_inner_tasks = ", ".join(hex(id(t)) for t in inner_tasks if t.done() and t._exception is not None)
+        total_warnings += bool(bad_inner_tasks)
+        embed.add_field(name='Inner Tasks', value=f'Total: {len(inner_tasks)}\nFailed: {bad_inner_tasks or "None"}')
+        embed.add_field(name='Events Waiting', value=f'Total: {len(event_tasks)}', inline=False)
+
+        command_waiters = len(self._data_batch)
+        is_locked = self._batch_lock.locked()
+        description.append(f'Commands Waiting: {command_waiters}, Batch Locked: {is_locked}')
+
+        memory_usage = self.process.memory_full_info().uss / 1024 ** 2
+        cpu_usage = self.process.cpu_percent() / psutil.cpu_count()
+        embed.add_field(name='Process', value=f'{memory_usage:.2f} MiB\n{cpu_usage:.2f}% CPU', inline=False)
+
+        global_rate_limit = not self.bot.http._global_over.is_set()
+        description.append(f'Global Rate Limit: {global_rate_limit}')
+
+        if command_waiters >= 8:
+            total_warnings += 1
+            embed.colour = warning
+
+        if global_rate_limit or total_warnings >= 9:
+            embed.colour = unhealthy
+
+        embed.set_footer(text=f'{total_warnings} warning(s)')
+        embed.description = '\n'.join(description)
+        await ctx.send(embed=embed)
+
+    @commands.command(hidden=True, aliases=['cancel_task'])
+    @commands.is_owner()
+    async def debug_task(self, ctx, memory_id: hex_value):
+        """Debug a task by a memory location."""
+        task = object_at(memory_id)
+        if task is None or not isinstance(task, asyncio.Task):
+            return await ctx.send(f'Could not find Task object at {hex(memory_id)}.')
+
+        if ctx.invoked_with == 'cancel_task':
+            task.cancel()
+            return await ctx.send(f'Cancelled task object {task!r}.')
+
+        paginator = commands.Paginator(prefix='```py')
+        fp = io.StringIO()
+        frames = len(task.get_stack())
+        paginator.add_line(f'# Total Frames: {frames}')
+        task.print_stack(file=fp)
+
+        for line in fp.getvalue().splitlines():
+            paginator.add_line(line)
+
+        for page in paginator.pages:
+            await ctx.send(page)
 
 
 def setup(bot):
