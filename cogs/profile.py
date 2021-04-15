@@ -76,8 +76,7 @@ class Add(commands.Cog):
             try:
                 m = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
-                await ctx.send("Time ran out, please run the command again!")
-                return
+                return await ctx.send("Time ran out, please run the command again!")
             verify = await self.bot.coc.verify_player_token(player_tag, m.content.strip())
             if verify:
                 await self.bot.db.execute("INSERT INTO players (guild_id, user_id, tag, player_name)"

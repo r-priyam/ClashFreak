@@ -400,7 +400,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 3:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_attacks(x.clan, clan_tags, x.state, x.opponent, x.start_time.time,
@@ -433,7 +433,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             if len(war.league_group.rounds) == 4:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_attacks(x.clan, clan_tags, x.state, x.opponent, x.start_time.time,
@@ -472,7 +472,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 5:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_attacks(x.clan, clan_tags, x.state, x.opponent, x.start_time.time,
@@ -517,7 +517,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 6:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_attacks(x.clan, clan_tags, x.state, x.opponent, x.start_time.time,
@@ -569,7 +569,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 7:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_attacks(x.clan, clan_tags, x.state, x.opponent, x.start_time.time,
@@ -644,7 +644,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
 
     @cwl.command()
     async def attacks(self, ctx, clan_tag=None, pos=None):
@@ -1105,7 +1105,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 3:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
@@ -1135,7 +1135,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             if len(war.league_group.rounds) == 4:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
@@ -1170,7 +1170,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 5:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
@@ -1210,7 +1210,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 6:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
@@ -1255,7 +1255,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 7:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
@@ -1319,7 +1319,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
 
     @cwl.command()
     async def players(self, ctx, clan_tag=None, pos=None):
@@ -1465,7 +1465,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 3:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
@@ -1497,7 +1497,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 4:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
@@ -1535,7 +1535,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 5:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
@@ -1579,7 +1579,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 6:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
@@ -1629,7 +1629,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 7:
                 if x.opponent.tag == clan_tags[0]:
                     clan_round_1 = await cwl_war_last_test(x.clan, x.opponent, x.team_size, x.end_time.time,
@@ -1704,7 +1704,7 @@ class CWL(commands.Cog):
                             elif str(reaction) == "<:10:768856818361171968>":
                                 break
                         except asyncio.TimeoutError:
-                            await msg.clear_reactions()
+                            return await msg.clear_reactions()
 
     @cwl.command()
     async def rounds(self, ctx, clan_tag=None, pos=None):

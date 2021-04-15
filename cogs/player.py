@@ -70,7 +70,7 @@ class Player(commands.Cog):
                 elif str(reaction) == "<:10:768856818361171968>":
                     break
             except asyncio.TimeoutError:
-                await msg.clear_reactions()
+                return await msg.clear_reactions()
 
     @staticmethod
     async def account_error(ctx):
