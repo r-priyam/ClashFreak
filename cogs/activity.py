@@ -62,28 +62,31 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     async def change_time_to_offset(time, change_type):
         result = []
         if change_type == 'clan':
-            for x in time:
-                my_timestamp = x
-                old_timezone = pytz.timezone("UTC")
-                new_timezone = pytz.timezone("UTC")
-                new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
-                dt = new_timezone_timestamp.replace(tzinfo=None).strftime("%I:%M%p")
-                result.append(dt)
+            timestamp_format = "%I:%M%p"
         else:
-            for x in time:
-                my_timestamp = x
-                old_timezone = pytz.timezone("UTC")
-                new_timezone = pytz.timezone("UTC")
-                new_timezone_timestamp = old_timezone.localize(my_timestamp).astimezone(new_timezone)
-                dt = new_timezone_timestamp.replace(tzinfo=None).strftime("%d %b")
-                result.append(dt)
+            timestamp_format = "%d %b"
+        for x in time:
+            my_timestamp = x
+            new_timezone = pytz.timezone("UTC")
+            new_timezone_timestamp = my_timestamp.astimezone(new_timezone).strftime(timestamp_format)
+            result.append(new_timezone_timestamp)
         return result
 
     async def render_clan_graph(self, ctx, clan, graph_type):
-        query = """SELECT DATE_TRUNC('hour', recorded_at), COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
-                                   WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
+        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
+                WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
-        if len([n[0] for n in fetch]) < 6:
+
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+
+        query_date = "SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL '24 HOURS', now(), '1 hour'::interval) dd"
+        date_fetch = await ctx.db.fetch(query_date)
+
+        value = []
+        for date in [n[0] for n in date_fetch]:
+            value.append(activity_data.get(date, 0))
+
+        if len(value) < 6:
             return await ctx.send("**Not Enough Data Available!**\n**If this clan last online board has been started "
                                   "recently then at least wait for 6-8 hours before running this command.**")
 
@@ -91,11 +94,11 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        a = await self.change_time_to_offset([n[0] for n in fetch], 'clan')
-        b = [n[1] for n in fetch]
+        x_axis = await self.change_time_to_offset([n[0] for n in date_fetch], 'clan')
+        y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
-                         'labels': a,
+                         'labels': x_axis,
                          'datasets': [{
                              'label': f'{clan.name}',
                              'fontSize': 18,
@@ -106,7 +109,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                              'pointRadius': 3.5,
                              'pointHoverBackgroundColor': "transparent",
                              'pointHoverBorderColor': "#FE8C85",
-                             'data': b,
+                             'data': y_axis,
                              'fill': False,
                              'color': "#CCC8BC"
                          }]
@@ -153,10 +156,20 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send(file=discord.File(fp=output_buffer, filename="my_file.png"))
 
     async def render_player_graph(self, ctx, player, graph_type):
-        query = """SELECT DATE_TRUNC('day', recorded_at), COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
+        query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
-        if len([n[0] for n in fetch]) < 6:
+
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+
+        query_date = "SELECT date_trunc('day', dd)::timestamptz FROM generate_series ( now() - INTERVAL '30 DAYS', now(), '1 day'::interval) dd"
+        date_fetch = await ctx.db.fetch(query_date)
+
+        value = []
+        for date in [n[0] for n in date_fetch]:
+            value.append(activity_data.get(date, 0))
+
+        if len(value) < 6:
             return await ctx.send(
                 "**Not Enough Data Available!**\n**Looks like this player wasn't tracked in the last 30"
                 " days!**")
@@ -165,11 +178,11 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        a = await self.change_time_to_offset([n[0] for n in fetch], 'player')
-        b = [n[1] for n in fetch]
+        x_axis = await self.change_time_to_offset([n[0] for n in date_fetch], 'player')
+        y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
-                         'labels': a,
+                         'labels': x_axis,
                          'datasets': [{
                              'label': f'{player.name}',
                              'fontSize': 18,
@@ -180,7 +193,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                              'pointRadius': 3.5,
                              'pointHoverBackgroundColor': "transparent",
                              'pointHoverBorderColor': "#FE8C85",
-                             'data': b,
+                             'data': y_axis,
                              'fill': False,
                              'color': "#CCC8BC"
                          }]
