@@ -311,7 +311,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                     return await self.not_found_error(ctx)
 
     @activity.group(name='bar', invoke_without_command=True)
-    async def activity_bar(self, ctx, tag):
+    async def activity_bar(self, ctx, tag=None, pos=None):
         query = "SELECT tag FROM clans WHERE user_id = $1"
         if tag is pos is None:
             fetch = await ctx.db.fetch(query, ctx.author.id)
