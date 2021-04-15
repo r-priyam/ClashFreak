@@ -79,7 +79,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                 result.append(dt)
         return result
 
-    async def send_line_graph_clan(self, ctx, clan, graph_type):
+    async def render_clan_graph(self, ctx, clan, graph_type):
         query = """SELECT DATE_TRUNC('hour', recorded_at), COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
                                    WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
@@ -152,7 +152,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             output_buffer.seek(0)
         await ctx.send(file=discord.File(fp=output_buffer, filename="my_file.png"))
 
-    async def send_line_graph_player(self, ctx, player, graph_type):
+    async def render_player_graph(self, ctx, player, graph_type):
         query = """SELECT DATE_TRUNC('day', recorded_at), COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
@@ -254,16 +254,16 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
         if clan and player:
             if clan.member_count == 0:
-                await self.send_line_graph_player(ctx, player, 'line')
+                await self.render_player_graph(ctx, player, 'line')
             else:
-                await self.send_line_graph_clan(ctx, clan, 'line')
+                await self.render_clan_graph(ctx, clan, 'line')
 
         elif clan is not None and player is None:
             if clan.member_count == 0:
                 return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
-            await self.send_line_graph_clan(ctx, clan, 'line')
+            await self.render_clan_graph(ctx, clan, 'line')
         elif clan is None and player is not None:
-            await self.send_line_graph_player(ctx, player, 'line')
+            await self.render_player_graph(ctx, player, 'line')
         elif clan and player is None:
             return await self.not_found_error(ctx)
 
@@ -285,16 +285,16 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
         if clan and player:
             if clan.member_count == 0:
-                await self.send_line_graph_player(ctx, player, 'bar')
+                await self.render_player_graph(ctx, player, 'bar')
             else:
-                await self.send_line_graph_clan(ctx, clan, 'bar')
+                await self.render_clan_graph(ctx, clan, 'bar')
 
         elif clan is not None and player is None:
             if clan.member_count == 0:
                 return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
-            await self.send_line_graph_clan(ctx, clan, 'bar')
+            await self.render_clan_graph(ctx, clan, 'bar')
         elif clan is None and player is not None:
-            await self.send_line_graph_player(ctx, player, 'bar')
+            await self.render_player_graph(ctx, player, 'bar')
         elif clan and player is None:
             return await self.not_found_error(ctx)
 
