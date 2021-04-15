@@ -1,5 +1,6 @@
 import asyncio
 import datetime
+import gc
 import io
 import logging
 import os
@@ -7,13 +8,10 @@ import re
 import textwrap
 import typing
 from collections import Counter, defaultdict
-from datetime import datetime
 
 import asyncpg
-import gc
 import discord
 import psutil
-import pytz
 from discord.ext import commands, tasks
 
 import secrets
@@ -21,8 +19,6 @@ from cogs.admin import TabularData
 from cogs.utils import time_danny
 
 log = logging.getLogger(__name__)
-
-IST = datetime.now(pytz.timezone("Asia/Kolkata"))
 
 # noinspection RegExpRedundantEscape
 _INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invite)?\/[A-Za-z0-9]+')
@@ -116,7 +112,7 @@ class Stats(commands.Cog):
         e.add_field(name='Location', value=fmt, inline=False)
         e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
 
-        e.timestamp = datetime.utcnow()
+        e.timestamp = datetime.datetime.utcnow()
         if not await self.bot.is_owner(ctx.author):
             if not secrets.live:
                 return
@@ -164,7 +160,7 @@ class Stats(commands.Cog):
         count = await ctx.db.fetchrow(query, ctx.guild.id)
 
         embed.description = f'{count[0]} commands used.'
-        embed.set_footer(text='Tracking command usage since').timestamp = count[1] or datetime.utcnow()
+        embed.set_footer(text='Tracking command usage since').timestamp = count[1] or datetime.datetime.utcnow()
 
         query = """SELECT command,
                           COUNT(*) as "uses"
@@ -251,7 +247,7 @@ class Stats(commands.Cog):
         count = await ctx.db.fetchrow(query, ctx.guild.id, member.id)
 
         embed.description = f'{count[0]} commands used.'
-        embed.set_footer(text='First command used').timestamp = count[1] or datetime.utcnow()
+        embed.set_footer(text='First command used').timestamp = count[1] or datetime.datetime.utcnow()
 
         query = """SELECT command,
                           COUNT(*) as "uses"
