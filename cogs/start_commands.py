@@ -1,7 +1,5 @@
 import asyncio
 import random
-import textwrap
-import traceback
 from datetime import datetime
 
 import coc
@@ -9,10 +7,10 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-import secrets
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import labels
+from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.tasks_helper import embed_update, donation_board
 from cogs.utils.time_danny import human_timedelta
 
@@ -664,30 +662,7 @@ class SetupStart(commands.Cog):
         if isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
-            await ctx.send(
-                embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
-                                                "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
-                                    colour=0xff3333))
-
-            e = discord.Embed(title='Command Error', colour=0xff3333)
-            e.add_field(name='Name', value=ctx.command.qualified_name)
-            e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
-
-            fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-            if ctx.guild:
-                fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
-
-            e.add_field(name='Location', value=fmt, inline=False)
-            e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-
-            exc = ''.join(
-                traceback.format_exception(type(error), error, error.__traceback__, chain=False))
-            e.description = f'```py\n{exc}\n```'
-
-            e.timestamp = datetime.utcnow()
-            if not secrets.live:
-                raise error
-            await ctx.bot.error_webhook.send(embed=e)
+            await custom_error_handler(ctx, exception)
 
 
 def setup(bot):

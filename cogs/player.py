@@ -1,16 +1,13 @@
 import asyncio
 import logging
-import textwrap
-import traceback
-from datetime import datetime
 
 import coc
-import secrets
 import discord
 from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
@@ -273,30 +270,7 @@ class Player(commands.Cog):
         if isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
-            await ctx.send(
-                embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
-                                                "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
-                                    colour=0xff3333))
-
-            e = discord.Embed(title='Command Error', colour=0xff3333)
-            e.add_field(name='Name', value=ctx.command.qualified_name)
-            e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
-
-            fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-            if ctx.guild:
-                fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
-
-            e.add_field(name='Location', value=fmt, inline=False)
-            e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-
-            exc = ''.join(
-                traceback.format_exception(type(error), error, error.__traceback__, chain=False))
-            e.description = f'```py\n{exc}\n```'
-
-            e.timestamp = datetime.utcnow()
-            if not secrets.live:
-                raise error
-            await ctx.bot.error_webhook.send(embed=e)
+            await custom_error_handler(ctx, exception)
 
 
 def setup(bot):
