@@ -75,7 +75,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
     async def render_clan_graph(self, ctx, clan, graph_type):
         start = time.perf_counter()
-        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
+        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
                 WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
 
