@@ -89,129 +89,79 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=embed, delete_after=10.0)
 
     @staticmethod
+    async def embed_message(clan, current_labels, emoji, verification_label):
+        lab = ""
+        for x in current_labels:
+            lab += f"{labels[x]} {x}\n"
+        e = discord.Embed(title='Clan Verification',
+                          description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
+                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
+                                      f" it to {emoji} **{verification_label}** to verify your clan. If you have"
+                                      f" done this already then please wait for at least 2 minutes before "
+                                      f"running any start command again. **This is a one time process to "
+                                      f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
+                                      f"change the *Clan Labels* after verification!** 😃",
+                          timestamp=datetime.utcnow())
+        e.set_thumbnail(url=clan.badge.url)
+        return e
+
     async def clan_verification(self, ctx, clan):
-        if ctx.author.id in [554882868091027456, 753235286066200596]:
+        total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
+                        "Builder Base",
+                        "Base Designing", "International", "Farming", "Donations", "Friendly",
+                        "Talkative", "Underdog",
+                        "Relaxed", "Competitive", "Newbie Friendly"]
+        if ctx.author.id in [753235286066200596]:
             return True
         else:
-            total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
-                            "Builder Base",
-                            "Base Designing", "International", "Farming", "Donations", "Friendly",
-                            "Talkative", "Underdog",
-                            "Relaxed", "Competitive", "Newbie Friendly"]
+            query = "SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"
+            fetch = await ctx.db.fetchrow(query, clan.tag)
+
             clan_labels = []
             for label in clan.labels:
                 clan_labels.append(label.name)
-            lab = ""
-            a = [label.name for label in clan.labels]
-            for b in a:
-                lab += f"{labels[b]} {b}\n"
-            res = [x for x in total_labels + clan_labels if x not in total_labels or x not in clan_labels]
+            raw_labels = [label.name for label in clan.labels]
+            remaining_labels = [x for x in total_labels + clan_labels if x not in total_labels or x not in clan_labels]
+            verification_label = random.choice(remaining_labels)
+            emoji = labels[verification_label]
 
-            check = await self.bot.db.fetch("SELECT guild_id from clan_ver_conf WHERE clan_tag=$1", clan.tag)
-            if not check:
-                current_queue_check = self.bot.current_queue.get(clan.tag, None)
-                if current_queue_check is None:
+            if not fetch:
+                query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
+                                   VALUES ($1, $2, $3, $4, $5, $6)"""
+                await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False, verification_label)
+                return await self.embed_message(clan, raw_labels, emoji, verification_label)
+            else:
+                guild_id = fetch["guild_id"]
+                label = fetch["label"]
+                state = fetch["state"]
+                label_emoji = labels[label]
 
-                    to_send_label = random.choice(res)
-                    self.bot.current_queue[clan.tag] = to_send_label
-                    emoji = labels[to_send_label]
-
-                    e = discord.Embed(title='Clan Verification',
-                                      description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                  f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                  f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                  f" done this already then please wait for at least 2 minutes before "
-                                                  f"running any start command again. **This is a one time process to "
-                                                  f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                  f"change the *Clan Labels* after verification! 😃",
-                                      timestamp=datetime.utcnow())
-                    e.set_thumbnail(url=clan.badge.url)
-                    return e
-                else:
-                    clan_labels = []
-                    for label in clan.labels:
-                        clan_labels.append(label.name)
-                    if self.bot.current_queue.get(clan.tag, None) in clan_labels:
-                        query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state) 
-                                   VALUES ($1, $2, $3, $4, $5)
-                                """
-                        await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True)
-                        self.bot.current_queue.pop(clan.tag)
+                if guild_id == ctx.guild.id:
+                    if state is True:
                         return True
                     else:
-                        to_send_label = self.bot.current_queue.get(clan.tag, None)
-                        emoji = labels[to_send_label]
-                        e = discord.Embed(title='Clan Verification',
-                                          description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                      f" done this already then please wait for at least 2 minutes before "
-                                                      f"running any start command again. **This is a one time process to "
-                                                      f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                      f"change the *Clan Labels* after verification! 😃",
-                                          timestamp=datetime.utcnow())
-                        e.set_thumbnail(url=clan.badge.url)
-                        return e
-            else:
-                if ctx.guild.id in [n[0] for n in check]:
-                    return True
-                else:
-                    current_queue_check = self.bot.current_queue.get(clan.tag, None)
-                    if current_queue_check is None:
-                        clan_labels = []
-                        for label in clan.labels:
-                            clan_labels.append(label.name)
-
-                        lab = ""
-                        a = [label.name for label in clan.labels]
-                        for b in a:
-                            lab += f"{labels[b]} {b}\n"
-
-                        to_send_label = random.choice(res)
-                        self.bot.current_queue[clan.tag] = to_send_label
-                        emoji = labels[to_send_label]
-
-                        e = discord.Embed(title='Clan Verification',
-                                          description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                      f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                      f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                      f" done this already then please wait for at least 2 minutes before "
-                                                      f"running any start command again. **This is a one time process to "
-                                                      f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                      f"change the *Clan Labels* after verification! 😃",
-                                          timestamp=datetime.utcnow())
-                        e.set_thumbnail(url=clan.badge.url)
-                        return e
-                    else:
-                        clan_labels = []
-                        for label in clan.labels:
-                            clan_labels.append(label.name)
-                        if self.bot.current_queue.get(clan.tag, None) in clan_labels:
-                            query = "UPDATE clan_ver_conf SET guild_name=$1, guild_id=$2, clan_name=$3, clan_tag=$4, " \
-                                    "state=$5 WHERE clan_tag=$6"
-                            await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
-                                                      True, clan.tag)
-                            self.bot.current_queue.pop(clan.tag)
+                        if label in clan_labels:
+                            query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
+                            clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
+                            await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
+                                                 True, None, clan.tag)
                             return True
                         else:
-                            lab = ""
-                            a = [label.name for label in clan.labels]
-                            for b in a:
-                                lab += f"{labels[b]} {b}\n"
-
-                            to_send_label = self.bot.current_queue.get(clan.tag, None)
-                            emoji = labels[to_send_label]
-                            e = discord.Embed(title='Clan Verification',
-                                              description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n"
-                                                          f"Current Clan Labels -\n{lab}\nPlease remove any one of them and set"
-                                                          f" it to {emoji} **{to_send_label}** to verify your clan. If you have"
-                                                          f" done this already then please wait for at least 2 minutes before "
-                                                          f"running any start command again. **This is a one time process to "
-                                                          f"verify that you are the Leader or Co-leader of a clan.**\n\n**You can "
-                                                          f"change the *Clan Labels* after verification! 😃",
-                                              timestamp=datetime.utcnow())
-                            e.set_thumbnail(url=clan.badge.url)
-                            return e
+                            return await self.embed_message(clan, raw_labels, label_emoji, label)
+                else:
+                    if label is None:
+                        query = """UPDATE clan_ver_conf SET label = $1 WHERE clan_tag = $2"""
+                        await ctx.db.execute(query, verification_label, clan.tag)
+                        return await self.embed_message(clan, raw_labels, emoji, verification_label)
+                    else:
+                        if label in clan_labels:
+                            query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
+                            clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
+                            await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
+                                                 True, None, clan.tag)
+                            return True
+                        else:
+                            return await self.embed_message(clan, raw_labels, label_emoji, label)
 
     @staticmethod
     async def last_online_message(self, clan_tag):
@@ -319,7 +269,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan embed')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             def check(abc):
                 return abc.author.id == ctx.author.id and abc.channel == ctx.channel
@@ -393,7 +343,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 0, clan, 'Clan log')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             if clan_tag not in self.bot.clan_member_logs_tags:
                 self.bot.clan_member_logs_tags.append(clan_tag)
@@ -429,7 +379,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan last online board')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             data = await self.last_online_message(self, clan_tag)
             m = await ctx.send(embed=data)
@@ -467,7 +417,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan trophies board')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             e = ""
             i = 00
@@ -516,7 +466,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan donation board')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             if clan.member_count <= 30:
                 donation_message = await donation_board(clan)
@@ -560,7 +510,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 0, clan, 'Clan games board')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             to_insert = []
             async for player in clan.get_detailed_members():
@@ -599,7 +549,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 0, clan, 'Clan war feed')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan.tag)
@@ -626,7 +576,7 @@ class SetupStart(commands.Cog):
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 0, clan, 'Clan donation log')
 
-        clan_check = await SetupStart.clan_verification(self, ctx, clan)
+        clan_check = await self.clan_verification(ctx, clan)
         to_update = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, clan_name, 
                        detailed) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
                        channel_id = $2, toggle = $3, type = $4, clan_tag = $5, clan_name = $6, detailed = $7"""
