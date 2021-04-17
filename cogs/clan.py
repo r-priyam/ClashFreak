@@ -13,8 +13,6 @@ from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge,
     sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis, league
 from cogs.utils.error_handler import custom_error_handler
 
-error_colour = 0xff3333
-fetch_data = 0x33ccff
 clan_type_emojis = {"open": "<:open:787927605109325824>",
                     "inviteOnly": "<:inviteonly:787927653944524822>",
                     "closed": "<:close:787927741558816798>"
@@ -28,7 +26,7 @@ class Clan(commands.Cog):
 
     async def cog_check(self, ctx):
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
             return False
         return True
@@ -39,7 +37,7 @@ class Clan(commands.Cog):
                               description=f"No Clan is Linked to your profile. To link one please do "
                                           f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
                                           f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
@@ -65,14 +63,14 @@ class Clan(commands.Cog):
     async def proper_tag_error(ctx):
         embed = discord.Embed(title="Error",
                               description="You didn't give me a proper tag, Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
     async def not_found_error(ctx):
         embed = discord.Embed(title="Error",
                               description="Clan for the provided tag doesn't exist. Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     async def clan_composition(self, ctx, clan):
@@ -152,7 +150,7 @@ class Clan(commands.Cog):
                 return await self.clan_composition(ctx, clan)
 
     async def clan_say(self, ctx, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
         clan_compo, clan_compo_send, emoji = {}, '', ''
         players = await clan.get_detailed_members().flatten()
@@ -248,7 +246,7 @@ class Clan(commands.Cog):
                 await self.clan_say(ctx, clan)
 
     async def players_command(self, ctx, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
         embeds = []
         max_embed = 26
@@ -368,7 +366,7 @@ class Clan(commands.Cog):
         return embed
 
     async def donations_helper(self, ctx, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=fetch_data)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
         data = await self.donation_say(clan)
         await message.edit(embed=data)

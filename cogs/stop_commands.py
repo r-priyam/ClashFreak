@@ -8,8 +8,6 @@ from discord.ext import commands
 from cogs.utils import checks
 from cogs.utils.error_handler import custom_error_handler
 
-error_colour = 0xff3333
-
 
 class SetupStop(commands.Cog):
     def __init__(self, bot):
@@ -17,7 +15,7 @@ class SetupStop(commands.Cog):
 
     async def cog_check(self, ctx):
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
             return False
         return True
@@ -40,136 +38,134 @@ class SetupStop(commands.Cog):
             await ctx.send(embed=e)
 
     @staticmethod
-    def success_embed(clan, detail, channel):
-        embed = discord.Embed(colour=0x6c983e, timestamp=datetime.utcnow())
+    async def success_embed(ctx, clan, detail, channel):
+        embed = discord.Embed(colour=ctx.colour, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Stopped {detail} in <#{channel}>"
         embed.set_thumbnail(url=clan.badge.small)
-        return embed
+        await ctx.send(embed=embed)
 
     @staticmethod
-    def error_embed(clan, detail):
-        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
+    async def error_embed(ctx, clan, detail):
+        embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"No {detail} is running in this server for clan **{clan.name}**"
         embed.set_thumbnail(url=clan.badge.small)
-        return embed
+        await ctx.send(embed=embed)
 
     @staticmethod
-    def proper_tag_error():
-        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
+    async def proper_tag_error(ctx):
+        embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
         embed.description = "Looks like tag is invalid? Provide me the correct tag please!"
-        return embed
+        await ctx.send(embed=embed)
 
     @staticmethod
-    def error_not_found():
-        embed = discord.Embed(colour=error_colour, timestamp=datetime.utcnow())
+    async def error_not_found(ctx):
+        embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
         embed.description = "No clan found, Please check your tag!"
-        return embed
+        await ctx.send(embed=embed)
 
     @stop.command()
     @checks.manage_guild()
     async def clanlog(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan log"))
+            return await self.error_embed(ctx, clan, "clan log")
 
         query_update = "UPDATE clan_member_log SET channel_id=NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         if clan_tag in self.bot.clan_member_logs_tags:
             self.bot.clan_member_logs_tags.remove(clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan log', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan log', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def lastonline(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag = $1", clan_tag)
 
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "last online board"))
+            return await self.error_embed(ctx, clan, "last online board")
 
         query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
-        if clan_tag in self.bot.last_online_tags:
-            self.bot.last_online_tags.remove(clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'last online board', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'last online board', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def cgboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan games board"))
+            return await self.error_embed(ctx, clan, "clan games board")
 
         query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         if clan_tag in self.bot.clan_games_tags:
             self.bot.clan_games_tags.remove(clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan games board', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan games board', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def embed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan embed"))
+            return await self.error_embed(ctx, clan, "clan embed")
 
         query_update = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan embed', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan embed', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def donationboard(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_donation_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
@@ -177,73 +173,73 @@ class SetupStop(commands.Cog):
         if ctx.guild.id in [n[0] for n in query]:
             query_update = "UPDATE clan_donation_board SET channel_id=NULL WHERE clan_tag = $1"
             await ctx.db.execute(query_update, clan_tag)
-            await ctx.send(embed=self.success_embed(clan, 'donation board', [n[1] for n in query][0]))
+            await self.success_embed(ctx, clan, 'donation board', [n[1] for n in query][0])
         else:
-            await ctx.send(embed=self.error_embed(clan, "donation board"))
+            await self.error_embed(ctx, clan, "donation board")
 
     @stop.command()
     @checks.manage_guild()
     async def trophies(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_trophies_board WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan trophies board"))
+            return await self.error_embed(ctx, clan, "clan trophies board")
 
         query_update = "UPDATE clan_trophies_board SET channel_id=NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan trophies board', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan trophies board', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def warfeed(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
 
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag=$1 AND channel_id IS NOT NULL", clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan war feed"))
+            return await self.error_embed(ctx, clan, "clan war feed")
 
         query_update = "UPDATE clan_war_feed SET channel_id=NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan war feed', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan war feed', [n[1] for n in query][0])
 
     @stop.command()
     @checks.manage_guild()
     async def donation(self, ctx, clan_tag):
         clan_tag = coc.utils.correct_tag(clan_tag)
         if not utils.is_valid_tag(clan_tag):
-            return await ctx.send(embed=self.proper_tag_error())
+            return await self.proper_tag_error(ctx)
         try:
             clan = await self.bot.coc.get_clan(clan_tag)
         except coc.NotFound:
-            return await ctx.send(embed=self.error_not_found())
+            return await self.error_not_found(ctx)
         query = await ctx.db.fetch(
             "SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
-            return await ctx.send(embed=self.error_embed(clan, "clan donation log"))
+            return await self.error_embed(ctx, clan, "clan donation log")
 
         query_update = "UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         if clan_tag in self.bot.clan_donation_tags:
             self.bot.clan_donation_tags.remove(clan_tag)
-        await ctx.send(embed=self.success_embed(clan, 'clan donation log', [n[1] for n in query][0]))
+        await self.success_embed(ctx, clan, 'clan donation log', [n[1] for n in query][0])
 
     @stop.error
     @embed.error

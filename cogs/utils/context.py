@@ -1,8 +1,9 @@
 # https://github.com/Rapptz/RoboDanny/blob/rewrite/cogs/utils/context.py
 
-from discord.ext import commands
 import asyncio
+
 import discord
+from discord.ext import commands
 
 
 class _ContextDBAcquire:
@@ -31,6 +32,8 @@ class Context(commands.Context):
         self.pool = self.bot.db
         self.coc = self.bot.coc
         self._db = None
+        self.green =  0x33ccff
+        self.red = 0xff3333
 
     async def entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
@@ -86,10 +89,11 @@ class Context(commands.Context):
             await self.acquire()
 
     async def prompt(self, message, *, timeout=60.0, delete_after=True, reacquire=True, author_id=None,
-                        additional_options=0):
+                     additional_options=0):
         """An interactive reaction confirmation dialog.
         Parameters
         -----------
+        additional_options
         message: str
             The message to show along with the prompt.
         timeout: float
@@ -148,7 +152,7 @@ class Context(commands.Context):
             await msg.add_reaction('\N{WHITE HEAVY CHECK MARK}')
         await msg.add_reaction('\N{CROSS MARK}')
         for i in range(additional_options):
-            await msg.add_reaction(f'{i+1}\N{combining enclosing keycap}')
+            await msg.add_reaction(f'{i + 1}\N{combining enclosing keycap}')
 
         if reacquire:
             await self.release()

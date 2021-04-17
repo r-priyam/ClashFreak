@@ -7,9 +7,6 @@ from discord.ext import commands
 
 from cogs.utils.war_helper import war_attack, clan_war
 
-error_colour = 0xff3333
-fetch_data = 0x33ccff
-
 
 class War(commands.Cog):
     def __init__(self, bot):
@@ -21,7 +18,7 @@ class War(commands.Cog):
         Gives information about a clan's current war.
         """
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
         else:
             if clan_tag is pos is None:
@@ -30,7 +27,7 @@ class War(commands.Cog):
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag`"
                                                       f". To look for an individual clan please run ``{ctx.prefix}war #clantag``",
-                                          colour=error_colour)
+                                          colour=ctx.red)
                     await ctx.send(embed=embed)
                     return
                 else:
@@ -38,7 +35,7 @@ class War(commands.Cog):
                     clan_tag = db_tag[0]
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 try:
@@ -47,13 +44,13 @@ class War(commands.Cog):
                     if error.__class__.__name__ == 'PrivateWarLog':
                         embed = discord.Embed(title="Error",
                                               description="Private War Log!!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         return
                     else:
                         embed = discord.Embed(title="Error",
                                               description="Clan for provided tag doesn't exist. Please check your tag!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         return
                 data = await clan_war(war)
@@ -78,12 +75,12 @@ class War(commands.Cog):
                         embed = discord.Embed(title="Error",
                                               description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag`.` "
                                                           f"To look for an individual clan please run `{ctx.prefix}war #clantag`",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await ctx.send(embed=embed)
                         return
                     embed = discord.Embed(
                         description="Fetching Data <a:loading:784651381419409408>",
-                        colour=fetch_data
+                        colour=ctx.green
                     )
                     msg = await ctx.send(embed=embed)
                     try:
@@ -101,13 +98,13 @@ class War(commands.Cog):
                         if error.__class__.__name__ == 'PrivateWarLog':
                             embed = discord.Embed(title="Error",
                                                   description="Private War Log!!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                         else:
                             embed = discord.Embed(title="Error",
                                                   description="Clan for provided tag doesn't exist. Please check your tag!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                     data = await clan_war(war)
@@ -128,13 +125,13 @@ class War(commands.Cog):
                     clan_tag = coc.utils.correct_tag(clan_tag)
                     embed = discord.Embed(
                         description="Fetching Data <a:loading:784651381419409408>",
-                        colour=fetch_data
+                        colour=ctx.green
                     )
                     msg = await ctx.send(embed=embed)
                     if not utils.is_valid_tag(clan_tag):
                         embed = discord.Embed(title="Error",
                                               description="You didn't give me a proper tag! Please check your tag!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         return
                     try:
@@ -143,13 +140,13 @@ class War(commands.Cog):
                         if error.__class__.__name__ == 'PrivateWarLog':
                             embed = discord.Embed(title="Error",
                                                   description="Private War Log!!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                         else:
                             embed = discord.Embed(title="Error",
                                                   description="Clan for provided tag doesn't exist. Please check your tag!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                     data = await clan_war(war)
@@ -168,7 +165,7 @@ class War(commands.Cog):
         Gives information about the remaining attacks in a war.
         """
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
         else:
             if clan_tag is pos is None:
@@ -177,7 +174,7 @@ class War(commands.Cog):
                     embed = discord.Embed(title="Error",
                                           description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag`."
                                                       f"To look for an individual clan please run `{ctx.prefix}attacks #clantag`",
-                                          colour=error_colour)
+                                          colour=ctx.red)
                     await ctx.send(embed=embed)
                     return
                 else:
@@ -185,7 +182,7 @@ class War(commands.Cog):
                     clan_tag = db_tag[0]
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 try:
@@ -194,13 +191,13 @@ class War(commands.Cog):
                     if error.__class__.__name__ == 'PrivateWarLog':
                         embed = discord.Embed(title="Error",
                                               description="Private War Log!!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         return
                     else:
                         embed = discord.Embed(title="Error",
                                               description="Clan for provided tag doesn't exist. Please check your tag!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         return
                 message = await war_attack(war)
@@ -225,12 +222,12 @@ class War(commands.Cog):
                         embed = discord.Embed(title="Error",
                                               description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag`.` "
                                                           f"To look for an individual clan please run `{ctx.prefix}attacks #clantag`",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await ctx.send(embed=embed)
                         return
                     embed = discord.Embed(
                         description="Fetching Data <a:loading:784651381419409408>",
-                        colour=fetch_data
+                        colour=ctx.green
                     )
                     msg = await ctx.send(embed=embed)
                     try:
@@ -248,13 +245,13 @@ class War(commands.Cog):
                         if error.__class__.__name__ == 'PrivateWarLog':
                             embed = discord.Embed(title="Error",
                                                   description="Private War Log!!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                         else:
                             embed = discord.Embed(title="Error",
                                                   description="Clan for provided tag doesn't exist. Please check your tag!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                     message = await war_attack(war)
@@ -274,14 +271,14 @@ class War(commands.Cog):
                 else:
                     embed = discord.Embed(
                         description="Fetching Data <a:loading:784651381419409408>",
-                        colour=fetch_data
+                        colour=ctx.green
                     )
                     msg = await ctx.send(embed=embed)
                     clan_tag = coc.utils.correct_tag(clan_tag)
                     if not utils.is_valid_tag(clan_tag):
                         embed = discord.Embed(title="Error",
                                               description="You didn't give me a proper tag! Please check your tag!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await ctx.send(embed=embed)
                         return
 
@@ -291,13 +288,13 @@ class War(commands.Cog):
                         if error.__class__.__name__ == 'PrivateWarLog':
                             embed = discord.Embed(title="Error",
                                                   description="Private War Log!!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                         else:
                             embed = discord.Embed(title="Error",
                                                   description="Clan for provided tag doesn't exist. Please check your tag!",
-                                                  colour=error_colour)
+                                                  colour=ctx.red)
                             await msg.edit(embed=embed)
                             return
                     message = await war_attack(war)

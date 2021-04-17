@@ -1,5 +1,4 @@
 import asyncio
-import logging
 
 import coc
 import discord
@@ -11,10 +10,6 @@ from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
-error_colour = 0xff3333
-fetch_data = 0x33ccff
-log = logging.getLogger(__name__)
-
 
 class Player(commands.Cog):
     def __init__(self, bot):
@@ -22,14 +17,14 @@ class Player(commands.Cog):
 
     async def cog_check(self, ctx):
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
             return False
         return True
 
     async def say_player(self, ctx, player):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>",
-                              colour=fetch_data
+                              colour=ctx.green
                               )
         msg = await ctx.send(embed=embed)
         data = await command_player(player)
@@ -51,14 +46,14 @@ class Player(commands.Cog):
                     if not player.clan:
                         embed = discord.Embed(title="**Oops**",
                                               description="Player isn't in a Clan!",
-                                              colour=error_colour)
+                                              colour=ctx.red)
                         await msg.edit(embed=embed)
                         await msg.remove_reaction(reaction, user)
                     else:
                         clan = await self.bot.coc.get_clan(player.clan.tag)
                         embed = discord.Embed(
                             description="Fetching Data <a:loading:784651381419409408>",
-                            colour=fetch_data
+                            colour=ctx.green
                         )
                         await msg.edit(embed=embed)
                         a = await player_clan_detail(clan)
@@ -75,7 +70,7 @@ class Player(commands.Cog):
                               description=f"No Player Account is Linked to your profile. To link one please do "
                                           f"`{ctx.prefix}add base #BaseTag`.\n To look for an individual player run "
                                           f"`{ctx.prefix}{ctx.command.qualified_name} #BaseTag`",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
@@ -101,14 +96,14 @@ class Player(commands.Cog):
     async def proper_tag_error(ctx):
         embed = discord.Embed(title="Error",
                               description="You didn't give me a proper tag, Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
     async def not_found_error(ctx):
         embed = discord.Embed(title="Error",
                               description="Player for the provided tag doesn't exist. Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @commands.command(aliases=['p'])
@@ -160,7 +155,7 @@ class Player(commands.Cog):
                 player_tag = [n[0] for n in fetch][0]
             embed = discord.Embed(
                 description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
+                colour=ctx.green
             )
             msg = await ctx.send(embed=embed)
             player = await ctx.coc.get_player(player_tag)
@@ -181,7 +176,7 @@ class Player(commands.Cog):
                     return await self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 player = await ctx.coc.get_player(player)
@@ -200,7 +195,7 @@ class Player(commands.Cog):
                     return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops(player)
@@ -218,7 +213,7 @@ class Player(commands.Cog):
             player = await ctx.coc.get_player(player_tag)
             embed = discord.Embed(
                 description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
+                colour=ctx.green
             )
             msg = await ctx.send(embed=embed)
             a = await player_troops_checker(player)
@@ -237,7 +232,7 @@ class Player(commands.Cog):
                     return await self.position_error(ctx, pos)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 player = await self.bot.coc.get_player(player_tag)
@@ -255,7 +250,7 @@ class Player(commands.Cog):
                     return await self.not_found_error(ctx)
                 embed = discord.Embed(
                     description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
+                    colour=ctx.green
                 )
                 msg = await ctx.send(embed=embed)
                 a = await player_troops_checker(player)

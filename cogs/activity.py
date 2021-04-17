@@ -10,8 +10,6 @@ from discord.ext import commands
 from quickchart import QuickChart
 
 log = logging.getLogger(__name__)
-error_colour = 0xff3333
-fetch_data = 0x33ccff
 
 
 # noinspection DuplicatedCode
@@ -23,7 +21,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     async def account_error(ctx):
         embed = discord.Embed(title="Error",
                               description=f"No Clan Account is Linked to your profile.",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
@@ -49,14 +47,14 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     async def proper_tag_error(ctx):
         embed = discord.Embed(title="Error",
                               description="You didn't give me a proper tag, Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
     async def not_found_error(ctx):
         embed = discord.Embed(title="Error",
                               description="Clan/Player for the provided tag doesn't exist. Please check your tag!",
-                              colour=error_colour)
+                              colour=ctx.red)
         await ctx.send(embed=embed)
 
     @staticmethod
