@@ -320,7 +320,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             else:
                 clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
-            await self.render_clan_graph(ctx, clan, 'line')
+            await self.render_clan_graph(ctx, clan, 'bar')
         elif tag is not pos is None:
             if tag.isdigit():
                 pos = int(tag)
