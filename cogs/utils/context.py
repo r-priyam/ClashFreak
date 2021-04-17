@@ -32,7 +32,7 @@ class Context(commands.Context):
         self.pool = self.bot.db
         self.coc = self.bot.coc
         self._db = None
-        self.green =  0x33ccff
+        self.green = 0x4c9a48
         self.red = 0xff3333
 
     async def entry_to_code(self, entries):
