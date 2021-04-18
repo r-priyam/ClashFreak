@@ -6,6 +6,7 @@ from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
 import secrets
+from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 
 
@@ -17,7 +18,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         bot.clan_donation_board = datetime.utcnow()
         bot.war_feed_sync = datetime.utcnow()
         bot.last_online_sync = datetime.utcnow()
-        self._message = ' Road to 150 Servers ☘, Feel free to share!'
+        self._message = ' Road to 200 Servers ☘, Feel free to share!'
         self.stats.start()
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
@@ -187,6 +188,41 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
             pass
         e = discord.Embed(colour=0xdd5f53, title='Left Guild')  # red colour
         await self.send_guild_stats(e, guild)
+
+    @discord.utils.cached_property
+    def verification_webhook(self):
+        wh_id, wh_token = secrets.verification_webhook
+        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
+        return hook
+
+    async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
+        clan_labels = ""
+        for x in raw_labels:
+            clan_labels += f"{labels[x]} {x}\n"
+
+        e.timestamp = datetime.utcnow()
+        e.add_field(name="Guild Name", value=ctx.guild.name)
+        e.add_field(name="Guild ID", value=ctx.guild.id)
+        e.add_field(name="Clan Name", value=clan.name)
+        e.add_field(name="Clan Tag", value=clan.tag)
+        e.add_field(name="Responsible Author", value=f"{ctx.author} - {ctx.author.id}")
+        if not clan_labels:
+            e.add_field(name="Clan Labels", value="No Clan Labels")
+        else:
+            e.add_field(name="Clan Labels", value=clan_labels)
+        e.add_field(name="Assigned Verification Label", value=f"{labels[verification_label]} {verification_label}")
+        e.set_thumbnail(url=clan.badge.small)
+        await self.verification_webhook.send(embed=e)
+
+    @commands.Cog.listener()
+    async def on_verification_request(self, ctx, clan, raw_labels, verification_label):
+        embed = discord.Embed(title="Verification Request", colour=0xdb7507)
+        await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
+
+    @commands.Cog.listener()
+    async def on_verification_completion(self, ctx, clan, raw_labels, verification_label):
+        embed = discord.Embed(title="Verification Approved", colour=0x53dda4)
+        await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
 
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
