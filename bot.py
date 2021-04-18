@@ -233,9 +233,9 @@ class ClashFreak(commands.Bot):
         async with ctx.acquire():
             await self.invoke(ctx)
 
-    async def on_command_error(self, context, exception):
+    async def on_command_error(self, ctx, exception):
         try:
-            return await error_handler(context, exception)
+            return await error_handler(ctx, exception)
         except Exception as exc:
             log.exception('exception when logging command error', exc_info=exc)
 
