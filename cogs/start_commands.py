@@ -129,7 +129,8 @@ class SetupStart(commands.Cog):
             if not fetch:
                 query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
                                    VALUES ($1, $2, $3, $4, $5, $6)"""
-                await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False, verification_label)
+                await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False,
+                                     verification_label)
                 self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
                 return await self.embed_message(clan, raw_labels, emoji, verification_label)
             else:
