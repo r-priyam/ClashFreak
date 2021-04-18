@@ -157,7 +157,7 @@ class SetupStart(commands.Cog):
                     if label is None:
                         query = """UPDATE clan_ver_conf SET label = $1 WHERE clan_tag = $2"""
                         await ctx.db.execute(query, verification_label, clan.tag)
-                        self.bot.dispacth('verification_request', ctx, clan, raw_labels, verification_label)
+                        self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
                         return await self.embed_message(clan, raw_labels, emoji, verification_label)
                     else:
                         if label in clan_labels:
