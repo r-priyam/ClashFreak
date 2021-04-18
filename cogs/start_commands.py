@@ -18,30 +18,31 @@ from cogs.utils.time_danny import human_timedelta
 class SetupStart(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.success_colour = 0x33CCFF
-        self.error_colour = 0xFF3333
         bot.current_queue = dict()
 
     async def cog_check(self, ctx):
         if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=self.error_colour)
+            embed = discord.Embed(description='COC Api is under Maintenance.', colour=0xFF3333)
             await ctx.send(embed=embed)
             return False
         return True
 
-    async def proper_tag_error(self, ctx):
-        embed = discord.Embed(colour=self.error_colour, timestamp=datetime.utcnow())
+    @staticmethod
+    async def proper_tag_error(ctx):
+        embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
         embed.description = "Looks like clan tag is invalid? Provide me the correct tag please!"
         await ctx.send(embed=embed)
 
-    async def error_not_found(self, ctx):
-        embed = discord.Embed(colour=self.error_colour, timestamp=datetime.utcnow())
+    @staticmethod
+    async def error_not_found(ctx):
+        embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
         embed.description = "No clan found, Please check your tag!"
         await ctx.send(embed=embed)
 
-    async def already_running_error(self, ctx, check: int, clan, detail):
+    @staticmethod
+    async def already_running_error(ctx, check: int, clan, detail):
         if check == 1:
-            embed = discord.Embed(colour=self.error_colour, timestamp=datetime.utcnow())
+            embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"{detail} is already running in {ctx.channel.mention}. If you have deleted it by " \
@@ -50,7 +51,7 @@ class SetupStart(commands.Cog):
             embed.set_thumbnail(url=clan.badge.small)
             await ctx.send(embed=embed, delete_after=10.0)
         else:
-            embed = discord.Embed(colour=self.error_colour, timestamp=datetime.utcnow())
+            embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
             embed.description = f"{detail} is already running in {ctx.channel.mention}. " \
@@ -277,31 +278,31 @@ class SetupStart(commands.Cog):
             await ctx.send(
                 embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
                                                 "Please only reply with `Yes/yes or No/no`.",
-                                    color=self.success_colour))
+                                    color=ctx.red))
             try:
                 message = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
                 e = discord.Embed(description="You took too long! Please run the command again",
-                                  color=self.error_colour)
+                                  color=ctx.red)
                 return await ctx.send(embed=e)
 
             if message.content.lower() == 'yes':
                 e = discord.Embed(
                     description="What is your clan requirements? Please make sure that your clan requirements "
-                                "shouldn't exceed 100 Characters.", color=self.success_colour)
+                                "shouldn't exceed 100 Characters.", color=ctx.red)
                 await ctx.send(embed=e)
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
                     e = discord.Embed(description="You took too long! Please run the command again",
-                                      color=self.error_colour)
+                                      color=ctx.red)
                     return await ctx.send(embed=e)
                 if len(message.content) > 100:
                     e = discord.Embed(
                         description=f"Your requirements char length is exceeding 100. It's {len(message.content)} "
                                     f"at the moment.\nPlease run the command again and make sure that it "
                                     f"shouldn't cross 100. Thank you :smiley:",
-                        color=self.error_colour)
+                        color=ctx.red)
                     return await ctx.send(embed=e)
                 else:
                     a = await embed_update(clan, message.content)
@@ -319,7 +320,7 @@ class SetupStart(commands.Cog):
                 await ctx.send(
                     embed=discord.Embed(description="I didn't expected this response..Please only reply with "
                                                     "`Yes/yes or No/no`. Please run the command again!",
-                                        color=self.error_colour))
+                                        color=ctx.red))
         else:
             await ctx.send(embed=clan_check)
 
