@@ -39,7 +39,7 @@ class SetupStop(commands.Cog):
 
     @staticmethod
     async def success_embed(ctx, clan, detail, channel):
-        embed = discord.Embed(colour=ctx.colour, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Stopped {detail} in <#{channel}>"
@@ -106,7 +106,7 @@ class SetupStop(commands.Cog):
         if ctx.guild.id not in [n[0] for n in query]:
             return await self.error_embed(ctx, clan, "last online board")
 
-        query_update = "UPDATE clan_cg_board SET channel_id=NULL WHERE clan_tag = $1"
+        query_update = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         await self.success_embed(ctx, clan, 'last online board', [n[1] for n in query][0])
 
