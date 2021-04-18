@@ -139,7 +139,7 @@ class ClashFreak(commands.Bot):
         super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False
                          )
-        self.version = "v1.5.5"
+        self.version = "v2.1 Rewrite"
         self.client_id = secrets.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
