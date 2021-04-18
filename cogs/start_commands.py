@@ -107,6 +107,10 @@ class SetupStart(commands.Cog):
         return e
 
     async def clan_verification(self, ctx, clan):
+        if clan.member_count == 0:
+            embed = discord.Embed(title="Error",
+                                  description=f"Looks like clan {clan.name} has 0 member? Cross check your Clan Tag!")
+            return embed
         total_labels = ["Clan Wars", "Clan War League", "Trophy Pushing", "Friendly Wars", "Clan Games",
                         "Builder Base",
                         "Base Designing", "International", "Farming", "Donations", "Friendly",
