@@ -1,10 +1,10 @@
 import logging
+import time
 from io import BytesIO
 
 import coc
 import discord
 import pytz
-import time
 from PIL import Image
 from discord.ext import commands
 from quickchart import QuickChart
@@ -58,7 +58,11 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send(embed=embed)
 
     @staticmethod
-    async def change_time_to_offset(times, change_type):
+    async def change_time_to_offset(time_zone, times, change_type):
+        if time_zone is not None:
+            new_timezone = pytz.timezone(time_zone)
+        else:
+            new_timezone = pytz.timezone("UTC")
         result = []
         if change_type == 'clan':
             timestamp_format = "%I:%M%p"
@@ -66,7 +70,6 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             timestamp_format = "%d %b"
         for x in times:
             my_timestamp = x
-            new_timezone = pytz.timezone("UTC")
             new_timezone_timestamp = my_timestamp.astimezone(new_timezone).strftime(timestamp_format)
             result.append(new_timezone_timestamp)
         return result
@@ -76,6 +79,9 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
                 WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
+
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        fetch_user = await ctx.db.fetch(query_user, ctx.author.id)
 
         activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
@@ -94,7 +100,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        x_axis = await self.change_time_to_offset([n[0] for n in date_fetch], 'clan')
+        x_axis = await self.change_time_to_offset([n[0] for n in fetch_user][0], [n[0] for n in date_fetch], 'clan')
         y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
@@ -153,14 +159,23 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             output_buffer = BytesIO()
             my_image.save(output_buffer, "png")
             output_buffer.seek(0)
-        await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
-                       file=discord.File(fp=output_buffer, filename=f"{clan.name}.png"))
+        if fetch_user:
+            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
+                           file=discord.File(fp=output_buffer, filename=f"{clan.name}.png"))
+        else:
+            await ctx.send(
+                f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\n*No Timezone set. Set your '
+                f'Timezone using {ctx.prefix}timezone location to get data in your time.*',
+                file=discord.File(fp=output_buffer, filename=f"{clan.name}.png"))
 
     async def render_player_graph(self, ctx, player, graph_type):
         start = time.perf_counter()
         query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
+
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        fetch_user = await ctx.db.fetch(query_user, ctx.author.id)
 
         activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
@@ -180,7 +195,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        x_axis = await self.change_time_to_offset([n[0] for n in date_fetch], 'player')
+        x_axis = await self.change_time_to_offset([n[0] for n in fetch_user][0], [n[0] for n in date_fetch], 'player')
         y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
@@ -239,8 +254,14 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             output_buffer = BytesIO()
             my_image.save(output_buffer, "png")
             output_buffer.seek(0)
-        await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
-                       file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
+        if fetch_user:
+            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
+                           file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
+        else:
+            await ctx.send(
+                f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\n*No Timezone set. Set your '
+                f'Timezone using {ctx.prefix}timezone location to get data in your time.*',
+                file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
 
     @commands.group()
     @commands.cooldown(2, 10, commands.BucketType.user)
