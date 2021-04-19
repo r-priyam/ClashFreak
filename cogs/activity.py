@@ -87,6 +87,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
         query_date = "SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL '24 HOURS', now(), '1 hour'::interval) dd"
         date_fetch = await ctx.db.fetch(query_date)
+        try:
+            user_zone = [n[0] for n in fetch_user][0]
+        except IndexError:
+            user_zone = None
 
         value = []
         for date in [n[0] for n in date_fetch]:
@@ -100,7 +104,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        x_axis = await self.change_time_to_offset([n[0] for n in fetch_user][0], [n[0] for n in date_fetch], 'clan')
+        x_axis = await self.change_time_to_offset(user_zone, [n[0] for n in date_fetch], 'clan')
         y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
@@ -181,6 +185,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
         query_date = "SELECT date_trunc('day', dd)::timestamptz FROM generate_series ( now() - INTERVAL '30 DAYS', now(), '1 day'::interval) dd"
         date_fetch = await ctx.db.fetch(query_date)
+        try:
+            user_zone = [n[0] for n in fetch_user][0]
+        except IndexError:
+            user_zone = None
 
         value = []
         for date in [n[0] for n in date_fetch]:
@@ -195,7 +203,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         qc.width = 1000
         qc.height = 600
         qc.device_pixel_ratio = 2.0
-        x_axis = await self.change_time_to_offset([n[0] for n in fetch_user][0], [n[0] for n in date_fetch], 'player')
+        x_axis = await self.change_time_to_offset(user_zone, [n[0] for n in date_fetch], 'player')
         y_axis = value
         qc.config = {'type': graph_type,
                      'data': {
