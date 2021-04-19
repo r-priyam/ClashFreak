@@ -237,5 +237,5 @@ async def super_troops_board(clan):
     for name, value, inline in fields:
         if len(value) == 0:
             continue
-        embed.add_field(name=name, value=f"```{value}```", inline=inline)
+        embed.add_field(name=name, value=f"```\n{value}```", inline=inline)
     return embed
