@@ -178,6 +178,7 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}heroes ClanTag`**\nAliases - h\nGet all players hero levels for a clan\n\n"
                                       f"**`{ctx.prefix}players ClanTag`**\nAliases - p\nGet all players basic info for a clan\n\n"
                                       f"**`{ctx.prefix}donations ClanTag`**\nAliases - d\nGet all players donations/receive for a clan\n\n"
+                                      f"**`{ctx.prefix}super troops ClanTag`**\nGet a list of clan players with active super troops\n\n"
                                       f"`ClanTag` is optional if you have linked a clan with bot. "
                                       f"Run `{ctx.prefix}help profile` for more info.\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
