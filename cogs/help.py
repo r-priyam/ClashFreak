@@ -177,6 +177,7 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}compo ClanTag`**\nAliases - co\nGet clan current TownHall composition\n\n"
                                       f"**`{ctx.prefix}heroes ClanTag`**\nAliases - h\nGet all players hero levels for a clan\n\n"
                                       f"**`{ctx.prefix}players ClanTag`**\nAliases - p\nGet all players basic info for a clan\n\n"
+                                      f"**`{ctx.prefix}trophies ClanTag`**\nGet all players Trophies, Attack and Defense wins\n\n"
                                       f"**`{ctx.prefix}donations ClanTag`**\nAliases - d\nGet all players donations/receive for a clan\n\n"
                                       f"**`{ctx.prefix}super troops ClanTag`**\nGet a list of clan players with active super troops\n\n"
                                       f"`ClanTag` is optional if you have linked a clan with bot. "
