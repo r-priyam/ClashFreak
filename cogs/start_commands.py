@@ -116,7 +116,7 @@ class SetupStart(commands.Cog):
                         "Base Designing", "International", "Farming", "Donations", "Friendly",
                         "Talkative", "Underdog",
                         "Relaxed", "Competitive", "Newbie Friendly"]
-        if ctx.author.id in [753235286066200596]:
+        if ctx.bot.is_owner(ctx.author):
             return True
         else:
             query = "SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"
