@@ -33,7 +33,7 @@ class BoardsSyncer(commands.Cog):
         self.bot.scheduler.add_job(self.war_message_update,
                                    CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.super_troops_board_update,
-                                   CronTrigger(hour='01, 03, 05, 07, 09, 11, 13, 15, 17, 19, 21, 23',
+                                   CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23',
                                                timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
@@ -330,7 +330,6 @@ class BoardsSyncer(commands.Cog):
             return
 
     async def super_troops_board_update(self):
-        await self.bot.wait_until_ready()
         if self.bot.maintenance:
             return
         query = """SELECT clan_tag, channel_id, message_id FROM clan_super_troops_board WHERE channel_id IS NOT NULL"""
