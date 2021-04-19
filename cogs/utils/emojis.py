@@ -760,4 +760,4 @@ super_troops = {"Super Archer": "<:superarch:833578104689393715>",
                 "Super Valkyrie": "<:supervalk:833578104785600512>",
                 "Super Wall Breaker": "<:superwb:833578104651120680>",
                 "Super Witch": "<:superwitch:833578104344805397>",
-                "uper Wizard": "<:superwizard:833578104798576660>"}
+                "Super Wizard": "<:superwizard:833578104798576660>"}
