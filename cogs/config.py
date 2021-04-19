@@ -286,6 +286,7 @@ class Config(commands.Cog):
         await ctx.send(embed=embed)
 
     @commands.command(aliases=['tz'])
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def timezone(self, ctx, time_zone: str):
         result = timezones.get(time_zone.lower())
         if result:
