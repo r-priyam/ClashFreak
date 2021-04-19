@@ -669,7 +669,7 @@ class Clan(commands.Cog):
         for name, value, inline in fields:
             if len(value) == 0:
                 continue
-            embed.add_field(name=name, value=f"```{value}```", inline=inline)
+            embed.add_field(name=name, value=f"```\n{value}```", inline=inline)
         await msg.edit(embed=embed)
 
     @super.command()
