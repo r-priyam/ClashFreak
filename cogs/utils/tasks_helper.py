@@ -223,7 +223,7 @@ async def super_troops_board(clan):
               ("<:supergiant:833578104865292308> Super Giant", super_giant, False),
               ("<:supergob:833578104706170881> Sneaky Goblin", super_goblin, False),
               ("<:superwb:833578104651120680> Super Wall Breaker", super_wall_breaker, False),
-              ("<:superwizard:833578104798576660> Super Wizard", super_witch, False),
+              ("<:superwizard:833578104798576660> Super Wizard", super_wizard, False),
               ("<:superinferno:833578104458838037> Inferno Dragon", inferno_dragon, False),
               ("<:superminion:833578104789663784> Super Minion", super_minion, False),
               ("<:supervalk:833578104785600512> Super Valkyrie", super_valkyrie, False),
