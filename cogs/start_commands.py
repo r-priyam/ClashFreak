@@ -11,7 +11,7 @@ from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.emojis import labels
 from cogs.utils.error_handler import custom_error_handler
-from cogs.utils.tasks_helper import embed_update, donation_board
+from cogs.utils.tasks_helper import embed_update, donation_board, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 
 
@@ -116,7 +116,7 @@ class SetupStart(commands.Cog):
                         "Base Designing", "International", "Farming", "Donations", "Friendly",
                         "Talkative", "Underdog",
                         "Relaxed", "Competitive", "Newbie Friendly"]
-        if ctx.bot.is_owner(ctx.author):
+        if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
         else:
             query = "SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"
@@ -598,6 +598,38 @@ class SetupStart(commands.Cog):
             if clan_tag not in self.bot.clan_donation_tags:
                 self.bot.clan_donation_tags.append(clan_tag)
             await self.start_message(ctx, clan, 'clan donation log', 1)
+        else:
+            await ctx.send(embed=clan_check)
+
+    @start.command()
+    @checks.manage_guild()
+    @checks.start_required_perms()
+    async def boost(self, ctx, clan_tag):
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            return await self.proper_tag_error(ctx)
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            return await self.error_not_found(ctx)
+
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1", clan_tag)
+        to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id) VALUES 
+                      ($1, $2, $3, $4) ON CONFLICT (clan_tag) DO UPDATE 
+                           SET guild_id = $1,
+                               channel_id = $2,
+                               clan_tag = $3,
+                               message_id = $4
+                    """
+        if ctx.channel.id in [n[0] for n in query]:
+            return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops board')
+
+        clan_check = await self.clan_verification(ctx, clan)
+        if clan_check is True:
+            data = await super_troops_board(clan)
+            m = await ctx.send(embed=data)
+            await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, clan.tag, m.id)
+            await self.start_message(ctx, clan, 'Clan Super Troops Board', 0)
         else:
             await ctx.send(embed=clan_check)
 

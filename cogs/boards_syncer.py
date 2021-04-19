@@ -4,12 +4,12 @@ from datetime import datetime
 
 import discord
 import pytz
+from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands
 from discord.ext import tasks
 
-from apscheduler.triggers.cron import CronTrigger
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.tasks_helper import embed_update, donation_board
+from cogs.utils.tasks_helper import embed_update, donation_board, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_message, attacks_message
 
@@ -32,6 +32,9 @@ class BoardsSyncer(commands.Cog):
                                    CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.war_message_update,
                                    CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.super_troops_board_update,
+                                   CronTrigger(hour='01, 03, 05, 07, 09, 11, 13, 15, 17, 19, 21, 23',
+                                               timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
         self.bot.scheduler.remove_job(self.clan_embed_update)
@@ -187,8 +190,8 @@ class BoardsSyncer(commands.Cog):
                     "last_updated IS NULL"
             fetch = await self.bot.db.fetch(query, clan_tag)
 
-            data_two = {[n[2] for n in fetch][i]: {"name": [n[0] for n in fetch][i], "online":
-                        [n[1] for n in fetch][i]} for i in range(len([n[0] for n in fetch]))}
+            data_two = {[n[2] for n in fetch][i]: {"name": [n[0] for n in fetch][i],
+                                                   "online": [n[1] for n in fetch][i]} for i in range(len([n[0] for n in fetch]))}
 
             for idx, (i, j) in enumerate(data_two.items()):
                 data_not_available += f"{idx + 1:<3} {j['name']}\n"
@@ -309,6 +312,33 @@ class BoardsSyncer(commands.Cog):
                     if x in self.bot.war_tags:
                         self.bot.war_tags.remove(x)
         self.bot.war_feed_sync = datetime.utcnow()
+
+    async def safe_edit_super_troops_board(self, clan_tag, channel_id, message_id, data):
+        await asyncio.sleep(DEFAULT_SLEEP)
+        query = "UPDATE clan_super_troops_board SET channel_id = NULL WHERE clan_tag = $1"
+        try:
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+        except discord.HTTPException:
+            await self.bot.db.execute(query, clan_tag)
+            return
+        try:
+            message = await channel.fetch_message(message_id)
+            await message.edit(embed=data)
+        except(discord.Forbidden, discord.NotFound):
+            await self.bot.db.execute(query, clan_tag)
+            return
+
+    async def super_troops_board_update(self):
+        await self.bot.wait_until_ready()
+        if self.bot.maintenance:
+            return
+        query = """SELECT clan_tag, channel_id, message_id FROM clan_super_troops_board WHERE channel_id IS NOT NULL"""
+        fetch = await self.bot.db.fetch(query)
+
+        for clan_tag in [n[0] for n in fetch]:
+            clan = await self.bot.coc.get_clan(clan_tag)
+            data = await super_troops_board(clan)
+            await self.safe_edit_super_troops_board(clan_tag, [n[1] for n in fetch], [n[2] for n in fetch], data)
 
 
 def setup(bot):
