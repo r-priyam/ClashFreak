@@ -19,6 +19,7 @@ clan_type_emojis = {"open": "<:open:787927605109325824>",
                     }
 
 
+# noinspection SpellCheckingInspection
 class Clan(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -548,12 +549,115 @@ class Clan(commands.Cog):
         embed.set_image(url=clan.badge.url)
         await ctx.send(embed=embed)
 
+    @commands.group()
+    async def super(self, ctx):
+        if ctx.invoked_subcommand is None:
+            await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
+
+    @staticmethod
+    async def super_troops_say(ctx, clan):
+        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        msg = await ctx.send(embed=embed)
+        colour = await clan_embed_colour(clan.level)
+        super_barbarian = ""
+        super_archer = ""
+        super_giant = ""
+        super_goblin = ""
+        super_wall_breaker = ""
+        super_wizard = ""
+        inferno_dragon = ""
+        super_minion = ""
+        super_valkyrie = ""
+        super_witch = ""
+        ice_hound = ""
+        async for member in clan.get_detailed_members():
+            for troop in member.troops:
+                if troop.is_active:
+                    if troop.name == "Super Archer":
+                        super_archer += f"{member.name}\n"
+                    if troop.name == "Super Barbarian":
+                        super_barbarian += f"{member.name}\n"
+                    if troop.name == "Super Giant":
+                        super_giant += f"{member.name}\n"
+                    if troop.name == "Sneaky Goblin":
+                        super_goblin += f"{member.name}\n"
+                    if troop.name == "Ice Hound":
+                        ice_hound += f"{member.name}\n"
+                    if troop.name == "Inferno Dragon":
+                        inferno_dragon += f"{member.name}\n"
+                    if troop.name == "Super Minion":
+                        super_minion += f"{member.name}\n"
+                    if troop.name == "Super Valkyrie":
+                        super_valkyrie += f"{member.name}\n"
+                    if troop.name == "Super Wall Breaker":
+                        super_wall_breaker += f"{member.name}\n"
+                    if troop.name == "Super Witch":
+                        super_witch += f"{member.name}\n"
+                    if troop.name == "Super Wizard":
+                        super_wizard += f"{member.name}\n"
+        fields = [("Super Barbarian", super_barbarian, False),
+                  ("<:superarch:833578104689393715> Super Archer", super_archer, False),
+                  ("<:supergiant:833578104865292308> Super Giant", super_giant, False),
+                  ("<:supergob:833578104706170881> Sneaky Goblin", super_goblin, False),
+                  ("<:superwb:833578104651120680> Super Wall Breaker", super_wall_breaker, False),
+                  ("<:superwizard:833578104798576660> Super Wizard", super_witch, False),
+                  ("<:superinferno:833578104458838037> Inferno Dragon", inferno_dragon, False),
+                  ("<:superminion:833578104789663784> Super Minion", super_minion, False),
+                  ("<:supervalk:833578104785600512> Super Valkyrie", super_valkyrie, False),
+                  ("<:superwitch:833578104344805397> Super Witch", super_witch, False),
+                  ("<:superwizard:833578104798576660> Ice Hound", ice_hound, False)]
+
+        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed.set_author(name=clan.name, icon_url=clan.badge.url)
+        for name, value, inline in fields:
+            if len(value) == 0:
+                continue
+            embed.add_field(name=name, value=value, inline=inline)
+        await msg.edit(embed=embed)
+
+    @super.command()
+    async def troops(self, ctx, clan_tag=None, pos=None):
+        if clan_tag is pos is None:
+            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+            if not query:
+                return await self.account_error(ctx)
+            else:
+                clan_tag = [n[0] for n in query][0]
+            clan = await self.bot.coc.get_clan(clan_tag)
+            await self.super_troops_say(ctx, clan)
+        elif clan_tag is not pos is None:
+            if clan_tag.isdigit():
+                pos = int(clan_tag)
+                if pos == 0:
+                    return await self.zero_position_error(ctx)
+                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+                if not query:
+                    return await self.account_error(ctx)
+                try:
+                    clan_tag = [n[0] for n in query][pos - 1]
+                except IndexError:
+                    return self.position_error(ctx, pos)
+                clan = await self.bot.coc.get_clan(clan_tag)
+                await self.super_troops_say(ctx, clan)
+            elif clan_tag[0] == '-':
+                return self.negative_error(ctx)
+            else:
+                clan_tag = coc.utils.correct_tag(clan_tag)
+                if not utils.is_valid_tag(clan_tag):
+                    return await self.proper_tag_error(ctx)
+                try:
+                    clan = await self.bot.coc.get_clan(clan_tag)
+                except coc.NotFound:
+                    return await self.not_found_error(ctx)
+                await self.super_troops_say(ctx, clan)
+
     @clan.error
     @badge.error
     @compo.error
     @heroes.error
     @players.error
     @donations.error
+    @troops.error
     async def clan_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
