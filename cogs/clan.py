@@ -534,6 +534,63 @@ class Clan(commands.Cog):
                     return await self.not_found_error(ctx)
                 await self.heroes_command_say(ctx, clan)
 
+    async def trophies_say(self, ctx, clan):
+        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        msg = await ctx.send(embed=embed)
+        e = ""
+        i = 00
+        colour = await clan_embed_colour(clan.level)
+        async for player in clan.get_detailed_members():
+            i += 0o1
+            name = player.name
+            attack_win = player.attack_wins
+            defense_win = player.defense_wins
+            e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+        embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                              timestamp=datetime.utcnow())
+        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+        embed.set_footer(icon_url=self.bot.user.avatar_url, text=f"Total Members - {clan.member_count}")
+        await msg.edit(embed=embed)
+
+    @commands.command()
+    @commands.cooldown(2, 5, commands.BucketType.user)
+    async def trophies(self, ctx, clan_tag=None, pos=None):
+        if clan_tag is pos is None:
+            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+            if not query:
+                return await self.account_error(ctx)
+            else:
+                db_tag = [n[0] for n in query]
+                clan_tag = db_tag[0]
+            clan = await self.bot.coc.get_clan(clan_tag)
+            await self.trophies_say(ctx, clan)
+        elif clan_tag is not pos is None:
+            if clan_tag.isdigit():
+                pos = int(clan_tag)
+                if pos == 0:
+                    return await self.zero_position_error(ctx)
+                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+                if not query:
+                    return await self.account_error(ctx)
+                try:
+                    db_tag = [n[0] for n in query]
+                    clan_tag = db_tag[pos - 1]
+                except IndexError:
+                    return self.position_error(ctx, pos)
+                clan = await self.bot.coc.get_clan(clan_tag)
+                await self.trophies_say(ctx, clan)
+            elif clan_tag[0] == '-':
+                return self.negative_error(ctx)
+            else:
+                clan_tag = coc.utils.correct_tag(clan_tag)
+                if not utils.is_valid_tag(clan_tag):
+                    return await self.proper_tag_error(ctx)
+                try:
+                    clan = await self.bot.coc.get_clan(clan_tag)
+                except coc.NotFound:
+                    return await self.not_found_error(ctx)
+                await self.trophies_say(ctx, clan)
+
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def badge(self, ctx, clan_tag):
