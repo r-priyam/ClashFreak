@@ -57,6 +57,9 @@ async def error_handler(ctx, error):
         else:
             return
 
+    if isinstance(error, commands.BotMissingPermissions):
+        return await ctx.send(str(error))
+
     if isinstance(error, commands.CommandOnCooldown):
         if await ctx.bot.is_owner(ctx.author):
             return await ctx.reinvoke()
