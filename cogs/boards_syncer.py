@@ -42,6 +42,7 @@ class BoardsSyncer(commands.Cog):
         self.bot.scheduler.remove_job(self.last_online_board_update)
         self.bot.scheduler.remove_job(self.clan_games_board_update)
         self.bot.scheduler.remove_job(self.war_message_update)
+        self.bot.scheduler.remove_job(self.super_troops_board_update)
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -338,7 +339,7 @@ class BoardsSyncer(commands.Cog):
         for clan_tag in [n[0] for n in fetch]:
             clan = await self.bot.coc.get_clan(clan_tag)
             data = await super_troops_board(clan)
-            await self.safe_edit_super_troops_board(clan_tag, [n[1] for n in fetch], [n[2] for n in fetch], data)
+            await self.safe_edit_super_troops_board(clan_tag, *[n[1] for n in fetch], *[n[2] for n in fetch], data)
 
 
 def setup(bot):
