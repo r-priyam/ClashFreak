@@ -233,6 +233,7 @@ async def super_troops_board(clan):
 
     embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
     embed.set_author(name=clan.name, icon_url=clan.badge.url)
+    embed.set_footer(text="Last Updated")
     for name, value, inline in fields:
         if len(value) == 0:
             continue
