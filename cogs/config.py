@@ -9,6 +9,7 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.timezones import timezones
 
 error_colour = 0xb61717
@@ -304,6 +305,14 @@ class Config(commands.Cog):
             await ctx.send(embed=embed)
         else:
             await ctx.send("I can't find the location/timezone or country. Be more precise please..")
+
+    @timezone.error
+    async def zone_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+        if isinstance(error, commands.MissingRequiredArgument):
+            return await ctx.send("Timezone/Country/Location is a required argument..Re run the command again with it!")
+        else:
+            await custom_error_handler(ctx, exception)
 
 
 def setup(bot):
