@@ -218,6 +218,7 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"
                                       f"**`{ctx.prefix}enable`**\nEnables bot command in channel if disabled\n\n"
                                       f"**`{ctx.prefix}requirements`**\nUpdate clan requirement for clan embed\n\n"
+                                      f"**`{ctx.prefix}timezone location`**\nSets your timezone, Helpful for Activity graphs\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
