@@ -1,3 +1,4 @@
+# noinspection SpellCheckingInspection
 elixir_troops_emojis = {'Barbarian': "<:Barbarian:763014679139581953>",
                         'Archer': "<:Clan_Castle9:763027774633017354>",
                         'Giant': "<:Giant:763027909224038410>",
@@ -14,6 +15,7 @@ elixir_troops_emojis = {'Barbarian': "<:Barbarian:763014679139581953>",
                         'Yeti': "<:yeti:763265088857178116>"
                         }
 
+# noinspection SpellCheckingInspection
 town_hall_emojis = {14: "<:14:830151945200992256>",
                     13: "<:13:768828624538697728>",
                     12: "<:12:768856866314780713>",
@@ -30,6 +32,7 @@ town_hall_emojis = {14: "<:14:830151945200992256>",
                     1: "<:01:768856748848840784>"
                     }
 
+# noinspection SpellCheckingInspection
 siege_machines = {'Wall Wrecker': "<:ww:790938570420387871>",
                   'Battle Blimp': "<:bb:790939522753888286>",
                   'Stone Slammer': "<:ss:790938570302947378>",
@@ -37,6 +40,7 @@ siege_machines = {'Wall Wrecker': "<:ww:790938570420387871>",
                   'Log Launcher': "<:loglauncher:790926868814626846>"
                   }
 
+# noinspection SpellCheckingInspection
 home_dark_troops = {'Minion': "<:minion:790926868068040765>",
                     'Hog Rider': "<:hogrider:790926868265959485>",
                     'Valkyrie': "<:valk:790926868097662997>",
@@ -47,7 +51,7 @@ home_dark_troops = {'Minion': "<:minion:790926868068040765>",
                     'Ice Golem': "<:icegolem:790926869037056030>",
                     'Headhunter': "<:headhunter:790926867741671434>"
                     }
-
+# noinspection SpellCheckingInspection
 heroes = {'Barbarian King': "<:bk:790938570344103967>",
           'Archer Queen': "<:queen:790938570802200576>",
           'Grand Warden': "<:warden:790938570972987453>",
@@ -55,12 +59,14 @@ heroes = {'Barbarian King': "<:bk:790938570344103967>",
           'Battle Machine': "<:battlemachine:790926868236337152>",
           }
 
+# noinspection SpellCheckingInspection
 position = {str('Leader'): "<:bk:763406582507372586>",
             'Co-Leader': "<:aq:763406520926339102>",
             'Elder': "<:gw:763406721736900619>",
             'Member': "<:rc:763406800732815361>"
             }
 
+# noinspection SpellCheckingInspection
 builder_base_troops = {'Raged Barbarian': "<:barbarian:790926867669450752>",
                        'Sneaky Archer': "<:sneakyarcher:790926867749273631>",
                        'Boxer Giant': "<:boxergiant:790926867803668481>",
@@ -74,6 +80,7 @@ builder_base_troops = {'Raged Barbarian': "<:barbarian:790926867669450752>",
                        'Hog Glider': "<:hogglider:790926869486108692>"
                        }
 
+# noinspection SpellCheckingInspection
 spell_emojis = {'Lightning Spell': "<:ls:763357715429982218>",
                 'Healing Spell': "<:hs:763357787396112395>",
                 'Rage Spell': "<:rs:763357866945413120>",
@@ -128,7 +135,7 @@ town_hall_thumbnail = {14: "https://cdn.discordapp.com/emojis/830151945200992256
                        2: "https://cdn.discordapp.com/emojis/701579364483203133.png?v=1",
                        1: "https://cdn.discordapp.com/emojis/701579364193534043.png?v=1"
                        }
-
+# noinspection SpellCheckingInspection
 labels = {"Farming": "<:farming:784132332432523306>",
           "Friendly": "<:friendly:784132458953441290>",
           "Talkative": "<:talkative:784132684963774495>",
@@ -740,4 +747,17 @@ light_green_emojis = {1: "<:01:830326303163940874>",
                       47: "<:47:830326304510312469>",
                       48: "<:48:830326305122942996>",
                       49: "<:49:830326305391902720>",
-                      50: "<:50:830327218063540231>", }
+                      50: "<:50:830327218063540231>"}
+
+# noinspection SpellCheckingInspection
+super_troops = {"Super Archer": "<:superarch:833578104689393715>",
+                "Super Barbarian": "<:superbarb:833578104828067860>",
+                "Super Giant": "<:supergiant:833578104865292308>",
+                "Super Goblin": "<:supergob:833578104706170881>",
+                "Ice Hound": "<:superice:833578104399593492>",
+                "Inferno Dragon": "<:superinferno:833578104458838037>",
+                "Super Minion": "<:superminion:833578104789663784>",
+                "Super Valkyrie": "<:supervalk:833578104785600512>",
+                "Super Wall Breaker": "<:superwb:833578104651120680>",
+                "Super Witch": "<:superwitch:833578104344805397>",
+                "uper Wizard": "<:superwizard:833578104798576660>"}
