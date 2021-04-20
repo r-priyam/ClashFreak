@@ -124,13 +124,12 @@ def _prefix_callable(bot, msg):
     base = []
     if secrets.prefix is None:
         if msg.author.id in bot.owner_ids:
-            base.extend([f'<@!{user_id}> ', f'<@{user_id}> ', '+'])
+            base.extend([f'<@!{user_id}> ', f'<@{user_id}> ', bot.prefixes.get(msg.guild.id, '+')])
         else:
-            base.extend(bot.prefixes.get(msg.guild.id, ['+']))
+            base.extend(bot.prefixes.get(msg.guild.id, '+'))
     else:
         if msg.author.id in bot.owner_ids:
-            base.extend([f'<@!{user_id}> ', f'<@{user_id}> '])
-        base.append('++')
+            base.extend([f'<@!{user_id}> ', f'<@{user_id}> ',  bot.prefixes.get(msg.guild.id, '++')])
     return base
 
 
@@ -203,7 +202,8 @@ class ClashFreak(commands.Bot):
 
         if message.channel.id in self.disable:
             return
-        elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
+        elif re.match(f"^<@!?{self.user.id}>", message.content) or re.match(f"^<@?{self.user.id}>", message.content) \
+                and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
                 embed = discord.Embed(
                     description=f"Hello {message.author.mention}!\n"
