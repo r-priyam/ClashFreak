@@ -605,6 +605,7 @@ class Clan(commands.Cog):
             color = await clan_embed_colour(clan.level)
             embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
             embed.set_image(url=clan.badge.url)
+            await ctx.send(embed=embed)
         elif clan_tag is not pos is None:
             if clan_tag.isdigit():
                 pos = int(clan_tag)
@@ -622,6 +623,7 @@ class Clan(commands.Cog):
                 color = await clan_embed_colour(clan.level)
                 embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
                 embed.set_image(url=clan.badge.url)
+                await ctx.send(embed=embed)
             elif clan_tag[0] == '-':
                 return self.negative_error(ctx)
             else:
