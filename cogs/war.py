@@ -160,10 +160,7 @@ class War(commands.Cog):
                     return
 
     @commands.command()
-    async def attacks(self, ctx, clan_tag=None, pos=None):
-        """
-        Gives information about the remaining attacks in a war.
-        """
+    async def remaining(self, ctx, clan_tag=None, pos=None):
         if self.bot.maintenance is True:
             embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
             await ctx.send(embed=embed)
