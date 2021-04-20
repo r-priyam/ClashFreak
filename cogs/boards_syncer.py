@@ -338,7 +338,11 @@ class BoardsSyncer(commands.Cog):
         for clan_tag in [n[0] for n in fetch]:
             clan = await self.bot.coc.get_clan(clan_tag)
             data = await super_troops_board(clan)
-            await self.safe_edit_super_troops_board(clan_tag, *[n[1] for n in fetch], *[n[2] for n in fetch], data)
+
+            query_channel = """SELECT channel_id, message_id FROM clan_super_troops_board WHERE clan_tag = $1"""
+            fetch_channel = await self.bot.db.fetch(query_channel, clan_tag)
+
+            await self.safe_edit_super_troops_board(clan_tag, *[n[0] for n in fetch_channel], *[n[1] for n in fetch_channel], data)
 
 
 def setup(bot):
