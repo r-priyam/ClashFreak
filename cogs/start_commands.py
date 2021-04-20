@@ -613,8 +613,8 @@ class SetupStart(commands.Cog):
         except coc.NotFound:
             return await self.error_not_found(ctx)
 
-        query = await ctx.db.fetch("SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE"
-                                   , clan_tag)
+        query = await ctx.db.fetch(
+            "SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE", clan_tag)
         to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES 
                       ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE 
                            SET guild_id = $1,
