@@ -288,7 +288,6 @@ class Stats(commands.Cog):
         return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
 
     @commands.group(invoke_without_command=True)
-    @commands.guild_only()
     @commands.cooldown(1, 30.0, type=commands.BucketType.member)
     async def stats(self, ctx, ):
         """Tells you command usage stats for the server or a member."""
