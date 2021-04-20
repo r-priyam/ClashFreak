@@ -593,18 +593,49 @@ class Clan(commands.Cog):
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def badge(self, ctx, clan_tag):
-        clan_tag = coc.utils.correct_tag(clan_tag)
-        if not utils.is_valid_tag(clan_tag):
-            return await self.proper_tag_error(ctx)
-        try:
+    async def badge(self, ctx, clan_tag=None, pos=None):
+        if clan_tag is pos is None:
+            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+            if not query:
+                return await self.account_error(ctx)
+            else:
+                db_tag = [n[0] for n in query]
+                clan_tag = db_tag[0]
             clan = await self.bot.coc.get_clan(clan_tag)
-        except coc.NotFound:
-            return await self.not_found_error(ctx)
-        color = await clan_embed_colour(clan.level)
-        embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
-        embed.set_image(url=clan.badge.url)
-        await ctx.send(embed=embed)
+            color = await clan_embed_colour(clan.level)
+            embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
+            embed.set_image(url=clan.badge.url)
+        elif clan_tag is not pos is None:
+            if clan_tag.isdigit():
+                pos = int(clan_tag)
+                if pos == 0:
+                    return await self.zero_position_error(ctx)
+                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+                if not query:
+                    return await self.account_error(ctx)
+                try:
+                    db_tag = [n[0] for n in query]
+                    clan_tag = db_tag[pos - 1]
+                except IndexError:
+                    return self.position_error(ctx, pos)
+                clan = await self.bot.coc.get_clan(clan_tag)
+                color = await clan_embed_colour(clan.level)
+                embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
+                embed.set_image(url=clan.badge.url)
+            elif clan_tag[0] == '-':
+                return self.negative_error(ctx)
+            else:
+                clan_tag = coc.utils.correct_tag(clan_tag)
+                if not utils.is_valid_tag(clan_tag):
+                    return await self.proper_tag_error(ctx)
+                try:
+                    clan = await self.bot.coc.get_clan(clan_tag)
+                except coc.NotFound:
+                    return await self.not_found_error(ctx)
+                color = await clan_embed_colour(clan.level)
+                embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
+                embed.set_image(url=clan.badge.url)
+                await ctx.send(embed=embed)
 
     @commands.group()
     async def super(self, ctx):
