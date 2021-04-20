@@ -68,6 +68,7 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}start cgboard ClanTag`**\nStarts the clan games points board\n\n" \
                         f"**`{ctx.prefix}start warfeed ClanTag`**\nStarts the clan war feed for a clan in channel\n\n" \
                         f"**`{ctx.prefix}start donation ClanTag`**\nStarts the donations feed for a clan in channel\n\n" \
+                        f"**`{ctx.prefix}start boost ClanTag`**\nStarts the Super Troops Board for a clan in channel\n\n" \
                         f"**`{ctx.prefix}start lastonline ClanTag`**\nStarts the last online board for a clan in channel\n\n" \
                         f"**`{ctx.prefix}start donationboard ClanTag`**\nStarts the clan donation board in respective channel\n\n" \
                         f"**Liked the Bot?**\n" \
@@ -86,6 +87,7 @@ class Help(commands.Cog):
                                               f"**`{ctx.prefix}stop cgboard ClanTag`**\nStops clan games points board in a channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop warfeed ClanTag`**\nStops clan war feed in a channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop donation ClanTag`**\nStops donation feed in a channel if enabled\n\n"
+                                              f"**`{ctx.prefix}stop boost ClanTag`**\nStops the Super Troops Board in channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop lastonline ClanTag`**\nStops the last online board in a channel\n\n"
                                               f"**`{ctx.prefix}stop donationboard ClanTag`**\nStops clan donation board in a channel if enabled\n\n"
                                               f"**Liked the Bot?**\n"
