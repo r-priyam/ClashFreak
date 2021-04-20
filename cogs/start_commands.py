@@ -636,6 +636,7 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=clan_check)
 
     @start.error
+    @boost.error
     @embed.error
     @clanlog.error
     @cgboard.error

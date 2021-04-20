@@ -241,7 +241,29 @@ class SetupStop(commands.Cog):
             self.bot.clan_donation_tags.remove(clan_tag)
         await self.success_embed(ctx, clan, 'clan donation log', [n[1] for n in query][0])
 
+    @stop.command()
+    @checks.manage_guild()
+    async def boost(self, ctx, clan_tag):
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            return await self.proper_tag_error(ctx)
+        try:
+            clan = await self.bot.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            return await self.error_not_found(ctx)
+
+        query = await ctx.db.fetch(
+            "SELECT guild_id, channel_id FROM clan_super_troops_board WHERE clan_tag = $1", clan_tag)
+
+        if ctx.guild.id not in [n[0] for n in query]:
+            return await self.error_embed(ctx, clan, "Clan Super Troops Board")
+
+        query_update = "UPDATE clan_super_troops_board SET toggle = FALSE WHERE clan_tag = $1"
+        await ctx.db.execute(query_update, clan_tag)
+        await self.success_embed(ctx, clan, 'Clan Super Troops Board', [n[1] for n in query][0])
+
     @stop.error
+    @boost.error
     @embed.error
     @clanlog.error
     @cgboard.error
