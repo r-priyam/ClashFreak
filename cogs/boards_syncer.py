@@ -332,7 +332,7 @@ class BoardsSyncer(commands.Cog):
     async def super_troops_board_update(self):
         if self.bot.maintenance:
             return
-        query = """SELECT clan_tag, channel_id, message_id FROM clan_super_troops_board WHERE channel_id IS NOT NULL"""
+        query = """SELECT clan_tag, channel_id, message_id FROM clan_super_troops_board WHERE toggle IS TRUE"""
         fetch = await self.bot.db.fetch(query)
 
         for clan_tag in [n[0] for n in fetch]:
