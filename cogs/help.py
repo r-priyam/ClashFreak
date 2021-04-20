@@ -191,7 +191,8 @@ class Help(commands.Cog):
     async def war(self, ctx):
         e = discord.Embed(title=f"Help for War\n",
                           description=f"**`{ctx.prefix}war ClanTag`**\nGet info about current clan war\n\n"
-                                      f"**`{ctx.prefix}attacks ClanTag`**\nGet info for number of remaining attacks in a war\n\n"
+                                      f"**`{ctx.prefix}attacks ClanTag`**\nGet info about the all war attacks of a clan\n\n"
+                                      f"**`{ctx.prefix}remaining ClanTag`**\nGet info for number of remaining attacks in a war\n\n"
                                       f"`ClanTag` is optional if you have linked a clan with bot. "
                                       f"Run `{ctx.prefix}help profile` for more info.\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
