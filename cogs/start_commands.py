@@ -613,13 +613,15 @@ class SetupStart(commands.Cog):
         except coc.NotFound:
             return await self.error_not_found(ctx)
 
-        query = await ctx.db.fetch("SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1", clan_tag)
-        to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id) VALUES 
-                      ($1, $2, $3, $4) ON CONFLICT (clan_tag) DO UPDATE 
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE"
+                                   , clan_tag)
+        to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES 
+                      ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE 
                            SET guild_id = $1,
                                channel_id = $2,
                                clan_tag = $3,
-                               message_id = $4
+                               message_id = $4,
+                               toggle = TRUE
                     """
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops board')
@@ -628,7 +630,7 @@ class SetupStart(commands.Cog):
         if clan_check is True:
             data = await super_troops_board(clan)
             m = await ctx.send(embed=data)
-            await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, clan.tag, m.id)
+            await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, clan.tag, m.id, True)
             await self.start_message(ctx, clan, 'Clan Super Troops Board', 0)
         else:
             await ctx.send(embed=clan_check)
