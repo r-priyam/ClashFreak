@@ -15,6 +15,8 @@ IST = pytz.timezone('Asia/Kolkata')
 class DataSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.bot.scheduler.add_job(self.reset_clan_names,
+                                   CronTrigger(day="22", hour='11', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_clan_games_data,
                                    CronTrigger(day="22", hour='13', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clan_games_new_board,
@@ -50,6 +52,10 @@ class DataSyncer(commands.Cog):
             await self.safe_send_clan_games_board(clan_tag, channel_id, e)
         log.info('All new board have been implemented and database updated')
 
+    async def reset_clan_names(self):
+        query = """UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE clan_name IS NOT NULL"""
+        await self.bot.db.execute(query)
+
     async def reset_clan_games_data(self):
         log.info('Clan games data reset started')
         to_update = []
@@ -63,9 +69,13 @@ class DataSyncer(commands.Cog):
                                                            clan_name TEXT,
                                                            clan_tag TEXT
                                                            )
-                   ON CONFLICT (player_tag) DO UPDATE SET clan_name = excluded.clan_name,
+                   ON CONFLICT (player_tag) DO UPDATE SET player_name = excluded.player_name,
+                                                          player_tag = excluded.player_tag,
+                                                          cg_point = excluded.cg_point,
+                                                          month = excluded.month,
+                                                          clan_name = excluded.clan_name,
                                                           clan_tag = excluded.clan_tag,
-                                                          new_points = excluded.cg_point - clan_games_points.cg_point
+                                                          new_points = excluded.new_points
                 """
         start = time.perf_counter()
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
