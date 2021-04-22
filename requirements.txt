@@ -6,6 +6,7 @@ discord.py == 1.7.1
 Pillow
 sentry-sdk
 psutil
+openpyxl == 3.0.7
 python-dateutil
 uvloop==0.15.0
 pytz==2020.5
