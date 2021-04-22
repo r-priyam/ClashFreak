@@ -18,7 +18,7 @@ class DataSyncer(commands.Cog):
         self.bot.scheduler.add_job(self.reset_clan_names,
                                    CronTrigger(day="22", hour='11', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_clan_games_data,
-                                   CronTrigger(day="22", hour='13', minute='00', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='12', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clan_games_new_board,
                                    CronTrigger(day="22", hour='12', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clear_clan_activity_data,
@@ -96,6 +96,7 @@ class DataSyncer(commands.Cog):
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query, to_update)
         log.info(f'Clan games data reset done {(time.perf_counter() - start) * 1000}ms')
+        self.bot.clan_games = True
 
     async def clear_clan_activity_data(self):
         query = "DELETE FROM clan_activity_tracker WHERE recorded_at < now() - INTERVAL '30 DAYS'"
