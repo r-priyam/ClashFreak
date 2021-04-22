@@ -85,7 +85,7 @@ class Clan(commands.Cog):
             if not fetch:
                 raise DatabaseError()
             else:
-                clan_tag = fetch[0]
+                clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
         elif clan_tag is not pos is None:
@@ -96,7 +96,7 @@ class Clan(commands.Cog):
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    clan_tag = fetch[pos - 1]
+                    clan_tag = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     raise WrongPosition()
                 clan = await ctx.coc.get_clan(clan_tag)
