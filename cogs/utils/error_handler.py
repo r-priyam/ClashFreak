@@ -43,6 +43,8 @@ async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
     if hasattr(ctx.command, 'on_error'):
         return
+    if hasattr(ctx.cog, 'cog_command_error'):
+        return
     if isinstance(error, commands.CommandNotFound):
         return
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
