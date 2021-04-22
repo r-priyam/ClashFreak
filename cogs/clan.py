@@ -9,8 +9,7 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.custom_error import NoClanError, PositionError, WrongTagError, ZeroPositionError, NegativeError, \
-    ClanNotFoundError
+from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
     sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis, league
 from cogs.utils.error_handler import custom_error_handler
@@ -37,7 +36,7 @@ class Clan(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
-        if isinstance(error, NoClanError):
+        if isinstance(error, DatabaseError):
             embed = discord.Embed(title="Error",
                                   description=f"No Clan is Linked to your profile. To link one please do "
                                               f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
@@ -45,35 +44,35 @@ class Clan(commands.Cog):
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
 
-        if isinstance(error, ZeroPositionError):
+        elif isinstance(error, ZeroPosition):
             e = discord.Embed(
                 description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
 
-        if isinstance(error, PositionError):
+        elif isinstance(error, WrongPosition):
             e = discord.Embed(
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
             return await ctx.send(embed=e)
 
-        if isinstance(error, NegativeError):
+        elif isinstance(error, Negative):
             e = discord.Embed(
                 description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
 
-        if isinstance(error, WrongTagError):
+        elif isinstance(error, WrongTag):
             embed = discord.Embed(title="Error",
                                   description="You didn't give me a proper tag, Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
 
-        if isinstance(error, ClanNotFoundError):
+        elif isinstance(error, NotFound):
             embed = discord.Embed(title="Error",
                                   description="Clan for the provided tag doesn't exist. Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
 
-        if isinstance(error, commands.BotMissingPermissions):
+        elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
             await custom_error_handler(ctx, error)
@@ -84,7 +83,7 @@ class Clan(commands.Cog):
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is pos is None:
             if not fetch:
-                raise NoClanError()
+                raise DatabaseError()
             else:
                 clan_tag = fetch[0]
             clan = await ctx.coc.get_clan(clan_tag)
@@ -93,25 +92,25 @@ class Clan(commands.Cog):
             if clan_tag.isdigit():
                 pos = int(clan_tag)
                 if pos == 0:
-                    raise ZeroPositionError()
+                    raise ZeroPosition()
                 if not fetch:
-                    raise NoClanError()
+                    raise DatabaseError()
                 try:
                     clan_tag = fetch[pos - 1]
                 except IndexError:
-                    raise PositionError()
+                    raise WrongPosition()
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan
             elif clan_tag[0] == '-':
-                raise NegativeError()
+                raise Negative()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTagError()
+                    raise WrongTag()
                 try:
                     clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise ClanNotFoundError()
+                    raise Found()
                 return clan
 
     async def clan_composition(self, ctx, clan):
