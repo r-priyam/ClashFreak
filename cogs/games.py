@@ -19,6 +19,9 @@ class ClanGames(commands.Cog):
         self.update_cg_data.start()
         self.boards_checker.start()
 
+        self.games_batch_data = []
+        self.games_batch_lock = asyncio.Lock(loop=bot.loop)
+
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
@@ -60,29 +63,25 @@ class ClanGames(commands.Cog):
                     query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
                     await self.bot.db.execute(query, x)
 
-    @tasks.loop(minutes=20)
-    async def update_cg_data(self):
-        if self.bot.clan_games is False:
-            return
-
+    async def clan_games_insert(self):
         clan_games_tags = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
         player_tags = []
         async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in clan_games_tags), update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
         query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
-                       SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
-                       FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
-                                                               player_tag TEXT,
-                                                               cg_point BIGINT,
-                                                               month TEXT,
-                                                               new_points INT,
-                                                               clan_name TEXT,
-                                                               clan_tag TEXT
-                                                               )
-                       ON CONFLICT (player_tag) DO UPDATE SET clan_name = excluded.clan_name,
-                                                              clan_tag = excluded.clan_tag,
-                                                              new_points = excluded.cg_point - clan_games_points.cg_point
-                    """
+                               SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
+                               FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
+                                                                       player_tag TEXT,
+                                                                       cg_point BIGINT,
+                                                                       month TEXT,
+                                                                       new_points INT,
+                                                                       clan_name TEXT,
+                                                                       clan_tag TEXT
+                                                                       )
+                               ON CONFLICT (player_tag) DO UPDATE SET clan_name = excluded.clan_name,
+                                                                      clan_tag = excluded.clan_tag,
+                                                                      new_points = excluded.cg_point - clan_games_points.cg_point
+                            """
         to_insert = []
         start = time.perf_counter()
         log.info(f'Starting loop for player clan games updates. {len(player_tags)} players to update!')
@@ -99,6 +98,13 @@ class ClanGames(commands.Cog):
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query, to_insert)
         log.info(f'Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms')
+
+    @tasks.loop(minutes=20)
+    async def update_cg_data(self):
+        if self.bot.clan_games is False:
+            return
+        async with self.games_batch_lock:
+            await self.clan_games_insert()
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
