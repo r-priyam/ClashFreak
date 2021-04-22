@@ -194,7 +194,8 @@ class BoardsSyncer(commands.Cog):
             fetch = await self.bot.db.fetch(query, clan_tag)
 
             data_two = {[n[2] for n in fetch][i]: {"name": [n[0] for n in fetch][i],
-                                                   "online": [n[1] for n in fetch][i]} for i in range(len([n[0] for n in fetch]))}
+                                                   "online": [n[1] for n in fetch][i]} for i in
+                        range(len([n[0] for n in fetch]))}
 
             for idx, (i, j) in enumerate(data_two.items()):
                 data_not_available += f"{idx + 1:<3} {j['name']}\n"
@@ -344,7 +345,8 @@ class BoardsSyncer(commands.Cog):
             query_channel = """SELECT channel_id, message_id FROM clan_super_troops_board WHERE clan_tag = $1"""
             fetch_channel = await self.bot.db.fetch(query_channel, clan_tag)
 
-            await self.safe_edit_super_troops_board(clan_tag, *[n[0] for n in fetch_channel], *[n[1] for n in fetch_channel], data)
+            await self.safe_edit_super_troops_board(clan_tag, *[n[0] for n in fetch_channel],
+                                                    *[n[1] for n in fetch_channel], data)
 
 
 def setup(bot):
