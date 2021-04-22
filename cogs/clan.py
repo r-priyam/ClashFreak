@@ -110,7 +110,7 @@ class Clan(commands.Cog):
                 try:
                     clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise Found()
+                    raise NotFound()
                 return clan
 
     async def clan_composition(self, ctx, clan):
