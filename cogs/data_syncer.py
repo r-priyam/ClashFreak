@@ -86,8 +86,6 @@ class DataSyncer(commands.Cog):
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query, to_update)
         log.info(f'Clan games data reset done {(time.perf_counter() - start) * 1000}ms')
-        self.bot.load_extension("cogs.games")
-        print("Clan games loaded!")
 
     async def clear_clan_activity_data(self):
         query = "DELETE FROM clan_activity_tracker WHERE recorded_at < now() - INTERVAL '30 DAYS'"
