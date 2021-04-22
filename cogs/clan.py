@@ -495,7 +495,7 @@ class Clan(commands.Cog):
                         super_witch += f"{member.name}\n"
                     if troop.name == "Super Wizard":
                         super_wizard += f"{member.name}\n"
-        fields = [("Super Barbarian", super_barbarian, False),
+        fields = [("<:superbarb:833578104828067860> Super Barbarian", super_barbarian, False),
                   ("<:superarch:833578104689393715> Super Archer", super_archer, False),
                   ("<:supergiant:833578104865292308> Super Giant", super_giant, False),
                   ("<:supergob:833578104706170881> Sneaky Goblin", super_goblin, False),
