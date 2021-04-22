@@ -3,8 +3,8 @@ import logging
 import time
 from datetime import datetime
 
-import pytz
 import discord
+import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands
 
