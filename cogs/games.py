@@ -69,10 +69,10 @@ class ClanGames(commands.Cog):
         async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in clan_games_tags), update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
         query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
-                       SELECT x.player_name, x.player_tag, x.games_points, x.month, x.new_points, x.clan_name, x.clan_tag
+                       SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
                        FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
                                                                player_tag TEXT,
-                                                               games_points BIGINT,
+                                                               cg_point BIGINT,
                                                                month TEXT,
                                                                new_points INT,
                                                                clan_name TEXT,
@@ -89,7 +89,7 @@ class ClanGames(commands.Cog):
             to_insert.append({
                 'player_name': player.name,
                 'player_tag': player.tag,
-                'games_points': player.get_achievement("Games Champion").value,
+                'cg_point': player.get_achievement("Games Champion").value,
                 'month': datetime.utcnow().strftime("%B"),
                 'new_points': 0,
                 'clan_name': player.clan.name,
