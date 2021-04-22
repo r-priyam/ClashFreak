@@ -1,4 +1,5 @@
 from discord.ext import commands
+"""ALL MY SHIT RESIDES IN HERE FOR ERRORS. I USE THIS TO MAKE MY CODE SHORTER....."""
 
 
 class NoClanError(commands.CheckFailure):
