@@ -10,6 +10,7 @@ from discord.ext import commands, tasks
 log = logging.getLogger(__name__)
 
 
+# noinspection PyBroadException
 class ClanGames(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -61,7 +62,7 @@ class ClanGames(commands.Cog):
 
     @tasks.loop(minutes=20)
     async def update_cg_data(self):
-        if not self.bot.clan_games:
+        if self.bot.clan_games is False:
             return
 
         clan_games_tags = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
@@ -111,18 +112,21 @@ class ClanGames(commands.Cog):
             if player:
                 to_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
                     clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
-                await self.bot.db.execute(to_insert, player.name, player.tag,
-                                          player.get_achievement("Games Champion").value,
-                                          datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
-                                          clan.tag)
+                try:
+                    await self.bot.db.execute(to_insert, player.name, player.tag,
+                                              player.get_achievement("Games Champion").value,
+                                              datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
+                                              clan.tag)
+                except:
+                    pass
 
         else:
             if [n[1] for n in query][0] == 0:
                 try:
                     to_update = "UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
                     await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
-                except Exception as e:
-                    print(e)
+                except:
+                    pass
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
@@ -136,11 +140,17 @@ class ClanGames(commands.Cog):
             if player:
                 if player.get_achievement("Games Champion").value - [n[1] for n in query][0] == 0:
                     query = "UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE player_tag=$1"
-                    await self.bot.db.execute(query, member.tag)
+                    try:
+                        await self.bot.db.execute(query, member.tag)
+                    except:
+                        pass
                 else:
                     score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
                     query = "UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag = $3 and clan_tag = $4"
-                    await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
+                    try:
+                        await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
+                    except:
+                        pass
 
 
 def setup(bot):
