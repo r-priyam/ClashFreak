@@ -87,6 +87,7 @@ class ClanGames(commands.Cog):
                         AS x (clan_name TEXT, clan_tag TEXT, cg_point BIGINT, player_tag TEXT)) AS x WHERE 
                         clan_games_points.player_tag = x.player_tag
                         """
+
         query_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
                                        SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
                                        FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
@@ -107,8 +108,8 @@ class ClanGames(commands.Cog):
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
             self.games_batch_data_update.append({
                 'cg_point': player.get_achievement("Games Champion").value,
-                'clan_name': player.clan.name,
-                'clan_tag': player.clan.tag,
+                'clan_name': player.clan.name if player.clan else None,
+                'clan_tag': player.clan.tag if player.clan else None,
                 'player_tag': player.tag
             })
             await asyncio.sleep(0.01)
@@ -125,8 +126,8 @@ class ClanGames(commands.Cog):
                     'cg_point': player.get_achievement("Games Champion").value,
                     'month': datetime.utcnow().strftime("%B"),
                     'new_points': 0,
-                    'clan_name': player.clan.name,
-                    'clan_tag': player.clan.tag
+                    'clan_name': player.clan.name if player.clan else None,
+                    'clan_tag': player.clan.tag if player.clan else None
                 })
                 await asyncio.sleep(0.01)
             await self.bot.db.execute(query_insert, self.games_batch_data_insert)
