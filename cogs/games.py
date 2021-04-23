@@ -157,6 +157,7 @@ class ClanGames(commands.Cog):
                                               player.get_achievement("Games Champion").value,
                                               datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
                                               clan.tag)
+                    log.info(f'Added {player.name} in database for {clan.name}{clan.tag} because no previous records found for the player')
                 except:
                     pass
 
@@ -165,6 +166,7 @@ class ClanGames(commands.Cog):
                 try:
                     to_update = "UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
                     await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
+                    log.info(f'Updated clan name and tag for player tag {member.tag} because CG point is 0')
                 except:
                     pass
 
@@ -182,6 +184,7 @@ class ClanGames(commands.Cog):
                     query = "UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE player_tag=$1"
                     try:
                         await self.bot.db.execute(query, member.tag)
+                        log.info(f'Updated Clan Name and tag for {player.name}, Previous point == 0')
                     except:
                         pass
                 else:
@@ -189,6 +192,7 @@ class ClanGames(commands.Cog):
                     query = "UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag = $3 and clan_tag = $4"
                     try:
                         await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
+                        log.info(f'Not updating clan name and tag for {player.tag}. Previous point - {score}')
                     except:
                         pass
 
