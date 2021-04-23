@@ -9,7 +9,8 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound
+from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
+    DetailsNotFound, InvalidArgument
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
     sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis, league
 from cogs.utils.error_handler import custom_error_handler
@@ -71,6 +72,12 @@ class Clan(commands.Cog):
                                   description="Clan for the provided tag doesn't exist. Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
+        
+        elif isinstance(error, DetailsNotFound):
+            return await ctx.send("Can't find any Clan linked for the user in my database..")
+
+        elif isinstance(error, InvalidArgument):
+            return await ctx.send("Looks like an invalid argument!")
 
         elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
@@ -78,27 +85,45 @@ class Clan(commands.Cog):
             await custom_error_handler(ctx, error)
 
     @staticmethod
-    async def user_clan(ctx, clan_tag=None, pos=None):
+    async def user_clan(ctx, clan_tag=None, position=None):
         query = """SELECT tag FROM clans WHERE user_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.author.id)
-        if clan_tag is pos is None:
+        if clan_tag is position is None:
             if not fetch:
                 raise DatabaseError()
             else:
                 clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
-        elif clan_tag is not pos is None:
+        elif clan_tag is not position is None:
             if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
+                if int(clan_tag) == 0:
                     raise ZeroPosition()
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    clan_tag = [n[0] for n in fetch][pos - 1]
+                    clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
                     raise WrongPosition()
+                clan = await ctx.coc.get_clan(clan_tag)
+                return clan
+            elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
+                query = """SELECT tag FROM clans WHERE user_id = $1"""
+                fetch = await ctx.db.fetch(query, int(clan_tag))
+                if not fetch:
+                    raise DetailsNotFound()
+                clan_tag = [n[0] for n in fetch][0]
+                clan = await ctx.coc.get_clan(clan_tag)
+                return clan
+            elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
+                query = """SELECT tag FROM clans WHERE user_id = $1"""
+                try:
+                    fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
+                except ValueError:
+                    raise InvalidArgument()
+                if not fetch:
+                    raise DetailsNotFound()
+                clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan
             elif clan_tag[0] == '-':
@@ -112,6 +137,21 @@ class Clan(commands.Cog):
                 except coc.NotFound:
                     raise NotFound()
                 return clan
+        else:
+            query = """SELECT tag FROM players WHERE user_id = $1"""
+            try:
+                fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
+            except ValueError:
+                raise InvalidArgument()
+            if not fetch:
+                raise DetailsNotFound()
+            else:
+                try:
+                    player_tag = [n[0] for n in fetch][int(position) - 1]
+                except IndexError:
+                    raise DetailsNotFound()
+            clan = await ctx.coc.get_clan(player_tag)
+            return clan
 
     async def clan_composition(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)

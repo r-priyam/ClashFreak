@@ -6,7 +6,8 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound
+from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
+    DetailsNotFound, InvalidArgument
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
@@ -62,33 +63,57 @@ class Player(commands.Cog):
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
 
+        elif isinstance(error, DetailsNotFound):
+            return await ctx.send("Can't find any Player account linked for the user in my database..")
+
+        elif isinstance(error, InvalidArgument):
+            return await ctx.send("Looks like an invalid argument!")
+
         elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
             await custom_error_handler(ctx, error)
 
     @staticmethod
-    async def user_player(ctx, player_tag=None, pos=None):
+    async def user_player(ctx, player_tag=None, position=None):
         query = """SELECT tag FROM players WHERE user_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.author.id)
-        if player_tag is pos is None:
+        if player_tag is position is None:
             if not fetch:
                 raise DatabaseError()
             else:
                 player_tag = [n[0] for n in fetch][0]
             player = await ctx.coc.get_player(player_tag)
             return player
-        elif player_tag is not pos is None:
-            if player_tag.isdigit():
-                pos = int(player_tag)
-                if pos == 0:
+        elif player_tag is not position is None:
+            if player_tag.isdigit() and len(str(player_tag)) < 2:
+                if int(player_tag) == 0:
                     raise ZeroPosition()
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    player_tag = [n[0] for n in fetch][pos - 1]
+                    player_tag = [n[0] for n in fetch][int(player_tag) - 1]
                 except IndexError:
                     raise WrongPosition()
+                player = await ctx.coc.get_player(player_tag)
+                return player
+            elif player_tag.isdigit() and len(str(player_tag)) > 13:
+                query = """SELECT tag FROM players WHERE user_id = $1"""
+                fetch = await ctx.db.fetch(query, int(player_tag))
+                if not fetch:
+                    raise DetailsNotFound()
+                player_tag = [n[0] for n in fetch][0]
+                player = await ctx.coc.get_player(player_tag)
+                return player
+            elif player_tag.startswith('<@') and player_tag.endswith('>'):
+                query = """SELECT tag FROM players WHERE user_id = $1"""
+                try:
+                    fetch = await ctx.db.fetch(query, int(player_tag[2:-1]))
+                except ValueError:
+                    raise InvalidArgument()
+                if not fetch:
+                    raise DetailsNotFound()
+                player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
             elif player_tag[0] == '-':
@@ -102,6 +127,21 @@ class Player(commands.Cog):
                 except coc.NotFound:
                     raise NotFound()
                 return player
+        else:
+            query = """SELECT tag FROM players WHERE user_id = $1"""
+            try:
+                fetch = await ctx.db.fetch(query, int(player_tag[2:-1]) if player_tag.startswith('<@') else int(player_tag))
+            except ValueError:
+                raise InvalidArgument()
+            if not fetch:
+                raise DetailsNotFound()
+            else:
+                try:
+                    player_tag = [n[0] for n in fetch][int(position) - 1]
+                except IndexError:
+                    raise DetailsNotFound()
+            player = await ctx.coc.get_player(player_tag)
+            return player
 
     async def say_player(self, ctx, player):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>",

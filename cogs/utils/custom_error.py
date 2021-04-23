@@ -25,3 +25,12 @@ class Negative(commands.CheckFailure):
 
 class NotFound(commands.CheckFailure):
     pass
+
+
+class InvalidArgument(commands.CheckFailure):
+    pass
+
+
+class DetailsNotFound(commands.CheckFailure):
+    pass
+
