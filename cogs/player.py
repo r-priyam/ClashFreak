@@ -86,7 +86,6 @@ class Player(commands.Cog):
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    print(fetch)
                     player_tag = [n[0] for n in fetch][pos - 1]
                 except IndexError:
                     raise WrongPosition()
