@@ -107,7 +107,7 @@ class ClanGames(commands.Cog):
         log.info(f'Starting loop for player clan games updates. {len(player_tags)} players to update!')
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
             self.games_batch_data_update.append({
-                'cg_point': player.get_achievement("Games Champion").value,
+                'cg_point': player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0,
                 'clan_name': player.clan.name if player.clan else None,
                 'clan_tag': player.clan.tag if player.clan else None,
                 'player_tag': player.tag
@@ -123,7 +123,7 @@ class ClanGames(commands.Cog):
                 self.games_batch_data_insert.append({
                     'player_name': player.name,
                     'player_tag': player.tag,
-                    'cg_point': player.get_achievement("Games Champion").value,
+                    'cg_point': player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0,
                     'month': datetime.utcnow().strftime("%B"),
                     'new_points': 0,
                     'clan_name': player.clan.name if player.clan else None,
