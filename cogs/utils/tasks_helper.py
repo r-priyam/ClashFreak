@@ -122,7 +122,8 @@ async def embed_update(clan, message):
                               f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                               f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
                               f"**Clan Requirements**\n{message}\n"
-                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}", inline=False)
+                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}", inline=False)
+        embed.add_field(name="Clan Composition", value=clan_compo_send, inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text='Last Updated', icon_url=url)
         return embed
