@@ -21,6 +21,7 @@ else:
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
+from bot_log import setup_logging
 
 import secrets
 
@@ -28,23 +29,7 @@ from cogs.utils.error_handler import error_handler, discord_event_error
 from cogs.utils import context
 
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
-
-logging.getLogger('discord').setLevel(logging.INFO)
-logging.getLogger('discord.http').setLevel(logging.WARNING)
-logging.getLogger('discord.state').setLevel(logging.WARNING)
-logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
-logging.getLogger('coc').setLevel(logging.INFO)
-logging.getLogger('coc.events').setLevel(logging.INFO)
-logging.getLogger('coc.http').setLevel(logging.INFO)
-log = logging.getLogger()
-log.setLevel(logging.INFO)
-dt_fmt = '%d-%m-%Y %H:%M:%S'
-fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
-handler.setLevel(logging.INFO)
-handler.setFormatter(fmt)
-log.addHandler(handler)
-
+log = logging.getLogger(__name__)
 initial_extensions = ['cogs.activity',
                       'cogs.admin',
                       'cogs.background_management',
@@ -245,6 +230,7 @@ class ClashFreak(commands.Bot):
     @classmethod
     async def setup(cls):
         bot = cls()
+        setup_logging(bot)
         bot.error_webhook = discord.Webhook.partial(id=secrets.error_hook_id,
                                                     token=secrets.error_hook_token,
                                                     adapter=discord.AsyncWebhookAdapter
