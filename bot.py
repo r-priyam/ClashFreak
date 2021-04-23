@@ -88,7 +88,7 @@ bot_token = secrets.bot_token
 database = secrets.postgres_uri
 
 coc_client = coc.login(secrets.coc_email, secrets.def_password, key_names=secrets.coc_client_name,
-                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=100)
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=50)
 
 coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient,
                             key_names=secrets.coc_last_online_name,
