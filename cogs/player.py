@@ -185,48 +185,6 @@ class Player(commands.Cog):
             except asyncio.TimeoutError:
                 return await msg.clear_reactions()
 
-    @staticmethod
-    async def account_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description=f"No Player Account is Linked to your profile. To link one please do "
-                                          f"`{ctx.prefix}add base #BaseTag`.\n To look for an individual player run "
-                                          f"`{ctx.prefix}{ctx.command.qualified_name} #BaseTag`",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
-
-    @staticmethod
-    async def zero_position_error(ctx):
-        e = discord.Embed(
-            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def position_error(ctx, pos):
-        e = discord.Embed(
-            description=f"No account is linked at {pos} position in your Profile. Run `{ctx.prefix}userinfo` to check the "
-                        f"position of linked accounts. To link a new account use `{ctx.prefix}add base #BaseTag`")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def negative_error(ctx):
-        e = discord.Embed(
-            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def proper_tag_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description="You didn't give me a proper tag, Please check your tag!",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
-
-    @staticmethod
-    async def not_found_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description="Player for the provided tag doesn't exist. Please check your tag!",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
-
     @commands.command(aliases=['p'])
     @checks.start_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
