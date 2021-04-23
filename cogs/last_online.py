@@ -93,8 +93,8 @@ class LastOnline(commands.Cog):
 
     async def bulk_insert_activity_data(self):
         query = """UPDATE last_online_data SET clan_name = x.clan_name,
-                                                       clan_tag = x.clan_tag,
-                                                       last_updated = x.last_updated
+                                               clan_tag = x.clan_tag,
+                                               last_updated = x.last_updated
                            FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
                            AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
                            last_online_data.player_tag = x.player_tag
@@ -106,8 +106,8 @@ class LastOnline(commands.Cog):
 
     async def bulk_insert_activity_donation(self):
         query = """UPDATE last_online_data SET clan_name = x.clan_name,
-                                                               clan_tag = x.clan_tag,
-                                                               last_updated = x.last_updated
+                                               clan_tag = x.clan_tag,
+                                               last_updated = x.last_updated
                                    FROM (SELECT x.clan_name, x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
                                    AS x (clan_name TEXT, clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
                                    last_online_data.player_tag = x.player_tag
