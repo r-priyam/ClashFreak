@@ -5,6 +5,7 @@ coc.py
 discord.py == 1.7.1
 Pillow
 sentry-sdk
+google-cloud-logging
 psutil
 openpyxl == 3.0.7
 python-dateutil
