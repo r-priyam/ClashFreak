@@ -133,7 +133,7 @@ class ClanGames(commands.Cog):
             await self.bot.db.execute(query_insert, self.games_batch_data_insert)
             log.info(f'Loop to insert player clan games finished. Took {(time.perf_counter() - start) * 1000}ms')
 
-    @tasks.loop(minutes=20)
+    @tasks.loop(minutes=30)
     async def update_cg_data(self):
         if self.bot.clan_games is False:
             return
