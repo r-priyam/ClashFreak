@@ -11,6 +11,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
     NotInCWLError, PrivateWarLog
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, red_numbers
+from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.time_danny import human_timedelta
 
 error_colour = 0xff3333
@@ -59,6 +60,59 @@ class ClanWarLeague(commands.Cog):
             await ctx.send(embed=embed)
             return False
         return True
+
+    async def cog_command_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+
+        if isinstance(error, DatabaseError):
+            embed = discord.Embed(title="Error",
+                                  description=f"No Clan is Linked to your profile. To link one please do "
+                                              f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
+                                              f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
+                                  colour=ctx.red)
+            return await ctx.send(embed=embed)
+
+        elif isinstance(error, WrongPosition):
+            e = discord.Embed(
+                description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
+                            f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
+            return await ctx.send(embed=e)
+
+        elif isinstance(error, WrongTag):
+            embed = discord.Embed(title="Error",
+                                  description="You didn't give me a proper tag, Please check your tag!",
+                                  colour=ctx.red)
+            return await ctx.send(embed=embed)
+
+        elif isinstance(error, ZeroPosition):
+            e = discord.Embed(
+                description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
+            return await ctx.send(embed=e)
+
+        elif isinstance(error, Negative):
+            e = discord.Embed(
+                description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
+            return await ctx.send(embed=e)
+
+        elif isinstance(error, NotFound):
+            embed = discord.Embed(title="Error",
+                                  description="Clan for the provided tag doesn't exist. Please check your tag!",
+                                  colour=ctx.red)
+            return await ctx.send(embed=embed)
+
+        elif isinstance(error, NotInCWLError):
+            embed = discord.Embed(title="Error",
+                                  description="Looks like Clan is currently not in CWL.",
+                                  colour=ctx.red)
+            return await ctx.send(embed=embed)
+
+        elif isinstance(error, PrivateWarLog):
+            embed = discord.Embed(title="Error",
+                                  description="Looks like Clan war log is Private or Clan is currently not in CWL",
+                                  colour=ctx.red)
+            return await ctx.send(embed=embed)
+        else:
+            await custom_error_handler(ctx, error)
 
     @commands.group(name="cwl")
     @commands.cooldown(2, 5, commands.BucketType.user)
@@ -352,11 +406,8 @@ class ClanWarLeague(commands.Cog):
                     while True:
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                  u: r.message.id == msg.id and str(
-                                r) in
-                                                                                                     ["1️⃣",
-                                                                                                      "2️⃣"] and u == ctx.author,
-                                                                     timeout=60.0)
+                                                                     u: r.message.id == msg.id and str(r) in
+                                                                     ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -727,7 +778,7 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def stars(self, ctx, clan_tag=None, position=None):
-        data = self.user_clan_group(ctx, clan_tag, position)
+        data = await self.user_clan_group(ctx, clan_tag, position)
         clan, cwl_group = data
         await self.cwl_total_stars(ctx, cwl_group, clan)
 
