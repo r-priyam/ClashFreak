@@ -828,44 +828,9 @@ class CWL(commands.Cog):
         clan, cwl_group = data
         await self.cwl_total_stars(ctx, cwl_group, clan)
 
-    async def roaster_helper(self, msg, clan_tag):
-        try:
-            test = await self.bot.coc.get_current_war(clan_tag)
-        except coc.PrivateWarLog:
-            embed = discord.Embed(title="Error",
-                                  description="Clan is not in CWL. Please check your tag!")
-            await msg.edit(embed=embed)
-            return
-        except coc.NotFound:
-            embed = discord.Embed(title="Error",
-                                  description="Clan for provided tag doesn't exist. Please check your tag!")
-            await msg.edit(embed=embed)
-            return
-        if test is None:
-            a = coc.WarRound.current_preparation
-        else:
-            a = coc.WarRound.current_war
-        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-        if not war.is_cwl:
-            e = discord.Embed(
-                title="Error",
-                description="Clan is currently not in cwl",
-                colour=error_colour
-            )
-            await msg.edit(embed=e)
-            return
-        else:
-            tags_list = [item for elem in war.league_group.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-            r_check = await round_check(clan_tags, war.opponent.tag)
-            if r_check == 6 and war.state == 'warEnded':
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-        tags_list = [item for elem in war.league_group.rounds for item in elem]
-        clan_tags = []
-        async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-            clan_tags.append(x.opponent.tag)
+    async def roaster_helper(self, ctx, war, clan_tags):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        msg = await ctx.send(embed=embed)
         all_tag = []
         for clan in war.league_group.clans:
             all_tag.append(clan.tag)
@@ -973,74 +938,15 @@ class CWL(commands.Cog):
                         xy = 0
                         clan_th_8 += "\n"
                 e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
-        round = await war_rounds(clan_tags, war.opponent.tag)
-        e.set_footer(text=round, icon_url=self.bot.user.avatar_url)
+        cwl_round_number = await war_rounds(clan_tags, war.opponent.tag)
+        e.set_footer(text='Round ' + cwl_round_number, icon_url=self.bot.user.avatar_url)
         await msg.edit(embed=e)
 
     @cwl.command()
-    async def roster(self, ctx, clan_tag=None, pos=None):
-        if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}link c #clantag`. To look for an individual clan please run "
-                                                  f"`{ctx.prefix}roster #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
-            else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            clan_tag = coc.utils.correct_tag(clan_tag)
-            await self.roaster_helper(msg, clan_tag)
-        elif clan_tag is not pos is None:
-            if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                try:
-                    db_tag = [n[0] for n in query]
-                    clan_tag = db_tag[pos - 1]
-                except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new clan use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                await self.roaster_helper(msg, clan_tag)
-            elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
-            else:
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                clan_tag = coc.utils.correct_tag(clan_tag)
-                if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
-                await self.roaster_helper(msg, clan_tag)
+    async def roster(self, ctx, clan_tag=None, position=None):
+        data = await self.user_clan_war(ctx, clan_tag, position)
+        war, clan_tags, war_tags = data
+        await self.roaster_helper(ctx, war, clan_tags)
 
     async def players_helper(self, ctx, war, clan_tags, war_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
