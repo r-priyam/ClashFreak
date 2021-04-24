@@ -1,160 +1,14 @@
 import discord
 from datetime import datetime
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import town_hall_emojis, blue_numbers
+from cogs.utils.emojis import town_hall_emojis, blue_numbers, red_numbers
 from cogs.utils.time_danny import human_timedelta
-
-url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
 async def war_rounds(clan_tags, opponent_tag):
     for i, j in enumerate(clan_tags):
         if j == opponent_tag:
             return f'Round {i + 1}'
-
-
-async def cwl_preparation(war, clan_tags):
-    response = {}
-    for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
-    for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        c += f"{emoji} {emoji_number} "
-    colour = await clan_embed_colour(war.clan.level)
-    time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
-    e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-    e.add_field(name="War Against:", value=f"{war.opponent.name} - {war.opponent.tag}",
-                inline=False)
-    e.add_field(name="War State:", value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
-                                         f":clock1: {time}", inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    round = await war_rounds(clan_tags, war.opponent.tag)
-    e.set_footer(text=f"{round}", icon_url=url)
-    return e
-
-
-async def cwl_war(war, clan_tags):
-    response = {}
-    for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
-    for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        c += f"{emoji} {emoji_number} "
-
-    war_clan_destruction = f"{war.clan.destruction:.2f}"
-    war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    size = f"{war.team_size} vs {war.team_size}"
-    time = f'Ends in {human_timedelta(war.end_time.time, brief=True, suffix=True)}'
-    colour = await clan_embed_colour(war.clan.level)
-
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
-    e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-    e.add_field(name="War Against", value=f"{war.opponent.name} - {war.opponent.tag}\n\n"
-                                          f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
-                                          f":clock1: `{time:20}`", inline=False)
-    e.add_field(name="War Stats",
-                value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                      f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                      f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`", inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    round = await war_rounds(clan_tags, war.opponent.tag)
-    if war.status == 'winning':
-        e.set_footer(text=f"Winning War {round}", icon_url=url)
-    elif war.status == 'tied':
-        e.set_footer(text=f"War Tied {round}", icon_url=url)
-    elif war.status == 'losing':
-        e.set_footer(text=f"Losing War {round}", icon_url=url)
-    return e
-
-
-async def cwl_war_last(war, clan_tags):
-    response = {}
-    for member in war.clan.members:
-        th = member.town_hall
-        if th not in response:
-            response[th] = 0
-        response[th] += 1
-    b = ""
-    for i in response:
-        a = response[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        b += f"{emoji} {emoji_number} "
-    response1 = {}
-    for member in war.opponent.members:
-        th = member.town_hall
-        if th not in response1:
-            response1[th] = 0
-        response1[th] += 1
-    c = ""
-    for i in response1:
-        a = response1[i]
-        emoji = town_hall_emojis[i]
-        emoji_number = blue_numbers[a]
-        c += f"{emoji} {emoji_number} "
-    size = f"{war.team_size} vs {war.team_size}"
-    time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'
-    colour = await clan_embed_colour(war.clan.level)
-    war_clan_destruction = f"{war.clan.destruction:.2f}"
-    war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
-    e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-    e.add_field(name="War Ended Against", value=f"{war.opponent.name}({war.opponent.tag})\n\n"
-                                                f"<:members:782883609036062740> {size}\n"
-                                                f":clock1: {time:<29}", inline=False)
-    e.add_field(name="War Stats",
-                value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                      f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                      f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`", inline=False)
-    e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{b[:]}\n**{war.opponent.name}**\n{c[:]}",
-                inline=False)
-    round = await war_rounds(clan_tags, war.opponent.tag)
-    if war.status == 'lost':
-        e.set_footer(text=f"War Lost {round}", icon_url=url)
-    elif war.status == 'tie':
-        e.set_footer(text=f"War Tied {round}", icon_url=url)
-    elif war.status == 'won':
-        e.set_footer(text=f"War Won {round}", icon_url=url)
-    return e
 
 
 async def cwl_player(war, clan_tag):
@@ -179,7 +33,7 @@ async def cwl_player(war, clan_tag):
 
 async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
     if state == "preparation":
-        time = f'Starts in {human_timedelta(start_time, brief=True, suffix=True)}'
+        time = f'Starts in {human_timedelta(start_time, brief=True)}'
         colour = await clan_embed_colour(war.level)
         e = discord.Embed(timestamp=datetime.utcnow(),
                           colour=colour)

@@ -38,3 +38,6 @@ class DetailsNotFound(commands.CheckFailure):
 class NotInCWLError(commands.CheckFailure):
     pass
 
+
+class PrivateWarLog(commands.CheckFailure):
+    pass

@@ -6,8 +6,11 @@ from datetime import datetime
 from discord.ext import commands
 from cogs.utils.emojis import town_hall_emojis
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl_attacks, CWL_test, cwl_war_last, \
+from cogs.utils.emojis import town_hall_emojis, blue_numbers, red_numbers
+from cogs.utils.time_danny import human_timedelta
+from cogs.utils.clan_war_league import cwl_war, cwl_player, cwl_attacks, CWL_test, \
     war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
+from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, NotInCWLError, PrivateWarLog
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
@@ -192,122 +195,209 @@ class CWL(commands.Cog):
                     return
                 await self.say_squad(ctx, clan_tag, msg)
 
-    async def war_say(self, clan_tag, msg):
-        try:
-            test = await self.bot.coc.get_current_war(clan_tag)
-        except coc.PrivateWarLog:
-            embed = discord.Embed(title="Error",
-                                  description="Clan is not in CWL. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        except coc.NotFound:
-            embed = discord.Embed(title="Error",
-                                  description="Clan for provided tag doesn't exist. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        if test is None:
-            a = coc.WarRound.current_preparation
-        else:
-            a = coc.WarRound.current_war
-        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-        if not war.is_cwl:
-            e = discord.Embed(
-                title="Error",
-                description="Clan is currently not in cwl",
-                colour=error_colour
-            )
-            await msg.edit(embed=e)
-        else:
-            tags_list = [item for elem in war.league_group.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-            r_check = await round_check(clan_tags, war.opponent.tag)
-            if r_check == 6 and war.state == 'warEnded':
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-        tags_list = [item for elem in war.league_group.rounds for item in elem]
-        clan_tags = []
-        async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-            clan_tags.append(x.opponent.tag)
-        if war.state == "preparation":
-            abc = await cwl_preparation(war, clan_tags)
-            await msg.edit(embed=abc)
-            return
-        elif war.state == "inWar":
-            abc = await cwl_war(war, clan_tags)
-            await msg.edit(embed=abc)
-            return
-        elif war.state == "warEnded":
-            abc = await cwl_war_last(war, clan_tags)
-            await msg.edit(embed=abc)
-
-    @cwl.command()
-    async def war(self, ctx, clan_tag=None, pos=None):
-        if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}link c #clantag`. "
-                                                  f"To look for an individual clan please run "
-                                                  f"`{ctx.prefix}cwl war #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
+    @staticmethod
+    async def user_clan_war(ctx, clan_tag=None, position=None):
+        query = """SELECT tag FROM clans WHERE user_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.author.id)
+        if clan_tag is position is None:
+            if not fetch:
+                raise DatabaseError()
+            try:
+                war = await ctx.coc.get_current_war([n[0] for n in fetch][0])
+            except coc.NotFound:
+                raise NotFound()
+            except coc.PrivateWarLog:
+                raise PrivateWarLog()
+            if war is None:
+                cwl_round = coc.WarRound.current_preparation
             else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            await self.war_say(clan_tag, msg)
-        elif clan_tag is not pos is None:
+                cwl_round = coc.WarRound.current_war
+            war = await ctx.coc.get_current_war(clan_tag, cwl_round=cwl_round)
+            if not war.is_cwl:
+                raise NotInCWLError()
+            war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+            clan_tags = []
+            async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                clan_tags.append(war_opponent.opponent.tag)
+            cwl_round_number = await round_check(clan_tags, war.opponent.tag)
+            if cwl_round_number == 6 and war.state == 'warEnded':
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+            war_tags = [item for elem in war.league_group.rounds for item in elem]
+            clan_tags = []
+            async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                clan_tags.append(x.opponent.tag)
+            return war, clan_tags
+        elif clan_tag is not position is None:
             if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
+                if int(clan_tag) == 0:
+                    raise ZeroPosition()
+                if not fetch:
+                    raise DatabaseError()
                 try:
-                    db_tag = [n[0] for n in query]
-                    clan_tag = db_tag[pos - 1]
+                    clan_tag = [n[0] for n in fetch][position - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans. "
-                                    f"To link a new clan use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                await self.war_say(clan_tag, msg)
+                    raise WrongPosition()
+                try:
+                    war = await ctx.coc.get_current_war(clan_tag)
+                except coc.NotFound:
+                    raise NotFound()
+                except coc.PrivateWarLog:
+                    raise PrivateWarLog()
+                if war is None:
+                    cwl_round = coc.WarRound.current_preparation
+                else:
+                    cwl_round = coc.WarRound.current_war
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=cwl_round)
+                if not war.is_cwl:
+                    raise NotInCWLError()
+                war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+                clan_tags = []
+                async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                    clan_tags.append(war_opponent.opponent.tag)
+                cwl_round_number = await round_check(clan_tags, war.opponent.tag)
+                if cwl_round_number == 6 and war.state == 'warEnded':
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+                war_tags = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                return war, clan_tags
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
+                raise Negative()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
                 if not utils.is_valid_tag(clan_tag):
-                    e = discord.Embed(
-                        title="Error",
-                        description="Please provide the valid clan tag!",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                await self.war_say(clan_tag, msg)
+                    raise WrongTag()
+                try:
+                    war = await ctx.coc.get_current_war(clan_tag)
+                except coc.NotFound:
+                    raise NotFound()
+                except coc.PrivateWarLog:
+                    raise PrivateWarLog()
+                if war is None:
+                    cwl_round = coc.WarRound.current_preparation
+                else:
+                    cwl_round = coc.WarRound.current_war
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=cwl_round)
+                if not war.is_cwl:
+                    raise NotInCWLError
+                war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+                clan_tags = []
+                async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                    clan_tags.append(war_opponent.opponent.tag)
+                cwl_round_number = await round_check(clan_tags, war.opponent.tag)
+                if cwl_round_number == 6 and war.state == 'warEnded':
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+                war_tags = [item for elem in war.league_group.rounds for item in elem]
+                clan_tags = []
+                async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+                    clan_tags.append(x.opponent.tag)
+                return war, clan_tags
+
+    async def cwl_war(self, ctx, war, clan_tags):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        message = await ctx.send(embed=embed)
+        clan_composition = {}
+        players = await war.clan.members.flatten()
+        for member in sorted(players, key=lambda player: player.town_hall, reverse=True):
+            if member.town_hall not in clan_composition:
+                clan_composition[member.town_hall] = 0
+            clan_composition[member.town_hall] += 1
+
+        opponent_composition = {}
+        players = await war.opponent.members.flatten()
+        for member in sorted(players, key=lambda player: player.town_hall, reverse=True):
+            if member.town_hall not in opponent_composition:
+                opponent_composition[member.town_hall] = 0
+            opponent_composition[member.town_hall] += 1
+
+        clan_compo = ""
+        for town_hall, count in clan_composition.items():
+            town_hall_emoji = town_hall_emojis[town_hall]
+            numbers_emoji = blue_numbers[count]
+            clan_compo += f"{town_hall_emoji} {numbers_emoji} "
+
+        opponent_compo = ""
+        for town_hall, count in clan_composition.items():
+            town_hall_emoji = town_hall_emojis[town_hall]
+            numbers_emoji = red_numbers[count]
+            opponent_compo += f"{town_hall_emoji} {numbers_emoji} "
+
+        cwl_round_number = await war_rounds(clan_tags, war.opponent.tag)
+
+        if war.state == 'preparation':
+            e = discord.Embed(colour=0xFF6600, timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Against:", value=f'`{war.opponent.name}[{war.opponent.tag}]`', inline=False)
+            e.add_field(name="War State:", value=f"Preparation Day\n"
+                                                 f"<:members:782883609036062740> **{war.team_size} vs {war.team_size}**\n"
+                                                 f":clock1: {human_timedelta(war.start_time.time, brief=True)} for Battle day",
+                        inline=False)
+            e.add_field(name="Clans Roaster",
+                        value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
+                        inline=False)
+            e.set_footer(text=f"{cwl_round_number}")
+            await message.edit(embed=e)
+        elif war.state == 'inWar':
+            war_clan_destruction = f"{war.clan.destruction:.2f}"
+            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            size = f"{war.team_size} vs {war.team_size}"
+            time = f'Ends in {human_timedelta(war.end_time.time, brief=True)}'
+
+            e = discord.Embed(title="", colour=..., timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Against", value=f"{war.opponent.name} - {war.opponent.tag}\n\n"
+                                                  f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
+                                                  f":clock1: `{time:20}`", inline=False)
+            e.add_field(name="War Stats",
+                        value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
+                              f"`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                        inline=False)
+            e.add_field(name="Clans Roaster",
+                        value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
+                        inline=False)
+
+            if war.status == 'winning':
+                e.set_footer(text=f"Winning War {cwl_round_number}", icon_url=self.bot.user.avatar_url)
+            elif war.status == 'tied':
+                e.set_footer(text=f"War Tied {cwl_round_number}", icon_url=self.bot.user.avatar_url)
+            elif war.status == 'losing':
+                e.set_footer(text=f"Losing War {cwl_round_number}", icon_url=self.bot.user.avatar_url)
+            await message.edit(embed=e)
+        elif war.state == 'warEnded':
+            size = f"{war.team_size} vs {war.team_size}"
+            time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
+            colour = await clan_embed_colour(war.clan.level)
+            war_clan_destruction = f"{war.clan.destruction:.2f}"
+            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Ended Against", value=f"{war.opponent.name}({war.opponent.tag})\n\n"
+                                                        f"<:members:782883609036062740> {size}\n"
+                                                        f":clock1: {time:<29}", inline=False)
+            e.add_field(name="War Stats",
+                        value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
+                              f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                        inline=False)
+            e.add_field(name="Roaster",
+                        value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
+                        inline=False)
+
+            if war.status == 'lost':
+                e.set_footer(text=f"War Lost {round}", icon_url=self.bot.user.avatar_url)
+            elif war.status == 'tie':
+                e.set_footer(text=f"War Tied {round}", icon_url=self.bot.user.avatar_url)
+            elif war.status == 'won':
+                e.set_footer(text=f"War Won {round}", icon_url=self.bot.user.avatar_url)
+            await message.edit(embed=e)
+
+    @cwl.command()
+    async def war(self, ctx, clan_tag=None, position=None):
+        data = await self.user_clan_war(ctx, clan_tag, position)
+        war, clan_tags = data
+        await self.cwl_war(ctx, war, clan_tags)
 
     async def cwl_attacks_helper(self, ctx, msg, clan_tag):
         clan_round_1 = ""
