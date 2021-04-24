@@ -171,7 +171,7 @@ class Player(commands.Cog):
                         await msg.edit(embed=embed)
                         await msg.remove_reaction(reaction, user)
                     else:
-                        clan = await self.bot.coc.get_player(player.clan.tag)
+                        clan = await self.bot.coc.get_clan(player.clan.tag)
                         embed = discord.Embed(
                             description="Fetching Data <a:loading:784651381419409408>",
                             colour=ctx.green
