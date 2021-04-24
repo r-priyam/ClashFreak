@@ -78,7 +78,7 @@ class ClanGames(commands.Cog):
         async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in fetch_clan_tags), update_cache=False):
             clan_player_tags.extend((p.tag for p in clan.members))
 
-        player_tags_insert = list(set(clan_player_tags) - set(player_tags))
+        player_tags_insert = list(dict.fromkeys(set(clan_player_tags) - set(player_tags)))
 
         query_update = """UPDATE clan_games_points SET clan_name = x.clan_name,
                                                        clan_tag = x.clan_tag,
