@@ -11,7 +11,6 @@ from cogs.utils.clan_war_league import cwl_preparation, cwl_war, cwl_player, cwl
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
-url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
 async def h_clan(war):
@@ -43,9 +42,7 @@ async def test_war(home_clan, oppo_clan, round):
 
 
 async def round_check(clan_tags, opponent_tag):
-    for i, j in enumerate(clan_tags):
-        if j == opponent_tag:
-            return i + 1
+    return clan_tags.index(opponent_tag) + 1
 
 
 class CWL(commands.Cog):
@@ -65,21 +62,13 @@ class CWL(commands.Cog):
         if ctx.invoked_subcommand is None:
             e = discord.Embed(title=f"Commands available for cwl\n",
                               description=f"**Type**\n"
-                                          f"• `{ctx.prefix}cwl war [ClanTag]     `\n"
-                                          f"• `{ctx.prefix}cwl squad [ClanTag]   `\n"
-                                          f"• `{ctx.prefix}cwl stars [ClanTag]   `\n"
-                                          f"• `{ctx.prefix}cwl roster [ClanTag]  `\n"
-                                          f"• `{ctx.prefix}cwl rounds [ClanTag]  `\n"
-                                          f"• `{ctx.prefix}cwl players [ClanTag] `\n"
-                                          f"• `{ctx.prefix}cwl attacks [ClanTag] `\n\n"
-                                          f"**Example**\n"
-                                          f"• `{ctx.prefix}cwl war #ABC          `\n"
-                                          f"• `{ctx.prefix}cwl squad #ABC        `\n"
-                                          f"• `{ctx.prefix}cwl stars #ABC        `\n"
-                                          f"• `{ctx.prefix}cwl roster #ABC       `\n"
-                                          f"• `{ctx.prefix}cwl rounds #ABC       `\n"
-                                          f"• `{ctx.prefix}cwl players #ABC      `\n"
-                                          f"• `{ctx.prefix}cwl attacks #ABC      `\n\n"
+                                          f"• `{ctx.prefix}cwl war ClanTag     `\n"
+                                          f"• `{ctx.prefix}cwl squad ClanTag   `\n"
+                                          f"• `{ctx.prefix}cwl stars ClanTag   `\n"
+                                          f"• `{ctx.prefix}cwl roster ClanTag  `\n"
+                                          f"• `{ctx.prefix}cwl rounds ClanTag  `\n"
+                                          f"• `{ctx.prefix}cwl players ClanTag `\n"
+                                          f"• `{ctx.prefix}cwl attacks ClanTag `\n\n"
                                           f"Please run **{ctx.prefix}help cwl** for more help.\n"
                                           f"**If you have linked any account to __Bot__ then you can \nalso do `{ctx.prefix}player command 1 or 2`**\n"
                                           f"Please run **{ctx.prefix}help db** for further help.",
