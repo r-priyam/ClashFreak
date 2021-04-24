@@ -6,8 +6,7 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-from cogs.utils.clan_war_league import cwl_attacks, CWL_test, \
-    war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
+from cogs.utils.clan_war_league import cwl_attacks, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
     NotInCWLError, PrivateWarLog
@@ -18,7 +17,7 @@ error_colour = 0xff3333
 fetch_data = 0x33ccff
 
 
-async def h_clan(war):
+async def home_clan(war):
     player_clan = ""
     players = await war.get_detailed_members().flatten()
     for idx, player in enumerate(players):
@@ -26,23 +25,23 @@ async def h_clan(war):
     return player_clan
 
 
-async def opponent(war):
-    opponent_clan = ""
+async def opponent_clan(war):
+    war_opponent_clan = ""
     players = await war.get_detailed_members().flatten()
     for idx, player in enumerate(players):
-        opponent_clan += f'{idx + 1:<3}{player.town_hall:<3}{player.name}\n'
-    return opponent_clan
+        war_opponent_clan += f'{idx + 1:<3}{player.town_hall:<3}{player.name}\n'
+    return war_opponent_clan
 
 
-async def test_war(home_clan, oppo_clan, round):
-    colour = await clan_embed_colour(home_clan.level)
+async def war_players(clan, opponent, cwl_round):
+    colour = await clan_embed_colour(clan.level)
     e = discord.Embed(colour=colour, timestamp=datetime.utcnow())
-    test_clan = await h_clan(home_clan)
-    e.add_field(name=f'{home_clan} members', value=f'```#  TH In Game Name\n{test_clan}```', inline=False)
-    opponent_clan = await h_clan(oppo_clan)
-    e.add_field(name=f'{oppo_clan} members', value=f'```#  TH In Game Name\n{opponent_clan}```', inline=False)
-    e.set_author(name=home_clan, icon_url=home_clan.badge.url)
-    e.set_footer(text=round)
+    home_clan_members = await home_clan(clan)
+    e.add_field(name=f'{home_clan} members', value=f'```#  TH In Game Name\n{home_clan_members}```', inline=False)
+    opponent_clan_members = await home_clan(opponent)
+    e.add_field(name=f'{opponent} members', value=f'```#  TH In Game Name\n{opponent_clan_members}```', inline=False)
+    e.set_author(name=clan, icon_url=clan.badge.url)
+    e.set_footer(text=cwl_round)
     return e
 
 
@@ -116,7 +115,7 @@ class CWL(commands.Cog):
             clan_tags = []
             async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                 clan_tags.append(x.opponent.tag)
-            return war, clan_tags
+            return war, clan_tags, war_tags
         elif clan_tag is not position is None:
             if clan_tag.isdigit():
                 if int(clan_tag) == 0:
@@ -151,7 +150,7 @@ class CWL(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
-                return war, clan_tags
+                return war, clan_tags, war_tags
             elif clan_tag[0] == '-':
                 raise Negative()
             else:
@@ -182,7 +181,7 @@ class CWL(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
-                return war, clan_tags
+                return war, clan_tags, war_tags
 
     async def say_squad(self, ctx, war, clan_tag):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -812,13 +811,14 @@ class CWL(commands.Cog):
                     for o, p in players_star.items():
                         if k == i and k == m and m == o:
                             player = await self.bot.coc.get_player(i)
-                            player_name += f'{idx+1:<3}{j:<5}{l:<4}{p:}/{n:<3}{player.name:<16}\n'
+                            player_name += f'{idx + 1:<3}{j:<5}{l:<4}{p:}/{n:<3}{player.name:<16}\n'
         colour_clan = await clan_embed_colour(clan.level)
         if not player_name:
             e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=colour_clan)
         else:
-            e = discord.Embed(description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_name}```",
-                              timestamp=datetime.utcnow(), colour=colour_clan)
+            e = discord.Embed(
+                description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_name}```",
+                timestamp=datetime.utcnow(), colour=colour_clan)
         e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
         await message.edit(embed=e)
 
@@ -974,7 +974,7 @@ class CWL(commands.Cog):
                         clan_th_8 += "\n"
                 e.add_field(name=f"8. {x.name} - {x.tag}", value=clan_th_8, inline=False)
         round = await war_rounds(clan_tags, war.opponent.tag)
-        e.set_footer(text=round, icon_url=url)
+        e.set_footer(text=round, icon_url=self.bot.user.avatar_url)
         await msg.edit(embed=e)
 
     @cwl.command()
@@ -1042,64 +1042,24 @@ class CWL(commands.Cog):
                     return
                 await self.roaster_helper(msg, clan_tag)
 
-    async def players_helper(self, ctx, msg, clan_tag):
+    async def players_helper(self, ctx, clan_tag, war_tags):
         clan_round_1 = ""
         clan_round_2 = ""
         clan_round_3 = ""
         clan_round_4 = ""
         clan_round_5 = ""
         clan_round_6 = ""
-        try:
-            test = await self.bot.coc.get_current_war(clan_tag)
-        except coc.PrivateWarLog:
-            embed = discord.Embed(title="Error",
-                                  description="Clan is not in CWL. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        except coc.NotFound:
-            embed = discord.Embed(title="Error",
-                                  description="Clan for provided tag doesn't exist. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        if test is None:
-            a = coc.WarRound.current_preparation
-        else:
-            a = coc.WarRound.current_war
-        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-        if not war.is_cwl:
-            e = discord.Embed(
-                title="Error",
-                description="Clan is currently not in cwl",
-                colour=error_colour
-            )
-            await msg.edit(embed=e)
-            return
-        else:
-            tags_list = [item for elem in war.league_group.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-            r_check = await round_check(clan_tags, war.opponent.tag)
-            if r_check == 6 and war.state == 'warEnded':
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-        war_rounds_cwl = await self.bot.coc.get_league_group(clan_tag)
-        flat_list = [item for elem in war_rounds_cwl.rounds for item in elem]
-        clan_tags = []
-        async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
-            clan_tags.append(x.opponent.tag)
-        async for x in self.bot.coc.get_league_wars(war_tags=flat_list, clan_tag=clan_tag):
+        async for x in self.bot.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
             if len(war.league_group.rounds) == 1:
                 if x.opponent.tag == clan_tags[0]:
-                    b = await test_war(x.clan, x.opponent, 'Round 1')
+                    b = await war_players(x.clan, x.opponent, 'Round 1')
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=b)
             elif len(war.league_group.rounds) == 2:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2')
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=clan_round_1)
                     await msg.add_reaction("1️⃣")
@@ -1121,11 +1081,11 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 3:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2 ')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2 ')
                 elif x.opponent.tag == clan_tags[2]:
-                    clan_round_3 = await test_war(x.clan, x.opponent, 'Round 3')
+                    clan_round_3 = await war_players(x.clan, x.opponent, 'Round 3')
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=clan_round_2)
                     for emoji in ("1️⃣", "2️⃣", "3️⃣"):
@@ -1151,13 +1111,13 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
             if len(war.league_group.rounds) == 4:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2')
                 elif x.opponent.tag == clan_tags[2]:
-                    clan_round_3 = await test_war(x.clan, x.opponent, 'Round 3')
+                    clan_round_3 = await war_players(x.clan, x.opponent, 'Round 3')
                 elif x.opponent.tag == clan_tags[3]:
-                    clan_round_4 = await test_war(x.clan, x.opponent, 'Round 4')
+                    clan_round_4 = await war_players(x.clan, x.opponent, 'Round 4')
                     await asyncio.sleep(1)
                     await msg.edit(embed=clan_round_3)
                     for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣"):
@@ -1186,15 +1146,15 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 5:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2')
                 elif x.opponent.tag == clan_tags[2]:
-                    clan_round_3 = await test_war(x.clan, x.opponent, 'Round 3')
+                    clan_round_3 = await war_players(x.clan, x.opponent, 'Round 3')
                 elif x.opponent.tag == clan_tags[3]:
-                    clan_round_4 = await test_war(x.clan, x.opponent, 'Round 4')
+                    clan_round_4 = await war_players(x.clan, x.opponent, 'Round 4')
                 elif x.opponent.tag == clan_tags[4]:
-                    clan_round_5 = await test_war(x.clan, x.opponent, 'Round 5')
+                    clan_round_5 = await war_players(x.clan, x.opponent, 'Round 5')
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=clan_round_4)
                     for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"):
@@ -1226,17 +1186,17 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 6:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2')
                 elif x.opponent.tag == clan_tags[2]:
-                    clan_round_3 = await test_war(x.clan, x.opponent, 'Round 3')
+                    clan_round_3 = await war_players(x.clan, x.opponent, 'Round 3')
                 elif x.opponent.tag == clan_tags[3]:
-                    clan_round_4 = await test_war(x.clan, x.opponent, 'Round 4')
+                    clan_round_4 = await war_players(x.clan, x.opponent, 'Round 4')
                 elif x.opponent.tag == clan_tags[4]:
-                    clan_round_5 = await test_war(x.clan, x.opponent, 'Round 5')
+                    clan_round_5 = await war_players(x.clan, x.opponent, 'Round 5')
                 elif x.opponent.tag == clan_tags[5]:
-                    clan_round_6 = await test_war(x.clan, x.opponent, 'Round 6')
+                    clan_round_6 = await war_players(x.clan, x.opponent, 'Round 6')
                     await asyncio.sleep(0.5)
                     await msg.edit(embed=clan_round_5)
                     for emoji in ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"):
@@ -1271,29 +1231,29 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
             elif len(war.league_group.rounds) == 7:
                 if x.opponent.tag == clan_tags[0]:
-                    clan_round_1 = await test_war(x.clan, x.opponent, 'Round 1')
+                    clan_round_1 = await war_players(x.clan, x.opponent, 'Round 1')
                 elif x.opponent.tag == clan_tags[1]:
-                    clan_round_2 = await test_war(x.clan, x.opponent, 'Round 2')
+                    clan_round_2 = await war_players(x.clan, x.opponent, 'Round 2')
                 elif x.opponent.tag == clan_tags[2]:
-                    clan_round_3 = await test_war(x.clan, x.opponent, 'Round 3')
+                    clan_round_3 = await war_players(x.clan, x.opponent, 'Round 3')
                 elif x.opponent.tag == clan_tags[3]:
-                    clan_round_4 = await test_war(x.clan, x.opponent, 'Round 4')
+                    clan_round_4 = await war_players(x.clan, x.opponent, 'Round 4')
                 elif x.opponent.tag == clan_tags[4]:
-                    clan_round_5 = await test_war(x.clan, x.opponent, 'Round 5')
+                    clan_round_5 = await war_players(x.clan, x.opponent, 'Round 5')
                 elif x.opponent.tag == clan_tags[5]:
                     if x.state == "preparation":
-                        clan_round_6 = await test_war(x.clan, x.opponent, 'Round 6')
+                        clan_round_6 = await war_players(x.clan, x.opponent, 'Round 6')
                     elif x.state == "inWar":
-                        clan_round_6 = await test_war(x.clan, x.opponent, 'Round 6')
+                        clan_round_6 = await war_players(x.clan, x.opponent, 'Round 6')
                     else:
-                        clan_round_6 = await test_war(x.clan, x.opponent, 'Round 6')
+                        clan_round_6 = await war_players(x.clan, x.opponent, 'Round 6')
                 elif x.opponent.tag == clan_tags[6]:
                     if x.state == "preparation":
-                        clan_round_7 = await test_war(x.clan, x.opponent, 'Round 7')
+                        clan_round_7 = await war_players(x.clan, x.opponent, 'Round 7')
                     elif x.state == "inWar":
-                        clan_round_7 = await test_war(x.clan, x.opponent, 'Round 7')
+                        clan_round_7 = await war_players(x.clan, x.opponent, 'Round 7')
                     else:
-                        clan_round_7 = await test_war(x.clan, x.opponent, 'Round 7')
+                        clan_round_7 = await war_players(x.clan, x.opponent, 'Round 7')
                     await asyncio.sleep(0.5)
                     if war.opponent.tag == clan_tags[6]:
                         await msg.edit(embed=clan_round_7)
