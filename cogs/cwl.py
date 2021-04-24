@@ -37,7 +37,7 @@ async def war_players(clan, opponent, cwl_round):
     colour = await clan_embed_colour(clan.level)
     e = discord.Embed(colour=colour, timestamp=datetime.utcnow())
     home_clan_members = await home_clan(clan)
-    e.add_field(name=f'{home_clan} members', value=f'```#  TH In Game Name\n{home_clan_members}```', inline=False)
+    e.add_field(name=f'{clan} members', value=f'```#  TH In Game Name\n{home_clan_members}```', inline=False)
     opponent_clan_members = await home_clan(opponent)
     e.add_field(name=f'{opponent} members', value=f'```#  TH In Game Name\n{opponent_clan_members}```', inline=False)
     e.set_author(name=clan, icon_url=clan.badge.url)
@@ -212,7 +212,7 @@ class CWL(commands.Cog):
     @cwl.command()
     async def squad(self, ctx, clan_tag=None, position=None):
         data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags = data
+        war, clan_tags, war_tags = data
         await self.say_squad(ctx, war, war.clan.tag)
 
     async def cwl_war(self, ctx, war, clan_tags):
@@ -319,7 +319,7 @@ class CWL(commands.Cog):
     @cwl.command()
     async def war(self, ctx, clan_tag=None, position=None):
         data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags = data
+        war, clan_tags, war_tags = data
         await self.cwl_war(ctx, war, clan_tags)
 
     async def cwl_attacks_helper(self, ctx, msg, clan_tag):
@@ -1042,14 +1042,16 @@ class CWL(commands.Cog):
                     return
                 await self.roaster_helper(msg, clan_tag)
 
-    async def players_helper(self, ctx, clan_tag, war_tags):
+    async def players_helper(self, ctx, war, clan_tags, war_tags):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        msg = await ctx.send(embed=embed)
         clan_round_1 = ""
         clan_round_2 = ""
         clan_round_3 = ""
         clan_round_4 = ""
         clan_round_5 = ""
         clan_round_6 = ""
-        async for x in self.bot.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+        async for x in self.bot.coc.get_league_wars(war_tags=war_tags, clan_tag=war.clan.tag):
             if len(war.league_group.rounds) == 1:
                 if x.opponent.tag == clan_tags[0]:
                     b = await war_players(x.clan, x.opponent, 'Round 1')
@@ -1295,71 +1297,10 @@ class CWL(commands.Cog):
                             return await msg.clear_reactions()
 
     @cwl.command()
-    async def players(self, ctx, clan_tag=None, pos=None):
-        if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}link c #clantag`. "
-                                                  f"To look for an individual clan please run `{ctx.prefix}cwl players #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
-            else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            await self.players_helper(ctx, msg, clan_tag)
-        elif clan_tag is not pos is None:
-            if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                try:
-                    db_tag = [n[0] for n in query]
-                    clan_tag = db_tag[pos - 1]
-                except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans. "
-                                    f"To link a new clan use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                await self.players_helper(ctx, msg, clan_tag)
-            elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
-            else:
-                clan_tag = coc.utils.correct_tag(clan_tag)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                clan_tag = coc.utils.correct_tag(clan_tag)
-                if not utils.is_valid_tag(clan_tag):
-                    e = discord.Embed(
-                        title="Error",
-                        description="Please provide the valid clan tag!",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                await self.players_helper(ctx, msg, clan_tag)
+    async def players(self, ctx, clan_tag=None, position=None):
+        data = await self.user_clan_war(ctx, clan_tag, position)
+        war, clan_tags, war_tags = data
+        await self.players_helper(ctx, war, clan_tags, war_tags)
 
     async def rounds_helper(self, ctx, msg, clan_tag):
         clan_round_1 = ""
