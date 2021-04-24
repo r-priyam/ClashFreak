@@ -11,6 +11,8 @@ import secrets
 
 
 def setup_logging(bot):
+    if not secrets.live:
+        return
     google_log_client = glogging.Client.from_service_account_json('clash_freak.json')
     google_log_client.setup_logging()
 
