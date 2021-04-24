@@ -298,15 +298,13 @@ class CWL(commands.Cog):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
         clan_composition = {}
-        players = await war.clan.members.flatten()
-        for member in sorted(players, key=lambda player: player.town_hall, reverse=True):
+        for member in sorted(war.clan.members, key=lambda player: player.town_hall, reverse=True):
             if member.town_hall not in clan_composition:
                 clan_composition[member.town_hall] = 0
             clan_composition[member.town_hall] += 1
 
         opponent_composition = {}
-        players = await war.opponent.members.flatten()
-        for member in sorted(players, key=lambda player: player.town_hall, reverse=True):
+        for member in sorted(war.opponent.members, key=lambda player: player.town_hall, reverse=True):
             if member.town_hall not in opponent_composition:
                 opponent_composition[member.town_hall] = 0
             opponent_composition[member.town_hall] += 1
@@ -357,7 +355,6 @@ class CWL(commands.Cog):
             e.add_field(name="Clans Roaster",
                         value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
                         inline=False)
-
             if war.status == 'winning':
                 e.colour = ctx.green
                 e.set_footer(text=f"Winning War {cwl_round_number}", icon_url=self.bot.user.avatar_url)
@@ -388,13 +385,13 @@ class CWL(commands.Cog):
                         inline=False)
 
             if war.status == 'lost':
-                e.set_footer(text=f"War Lost {round}", icon_url=self.bot.user.avatar_url)
+                e.set_footer(text=f"War Lost {cwl_round_number}", icon_url=self.bot.user.avatar_url)
                 e.colour = ctx.red
             elif war.status == 'tie':
-                e.set_footer(text=f"War Tied {round}", icon_url=self.bot.user.avatar_url)
+                e.set_footer(text=f"War Tied {cwl_round_number}", icon_url=self.bot.user.avatar_url)
                 e.colour = 0xFF6600
             elif war.status == 'won':
-                e.set_footer(text=f"War Won {round}", icon_url=self.bot.user.avatar_url)
+                e.set_footer(text=f"War Won {cwl_round_number}", icon_url=self.bot.user.avatar_url)
                 e.colour = ctx.green
             await message.edit(embed=e)
 
