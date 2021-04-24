@@ -49,7 +49,7 @@ async def round_check(clan_tags, opponent_tag):
     return clan_tags.index(opponent_tag) + 1
 
 
-class CWL(commands.Cog):
+class ClanWarLeague(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -353,7 +353,10 @@ class CWL(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                                                   u: r.message.id == msg.id and str(
-                                r) in ["1️⃣", "2️⃣"] and u == ctx.author, timeout=60.0)
+                                r) in
+                                                                                                     ["1️⃣",
+                                                                                                      "2️⃣"] and u == ctx.author,
+                                                                     timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1358,10 +1361,7 @@ class CWL(commands.Cog):
                         await msg.add_reaction(emoji)
                     while True:
                         try:
-                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
-                                                                                                  u: r.message.id == msg.id and str(
-                                r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
-                                                                     timeout=60.0)
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author, timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1396,4 +1396,4 @@ class CWL(commands.Cog):
 
 
 def setup(bot):
-    bot.add_cog(CWL(bot))
+    bot.add_cog(ClanWarLeague(bot))
