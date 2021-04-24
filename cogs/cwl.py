@@ -716,107 +716,117 @@ class CWL(commands.Cog):
                     return
                 await self.cwl_attacks_helper(ctx, msg, clan_tag)
 
-    @cwl.command()
-    async def stars(self, ctx, clan_tag=None, pos=None):
-        if clan_tag is pos is None:
-            query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                  f"To look for an individual clan please run `{ctx.prefix}cwl stars #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
-            else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
+    @staticmethod
+    async def user_clan_group(ctx, clan_tag=None, position=None):
+        query = """SELECT tag FROM clans WHERE user_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.author.id)
+        if clan_tag is position is None:
+            if not fetch:
+                raise DatabaseError()
             try:
-                clan = await self.bot.coc.get_clan(clan_tag)
-                group = await self.bot.coc.get_league_group(clan_tag)
-                a = await CWL_test.cwl_total_stars(self, group, clan, clan_tag)
-                await asyncio.sleep(0.3)
-                await msg.edit(embed=a)
+                clan = await ctx.coc.get_clan([n[0] for n in fetch][0])
             except coc.NotFound:
-                await asyncio.sleep(0.3)
-                await msg.edit(embed=discord.Embed(title="Error",
-                                                   description="Clan for the provided tag doesn't exist or clan is not in CWL",
-                                                   colour=error_colour))
-        elif clan_tag is not pos is None:
+                raise NotFound()
+            try:
+                group = await ctx.coc.get_league_group(clan_tag)
+            except coc.NotFound:
+                raise NotInCWLError()
+            return clan, group
+        elif clan_tag is not position is None:
             if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                if not query:
-                    embed = discord.Embed(title="Error",
-
-                                          description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}add clan/c #clantag` "
-                                                      f"To look for an individual clan please run `{ctx.prefix}cwl stars #clantag`",
-                                          colour=error_colour)
-                    await ctx.send(embed=embed)
-                    return
+                if int(clan_tag) == 0:
+                    raise ZeroPosition()
+                if not fetch:
+                    raise DatabaseError()
                 try:
-                    db_tag = [n[0] for n in query]
-                    db_clan = db_tag[pos - 1]
+                    clan_tag = [n[0] for n in fetch][position - 1]
                 except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans"
-                                    f"To link a new clan use `{ctx.prefix}add clan/c #clantag`")
-                    await ctx.send(embed=e)
-                    return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
+                    raise WrongPosition()
                 try:
-                    clan = await self.bot.coc.get_clan(db_clan)
-                    group = await self.bot.coc.get_league_group(db_clan)
-                    a = await CWL_test.cwl_total_stars(self, group, clan, clan)
-                    await asyncio.sleep(0.3)
-                    await msg.edit(embed=a)
+                    clan = await ctx.coc.get_clan([n[0] for n in fetch][0])
                 except coc.NotFound:
-                    await asyncio.sleep(0.3)
-                    await msg.edit(embed=discord.Embed(title="Error",
-                                                       description="Clan for the provided tag doesn't exist or clan is not in CWL",
-                                                       colour=error_colour))
+                    raise NotFound()
+                try:
+                    group = await ctx.coc.get_league_group(clan_tag)
+                except coc.NotFound:
+                    raise NotInCWLError()
+                return clan, group
             elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-                await ctx.send(embed=e)
-                return
+                raise Negative()
             else:
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    embed = discord.Embed(title="Error",
-                                          description="You didn't give me a proper tag! Please check your tag!",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
-                    return
+                    raise WrongTag()
                 try:
-                    clan = await self.bot.coc.get_clan(clan_tag)
-                    group = await self.bot.coc.get_league_group(clan_tag)
-                    a = await CWL_test.cwl_total_stars(self, group, clan, clan_tag)
-                    await asyncio.sleep(0.3)
-                    await msg.edit(embed=a)
+                    clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    embed = discord.Embed(title="Error",
-                                          description="Clan for provided tag doesn't exist or clan is not in CWL.",
-                                          colour=error_colour)
-                    await msg.edit(embed=embed)
+                    raise NotFound()
+                try:
+                    group = await ctx.coc.get_league_group(clan_tag)
+                except coc.NotFound:
+                    raise NotInCWLError()
+                return clan, group
+
+    async def cwl_total_stars(self, ctx, group, clan):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        message = await ctx.send(embed=embed)
+        players = {}
+        players_dest = {}
+        players_att = {}
+        players_star = {}
+        async for war in group.get_wars_for_clan(clan.tag):
+            for member in war.clan.members:
+                try:
+                    players[member.tag] += member.star_count
+                except KeyError:
+                    players[member.tag] = member.star_count
+
+            for member in war.clan.members:
+                for x in member.attacks:
+                    try:
+                        players_dest[member.tag] += x.destruction
+                    except KeyError:
+                        players_dest[member.tag] = x.destruction
+
+            for member in war.clan.members:
+                count = 0
+                for x in member.attacks:
+                    try:
+                        players_star[x.attacker_tag] += count + 1
+                    except KeyError:
+                        players_star[x.attacker_tag] = count + 1
+
+            for member in war.clan.members:
+                count = 0
+                try:
+                    players_att[member.tag] += count + 1
+                except KeyError:
+                    players_att[member.tag] = count + 1
+
+        sorted_tuples = sorted(players.items(), key=lambda item: item[1], reverse=True)
+        sorted_dict = {k: v for k, v in sorted_tuples}
+        player_name = ""
+        for idx, (i, j) in enumerate(sorted_dict.items()):
+            for k, l in players_dest.items():
+                for m, n in players_att.items():
+                    for o, p in players_star.items():
+                        if k == i and k == m and m == o:
+                            player = await self.bot.coc.get_player(i)
+                            player_name += f'{idx+1:<3}{j:<5}{l:<4}{p:}/{n:<3}{player.name:<16}\n'
+        colour_clan = await clan_embed_colour(clan.level)
+        if not player_name:
+            e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=colour_clan)
+        else:
+            e = discord.Embed(description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_name}```",
+                              timestamp=datetime.utcnow(), colour=colour_clan)
+        e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
+        await message.edit(embed=e)
+
+    @cwl.command()
+    async def stars(self, ctx, clan_tag=None, position=None):
+        data = self.user_clan_group(ctx, clan_tag, position)
+        clan, cwl_group = data
+        await self.cwl_total_stars(ctx, cwl_group, clan)
 
     async def roaster_helper(self, msg, clan_tag):
         try:
