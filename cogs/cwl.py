@@ -1,16 +1,18 @@
+import asyncio
+from datetime import datetime
+
 import coc
 import discord
-import asyncio
 from coc import utils
-from datetime import datetime
 from discord.ext import commands
-from cogs.utils.emojis import town_hall_emojis
+
+from cogs.utils.clan_war_league import cwl_attacks, CWL_test, \
+    war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 from cogs.utils.colours import clan_embed_colour
+from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
+    NotInCWLError, PrivateWarLog
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, red_numbers
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.clan_war_league import cwl_player, cwl_attacks, CWL_test, \
-    war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
-from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, NotInCWLError, PrivateWarLog
 
 error_colour = 0xff3333
 fetch_data = 0x33ccff
@@ -82,118 +84,6 @@ class CWL(commands.Cog):
     @cwl.before_invoke
     async def before_activity(self, ctx):
         await ctx.trigger_typing()
-
-    async def say_squad(self, ctx, clan_tag, msg):
-        try:
-            test = await self.bot.coc.get_current_war(clan_tag)
-        except coc.PrivateWarLog:
-            embed = discord.Embed(title="Error",
-                                  description="Clan is not in CWL. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        except coc.NotFound:
-            embed = discord.Embed(title="Error",
-                                  description="Clan for provided tag doesn't exist. Please check your tag!",
-                                  colour=error_colour)
-            await msg.edit(embed=embed)
-            return
-        if test is None:
-            a = coc.WarRound.current_preparation
-        else:
-            a = coc.WarRound.current_war
-        war = await self.bot.coc.get_current_war(clan_tag, cwl_round=a)
-        if not war.is_cwl:
-            e = discord.Embed(
-                title="Error",
-                description="Clan is currently not in cwl",
-                colour=error_colour
-            )
-            await msg.edit(embed=e)
-        else:
-            tags_list = [item for elem in war.league_group.rounds for item in elem]
-            clan_tags = []
-            async for x in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=clan_tag):
-                clan_tags.append(x.opponent.tag)
-            r_check = await round_check(clan_tags, war.opponent.tag)
-            if r_check == 6 and war.state == 'warEnded':
-                war = await self.bot.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
-        players = await cwl_player(war, clan_tag)
-        try:
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=players[0])
-            await ctx.send(embed=players[1])
-        except IndexError:
-            await asyncio.sleep(0.5)
-            await msg.edit(embed=players[0])
-
-    @cwl.command()
-    async def squad(self, ctx, clan_tag=None, pos=None):
-        query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-        if clan_tag is pos is None:
-            if not query:
-                embed = discord.Embed(title="Error",
-                                      description=f"No Clan is Linked for your profile. To link one please do `{ctx.prefix}link c #clantag`. To look for an individual clan please run "
-                                                  f"`{ctx.prefix}cwl squad #clantag`",
-                                      colour=error_colour)
-                await ctx.send(embed=embed)
-                return
-            else:
-                db_tag = [n[0] for n in query]
-                clan_tag = db_tag[0]
-            embed = discord.Embed(
-                description="Fetching Data <a:loading:784651381419409408>",
-                colour=fetch_data
-            )
-            msg = await ctx.send(embed=embed)
-            await self.say_squad(ctx, clan_tag, msg)
-        elif clan_tag is not pos is None:
-            if clan_tag.isdigit():
-                pos = int(clan_tag)
-                if pos == 0:
-                    e = discord.Embed(
-                        description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-                    await ctx.send(embed=e)
-                    return
-                query = await self.bot.db.fetch("SELECT tag FROM clans WHERE user_id=$1", ctx.author.id)
-                try:
-                    db_tag = [n[0] for n in query]
-                    clan_tag = db_tag[pos - 1]
-                except IndexError:
-                    e = discord.Embed(
-                        description=f"No Clan is linked at {pos}th position for your Profile. Run `{ctx.prefix}userinfo/ui` to check the list of linked clans."
-                                    f" To link a new clan use `{ctx.prefix}add clan/c #clantag`",
-                        color=error_colour)
-                    await ctx.send(embed=e)
-                    return
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                await self.say_squad(ctx, clan_tag, msg)
-            elif clan_tag[0] == '-':
-                e = discord.Embed(
-                    description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.",
-                    color=error_colour)
-                await ctx.send(embed=e)
-                return
-            else:
-                clan_tag = coc.utils.correct_tag(clan_tag)
-                embed = discord.Embed(
-                    description="Fetching Data <a:loading:784651381419409408>",
-                    colour=fetch_data
-                )
-                msg = await ctx.send(embed=embed)
-                if not utils.is_valid_tag(clan_tag):
-                    e = discord.Embed(
-                        title="Error",
-                        description="Please provide the valid clan tag!",
-                        colour=error_colour
-                    )
-                    await msg.edit(embed=e)
-                    return
-                await self.say_squad(ctx, clan_tag, msg)
 
     @staticmethod
     async def user_clan_war(ctx, clan_tag=None, position=None):
@@ -293,6 +183,38 @@ class CWL(commands.Cog):
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
                 return war, clan_tags
+
+    async def say_squad(self, ctx, war, clan_tag):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        message = await ctx.send(embed=embed)
+        for clan in war.league_group.clans:
+            if clan.tag == clan_tag:
+                embeds = []
+                max_entries = 35
+                e = discord.Embed(title="", description="<:join:787300698030342185> `In Game Name     Tag        `\n")
+                embeds.append(e)
+                for x in sorted(clan.members, key=lambda p: p.town_hall, reverse=True):
+                    colour = await clan_embed_colour(clan.level)
+                    if len(e.description.splitlines()) >= max_entries:
+                        e = discord.Embed(title="",
+                                          description="<:join:787300698030342185> `In Game Name     Tag        `\n")
+                        embeds.append(e)
+                    e.description += f'{town_hall_emojis[x.town_hall]:<3} `{x.name:<16} {x.tag:<11}`\n'
+                    e.colour = colour
+                    e.set_author(name=f"{clan.name} - {clan_tag}", url=clan.share_link, icon_url=clan.badge.url)
+                    e.timestamp = datetime.utcnow()
+                    e.set_footer(text=f"War Against {war.opponent.name}", icon_url=self.bot.user.avatar_url)
+                try:
+                    await message.edit(embed=embeds[0])
+                    await ctx.send(embed=embeds[1])
+                except IndexError:
+                    return
+
+    @cwl.command()
+    async def squad(self, ctx, clan_tag=None, position=None):
+        data = await self.user_clan_war(ctx, clan_tag, position)
+        war, clan_tags = data
+        await self.say_squad(ctx, war, war.clan.tag)
 
     async def cwl_war(self, ctx, war, clan_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)

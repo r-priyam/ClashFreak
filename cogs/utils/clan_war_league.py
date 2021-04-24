@@ -11,26 +11,6 @@ async def war_rounds(clan_tags, opponent_tag):
             return f'Round {i + 1}'
 
 
-async def cwl_player(war, clan_tag):
-    for clan in war.league_group.clans:
-        if clan.tag == clan_tag:
-            embeds = []
-            max_entries = 35
-            e = discord.Embed(title="", description="<:join:787300698030342185> `In Game Name     Tag        `\n")
-            embeds.append(e)
-            for x in sorted(clan.members, key=lambda p: p.town_hall, reverse=True):
-                colour = await clan_embed_colour(clan.level)
-                if len(e.description.splitlines()) >= max_entries:
-                    e = discord.Embed(title="", description="<:join:787300698030342185> `In Game Name     Tag        `\n")
-                    embeds.append(e)
-                e.description += f'{town_hall_emojis[x.town_hall]:<3} `{x.name:<16} {x.tag:<11}`\n'
-                e.colour = colour
-                e.set_author(name=f"{clan.name} - {clan_tag}", url=clan.share_link, icon_url=clan.badge.url)
-                e.timestamp = datetime.utcnow()
-                e.set_footer(text=f"War Against {war.opponent.name}", icon_url=url)
-            return embeds
-
-
 async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
     if state == "preparation":
         time = f'Starts in {human_timedelta(start_time, brief=True)}'
