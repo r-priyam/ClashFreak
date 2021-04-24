@@ -34,3 +34,7 @@ class InvalidArgument(commands.CheckFailure):
 class DetailsNotFound(commands.CheckFailure):
     pass
 
+
+class NotInCWLError(commands.CheckFailure):
+    pass
+
