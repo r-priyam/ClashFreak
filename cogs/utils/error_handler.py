@@ -73,9 +73,7 @@ async def error_handler(ctx, error):
         return await ctx.send(f"COC API returned {error.message}. "
                               f"If this continues then please join the support server!")
     elif isinstance(error, discord.errors.HTTPException):
-        return await ctx.send(embed=discord.Embed(
-            description="Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq",
-            colour=0xff3333))
+        return await ctx.send("Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq")
 
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
