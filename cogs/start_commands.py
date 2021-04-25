@@ -81,9 +81,10 @@ class SetupStart(commands.Cog):
         embed = discord.Embed(colour=ctx.green, timestamp=datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
-        embed.add_field(name='Automation Type', value=automation_type, inline=False)
+        embed.add_field(name='Type', value=automation_type, inline=False)
+        embed.add_field(name='Channel', value=ctx.channel.mention, inline=False)
         embed.add_field(name='Update Time', value=update_time, inline=False)
-        embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>")
+        embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>", inline=False)
         if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
                                'Clan Super Troops Board']:
             embed.add_field(name='**Note**', value="*You can delete this confirmation message but please don't delete the **Board "
