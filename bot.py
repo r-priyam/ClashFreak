@@ -2,7 +2,6 @@ import asyncio
 import datetime
 import json
 import logging
-import re
 import traceback
 
 import aiohttp
@@ -114,7 +113,7 @@ def _prefix_callable(bot, msg):
             base.extend(bot.prefixes.get(msg.guild.id, '+'))
     else:
         if msg.author.id in bot.owner_ids:
-            base.extend([f'<@!{user_id}> ', f'<@{user_id}> ',  bot.prefixes.get(msg.guild.id, '++')])
+            base.extend([f'<@!{user_id}> ', f'<@{user_id}> ', bot.prefixes.get(msg.guild.id, '++')])
     return base
 
 
@@ -170,50 +169,26 @@ class ClashFreak(commands.Bot):
         return members[0]
 
     async def on_message(self, message):
-        if message.author.id in self.blacklisted:
-            return
-
-        commands_check = (datetime.datetime.utcnow() - message.author.created_at).total_seconds()
-        check = commands_check // 60
-
         if message.author.bot:
             return
-        if message.author.id in self.blacklisted:
-            return
-
-        if message.content == f"{self.prefixes.get(message.guild.id, '+')}enable" and message.channel.id \
-                in self.disable:
-            await self.process_commands(message)
-
-        if message.channel.id in self.disable:
-            return
-        elif re.match(f"^<@!?{self.user.id}>", message.content) or re.match(f"^<@?{self.user.id}>", message.content) \
-                and len(message.content) == len(f"<@!{self.user.id}>"):
-            try:
-                embed = discord.Embed(
-                    description=f"Hello {message.author.mention}!\n"
-                                f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
-                                f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
-                                f"**[Support Server](https://discord.gg/VmK3hQmysq)**",
-                    colour=0x1faaea)
-                await message.channel.send(embed=embed)
-            except discord.errors.Forbidden:
-                pass
-
-        if check >= 30:
-            await self.process_commands(message)
-        elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
-            try:
-                embed = discord.Embed(
-                    description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                f"Please wait for at least 30 minutes before using my commands. Thank you!",
-                    colour=0x1faaea)
-                await message.channel.send(embed=embed)
-            except discord.errors.Forbidden:
-                pass
+        await self.process_commands(message)
 
     async def process_commands(self, message):
         ctx = await self.get_context(message, cls=context.Context)
+
+        if ctx.author.id in self.blacklisted:
+            return
+
+        if message.channel.id in self.disable:
+            if ctx.command.qualified_name == 'enable':
+                await ctx.command.invoke(ctx)
+            return
+
+        if ctx.command is None:
+            if self.user in message.mentions:
+                await ctx.send(f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
+                               f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.")
+            return
 
         async with ctx.acquire():
             await self.invoke(ctx)
