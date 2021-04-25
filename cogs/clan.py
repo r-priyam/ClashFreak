@@ -96,7 +96,7 @@ class Clan(commands.Cog):
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
         elif clan_tag is not position is None:
-            if clan_tag.isdigit():
+            if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
                     raise ZeroPosition()
                 if not fetch:
@@ -138,7 +138,7 @@ class Clan(commands.Cog):
                     raise NotFound()
                 return clan
         else:
-            query = """SELECT tag FROM players WHERE user_id = $1"""
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
             except ValueError:
@@ -147,10 +147,10 @@ class Clan(commands.Cog):
                 raise DetailsNotFound()
             else:
                 try:
-                    player_tag = [n[0] for n in fetch][int(position) - 1]
+                    clan_tag = [n[0] for n in fetch][int(position) - 1]
                 except IndexError:
                     raise DetailsNotFound()
-            clan = await ctx.coc.get_clan(player_tag)
+            clan = await ctx.coc.get_clan(clan_tag)
             return clan
 
     async def clan_composition(self, ctx, clan):
