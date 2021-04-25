@@ -24,6 +24,7 @@ async def embed_update(clan, message):
             if member.town_hall not in clan_compo:
                 clan_compo[member.town_hall] = 0
             clan_compo[member.town_hall] += 1
+        line_break = 0
         for x, y in clan_compo.items():
             if x in [1, 2, 3, 4, 5, 6, 7, 8]:
                 emoji = peach_numbers
@@ -39,7 +40,11 @@ async def embed_update(clan, message):
                 emoji = blue_numbers
             if x == 14:
                 emoji = light_green_emojis
-            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
+            line_break += 1
+            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} "
+            if line_break == 5:
+                line_break = 0
+                clan_compo_send += f"\n"
 
         two = ""
         if clan.type == "inviteOnly":
@@ -68,7 +73,7 @@ async def embed_update(clan, message):
                               f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
                               f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}"
                               f"", inline=False)
-        embed.add_field(name="Clan Composition", value=clan_compo_send, inline=False)
+        embed.add_field(name="Clan Composition", value=f'\u200b {clan_compo_send}', inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text='Last Updated', icon_url=url)
         return embed
