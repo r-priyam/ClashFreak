@@ -227,6 +227,10 @@ class ClashFreak(commands.Bot):
     async def on_error(self, event_method, *args, **kwargs):
         return await discord_event_error(self, event_method, *args, **kwargs)
 
+    async def close(self):
+        await super().close()
+        await self.session.close()
+
     @classmethod
     async def setup(cls):
         bot = cls()
