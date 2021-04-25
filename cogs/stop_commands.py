@@ -20,6 +20,21 @@ class SetupStop(commands.Cog):
             return False
         return True
 
+    async def cog_command_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+        if isinstance(error, commands.MissingRequiredArgument):
+            return await ctx.send(
+                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
+                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+        if isinstance(error, commands.CommandOnCooldown):
+            if await ctx.bot.is_owner(ctx.author):
+                return await ctx.reinvoke()
+            return await ctx.send(str(error))
+        if isinstance(error, commands.CheckFailure):
+            return await ctx.send(str(error))
+        else:
+            await custom_error_handler(ctx, exception)
+
     @commands.group()
     @commands.has_guild_permissions(manage_guild=True)
     async def stop(self, ctx):
@@ -261,30 +276,6 @@ class SetupStop(commands.Cog):
         query_update = "UPDATE clan_super_troops_board SET toggle = FALSE WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         await self.success_embed(ctx, clan, 'Clan Super Troops Board', [n[1] for n in query][0])
-
-    @stop.error
-    @boost.error
-    @embed.error
-    @clanlog.error
-    @cgboard.error
-    @warfeed.error
-    @donation.error
-    @lastonline.error
-    @donationboard.error
-    async def start_error_handler(self, ctx, exception):
-        error = getattr(exception, 'original', exception)
-        if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send(
-                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
-        if isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(str(error))
-        if isinstance(error, commands.CheckFailure):
-            return await ctx.send(str(error))
-        else:
-            await custom_error_handler(ctx, exception)
 
 
 def setup(bot):
