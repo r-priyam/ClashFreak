@@ -274,7 +274,7 @@ async def player_spell_max(town_hall):
                   }
         return levels
     elif town_hall == 12:
-        levels = {'Lightning Spell': 8,
+        levels = {'Lightning Spell': 9,
                   'Healing Spell': 7,
                   'Rage Spell': 6,
                   'Jump Spell': 3,
