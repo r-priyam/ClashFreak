@@ -114,6 +114,7 @@ class ClanGames(commands.Cog):
             })
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query_update, self.games_batch_data_update)
+        self.games_batch_data_update.clear()
         log.info(f'Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
         if len(player_tags_insert) > 0:
@@ -131,6 +132,7 @@ class ClanGames(commands.Cog):
                 })
                 await asyncio.sleep(0.01)
             await self.bot.db.execute(query_insert, self.games_batch_data_insert)
+            self.games_batch_data_insert.clear()
             log.info(f'Loop to insert player clan games finished. Took {(time.perf_counter() - start) * 1000}ms')
 
     @tasks.loop(minutes=30)
