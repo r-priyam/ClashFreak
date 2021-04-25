@@ -82,7 +82,6 @@ class SetupStart(commands.Cog):
         embed.title = clan.name
         embed.url = clan.share_link
         embed.add_field(name='Automation Type', value=automation_type, inline=False)
-        embed.add_field(name='Enabled', value=..., inline=False)
         embed.add_field(name='Update Time', value=update_time, inline=False)
         embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>")
         if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
@@ -95,7 +94,6 @@ class SetupStart(commands.Cog):
                                                              "CWL War Updates will be posted when it will start.",
                                 inline=False)
 
-        embed.set_footer(text=f"Action By - {ctx.author}")
         embed.set_thumbnail(url=clan.badge.small)
         await ctx.send(embed=embed)
 
@@ -193,7 +191,7 @@ class SetupStart(commands.Cog):
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetch(query, ctx.author.id)
             if not fetch:
-                await self.verification_helper(ctx, clan)
+                return await self.verification_helper(ctx, clan)
             else:
                 async for player in self.bot.coc_events_imp.get_players([n[0] for n in fetch], update_cache=False):
                     if clan.tag == player.clan.tag:
