@@ -118,8 +118,10 @@ def _prefix_callable(bot, msg):
 
 class ClashFreak(commands.Bot):
     def __init__(self):
+        allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
-                         help_command=None, cached_messages=False, chunk_guilds_at_startup=False
+                         help_command=None, cached_messages=False, chunk_guilds_at_startup=False,
+                         allowed_mentions=allowed_mentions
                          )
         self.version = "v2.1.a rewrite"
         self.client_id = secrets.client_id
