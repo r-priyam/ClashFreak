@@ -225,6 +225,19 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         embed = discord.Embed(title="Verification Approved", colour=0x53dda4)
         await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
 
+    @commands.Cog.listener()
+    async def on_verification_completion_player(self, ctx, clan, player):
+        e = discord.Embed(title="Verification Approved By Player", colour=0x53dda4)
+        e.timestamp = datetime.utcnow()
+        e.add_field(name="Guild Name", value=ctx.guild.name)
+        e.add_field(name="Guild ID", value=ctx.guild.id)
+        e.add_field(name="Clan Name", value=clan.name)
+        e.add_field(name="Clan Tag", value=clan.tag)
+        e.add_field(name="Responsible Author", value=f"{ctx.author} - {ctx.author.id}")
+        e.add_field(name="Player Details", value=f"{player.name} {player.tag}")
+        e.set_thumbnail(url=clan.badge.small)
+        await self.verification_webhook.send(embed=e)
+
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
