@@ -77,34 +77,27 @@ class SetupStart(commands.Cog):
             await ctx.send(embed=embed, delete_after=10.0)
 
     @staticmethod
-    async def start_message(ctx, clan, detail, check: int):
-        if check == 1:
-            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"Started {detail} in {ctx.channel.mention}"
-            embed.set_footer(text=f"Action By {ctx.author}")
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed)
-        elif check == 2:
-            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"Started {detail} in {ctx.channel.mention}.\n" \
-                                f"Clan War Log is Private. **Normal War Updates won't be posted**. " \
-                                f"CWL War Updates will be posted when it will start."
-            embed.set_footer(text=f"Action By {ctx.author}")
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed)
-        else:
-            embed = discord.Embed(colour=0x2ECC71, timestamp=datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"Started {detail} in {ctx.channel.mention}.\n" \
-                                f"This message will be automatically deleted after 10 seconds."
-            embed.set_footer(text=f"Action By {ctx.author}")
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed, delete_after=10.0)
+    async def start_message(ctx, clan, automation_type, update_time):
+        embed = discord.Embed(colour=ctx.green, timestamp=datetime.utcnow())
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.add_field(name='Automation Type', value=automation_type, inline=False)
+        embed.add_field(name='Enabled', value=..., inline=False)
+        embed.add_field(name='Update Time', value=update_time, inline=False)
+        embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>")
+        if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
+                               'Clan Super Troops Board']:
+            embed.add_field(name='**Note**', value="*You can delete this confirmation message but please don't delete the **Board "
+                                                   "Message**.*")
+        if automation_type == 'Clan War Feed':
+            if clan.public_war_log is False:
+                embed.add_field(name='Important Note', value="Clan War Log is Private. **Normal War Updates won't be posted**.\n"
+                                                             "CWL War Updates will be posted when it will start.",
+                                inline=False)
+
+        embed.set_footer(text=f"Action By - {ctx.author}")
+        embed.set_thumbnail(url=clan.badge.small)
+        await ctx.send(embed=embed)
 
     @staticmethod
     async def embed_message(clan, current_labels, emoji, verification_label):
@@ -304,52 +297,40 @@ class SetupStart(commands.Cog):
             def check(abc):
                 return abc.author.id == ctx.author.id and abc.channel == ctx.channel
 
-            await ctx.send(
-                embed=discord.Embed(description="Do you want to add any Requirements in your clan embed message? "
-                                                "Please only reply with `Yes/yes or No/no`.",
-                                    color=ctx.red))
+            await ctx.send("Do you want to add any Requirements in your Clan embed message?\n"
+                           "Please only reply with `Yes/yes or No/no`. You have 2 minutes!")
             try:
                 message = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
-                e = discord.Embed(description="You took too long! Please run the command again",
-                                  color=ctx.red)
-                return await ctx.send(embed=e)
+                return await ctx.send("You took too long to answer! Please run the command again.")
 
             if message.content.lower() == 'yes':
-                e = discord.Embed(
-                    description="What is your clan requirements? Please make sure that your clan requirements "
-                                "shouldn't exceed 100 Characters.", color=ctx.red)
-                await ctx.send(embed=e)
+                await ctx.send("What is your clan requirements? Please make sure that your clan requirements shouldn't "
+                               "exceed 100 characters. **You have 2 Minutes**")
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
-                    e = discord.Embed(description="You took too long! Please run the command again",
-                                      color=ctx.red)
-                    return await ctx.send(embed=e)
+                    return await ctx.send("You took too long to provide ne your Clan Requirements! Please run the command "
+                                          "again.")
                 if len(message.content) > 100:
-                    e = discord.Embed(
-                        description=f"Your requirements char length is exceeding 100. It's {len(message.content)} "
-                                    f"at the moment.\nPlease run the command again and make sure that it "
-                                    f"shouldn't cross 100. Thank you :smiley:",
-                        color=ctx.red)
-                    return await ctx.send(embed=e)
+                    return await ctx.send(f"Your Clan Requirements total length is exceeding 100. It's {len(message.content)} "
+                                          f"at the moment.\nPlease run the command again and make sure that it shouldn't "
+                                          f"cross *100 length*. Thank you :smiley:")
                 else:
-                    a = await embed_update(clan, message.content)
-                    m = await ctx.send(embed=a)
-                    await self.bot.db.execute(to_update, m.guild.name, m.guild.id, m.channel.name, m.channel.id, m.id,
+                    data = await embed_update(clan, message.content)
+                    msg = await ctx.send(embed=data)
+                    await self.bot.db.execute(to_update, msg.guild.name, ctx.gild.id, ctx.channel.name, ctx.channel.id, msg.id,
                                               clan.name, clan.tag, message.content, True)
-                    await self.start_message(ctx, clan, 'clan embed', 0)
+                    await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
             elif message.content.lower() == 'no':
                 a = await embed_update(clan, None)
                 m = await ctx.send(embed=a)
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, m.id,
                                      clan.name, clan.tag, None, True)
-                await self.start_message(ctx, clan, 'clan embed', 0)
+                await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
             else:
-                await ctx.send(
-                    embed=discord.Embed(description="I didn't expected this response..Please only reply with "
-                                                    "`Yes/yes or No/no`. Please run the command again!",
-                                        color=ctx.red))
+                return await ctx.send("I didn't expected this response..! Only reply with "
+                                      "`Yes/yes or No/no`. Please run the command again!")
         else:
             await ctx.send(embed=clan_check)
 
@@ -379,7 +360,7 @@ class SetupStart(commands.Cog):
                 self.bot.clan_member_logs_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
-            await self.start_message(ctx, clan, 'clan log', 1)
+            await self.start_message(ctx, clan, 'Clan Member Logs', 'Maximum 3 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -417,7 +398,7 @@ class SetupStart(commands.Cog):
                 self.bot.last_online_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag, m.id)
-            await self.start_message(ctx, clan, 'clan last online board', 0)
+            await self.start_message(ctx, clan, 'Clan Last Online Board', 'Per 30 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -465,7 +446,7 @@ class SetupStart(commands.Cog):
             m = await ctx.send(embed=embed)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan_tag, m.id)
-            await self.start_message(ctx, clan, 'clan trophies board', 0)
+            await self.start_message(ctx, clan, 'Clan Trophies Board', 'Per 30 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -509,7 +490,7 @@ class SetupStart(commands.Cog):
                 msg_2 = await ctx.send(embed=donation_message[1])
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                      ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
-            await self.start_message(ctx, clan, 'clan donation board', 0)
+            await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
         else:
             await ctx.send(embed=clan_check)
 
@@ -556,7 +537,7 @@ class SetupStart(commands.Cog):
                 self.bot.clan_games_tags.append(clan_tag)
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id, clan.name,
                                  clan_tag)
-            await self.start_message(ctx, clan, 'clan games board', 1)
+            await self.start_message(ctx, clan, 'Clan Games Board', 'Per 30 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -583,10 +564,7 @@ class SetupStart(commands.Cog):
         if clan_check is True:
             await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                  clan.name, clan.tag)
-            if clan.public_war_log is False:
-                await self.start_message(ctx, clan, "clan war feed", 2)
-            else:
-                await self.start_message(ctx, clan, "clan war feed", 1)
+            await self.start_message(ctx, clan, "Clan War Feed", 'Per 30 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -615,7 +593,7 @@ class SetupStart(commands.Cog):
                                  'detailed')
             if clan_tag not in self.bot.clan_donation_tags:
                 self.bot.clan_donation_tags.append(clan_tag)
-            await self.start_message(ctx, clan, 'clan donation log', 1)
+            await self.start_message(ctx, clan, 'Clan Donation Logs', 'Maximum 3 Minutes')
         else:
             await ctx.send(embed=clan_check)
 
@@ -649,7 +627,7 @@ class SetupStart(commands.Cog):
             data = await super_troops_board(clan)
             m = await ctx.send(embed=data)
             await ctx.db.execute(to_update, ctx.guild.id, ctx.channel.id, clan.tag, m.id, True)
-            await self.start_message(ctx, clan, 'Clan Super Troops Board', 0)
+            await self.start_message(ctx, clan, 'Clan Super Troops Board', 'Per 2 Hours')
         else:
             await ctx.send(embed=clan_check)
 
