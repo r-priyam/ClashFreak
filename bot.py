@@ -33,6 +33,7 @@ initial_extensions = ['cogs.activity',
                       'cogs.admin',
                       'cogs.background_management',
                       'cogs.boards_syncer',
+                      'cogs.channel_links',
                       'cogs.bot_events',
                       'cogs.clan',
                       'cogs.config',
@@ -233,8 +234,7 @@ class ClashFreak(commands.Bot):
             fetch = await bot.db.fetch(query)
             bot.blacklisted_guilds = [n[0] for n in fetch]
 
-            query = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_last_online_board""")
+            query = await bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board""")
             bot.last_online_tags = [n[0] for n in query]
 
             query = await bot.db.fetch(
