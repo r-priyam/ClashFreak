@@ -75,6 +75,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         return result
 
     async def render_clan_graph(self, ctx, clan, graph_type):
+        if clan.tag not in self.bot.last_online_tags:
+            return await ctx.send("Clan activity hasn't been tracked as No **Last Online Board** is running or was enabled in past"
+                                  " for the given clan tag!")
+
         start = time.perf_counter()
         query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
                 WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
@@ -178,6 +182,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
 
+        if len([n[1] for n in fetch]) < 6:
+            return await ctx.send("**Not Enough Data Available!**\n**Looks like this player wasn't tracked in the last 6"
+                                  " days!**")
+
         query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
         fetch_user = await ctx.db.fetch(query_user, ctx.author.id)
 
@@ -193,11 +201,6 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         value = []
         for date in [n[0] for n in date_fetch]:
             value.append(activity_data.get(date, 0))
-
-        if len(value) < 6:
-            return await ctx.send(
-                "**Not Enough Data Available!**\n**Looks like this player wasn't tracked in the last 30"
-                " days!**")
 
         qc = QuickChart()
         qc.width = 1000
