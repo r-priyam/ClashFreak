@@ -32,6 +32,13 @@ class SetupStop(commands.Cog):
             return await ctx.send(str(error))
         if isinstance(error, commands.CheckFailure):
             return await ctx.send(str(error))
+        elif isinstance(error, commands.CommandOnCooldown):
+            if await ctx.bot.is_owner(ctx.author):
+                return await ctx.reinvoke()
+            return await ctx.send(f'You\'re on cool down. Try running command again in - {error.retry_after}')
+        elif isinstance(error, coc.HTTPException):
+            return await ctx.send(f"COC API returned {error.message}. "
+                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, exception)
 
