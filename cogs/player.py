@@ -34,48 +34,39 @@ class Player(commands.Cog):
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, ZeroPosition):
             e = discord.Embed(
                 description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
-
         elif isinstance(error, WrongPosition):
             e = discord.Embed(
                 description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked accounts. To link a new account use `{ctx.prefix}add player #PlayerTag`")
             return await ctx.send(embed=e)
-
         elif isinstance(error, Negative):
             e = discord.Embed(
                 description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
-
         elif isinstance(error, WrongTag):
             embed = discord.Embed(title="Error",
                                   description="You didn't give me a proper tag, Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, NotFound):
             embed = discord.Embed(title="Error",
                                   description="Player for the provided tag doesn't exist. Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, DetailsNotFound):
             return await ctx.send("Can't find any Player account linked for the user in my database..")
-
         elif isinstance(error, InvalidArgument):
             return await ctx.send("Looks like an invalid argument!")
-
         elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
-
         elif isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()
-            return await ctx.send(f'You\'re on cool down. Try running command again in - {error.retry_after}')
+            return await ctx.send(f"**{str(error)}**")
         elif isinstance(error, coc.HTTPException):
             return await ctx.send(f"COC API returned {error.message}. "
                                   f"If this continues then please join the support server!")
