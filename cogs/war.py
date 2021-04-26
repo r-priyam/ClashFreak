@@ -32,49 +32,47 @@ class War(commands.Cog):
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, ZeroPosition):
             e = discord.Embed(
                 description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
-
         elif isinstance(error, WrongPosition):
             e = discord.Embed(
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
             return await ctx.send(embed=e)
-
         elif isinstance(error, Negative):
             e = discord.Embed(
                 description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
             return await ctx.send(embed=e)
-
         elif isinstance(error, WrongTag):
             embed = discord.Embed(title="Error",
                                   description="You didn't give me a proper tag, Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, NotFound):
             embed = discord.Embed(title="Error",
                                   description="Clan for the provided tag doesn't exist. Please check your tag!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, PrivateWarLog):
             embed = discord.Embed(title="Error",
                                   description="Private War Log!!",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
-
         elif isinstance(error, DetailsNotFound):
             return await ctx.send("Can't find any Clan linked for the user in my database..")
-
         elif isinstance(error, InvalidArgument):
             return await ctx.send("Looks like an invalid argument!")
-
         elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
+        elif isinstance(error, commands.CommandOnCooldown):
+            if await ctx.bot.is_owner(ctx.author):
+                return await ctx.reinvoke()
+            return await ctx.send(f"**{str(error)}**")
+        elif isinstance(error, coc.HTTPException):
+            return await ctx.send(f"COC API returned {error.message}. "
+                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, error)
 
@@ -181,6 +179,7 @@ class War(commands.Cog):
             return war
 
     @commands.command()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def war(self, ctx, clan_tag=None, position=None):
         war = await self.user_clan(ctx, clan_tag, position)
         data = await clan_war(war)
@@ -189,6 +188,7 @@ class War(commands.Cog):
         await msg.edit(embed=data)
 
     @commands.command()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def remaining(self, ctx, clan_tag=None, position=None):
         war = await self.user_clan(ctx, clan_tag, position)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
@@ -289,6 +289,7 @@ class War(commands.Cog):
                 return
 
     @commands.command()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def attacks(self, ctx, clan_tag=None, position=None):
         war = await self.user_clan(ctx, clan_tag, position)
         await self.war_attack_say(ctx, war)
