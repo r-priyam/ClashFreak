@@ -168,7 +168,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             my_image.save(output_buffer, "png")
             output_buffer.seek(0)
         if fetch_user:
-            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
+            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
                            file=discord.File(fp=output_buffer, filename=f"{clan.name}.png"))
         else:
             await ctx.send(
@@ -266,7 +266,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             my_image.save(output_buffer, "png")
             output_buffer.seek(0)
         if fetch_user:
-            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**',
+            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
                            file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
         else:
             await ctx.send(
