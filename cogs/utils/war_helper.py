@@ -1,8 +1,10 @@
-import discord
 from datetime import datetime
-from cogs.utils.time_danny import human_timedelta
+
+import discord
+
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.emojis import blue_numbers, town_hall_emojis, green_numbers, red_numbers
+from cogs.utils.emojis import blue_numbers, town_hall_emojis
+from cogs.utils.time_danny import human_timedelta
 
 error_colour = 0xb61717
 
@@ -60,12 +62,13 @@ async def war_attack(war):
             text = f"**2 Attacks Remaining -**\n{two_attack}"
         elif not two_attack:
             text = f"**1 Attack Remaining -**\n{one_attack}"
-        elif war.team_size*2 == war.clan.attacks_used:
+        elif war.team_size * 2 == war.clan.attacks_used:
             text = "**All attacks are completed..Well done**"
         else:
             text = f"**1 Attack Remaining -**\n{one_attack}\n**2 Attacks Remaining -**\n{two_attack}"
 
-        e = discord.Embed(description=f"**War Against**\n{war.opponent.name}\n\n**War State**\n{one}\n\n{text}", colour=colour)
+        e = discord.Embed(description=f"**War Against**\n{war.opponent.name}\n\n**War State**\n{one}\n\n{text}",
+                          colour=colour)
         e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
         return e
     elif war.state == "warEnded":
@@ -141,21 +144,22 @@ async def clan_war(war):
 
     if war.state == "preparation":
         colour = await clan_embed_colour(war.clan.level)
-        time = f'{human_timedelta(war.start_time.time, brief=True, suffix=True)} for Battle day'
+        time = f'{human_timedelta(war.start_time.time, brief=True)} for Battle day'
         e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
         e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
         e.add_field(name="War Against:", value=f"{war.opponent.name} - {war.opponent.tag}",
                     inline=False)
-        e.add_field(name="War State:", value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
-                                             f":clock1: {time}", inline=False)
-        e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
-                          f"{war_oppo_composition_send}", inline=False)
+        e.add_field(name="War State:",
+                    value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
+                          f":clock1: {time}", inline=False)
+        e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                          f"{war_oppo_composition_send}", inline=False)
         return e
     elif war.state == "inWar":
         war_clan_destruction = f"{war.clan.destruction:.2f}"
         war_oppo_destruction = f"{war.opponent.destruction:.2f}"
         size = f"{war.team_size} vs {war.team_size}"
-        time = f'Ends in {human_timedelta(war.end_time.time, brief=True, suffix=True)}'
+        time = f'Ends in {human_timedelta(war.end_time.time, brief=True)}'
         colour = await clan_embed_colour(war.clan.level)
 
         e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
@@ -166,9 +170,10 @@ async def clan_war(war):
         e.add_field(name="War Stats",
                     value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
                           f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                          f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`", inline=False)
-        e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
-                          f"{war_oppo_composition_send}", inline=False)
+                          f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                    inline=False)
+        e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                          f"{war_oppo_composition_send}", inline=False)
         if war.status == 'winning':
             e.set_footer(text=f"Winning War", icon_url=url)
         elif war.status == 'tied':
@@ -178,7 +183,7 @@ async def clan_war(war):
         return e
     elif war.state == "warEnded":
         size = f"{war.team_size} vs {war.team_size}"
-        time = f'{human_timedelta(war.end_time.time, brief=False, suffix=False)} ago'
+        time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
         colour = await clan_embed_colour(war.clan.level)
         war_clan_destruction = f"{war.clan.destruction:.2f}"
         war_oppo_destruction = f"{war.opponent.destruction:.2f}"
@@ -190,9 +195,10 @@ async def clan_war(war):
         e.add_field(name="War Stats",
                     value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
                           f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                          f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`", inline=False)
-        e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
-                          f"{war_oppo_composition_send}", inline=False)
+                          f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                    inline=False)
+        e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                                          f"{war_oppo_composition_send}", inline=False)
         if war.status == 'lost':
             e.set_footer(text="War Lost", icon_url=url)
         elif war.status == 'tie':
