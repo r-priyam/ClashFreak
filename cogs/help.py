@@ -146,7 +146,8 @@ class Help(commands.Cog):
     @help.command()
     async def activity(self, ctx):
         e = discord.Embed(title=f"Help for Clan/Player Activity\n",
-                          description=f"**`{ctx.prefix}activity bar ClanTag`**\nGet average activity recorded data for a clan in Bar graph format\n\n"
+                          description=f"**In order to get the activity data your Clan Last Online Board should be enabled. {ctx.prefix}help setup for more info.**"
+                                      f"**`{ctx.prefix}activity bar ClanTag`**\nGet average activity recorded data for a clan in Bar graph format\n\n"
                                       f"**`{ctx.prefix}activity bar PlayerTag`**\nGet average activity recorded data for a player in Bar graph format\n\n"
                                       f"**`{ctx.prefix}activity line ClanTag`**\nGet average activity recorded data for a clan in Line graph format\n\n"
                                       f"**`{ctx.prefix}activity line PlayerTag`**\nGet average activity recorded data for a player in Line graph format\n\n"
