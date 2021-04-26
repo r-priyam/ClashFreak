@@ -39,8 +39,9 @@ class Clan(commands.Cog):
 
         if isinstance(error, DatabaseError):
             embed = discord.Embed(title="Error",
-                                  description=f"No Clan is Linked to your profile. To link one please do "
-                                              f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
+                                  description=f"No Clan is Linked to your profile or to this channel. To link one please do "
+                                              f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
+                                              f"for channel.\n To look for an individual clan run "
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
                                   colour=ctx.red)
             return await ctx.send(embed=embed)
@@ -90,7 +91,12 @@ class Clan(commands.Cog):
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is position is None:
             if not fetch:
-                raise DatabaseError()
+                query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
+                fetch_channel = await ctx.bot.db.fetch(query_channel, ctx.channel.id)
+                if not fetch_channel:
+                    raise DatabaseError()
+                else:
+                    clan_tag = [n[0] for n in fetch_channel][0]
             else:
                 clan_tag = [n[0] for n in fetch][0]
             clan = await ctx.coc.get_clan(clan_tag)
