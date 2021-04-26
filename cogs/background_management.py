@@ -144,18 +144,16 @@ class BackgroundManagement(commands.Cog):
                 except (discord.Forbidden, discord.NotFound, AttributeError):
                     await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
-    async def safe_send_member_logs(self, channel_id, content=None, embed=None):
-        if content and len(content) > 2000:
-            log.info(f"{channel_id} content {content} is too long; didn't try to send")
-            return
+    async def safe_send_member_logs(self, channel_id, embed=None):
         try:
             log.debug(f'sending message to {channel_id}')
-            return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            await channel.send(embed=embed)
         except (discord.Forbidden, discord.NotFound):
             await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
         except Exception as e:
-            log.exception(f"{channel_id} failed to send {content} {embed} {e}")
+            log.exception(f"{channel_id} failed to send {embed} {e}")
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
