@@ -89,16 +89,17 @@ class Clan(commands.Cog):
     async def user_clan(ctx, clan_tag=None, position=None):
         query = """SELECT tag FROM clans WHERE user_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.author.id)
+
+        query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
+        fetch_channel = await ctx.bot.db.fetch(query_channel, ctx.channel.id)
         if clan_tag is position is None:
-            if not fetch:
-                query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
-                fetch_channel = await ctx.bot.db.fetch(query_channel, ctx.channel.id)
-                if not fetch_channel:
+            if not fetch_channel:
+                if not fetch:
                     raise DatabaseError()
                 else:
-                    clan_tag = [n[0] for n in fetch_channel][0]
+                    clan_tag = [n[0] for n in fetch][0]
             else:
-                clan_tag = [n[0] for n in fetch][0]
+                clan_tag = [n[0] for n in fetch_channel][0]
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
         elif clan_tag is not position is None:
