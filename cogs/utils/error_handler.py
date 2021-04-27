@@ -41,7 +41,7 @@ def readable_time(delta_seconds):
 
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
-    print(error)
+
     if hasattr(ctx.command, 'on_error'):
         return
     if ctx.cog:
