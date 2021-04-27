@@ -517,12 +517,12 @@ class SetupStart(commands.Cog):
         clan_check = await self.clan_verification(ctx, clan)
         if clan_check is True:
             if clan.member_count <= 30:
-                donation_message = await donation_board(clan)
+                donation_message = await donation_board(self, clan)
                 msg_1 = await ctx.send(embed=donation_message[0])
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
                                      msg_1.id, clan.name, clan.tag, None)
             else:
-                donation_message = await donation_board(clan)
+                donation_message = await donation_board(self, clan)
                 msg_1 = await ctx.send(embed=donation_message[0])
                 msg_2 = await ctx.send(embed=donation_message[1])
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,

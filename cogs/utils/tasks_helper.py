@@ -134,7 +134,7 @@ async def embed_update(clan, message):
         return embed
 
 
-async def donation_board(clan):
+async def donation_board(self, clan):
     if clan.member_count <= 30:
         embeds = []
         max_embed = 32
@@ -144,9 +144,16 @@ async def donation_board(clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
-            name = player.name
-            donation = player.donations
-            receive = player.received
+            query = "SELECT donations, receives FROM donation_records WHERE player_tag = $1 and clan_tag = $2"
+            fetch = await self.bot.fetchrow(query, player.tag, clan.tag)
+            if query:
+                name = player.name
+                donation = player.donations + fetch['donations']
+                receive = player.received + fetch['receives']
+            else:
+                name = player.name
+                donation = player.donations
+                receive = player.received
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
                                   description=f"`#  Don.   Rec.     Name          `\n")
