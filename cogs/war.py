@@ -91,7 +91,7 @@ class War(commands.Cog):
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
             try:
-                war = await ctx.coc.get_clan(clan_tag)
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             except coc.NotFound:
                 raise NotFoundError()
             except coc.PrivateWarLog:
@@ -108,7 +108,7 @@ class War(commands.Cog):
                 except IndexError:
                     raise WrongPositionError()
                 try:
-                    war = await ctx.coc.get_clan(clan_tag)
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
                     raise NotFoundError()
                 except coc.PrivateWarLog:
@@ -121,7 +121,7 @@ class War(commands.Cog):
                     raise DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
-                    war = await ctx.coc.get_clan(clan_tag)
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
                     raise NotFoundError()
                 except coc.PrivateWarLog:
@@ -137,7 +137,7 @@ class War(commands.Cog):
                     raise DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
-                    war = await ctx.coc.get_clan(clan_tag)
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
                     raise NotFoundError()
                 except coc.PrivateWarLog:
@@ -150,7 +150,7 @@ class War(commands.Cog):
                 if not utils.is_valid_tag(clan_tag):
                     raise WrongTagError()
                 try:
-                    war = await ctx.coc.get_clan(clan_tag)
+                    war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
                     raise NotFoundError()
                 except coc.PrivateWarLog:
@@ -170,7 +170,7 @@ class War(commands.Cog):
                 except IndexError:
                     raise DetailsNotFoundError()
             try:
-                war = await ctx.coc.get_clan(clan_tag)
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             except coc.NotFound:
                 raise NotFoundError()
             except coc.PrivateWarLog:
