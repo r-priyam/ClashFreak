@@ -115,6 +115,7 @@ async def error_handler(ctx, error):
                 pass
 
 
+# noinspection PyBroadException
 async def discord_event_error(bot, event_method, *args, **kwargs):
     e = discord.Embed(title='Discord Event Error', colour=0xff3333)
     e.add_field(name='Event', value=event_method)
