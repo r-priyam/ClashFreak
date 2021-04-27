@@ -1,5 +1,6 @@
 import asyncio
 import random
+from collections import Counter
 from datetime import datetime
 from typing import Optional
 
@@ -10,11 +11,10 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from collections import Counter
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.paginator import EmbedPages
-from cogs.utils.timezones import timezones
 from cogs.utils.time_danny import human_timedelta
+from cogs.utils.timezones import timezones
 
 error_colour = 0xb61717
 fetch_data = 0x33ccff
