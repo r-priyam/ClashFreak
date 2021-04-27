@@ -162,13 +162,15 @@ class Clan(commands.Cog):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
         start = time()
-        clan_compo, clan_compo_send, emoji = {}, '', ''
+        clan_compo, clan_compo_send, emoji, average_compo, average = {}, '', '', '', ''
         players = await clan.get_detailed_members().flatten()
         for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
             if member.town_hall not in clan_compo:
                 clan_compo[member.town_hall] = 0
             clan_compo[member.town_hall] += 1
         for x, y in clan_compo.items():
+            average_compo += x * y
+            average = int(average_compo) / 50
             if x in [1, 2, 3, 4, 5, 6, 7, 8]:
                 emoji = peach_numbers
             if x == 9:
@@ -187,6 +189,7 @@ class Clan(commands.Cog):
         end = time()
         try:
             e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
+                                          f"Average Townhall Level - {average}\n"
                                           f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` <:50:813801189258035210>",
                               )
             e.set_thumbnail(url=clan.badge.small)
