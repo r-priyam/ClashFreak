@@ -1,4 +1,5 @@
 import asyncio
+import random
 from datetime import datetime
 from typing import Optional
 
@@ -9,11 +10,19 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
+from collections import Counter
 from cogs.utils.error_handler import custom_error_handler
+from cogs.utils.paginator import EmbedPages
 from cogs.utils.timezones import timezones
+from cogs.utils.time_danny import human_timedelta
 
 error_colour = 0xb61717
 fetch_data = 0x33ccff
+
+clan_type_emojis = {"open": "<:open:787927605109325824>",
+                    "inviteOnly": "<:inviteonly:787927653944524822>",
+                    "closed": "<:close:787927741558816798>"
+                    }
 
 
 class Config(commands.Cog):
@@ -200,91 +209,103 @@ class Config(commands.Cog):
             async with ctx.typing():
                 await ctx.guild.chunk(cache=True)
 
-        query_embed = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clanmessage WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_member_log = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_member_log WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_cg = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_cg_board WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_war = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_war_feed WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_last_online = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_last_online_board WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_donation = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_donation_board WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        query_donation_logs = await self.bot.db.fetch(
-            """SELECT clan_name, clan_tag, channel_id from clan_donation_logs WHERE channel_id IS NOT NULL AND guild_id=$1""",
-            ctx.guild.id)
-        total_clans = await self.bot.db.fetch("""SELECT clan_name, clan_tag from clan_ver_conf where guild_id=$1""",
-                                              ctx.guild.id)
+        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clanmessage.channel_id AS clan_embed, 
+        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS war_feed,
+        clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board, clan_donation_logs.channel_id AS donation_logs,
+        clan_super_troops_board.channel_id AS super_troops FROM clan_ver_conf 
+        LEFT JOIN clanmessage on clan_ver_conf.clan_tag = clanmessage.clan_tag 
+        LEFT JOIN clan_member_log on clan_ver_conf.clan_tag = clan_member_log.clan_tag
+        LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag = clan_cg_board.clan_tag
+        LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag
+        LEFT JOIN clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag
+        LEFT JOIN clan_donation_board on clan_ver_conf.clan_tag = clan_donation_board.clan_tag
+        LEFT JOIN clan_super_troops_board on clan_ver_conf.clan_tag = clan_super_troops_board.clan_tag
+        LEFT JOIN clan_donation_logs on clan_ver_conf.clan_tag = clan_donation_logs.clan_tag
+        WHERE clan_ver_conf.guild_id = $1"""
+        fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
 
-        embed_data = {n["clan_tag"]: n["channel_id"] for n in query_embed}
-        member_log_data = {n["clan_tag"]: n["channel_id"] for n in query_member_log}
-        cg_data = {n["clan_tag"]: n["channel_id"] for n in query_cg}
-        war_data = {n["clan_tag"]: n["channel_id"] for n in query_war}
-        last_online_data = {n["clan_tag"]: n["channel_id"] for n in query_last_online}
-        donation_data = {n["clan_tag"]: n["channel_id"] for n in query_donation}
-        donation_logs_data = {n["clan_tag"]: n["channel_id"] for n in query_donation_logs}
-        embed = discord.Embed(title=f"{ctx.guild.name}({ctx.guild.id})",
-                              description=f"Owner - {ctx.guild.owner.mention}",
-                              colour=0x7289da,
-                              timestamp=datetime.utcnow())
-        for x in [n[1] for n in total_clans]:
+        data = {n["clan_tag"]: {'clan_embed': n['clan_embed'], 'member_logs': n['member_log'],
+                                'donation_logs': n['donation_logs'], 'clan_war_feed': n['war_feed'],
+                                'donations_board': n['donation_board'], 'last_online_board': n['last_online'],
+                                'clan_games_board': n['clan_games'], 'super_troops_board': n['super_troops']} for n in
+                fetch}
 
-            embed_id = embed_data.get(x)
-            if embed_id:
-                embed_id = f'<#{embed_id}>'
-            embed_id = embed_id
+        total_embeds = []
+        everyone = ctx.guild.default_role
+        everyone_perms = everyone.permissions.value
+        secret = Counter()
+        totals = Counter()
+        for channel in ctx.guild.channels:
+            allow, deny = channel.overwrites_for(everyone).pair()
+            perms = discord.Permissions((everyone_perms & ~deny.value) | allow.value)
+            channel_type = type(channel)
+            totals[channel_type] += 1
+            if not perms.read_messages:
+                secret[channel_type] += 1
+            elif isinstance(channel, discord.VoiceChannel) and (not perms.connect or not perms.speak):
+                secret[channel_type] += 1
 
-            donation_log_id = donation_logs_data.get(x)
-            if donation_log_id:
-                donation_log_id = f'<#{donation_log_id}>'
-            donation_log_id = donation_log_id
-
-            member_log_id = member_log_data.get(x)
-            if member_log_id:
-                member_log_id = f'<#{member_log_id}>'
-            member_log_id = member_log_id
-
-            cg_id = cg_data.get(x)
-            if cg_id:
-                cg_id = f'<#{cg_id}>'
-            cg_id = cg_id
-
-            war_id = war_data.get(x)
-            if war_id:
-                war_id = f'<#{war_id}>'
-            war_id = war_id
-
-            last_online_id = last_online_data.get(x)
-            if last_online_id:
-                last_online_id = f'<#{last_online_id}>'
-            last_online_id = last_online_id
-
-            donation_id = donation_data.get(x)
-            if donation_id:
-                donation_id = f'<#{donation_id}>'
-            donation_id = donation_id
-            clan = await self.bot.coc.get_clan(x)
-            data = f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n" \
-                   f"Clan Embed - {embed_id}\n" \
-                   f"Clan War Feed - {war_id}\n" \
-                   f"Clan Member Log - {member_log_id}\n" \
-                   f"Clan Games Board - {cg_id}\n" \
-                   f"Clan Donation Log - {donation_log_id}\n" \
-                   f"Clan Donation Board - {donation_id}\n" \
-                   f"Clan Last Online Board - {last_online_id}\n\n"
-            embed.add_field(name='\u200b', value=f'{data}', inline=False)
-        embed.set_footer(text=f"Total Clans - {len([n[0] for n in total_clans])}")
+        e = discord.Embed(timestamp=datetime.utcnow(), colour=discord.Colour.greyple())
+        e.title = f'Info For {ctx.guild.name}'
+        e.description = f'**Owner**\n<:crown:783289641133801472>{ctx.guild.owner}\n**Guild id**\n{ctx.guild.id}'
         if ctx.guild.icon:
-            embed.set_thumbnail(url=ctx.guild.icon_url)
-        await ctx.send(embed=embed)
+            e.set_thumbnail(url=ctx.guild.icon_url)
+        channel_info = []
+        key_to_emoji = {
+            discord.TextChannel: '<:text_channel:836689730451669012>',
+            discord.VoiceChannel: '<:voice_channel:836694639150628914>',
+        }
+        for key, total in totals.items():
+            secrets = secret[key]
+            try:
+                emoji = key_to_emoji[key]
+            except KeyError:
+                continue
+
+            if secrets:
+                channel_info.append(f'{emoji} {total} ({secrets} locked)')
+            else:
+                channel_info.append(f'{emoji} {total}')
+        e.add_field(name='Channels Stats', value='\n'.join(channel_info), inline=False)
+        e.add_field(name='Clash Freak Joined', value=human_timedelta(ctx.me.joined_at), inline=False)
+        e.add_field(name='Total Clans Linked', value=str(len(data.values())), inline=False)
+        total_embeds.append(e)
+
+        if not data:
+            embed = ctx.error_helper.error_embed(description=f'No Clan is linked to this server. Run '
+                                                             f'`{ctx.prefix}help setup` for more help!')
+            total_embeds.append(embed)
+        else:
+            for clan_tag, info in data.items():
+                clan = await self.bot.coc_events.get_clan(clan_tag)
+                clan_type = ""
+                if clan.type == "inviteOnly":
+                    clan_type = "Invite Only"
+                elif clan.type == "open":
+                    clan_type = "Open"
+                elif clan.type == "closed":
+                    clan_type = "Closed"
+                embed = discord.Embed()
+                embed.title = clan.name
+                embed.url = clan.share_link
+                embed.set_thumbnail(url=clan.badge.url)
+                embed.colour = random.choice([0x3399ff, 0x66ffcc, 0x99ccff, 0x00066cc, 0xffff99, 0x0099cc, 0x6666ff])
+                embed.timestamp = datetime.utcnow()
+
+                data_total = ""
+                for x, y in info.items():
+                    if y is None:
+                        value = '<:red:770283275246632981>'
+                    else:
+                        value = f"<#{y}> <:green:770283297422835722>"
+                    data_total += f"{x.replace('_', ' ').title()}: {value}\n"
+                embed.description = f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n" \
+                                    f"**Clan Type**\n{clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n{clan.location}\n" \
+                                    f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>" \
+                                    f"{clan.versus_points}\n\n**Automations**\n{data_total}"
+                total_embeds.append(embed)
+        p = EmbedPages(ctx, entries=total_embeds, per_page=1)
+        await p.paginate()
 
     @commands.command(aliases=['tz'])
     @commands.cooldown(3, 10, commands.BucketType.user)
