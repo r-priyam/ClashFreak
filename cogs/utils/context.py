@@ -5,8 +5,6 @@ import asyncio
 import discord
 from discord.ext import commands
 
-from cogs.utils.utility import EmbedUtil
-
 
 class _ContextDBAcquire:
     __slots__ = ('ctx', 'timeout')
