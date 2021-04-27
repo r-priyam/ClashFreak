@@ -68,11 +68,17 @@ class BackgroundManagement(commands.Cog):
             self.on_clan_member_donation,
             self.on_clan_member_received,
             self.dispatch_callbacks,
+            self.on_clan_member_leave
         )
         self.bot.coc_donation.add_events(*listeners)
-        loop = asyncio.get_event_loop()
-        self.donation_log_batch_lock = asyncio.Lock(loop=loop)
+
         self.donation_log_batch_data = []
+        self.donation_log_batch_lock = asyncio.Lock(loop=bot.loop)
+
+        self.donation_data_batch_data = []
+        self.donation_data_batch_lock = asyncio.Lock(loop=bot.loop)
+
+        self.insert_donation_clan_data.start()
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
@@ -83,8 +89,7 @@ class BackgroundManagement(commands.Cog):
         await self.bot.wait_until_ready()
         self.bot.coc_events.add_clan_updates(*self.bot.clan_member_logs_tags)
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
-        self.bot.coc_donation.add_clan_updates(*self.bot.clan_donation_tags)
-
+        self.bot.coc_donation.add_clan_updates(*self.bot.clan_donation_tags, *self.bot.donation_board_tags)
     # async def test(self):
     #     query = "SELECT DISTINCT player_tag FROM last_online_data"
     #     fetch = await self.bot.db.fetch(query)
@@ -371,6 +376,29 @@ class BackgroundManagement(commands.Cog):
                 'received': received,
                 'time': datetime.utcnow().isoformat(),
             })
+
+    async def insert_donation_data(self):
+        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag, x.player_tag,
+                   x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_tag TEXT, 
+                   donations BIGINT, receives BIGINT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag = excluded.clan_tag, 
+                   donations = donation_records.donations + excluded.donations, receives = donation_records.receives + excluded.receives"""
+
+        if self.donation_data_batch_data:
+            await self.bot.db.execute(query, self.donation_data_batch_data)
+            self.donation_data_batch_data.clear()
+
+    @tasks.loop(seconds=10.0)
+    async def insert_donation_clan_data(self):
+        async with self.donation_data_batch_lock:
+            await self.insert_donation_data()
+
+    @coc.ClanEvents.member_leave()
+    async def on_clan_member_join(self, member, clan):
+        async with self.donation_data_batch_data:
+            self.donation_data_batch_data.append({'clan_tag': clan.tag,
+                                                  'player_tag': member.tag,
+                                                  'donations': member.donations,
+                                                  'receives': member.received})
 
 
 def setup(bot):
