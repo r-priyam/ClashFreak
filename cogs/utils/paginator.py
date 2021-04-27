@@ -108,19 +108,19 @@ class Pages:
             await self.show_page(page)
 
     async def first_page(self):
-        """goes to the first page"""
+        """Goes to the first page."""
         await self.show_page(1)
 
     async def last_page(self):
-        """goes to the last page"""
+        """Goes to the last page."""
         await self.show_page(self.maximum_pages)
 
     async def next_page(self):
-        """goes to the next page"""
+        """Goes to the next page."""
         await self.checked_show_page(self.current_page + 1)
 
     async def previous_page(self):
-        """goes to the previous page"""
+        """Goes to the previous page."""
         await self.checked_show_page(self.current_page - 1)
 
     async def show_current_page(self):
@@ -128,7 +128,7 @@ class Pages:
             await self.show_page(self.current_page)
 
     async def numbered_page(self):
-        """lets you type a page number to go to"""
+        """Lets you type a page number to go to."""
         to_delete = [await self.channel.send('What page do you want to go to?')]
 
         def message_check(m):
@@ -156,7 +156,7 @@ class Pages:
             pass
 
     async def show_help(self):
-        """shows this message"""
+        """Shows this message."""
         messages = ['Paginator Help!\n',
                     'Hello! Welcome to the help page.\n']
 
