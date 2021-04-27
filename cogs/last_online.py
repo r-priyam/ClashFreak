@@ -170,8 +170,7 @@ class LastOnline(commands.Cog):
 
     async def check_last_online(self):
         start = time.perf_counter()
-        to_insert = []
-        to_delete = []
+        to_update = []
         query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
         log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
         query = """UPDATE last_online_data SET clan_name = x.clan_name,
@@ -180,29 +179,16 @@ class LastOnline(commands.Cog):
                    AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE 
                    last_online_data.player_tag = x.player_tag"""
         async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
-            if player.clan:
-                to_insert.append({'clan_name': player.clan.name,
-                                  'clan_tag': player.clan.tag,
-                                  'player_tag': player.tag
-                                  })
-                await asyncio.sleep(0.01)
-                await self.bot.db.execute("UPDATE last_online_data SET clan_tag=$1, clan_name=$2 WHERE player_tag=$3",
-                                          player.clan.tag, player.clan.name, player.tag)
-            else:
-                to_delete.append({'clan_name': None,
-                                  'clan_tag': None,
-                                  'player_tag': player.tag
-                                  })
-                await asyncio.sleep(0.01)
-        if to_insert:
-            async with self.last_online_batch_lock:
-                await self.bot.db.execute(query, to_insert)
-                to_insert.clear()
+            to_update.append({'clan_name': player.clan.name if player.clan else None,
+                              'clan_tag': player.clan.tag if player.clan else None,
+                              'player_tag': player.tag
+                              })
+            await asyncio.sleep(0.01)
 
-        if to_delete:
+        if to_update:
             async with self.last_online_batch_lock:
-                await self.bot.db.execute(query, to_delete)
-                to_delete.clear()
+                await self.bot.db.execute(query, to_update)
+                to_update.clear()
 
         player_tags = []
         new_data = []
@@ -210,8 +196,8 @@ class LastOnline(commands.Cog):
         async for clan in self.bot.coc_events_imp.get_clans([n[0] for n in query], update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
-            new_data.append({'clan_name': player.clan.name,
-                             'clan_tag': player.clan.tag,
+            new_data.append({'clan_name': player.clan.name if player.clan else None,
+                             'clan_tag': player.clan.tag if player.clan else None,
                              'player_name': player.tag,
                              'player_tag': player.tag
                              })
