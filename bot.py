@@ -146,6 +146,7 @@ class ClashFreak(commands.Bot):
         self.clan_member_logs_tags = list()
         self.war_tags = list()
         self.clan_donation_tags = list()
+        self.donation_board_tags = list()
 
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
@@ -233,6 +234,10 @@ class ClashFreak(commands.Bot):
             query = 'SELECT guild_id from blacklisted_guilds'
             fetch = await bot.db.fetch(query)
             bot.blacklisted_guilds = [n[0] for n in fetch]
+
+            query = "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
+            fetch = await bot.db.fetch(query)
+            bot.donation_board_tags = [n[0] for n in fetch]
 
             query = await bot.db.fetch("""SELECT clan_tag FROM clan_last_online_board""")
             bot.last_online_tags = [n[0] for n in query]
