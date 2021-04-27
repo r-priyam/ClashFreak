@@ -81,11 +81,6 @@ class Misc(commands.Cog):
     async def permissions_error(self, ctx, error):
         if isinstance(error, commands.ChannelNotFound):
             await ctx.send("**Channel Not Found!**")
-    # @commands.command()
-    # async def ping(self, ctx):
-    #     fmt = "\n".join(f'Latency: {n * 1000:.2f}ms' for i, n in self.bot.latencies)
-    #     e = discord.Embed(title=":ping_pong: Pong!", description=fmt, colour=0x1faaea)
-    #     await ctx.send(embed=e)
 
 
 def setup(bot):
