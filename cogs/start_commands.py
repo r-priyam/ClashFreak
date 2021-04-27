@@ -96,7 +96,7 @@ class SetupStart(commands.Cog):
         if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
                                'Clan Super Troops Board']:
             embed.add_field(name='**Note**',
-                            value="*You can delete this confirmation message but please don't delete the **Board "
+                            value="*You can delete this confirmation message\nbut please don't delete the **Board "
                                   "Message**.*")
         if automation_type == 'Clan War Feed':
             if clan.public_war_log is False:
@@ -287,6 +287,7 @@ class SetupStart(commands.Cog):
             e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are -\n",
                               description=f"**Type**\n"
                                           f"• `{ctx.prefix}start embed #CLANTAG           `\n"
+                                          f"• `{ctx.prefix}start boost #CLANTAG           `\n"
                                           f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
                                           f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
                                           f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
