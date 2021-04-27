@@ -50,6 +50,7 @@ class SetupStop(commands.Cog):
             e = discord.Embed(title=f"Commands Available for {ctx.prefix}stop are -\n",
                               description=f"**Type**\n"
                                           f"• `{ctx.prefix}stop embed #CLANTAG            `\n"
+                                          f"• `{ctx.prefix}stop boost #CLANTAG            `\n"
                                           f"• `{ctx.prefix}stop clanlog #CLANTAG          `\n"
                                           f"• `{ctx.prefix}stop cgboard #CLANTAG          `\n"
                                           f"• `{ctx.prefix}stop warfeed #CLANTAG          `\n"
