@@ -5,6 +5,8 @@ import asyncio
 import discord
 from discord.ext import commands
 
+from cogs.utils.utility import EmbedUtil
+
 
 class _ContextDBAcquire:
     __slots__ = ('ctx', 'timeout')
@@ -26,6 +28,7 @@ class _ContextDBAcquire:
         await self.ctx.release()
 
 
+# noinspection PyBroadException
 class Context(commands.Context):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -171,7 +174,8 @@ class Context(commands.Context):
         finally:
             return confirm
 
-    def tick(self, opt=True, label=None):
+    @staticmethod
+    def tick(opt=True, label=None):
         lookup = {
             True: '\u2705',
             False: '<:redTick:330090723011592193>',
