@@ -23,9 +23,10 @@ class SetupStop(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send(
-                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            embed = ctx.error_helper.error_embed(description=f"**Clan Tag is a required argument which is missing. "
+                                                             f"Please provide the Clan Tag!**\n**Correct way - "
+                                                             f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            await ctx.send(embed=embed)
         if isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()

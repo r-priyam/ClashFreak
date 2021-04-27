@@ -29,29 +29,29 @@ from cogs.utils import context
 
 sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
 log = logging.getLogger(__name__)
-initial_extensions = ['cogs.activity',
-                      'cogs.admin',
-                      'cogs.background_management',
-                      'cogs.boards_syncer',
-                      'cogs.channel_links',
-                      'cogs.bot_events',
-                      'cogs.clan',
-                      'cogs.config',
-                      'cogs.cwl',
-                      # 'cogs.cwl_war_events',
-                      'cogs.data_syncer',
-                      'cogs.games',
-                      'cogs.help',
-                      'cogs.last_online',
-                      'cogs.misc',
-                      'cogs.player',
-                      'cogs.profile',
-                      'cogs.start_commands',
-                      'cogs.stats',
-                      'cogs.stop_commands',
-                      'cogs.test',
-                      'cogs.war',
-                      'cogs.war_events']
+initial_extensions = ['cogs.activity']
+                      # 'cogs.admin',
+                      # 'cogs.background_management',
+                      # 'cogs.boards_syncer',
+                      # 'cogs.channel_links',
+                      # 'cogs.bot_events',
+                      # 'cogs.clan',
+                      # 'cogs.config',
+                      # 'cogs.cwl',
+                      # # 'cogs.cwl_war_events',
+                      # 'cogs.data_syncer',
+                      # 'cogs.games',
+                      # 'cogs.help',
+                      # 'cogs.last_online',
+                      # 'cogs.misc',
+                      # 'cogs.player',
+                      # 'cogs.profile',
+                      # 'cogs.start_commands',
+                      # 'cogs.stats',
+                      # 'cogs.stop_commands',
+                      # 'cogs.test',
+                      # 'cogs.war',
+                      # 'cogs.war_events']
 
 
 async def setup_db():
@@ -195,11 +195,11 @@ class ClashFreak(commands.Bot):
         async with ctx.acquire():
             await self.invoke(ctx)
 
-    async def on_command_error(self, ctx, exception):
-        try:
-            return await error_handler(ctx, exception)
-        except Exception as exc:
-            log.exception('exception when logging command error', exc_info=exc)
+    # async def on_command_error(self, ctx, exception):
+    #     try:
+    #         return await error_handler(ctx, exception)
+    #     except Exception as exc:
+    #         log.exception('exception when logging command error', exc_info=exc)
 
     async def on_error(self, event_method, *args, **kwargs):
         return await discord_event_error(self, event_method, *args, **kwargs)

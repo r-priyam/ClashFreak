@@ -118,7 +118,7 @@ class Config(commands.Cog):
         await self.bot.db.execute(
             """INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
             ctx.guild.id, ctx.author.id, ctx.channel.id)
-        self.bot.disable.insert(0, ctx.channel.id)
+        self.bot.disable.append(ctx.channel.id)
         e = discord.Embed(title="Success",
                           description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` command to enable this channel again.",
                           colour=0x00ff00)
@@ -128,7 +128,7 @@ class Config(commands.Cog):
     @checks.is_admin()
     async def enable(self, ctx):
         try:
-            await self.bot.db.execute("""DELETE FROM disabled_channels where channel_id=$1""", ctx.channel.id)
+            await self.bot.db.execute("""DELETE FROM disabled_channels where channel_id = $1""", ctx.channel.id)
             self.bot.disable.remove(ctx.channel.id)
             e = discord.Embed(title="Success", description='Channel activated successfully!', color=0x00ff00)
             await ctx.send(embed=e)

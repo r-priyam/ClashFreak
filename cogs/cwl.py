@@ -8,8 +8,8 @@ from discord.ext import commands
 
 from cogs.utils.clan_war_league import cwl_attacks, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
-    NotInCWLError, PrivateWarLog
+from cogs.utils.custom_error import DatabaseError, WrongPositionError, WrongTagError, ZeroPositionError, NegativeError, \
+    NotFoundError, NotInCWLError, PrivateWarLogError
 from cogs.utils.emojis import town_hall_emojis, blue_numbers, red_numbers
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.time_danny import human_timedelta
@@ -65,45 +65,40 @@ class ClanWarLeague(commands.Cog):
         error = getattr(exception, 'original', exception)
 
         if isinstance(error, DatabaseError):
-            embed = discord.Embed(title="Error",
+            embed = ctx.error_helper.error_embed(
                                   description=f"No Clan is Linked to your profile. To link one please do "
                                               f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
-                                              f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, WrongPosition):
-            e = discord.Embed(
+                                              f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongPositionError):
+            embed = ctx.error_helper.error_embed(
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
-            return await ctx.send(embed=e)
-        elif isinstance(error, WrongTag):
-            embed = discord.Embed(title="Error",
-                                  description="You didn't give me a proper tag, Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPosition):
-            e = discord.Embed(
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongTagError):
+            embed = ctx.error_helper.error_embed(
+                                  description="You didn't give me a proper tag, Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, ZeroPositionError):
+            embed = ctx.error_helper.error_embed(
                 description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, Negative):
-            e = discord.Embed(
+            await ctx.send(embed=embed)
+        elif isinstance(error, NegativeError):
+            embed = ctx.error_helper.error_embed(
                 description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, NotFound):
-            embed = discord.Embed(title="Error",
-                                  description="Clan for the provided tag doesn't exist. Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
+            await ctx.send(embed=embed)
+        elif isinstance(error, NotFoundError):
+            embed = ctx.error_helper.error_embed(
+                                  description="Clan for the provided tag doesn't exist. Please check your tag!")
+            await ctx.send(embed=embed)
         elif isinstance(error, NotInCWLError):
-            embed = discord.Embed(title="Error",
-                                  description="Looks like Clan is currently not in CWL.",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, PrivateWarLog):
-            embed = discord.Embed(title="Error",
-                                  description="Looks like Clan war log is Private or Clan is currently not in CWL",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
+            embed = ctx.error_helper.error_embed(
+                                  description="Looks like Clan is currently not in CWL.")
+            await ctx.send(embed=embed)
+        elif isinstance(error, PrivateWarLogError):
+            embed = ctx.error_helper.error_embed(
+                                  description="Looks like Clan war log is Private or Clan is currently not in CWL")
+            await ctx.send(embed=embed)
         elif isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()
@@ -148,9 +143,9 @@ class ClanWarLeague(commands.Cog):
             try:
                 war = await ctx.coc.get_current_war([n[0] for n in fetch][0])
             except coc.NotFound:
-                raise NotFound()
+                raise NotFoundError()
             except coc.PrivateWarLog:
-                raise PrivateWarLog()
+                raise PrivateWarLogError()
             if war is None:
                 cwl_round = coc.WarRound.current_preparation
             else:
@@ -173,19 +168,19 @@ class ClanWarLeague(commands.Cog):
         elif clan_tag is not position is None:
             if clan_tag.isdigit():
                 if int(clan_tag) == 0:
-                    raise ZeroPosition()
+                    raise ZeroPositionError()
                 if not fetch:
                     raise DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][position - 1]
                 except IndexError:
-                    raise WrongPosition()
+                    raise WrongPositionError()
                 try:
                     war = await ctx.coc.get_current_war(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 if war is None:
                     cwl_round = coc.WarRound.current_preparation
                 else:
@@ -206,17 +201,17 @@ class ClanWarLeague(commands.Cog):
                     clan_tags.append(x.opponent.tag)
                 return war, clan_tags, war_tags
             elif clan_tag[0] == '-':
-                raise Negative()
+                raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTag()
+                    raise WrongTagError()
                 try:
                     war = await ctx.coc.get_current_war(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 if war is None:
                     cwl_round = coc.WarRound.current_preparation
                 else:
@@ -679,7 +674,7 @@ class ClanWarLeague(commands.Cog):
             try:
                 clan = await ctx.coc.get_clan([n[0] for n in fetch][0])
             except coc.NotFound:
-                raise NotFound()
+                raise NotFoundError()
             try:
                 group = await ctx.coc.get_league_group(clan_tag)
             except coc.NotFound:
@@ -688,32 +683,32 @@ class ClanWarLeague(commands.Cog):
         elif clan_tag is not position is None:
             if clan_tag.isdigit():
                 if int(clan_tag) == 0:
-                    raise ZeroPosition()
+                    raise ZeroPositionError()
                 if not fetch:
                     raise DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][position - 1]
                 except IndexError:
-                    raise WrongPosition()
+                    raise WrongPositionError()
                 try:
                     clan = await ctx.coc.get_clan([n[0] for n in fetch][0])
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 try:
                     group = await ctx.coc.get_league_group(clan_tag)
                 except coc.NotFound:
                     raise NotInCWLError()
                 return clan, group
             elif clan_tag[0] == '-':
-                raise Negative()
+                raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTag()
+                    raise WrongTagError()
                 try:
                     clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 try:
                     group = await ctx.coc.get_league_group(clan_tag)
                 except coc.NotFound:

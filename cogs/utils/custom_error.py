@@ -7,31 +7,31 @@ class DatabaseError(commands.CheckFailure):
     pass
 
 
-class WrongPosition(commands.CheckFailure):
+class WrongPositionError(commands.CheckFailure):
     pass
 
 
-class WrongTag(commands.CheckFailure):
+class WrongTagError(commands.CheckFailure):
     pass
 
 
-class ZeroPosition(commands.CheckFailure):
+class ZeroPositionError(commands.CheckFailure):
     pass
 
 
-class Negative(commands.CheckFailure):
+class NegativeError(commands.CheckFailure):
     pass
 
 
-class NotFound(commands.CheckFailure):
+class NotFoundError(commands.CheckFailure):
     pass
 
 
-class InvalidArgument(commands.CheckFailure):
+class InvalidArgumentError(commands.CheckFailure):
     pass
 
 
-class DetailsNotFound(commands.CheckFailure):
+class DetailsNotFoundError(commands.CheckFailure):
     pass
 
 
@@ -39,5 +39,5 @@ class NotInCWLError(commands.CheckFailure):
     pass
 
 
-class PrivateWarLog(commands.CheckFailure):
+class PrivateWarLogError(commands.CheckFailure):
     pass

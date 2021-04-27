@@ -6,8 +6,8 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.custom_error import DatabaseError, WrongPosition, WrongTag, ZeroPosition, Negative, NotFound, \
-    DetailsNotFound, InvalidArgument
+from cogs.utils.custom_error import DatabaseError, WrongPositionError, WrongTagError, ZeroPositionError, NegativeError, \
+    NotFoundError, DetailsNotFoundError, InvalidArgumentError
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
@@ -28,39 +28,36 @@ class Player(commands.Cog):
         error = getattr(exception, 'original', exception)
 
         if isinstance(error, DatabaseError):
-            embed = discord.Embed(title="Error",
+            embed = ctx.error_helper.error_embed(
                                   description=f"No Player is Linked to your profile. To link one please do "
                                               f"`{ctx.prefix}add player #PlayerTag`.\n To look for an individual player run "
-                                              f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPosition):
-            e = discord.Embed(
-                description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, WrongPosition):
-            e = discord.Embed(
+                                              f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`")
+            await ctx.send(embed=embed)
+        elif isinstance(error, ZeroPositionError):
+            embed = ctx.error_helper.error_embed(
+                description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongPositionError):
+            embed = ctx.error_helper.error_embed(
                 description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked accounts. To link a new account use `{ctx.prefix}add player #PlayerTag`")
-            return await ctx.send(embed=e)
-        elif isinstance(error, Negative):
-            e = discord.Embed(
-                description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, WrongTag):
-            embed = discord.Embed(title="Error",
-                                  description="You didn't give me a proper tag, Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, NotFound):
-            embed = discord.Embed(title="Error",
-                                  description="Player for the provided tag doesn't exist. Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, DetailsNotFound):
-            return await ctx.send("Can't find any Player account linked for the user in my database..")
-        elif isinstance(error, InvalidArgument):
-            return await ctx.send("Looks like an invalid argument!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, NegativeError):
+            embed = ctx.error_helper.error_embed(description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongTagError):
+            embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, NotFoundError):
+            embed = ctx.error_helper.error_embed(description="Player for the provided tag doesn't exist. Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, DetailsNotFoundError):
+            embed = ctx.error_helper.error_embed(description="Can't find any Player account linked for the user in my database..")
+            await ctx.send(embed=embed)
+        elif isinstance(error, InvalidArgumentError):
+            embed = ctx.error_helper.error_embed(
+                description="Looks like an invalid argument!")
+            await ctx.send(embed=embed)
         elif isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         elif isinstance(error, commands.CommandOnCooldown):
@@ -87,20 +84,20 @@ class Player(commands.Cog):
         elif player_tag is not position is None:
             if player_tag.isdigit() and len(str(player_tag)) < 2:
                 if int(player_tag) == 0:
-                    raise ZeroPosition()
+                    raise ZeroPositionError()
                 if not fetch:
                     raise DatabaseError()
                 try:
                     player_tag = [n[0] for n in fetch][int(player_tag) - 1]
                 except IndexError:
-                    raise WrongPosition()
+                    raise WrongPositionError()
                 player = await ctx.coc.get_player(player_tag)
                 return player
             elif player_tag.isdigit() and len(str(player_tag)) > 13:
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(player_tag))
                 if not fetch:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
@@ -109,36 +106,36 @@ class Player(commands.Cog):
                 try:
                     fetch = await ctx.db.fetch(query, int(player_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgument()
+                    raise InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
             elif player_tag[0] == '-':
-                raise Negative()
+                raise NegativeError()
             else:
                 player_tag = coc.utils.correct_tag(player_tag)
                 if not utils.is_valid_tag(player_tag):
-                    raise WrongTag()
+                    raise WrongTagError()
                 try:
                     player = await ctx.coc.get_player(player_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 return player
         else:
             query = """SELECT tag FROM players WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(player_tag[2:-1]) if player_tag.startswith('<@') else int(player_tag))
             except ValueError:
-                raise InvalidArgument()
+                raise InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFound()
+                raise DetailsNotFoundError()
             else:
                 try:
                     player_tag = [n[0] for n in fetch][int(position) - 1]
                 except IndexError:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
             player = await ctx.coc.get_player(player_tag)
             return player
 

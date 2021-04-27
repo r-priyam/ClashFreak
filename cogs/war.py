@@ -3,8 +3,8 @@ import discord
 from coc import utils
 from discord.ext import commands
 
-from cogs.utils.custom_error import DatabaseError, ZeroPosition, DetailsNotFound, WrongPosition, NotFound, \
-    PrivateWarLog, InvalidArgument, Negative, WrongTag
+from cogs.utils.custom_error import DatabaseError, ZeroPositionError, DetailsNotFoundError, WrongPositionError, NotFoundError, \
+    PrivateWarLogError, InvalidArgumentError, NegativeError, WrongTagError
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_helper import war_attack, clan_war
@@ -28,44 +28,43 @@ class War(commands.Cog):
             embed = discord.Embed(title="Error",
                                   description=f"No Clan is Linked to your profile or to this channel. To link one please do "
                                               f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
-                                              f"for channel.\n To look for an individual clan run "
+                                              f"for channel.\nTo look for an individual clan run "
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
                                   colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPosition):
-            e = discord.Embed(
+            await ctx.send(embed=embed)
+        elif isinstance(error, ZeroPositionError):
+            embed = ctx.error_helper.error_embed(
                 description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, WrongPosition):
-            e = discord.Embed(
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongPositionError):
+            embed = ctx.error_helper.error_embed(
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
-            return await ctx.send(embed=e)
-        elif isinstance(error, Negative):
-            e = discord.Embed(
+            await ctx.send(embed=embed)
+        elif isinstance(error, NegativeError):
+            embed = ctx.error_helper.error_embed(
                 description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-            return await ctx.send(embed=e)
-        elif isinstance(error, WrongTag):
-            embed = discord.Embed(title="Error",
-                                  description="You didn't give me a proper tag, Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, NotFound):
-            embed = discord.Embed(title="Error",
-                                  description="Clan for the provided tag doesn't exist. Please check your tag!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, PrivateWarLog):
-            embed = discord.Embed(title="Error",
-                                  description="Private War Log!!",
-                                  colour=ctx.red)
-            return await ctx.send(embed=embed)
-        elif isinstance(error, DetailsNotFound):
-            return await ctx.send("Can't find any Clan linked for the user in my database..")
-        elif isinstance(error, InvalidArgument):
-            return await ctx.send("Looks like an invalid argument!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongTagError):
+            embed = ctx.error_helper.error_embed(
+                                  description="You didn't give me a proper tag, Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, NotFoundError):
+            embed = ctx.error_helper.error_embed(
+                                  description="Clan for the provided tag doesn't exist. Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, PrivateWarLogError):
+            embed = ctx.error_helper.error_embed(
+                                  description="Private War Log!!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, DetailsNotFoundError):
+            embed = ctx.error_helper.error_embed(description="Can't find any Clan linked for the user in my database..")
+            await ctx.send(embed=embed)
+        elif isinstance(error, InvalidArgumentError):
+            embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
+            await ctx.send(embed=embed)
         elif isinstance(error, commands.BotMissingPermissions):
-            return await ctx.send(str(error))
+            await ctx.send(str(error))
         elif isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()
@@ -94,88 +93,88 @@ class War(commands.Cog):
             try:
                 war = await ctx.coc.get_clan(clan_tag)
             except coc.NotFound:
-                raise NotFound()
+                raise NotFoundError()
             except coc.PrivateWarLog:
-                raise PrivateWarLog()
+                raise PrivateWarLogError()
             return war
         elif clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
-                    raise ZeroPosition()
+                    raise ZeroPositionError()
                 if not fetch:
                     raise DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
-                    raise WrongPosition()
+                    raise WrongPositionError()
                 try:
                     war = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 return war
             elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
                     war = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 return war
             elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgument()
+                    raise InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
                     war = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 return war
             elif clan_tag[0] == '-':
-                raise Negative()
+                raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTag()
+                    raise WrongTagError()
                 try:
                     war = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFound()
+                    raise NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLog()
+                    raise PrivateWarLogError()
                 return war
         else:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
             except ValueError:
-                raise InvalidArgument()
+                raise InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFound()
+                raise DetailsNotFoundError()
             else:
                 try:
                     clan_tag = [n[0] for n in fetch][int(position) - 1]
                 except IndexError:
-                    raise DetailsNotFound()
+                    raise DetailsNotFoundError()
             try:
                 war = await ctx.coc.get_clan(clan_tag)
             except coc.NotFound:
-                raise NotFound()
+                raise NotFoundError()
             except coc.PrivateWarLog:
-                raise PrivateWarLog()
+                raise PrivateWarLogError()
             return war
 
     @commands.command()

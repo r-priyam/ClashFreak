@@ -9,6 +9,10 @@ from PIL import Image
 from discord.ext import commands
 from quickchart import QuickChart
 
+from cogs.utils.custom_error import DatabaseError, ZeroPositionError, WrongPositionError, NegativeError, WrongTagError, \
+    NotFoundError, DetailsNotFoundError, InvalidArgumentError
+from cogs.utils.error_handler import custom_error_handler
+
 log = logging.getLogger(__name__)
 
 
@@ -17,45 +21,55 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
 
-    @staticmethod
-    async def account_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description=f"No Clan Account is Linked to your profile.",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
+    async def cog_command_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
 
-    @staticmethod
-    async def zero_position_error(ctx):
-        e = discord.Embed(
-            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def position_error(ctx, pos):
-        e = discord.Embed(
-            description=f"No account is linked at {pos} position in your Profile. Run `{ctx.prefix}userinfo` to check the "
-                        f"position of linked accounts. To link a new account use `{ctx.prefix}add base #BaseTag`")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def negative_error(ctx):
-        e = discord.Embed(
-            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-        await ctx.send(embed=e)
-
-    @staticmethod
-    async def proper_tag_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description="You didn't give me a proper tag, Please check your tag!",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
-
-    @staticmethod
-    async def not_found_error(ctx):
-        embed = discord.Embed(title="Error",
-                              description="Clan/Player for the provided tag doesn't exist. Please check your tag!",
-                              colour=ctx.red)
-        await ctx.send(embed=embed)
+        if isinstance(error, DatabaseError):
+            embed = ctx.error_helper.error_embed(
+                description=f"No Clan is Linked to your profile or to this channel. To link one "
+                            f"please do `{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}"
+                            f"link #ClanTag` for channel.\n To look for an individual clan run "
+                            f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
+            await ctx.send(embed=embed)
+        elif isinstance(error, ZeroPositionError):
+            embed = ctx.error_helper.error_embed(
+                description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongPositionError):
+            embed = ctx.error_helper.error_embed(
+                description=f"No clan is linked at the position you have provided to your profile. "
+                            f"Run `{ctx.prefix}userinfo` to check the position of linked clans. "
+                            f"To link a new clan use `{ctx.prefix}add clan #ClanTag`")
+            await ctx.send(embed=embed)
+        elif isinstance(error, NegativeError):
+            embed = ctx.error_helper.error_embed(
+                description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
+            await ctx.send(embed=embed)
+        elif isinstance(error, WrongTagError):
+            embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, NotFoundError):
+            embed = ctx.error_helper.error_embed(
+                description="Can't find any Clan or Player for the provided tag. Please check your Tag!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, DetailsNotFoundError):
+            embed = ctx.error_helper.error_embed(description="Can't find any Clan linked for the user in my database..")
+            await ctx.send(embed=embed)
+        elif isinstance(error, InvalidArgumentError):
+            embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
+            await ctx.send(embed=embed)
+        elif isinstance(error, commands.BotMissingPermissions):
+            embed = ctx.error_helper.error_embed(description=str(error))
+            await ctx.send(embed=embed)
+        elif isinstance(error, commands.CommandOnCooldown):
+            if await ctx.bot.is_owner(ctx.author):
+                return await ctx.reinvoke()
+            return await ctx.send(f"**{str(error)}**")
+        elif isinstance(error, coc.HTTPException):
+            return await ctx.send(f"COC API returned {error.message}. "
+                                  f"If this continues then please join the support server!")
+        else:
+            await custom_error_handler(ctx, error)
 
     @staticmethod
     async def change_time_to_offset(time_zone, times, change_type):
@@ -76,8 +90,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
     async def render_clan_graph(self, ctx, clan, graph_type):
         if clan.tag not in self.bot.last_online_tags:
-            return await ctx.send("Clan activity hasn't been tracked as No **Last Online Board** is running or was enabled in past"
-                                  " for the given clan tag!")
+            embed = ctx.error_helper.error_embed(
+                description="Clan activity hasn't been tracked as No **Last Online Board** is running "
+                            "or was Enabled in past for the given Clan Tag!")
+            return await ctx.send(embed=embed)
 
         start = time.perf_counter()
         query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
@@ -99,10 +115,6 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         value = []
         for date in [n[0] for n in date_fetch]:
             value.append(activity_data.get(date, 0))
-
-        if len(value) < 6:
-            return await ctx.send("**Not Enough Data Available!**\n**If this clan last online board has been started "
-                                  "recently then at least wait for 6-8 hours before running this command.**")
 
         qc = QuickChart()
         qc.width = 1000
@@ -163,12 +175,13 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                                  }
                                  }
                      }
-        with Image.open(BytesIO(qc.get_bytes())) as my_image:
+        with Image.open(BytesIO(qc.get_bytes())) as activity_image:
             output_buffer = BytesIO()
-            my_image.save(output_buffer, "png")
+            activity_image.save(output_buffer, "png")
             output_buffer.seek(0)
         if fetch_user:
-            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
+            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - '
+                           f'{[n[0] for n in fetch_user][0]}',
                            file=discord.File(fp=output_buffer, filename=f"{clan.name}.png"))
         else:
             await ctx.send(
@@ -183,8 +196,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         fetch = await ctx.db.fetch(query, player.tag)
 
         if len([n[1] for n in fetch]) < 6:
-            return await ctx.send("**Not Enough Data Available!**\n**Looks like this player wasn't tracked in the last 6"
-                                  " days!**")
+            embed = ctx.error_helper.error_embed(
+                description="**Not Enough Data Available!**\n**Looks like this player wasn't "
+                            "tracked in the last 6 days!**")
+            return await ctx.send(embed=embed)
 
         query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
         fetch_user = await ctx.db.fetch(query_user, ctx.author.id)
@@ -266,8 +281,9 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             my_image.save(output_buffer, "png")
             output_buffer.seek(0)
         if fetch_user:
-            await ctx.send(f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
-                           file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
+            await ctx.send(
+                f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
+                file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
         else:
             await ctx.send(
                 f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\n*No Timezone set. Set your '
@@ -279,122 +295,128 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     async def activity(self, ctx):
         if ctx.invoked_subcommand is not None:
             return
-
         await ctx.send(f"Please specify what you need.\n**Format**\n• {ctx.prefix}activity bar #ClanTag\n"
                        f"• {ctx.prefix}activity bar #PlayerTag\n• {ctx.prefix}activity line #ClanTag\n"
                        f"• {ctx.prefix}activity line #PlayerTag")
 
-    @activity.group(name='line', invoke_without_command=True)
-    async def activity_line(self, ctx, tag=None, pos=None):
-        query = "SELECT tag FROM clans WHERE user_id = $1"
-        if tag is pos is None:
-            fetch = await ctx.db.fetch(query, ctx.author.id)
-            if not fetch:
-                return await self.account_error(ctx)
-            else:
-                clan_tag = [n[0] for n in fetch][0]
-            clan = await ctx.coc.get_clan(clan_tag)
-            await self.render_clan_graph(ctx, clan, 'line')
-        elif tag is not pos is None:
-            if tag.isdigit():
-                pos = int(tag)
-                if pos == 0:
-                    return await self.zero_position_error(ctx)
-                fetch = await ctx.db.fetch(query, ctx.author.id)
-                if not fetch:
-                    return await self.account_error(ctx)
-                try:
-                    clan_tag = [n[0] for n in fetch][pos - 1]
-                except IndexError:
-                    return self.position_error(ctx, pos)
-                clan = await ctx.coc.get_clan(clan_tag)
-                await self.render_clan_graph(ctx, clan, 'line')
-            elif tag[0] == '-':
-                return self.negative_error(ctx)
-            else:
-                tag = coc.utils.correct_tag(tag)
-                if not coc.utils.is_valid_tag(tag):
-                    return await self.proper_tag_error(ctx)
+    @staticmethod
+    async def user_clan(ctx, clan_tag=None, position=None):
+        query = """SELECT tag FROM clans WHERE user_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.author.id)
 
+        query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
+        fetch_channel = await ctx.bot.db.fetch(query_channel, ctx.channel.id)
+        if clan_tag is position is None:
+            if not fetch_channel:
+                if not fetch:
+                    raise DatabaseError()
+                else:
+                    clan_tag = [n[0] for n in fetch][0]
+            else:
+                clan_tag = [n[0] for n in fetch_channel][0]
+            clan = await ctx.coc.get_clan(clan_tag)
+            return clan, None
+        elif clan_tag is not position is None:
+            if clan_tag.isdigit() and len(str(clan_tag)) < 3:
+                if int(clan_tag) == 0:
+                    raise ZeroPositionError()
+                if not fetch:
+                    raise DatabaseError()
+                try:
+                    clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
+                except IndexError:
+                    raise WrongPositionError()
+                clan = await ctx.coc.get_clan(clan_tag)
+                return clan, None
+            elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
+                query = """SELECT tag FROM clans WHERE user_id = $1"""
+                fetch = await ctx.db.fetch(query, int(clan_tag))
+                if not fetch:
+                    raise DetailsNotFoundError()
+                clan_tag = [n[0] for n in fetch][0]
+                clan = await ctx.coc.get_clan(clan_tag)
+                return clan, None
+            elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
+                query = """SELECT tag FROM clans WHERE user_id = $1"""
+                try:
+                    fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
+                except ValueError:
+                    raise InvalidArgumentError()
+                if not fetch:
+                    raise DetailsNotFoundError()
+                clan_tag = [n[0] for n in fetch][0]
+                clan = await ctx.coc.get_clan(clan_tag)
+                return clan, None
+            elif clan_tag[0] == '-':
+                raise NegativeError()
+            else:
+                tag = coc.utils.correct_tag(clan_tag)
+                if not coc.utils.is_valid_tag(tag):
+                    raise WrongTagError()
                 try:
                     clan = await ctx.coc.get_clan(tag)
                 except coc.NotFound:
                     clan = None
-
                 try:
                     player = await ctx.coc.get_player(tag)
                 except coc.NotFound:
                     player = None
+                return clan, player
+        else:
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            try:
+                fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
+            except ValueError:
+                raise InvalidArgumentError()
+            if not fetch:
+                raise DetailsNotFoundError()
+            else:
+                try:
+                    clan_tag = [n[0] for n in fetch][int(position) - 1]
+                except IndexError:
+                    raise DetailsNotFoundError()
+            clan = await ctx.coc.get_clan(clan_tag)
+            return clan, None
 
-                if clan and player:
-                    if clan.member_count == 0:
-                        await self.render_player_graph(ctx, player, 'line')
-                    else:
-                        await self.render_clan_graph(ctx, clan, 'line')
-                elif clan is not None and player is None:
-                    if clan.member_count == 0:
-                        return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
-                    await self.render_clan_graph(ctx, clan, 'line')
-                elif clan is None and player is not None:
-                    await self.render_player_graph(ctx, player, 'line')
-                elif clan and player is None:
-                    return await self.not_found_error(ctx)
+    @activity.group(name='line', invoke_without_command=True)
+    async def activity_line(self, ctx, tag=None, position=None):
+        data = await self.user_clan(ctx, tag, position)
+        clan, player = data
+        if clan and player:
+            if clan.member_count == 0:
+                await self.render_player_graph(ctx, player, 'line')
+            else:
+                await self.render_clan_graph(ctx, clan, 'line')
+        elif clan is not None and player is None:
+            if clan.member_count == 0:
+                embed = ctx.error_helper.error_embed(
+                    description="Looks like clan has 0 members. Please provide me the correct tag!")
+                return await ctx.send(embed=embed)
+            await self.render_clan_graph(ctx, clan, 'line')
+        elif clan is None and player is not None:
+            await self.render_player_graph(ctx, player, 'line')
+        elif clan and player is None:
+            return NotFoundError()
 
     @activity.group(name='bar', invoke_without_command=True)
-    async def activity_bar(self, ctx, tag=None, pos=None):
-        query = "SELECT tag FROM clans WHERE user_id = $1"
-        if tag is pos is None:
-            fetch = await ctx.db.fetch(query, ctx.author.id)
-            if not fetch:
-                return await self.account_error(ctx)
+    async def activity_bar(self, ctx, tag=None, position=None):
+        data = await self.user_clan(ctx, tag, position)
+        clan, player = data
+        if clan and player:
+            if clan.member_count == 0:
+                await self.render_player_graph(ctx, player, 'bar')
             else:
-                clan_tag = [n[0] for n in fetch][0]
-            clan = await ctx.coc.get_clan(clan_tag)
-            await self.render_clan_graph(ctx, clan, 'bar')
-        elif tag is not pos is None:
-            if tag.isdigit():
-                pos = int(tag)
-                if pos == 0:
-                    return await self.zero_position_error(ctx)
-                fetch = await ctx.db.fetch(query, ctx.author.id)
-                if not fetch:
-                    return await self.account_error(ctx)
-                try:
-                    clan_tag = [n[0] for n in fetch][pos - 1]
-                except IndexError:
-                    return self.position_error(ctx, pos)
-                clan = await ctx.coc.get_clan(clan_tag)
                 await self.render_clan_graph(ctx, clan, 'bar')
-            elif tag[0] == '-':
-                return self.negative_error(ctx)
-            else:
-                tag = coc.utils.correct_tag(tag)
-                if not coc.utils.is_valid_tag(tag):
-                    return await self.proper_tag_error(ctx)
-
-                try:
-                    clan = await ctx.coc.get_clan(tag)
-                except coc.NotFound:
-                    clan = None
-
-                try:
-                    player = await ctx.coc.get_player(tag)
-                except coc.NotFound:
-                    player = None
-
-                if clan and player:
-                    if clan.member_count == 0:
-                        await self.render_player_graph(ctx, player, 'bar')
-                    else:
-                        await self.render_clan_graph(ctx, clan, 'bar')
-                elif clan is not None and player is None:
-                    if clan.member_count == 0:
-                        return await ctx.send("Looks like clan has 0 members. Please provide me the correct tag!")
-                    await self.render_clan_graph(ctx, clan, 'bar')
-                elif clan is None and player is not None:
-                    await self.render_player_graph(ctx, player, 'bar')
-                elif clan and player is None:
-                    return await self.not_found_error(ctx)
+        elif clan is not None and player is None:
+            if clan.member_count == 0:
+                embed = ctx.error_helper.error_embed(
+                    description="Looks like clan has 0 members. Please provide me the correct tag!")
+                return await ctx.send(embed=embed)
+            await self.render_clan_graph(ctx, clan, 'bar')
+        elif clan is None and player is not None:
+            await self.render_player_graph(ctx, player, 'bar')
+        elif clan and player is None:
+            return NotFoundError()
 
     @activity_line.before_invoke
     @activity_bar.before_invoke

@@ -30,9 +30,10 @@ class SetupStart(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send(
-                f"**Clan Tag is a required argument which is missing. Please provide the Clan Tag!**\n"
-                f"**Correct way - {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            embed = ctx.error_helper.error_embed(description=f"**Clan Tag is a required argument which is missing. "
+                                                             f"Please provide the Clan Tag!**\n**Correct way - "
+                                                             f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            await ctx.send(embed=embed)
         if isinstance(error, commands.CommandOnCooldown):
             if await ctx.bot.is_owner(ctx.author):
                 return await ctx.reinvoke()
@@ -94,12 +95,14 @@ class SetupStart(commands.Cog):
         embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>", inline=False)
         if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
                                'Clan Super Troops Board']:
-            embed.add_field(name='**Note**', value="*You can delete this confirmation message but please don't delete the **Board "
-                                                   "Message**.*")
+            embed.add_field(name='**Note**',
+                            value="*You can delete this confirmation message but please don't delete the **Board "
+                                  "Message**.*")
         if automation_type == 'Clan War Feed':
             if clan.public_war_log is False:
-                embed.add_field(name='Important Note', value="Clan War Log is Private. **Normal War Updates won't be posted**.\n"
-                                                             "CWL War Updates will be posted when it will start.",
+                embed.add_field(name='Important Note',
+                                value="Clan War Log is Private. **Normal War Updates won't be posted**.\n"
+                                      "CWL War Updates will be posted when it will start.",
                                 inline=False)
 
         embed.set_thumbnail(url=clan.badge.small)
@@ -207,7 +210,8 @@ class SetupStart(commands.Cog):
                             query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
                                                VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(clan_tag) DO UPDATE set guild_name = $1,
                                                guild_id = $2, clan_name = $3, clan_tag = $4, state = $5"""
-                            await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True, None)
+                            await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True,
+                                                      None)
                             self.bot.dispatch('verification_completion_player', ctx, clan, player)
                             return True
                         else:
@@ -340,16 +344,19 @@ class SetupStart(commands.Cog):
                 try:
                     message = await self.bot.wait_for("message", check=check, timeout=120.0)
                 except asyncio.TimeoutError:
-                    return await ctx.send("You took too long to provide ne your Clan Requirements! Please run the command "
-                                          "again.")
+                    return await ctx.send(
+                        "You took too long to provide ne your Clan Requirements! Please run the command "
+                        "again.")
                 if len(message.content) > 100:
-                    return await ctx.send(f"Your Clan Requirements total length is exceeding 100. It's {len(message.content)} "
-                                          f"at the moment.\nPlease run the command again and make sure that it shouldn't "
-                                          f"cross *100 length*. Thank you :smiley:")
+                    return await ctx.send(
+                        f"Your Clan Requirements total length is exceeding 100. It's {len(message.content)} "
+                        f"at the moment.\nPlease run the command again and make sure that it shouldn't "
+                        f"cross *100 length*. Thank you :smiley:")
                 else:
                     data = await embed_update(clan, message.content)
                     msg = await ctx.send(embed=data)
-                    await self.bot.db.execute(to_update, msg.guild.name, ctx.gild.id, ctx.channel.name, ctx.channel.id, msg.id,
+                    await self.bot.db.execute(to_update, msg.guild.name, ctx.gild.id, ctx.channel.name, ctx.channel.id,
+                                              msg.id,
                                               clan.name, clan.tag, message.content, True)
                     await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
             elif message.content.lower() == 'no':
