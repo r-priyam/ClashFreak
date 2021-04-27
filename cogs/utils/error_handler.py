@@ -41,17 +41,18 @@ def readable_time(delta_seconds):
 
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
+    print(error)
     if hasattr(ctx.command, 'on_error'):
         return
-    if hasattr(ctx.cog, 'cog_command_error'):
-        return
+    if ctx.cog:
+        if ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None:
+            return
     if isinstance(error, commands.CommandNotFound):
         return
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
-        return await ctx.send(
-            str(error) if error else f"Please cross check the bot permission in channel and try again. "
-                                     f"Run {ctx.prefix}permissions to check permissions")
+        return await ctx.send(str(error) if error else f"Please cross check the bot permission in channel and try again. "
+                                                       f"Run {ctx.prefix}permissions to check permissions")
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
         if str(error):
