@@ -330,7 +330,7 @@ class Clan(commands.Cog):
             data += f'{player.donations:<7}{player.received:<7}{player.name:<16}\n'
 
         embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
-        embed.description = f"```Don.    Rec.  Name\n{data}```"
+        embed.description = f"```Don.   Rec.   Name\n{data}```"
         embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         return embed
 
