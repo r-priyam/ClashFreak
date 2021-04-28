@@ -29,13 +29,18 @@ class ChannelLink(commands.Cog):
         except coc.NotFound:
             return await ctx.send("I can't find any clan with the specified clan tag. Check your tag!")
 
-        await ctx.db.execute(query, ctx.guild.id, channel.id, clan.tag)
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
-        embed.title = clan.name
-        embed.url = clan.share_link
-        embed.description = f"Successfully Linked {clan.name} to {channel.mention}"
-        embed.set_thumbnail(url=clan.badge.small)
-        await ctx.send(embed=embed)
+        fetch = await ctx.db.fetch("SELECT clan_tag FROM channel_link WHERE channel_id = $1")
+        if not fetch:
+            await ctx.db.execute(query, ctx.guild.id, channel.id, clan.tag)
+            embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+            embed.title = clan.name
+            embed.url = clan.share_link
+            embed.description = f"Successfully Linked {clan.name} to {channel.mention}"
+            embed.set_thumbnail(url=clan.badge.small)
+            await ctx.send(embed=embed)
+        else:
+            embed = ctx.error_helper.error_embed(description="You can only link one Clan per channel.")
+            await ctx.send(embed=embed)
 
     @commands.command()
     @checks.manage_guild()
