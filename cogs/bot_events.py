@@ -18,7 +18,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         bot.clan_donation_board = datetime.utcnow()
         bot.war_feed_sync = datetime.utcnow()
         bot.last_online_sync = datetime.utcnow()
-        self._message = ' Road to 200 Servers ☘, Feel free to share!'
+        self._message = ' Road to 250 Servers ☘, Feel free to share!'
         self.stats.start()
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         self.bot.coc_events.add_events(self.on_maintenance)
