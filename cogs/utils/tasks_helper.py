@@ -145,11 +145,11 @@ async def donation_board(self, clan):
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
             query = "SELECT donations, receives FROM donation_records WHERE player_tag = $1 and clan_tag = $2"
-            fetch = await self.bot.db.fetchrow(query, player.tag, clan.tag)
-            if query:
+            fetch = await self.bot.db.fetch(query, player.tag, clan.tag)
+            if fetch:
                 name = player.name
-                donation = player.donations + fetch['donations']
-                receive = player.received + fetch['receives']
+                donation = player.donations + sum([n[0] for n in fetch])
+                receive = player.received + sum([n[1] for n in fetch])
             else:
                 name = player.name
                 donation = player.donations

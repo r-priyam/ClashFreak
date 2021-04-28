@@ -381,12 +381,10 @@ class BackgroundManagement(commands.Cog):
     async def insert_donation_data_data(self):
         query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag, x.player_tag,
                    x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_tag TEXT, 
-                   donations BIGINT, receives BIGINT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag = excluded.clan_tag, 
-                   donations = excluded.donations + donation_records.donations, receives = excluded.receives + donation_records.receives"""
+                   donations BIGINT, receives BIGINT)"""
 
         if self.donation_data_batch:
-            unique = {each['player_tag']: each for each in self.donation_data_batch}
-            await self.bot.db.execute(query, unique)
+            await self.bot.db.execute(query, self.donation_data_batch)
             self.donation_data_batch.clear()
 
     @tasks.loop(seconds=10.0)
