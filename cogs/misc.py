@@ -5,6 +5,7 @@ import coc
 import discord
 from discord.ext import commands
 
+from cogs.utils.error_handler import error_handler
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
 
@@ -198,6 +199,17 @@ class Misc(commands.Cog):
     #         embed = ctx.error_helper.error_embed(description="Can't fine any flagged record for the provided player tag.")
     #         return await ctx.send(embed=embed)
     #     else:
+
+    @check.error
+    @kick.error
+    async def check_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
+
+        if isinstance(error, commands.MissingRequiredArgument):
+            embed = ctx.error_helper.error_embed(description="Please provide me the Clan Tag too")
+            await ctx.send(embed=embed)
+        else:
+            await error_handler(ctx, exception)
 
 
 def setup(bot):
