@@ -1,7 +1,12 @@
+import asyncio
 from datetime import datetime
 
+import coc
 import discord
 from discord.ext import commands
+
+from cogs.utils.paginator import EmbedPages
+from cogs.utils.time_danny import human_timedelta
 
 
 class Misc(commands.Cog):
@@ -81,6 +86,118 @@ class Misc(commands.Cog):
     async def permissions_error(self, ctx, error):
         if isinstance(error, commands.ChannelNotFound):
             await ctx.send("**Channel Not Found!**")
+
+    @commands.group(invoke_without_command=True)
+    @commands.cooldown(3, 5, commands.BucketType.user)
+    async def kick(self, ctx, player_tag):
+        player_tag = coc.utils.correct_tag(player_tag)
+        if not coc.utils.is_valid_tag(player_tag):
+            embed = ctx.error_helper.error_embed(
+                description="You didn't give me a proper tag, Please check your tag!")
+            return await ctx.send(embed=embed)
+        try:
+            player = await ctx.coc.get_player(player_tag)
+        except coc.NotFound:
+            embed = ctx.error_helper.error_embed(
+                description="Player for the provided tag doesn't exist. Please check your tag!")
+            return await ctx.send(embed=embed)
+
+        def check(abc):
+            return abc.author.id == ctx.author.id and abc.channel == ctx.channel
+
+        await ctx.send(
+            "Please provide me the Clan Tag for which you would like to add a Flag/Note on a player. You have "
+            "**1 Minute** to do so.")
+        try:
+            clan_tag = await self.bot.wait_for("message", check=check, timeout=60.0)
+        except asyncio.TimeoutError:
+            return await ctx.send(
+                f"You took too long to answer! Please run the command again if you want to flag {player.name}.")
+
+        clan_tag = coc.utils.correct_tag(clan_tag.content.strip())
+        if not coc.utils.is_valid_tag(clan_tag):
+            embed = ctx.error_helper.error_embed(
+                description="You didn't give me a proper tag, Please check your tag!")
+            return await ctx.send(embed=embed)
+        try:
+            clan = await ctx.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            embed = ctx.error_helper.error_embed(
+                description="Clan for the provided tag doesn't exist. Please check your tag!")
+            return await ctx.send(embed=embed)
+
+        await ctx.send(
+            f"Please provide me the reason to add a Flag/Note for {player.name}. **You have 1 Minute to do so!**")
+
+        try:
+            reason = await self.bot.wait_for("message", check=check, timeout=60.0)
+        except asyncio.TimeoutError:
+            return await ctx.send(
+                f"You took too long to answer! Please run the command again if you want to flag {player.name}.")
+
+        fetch_check = await ctx.db.fetch(
+            "SELECT player_tag FROM player_flags WHERE player_tag = $1 AND clan_tag = $2",
+            player.tag, clan.tag)
+        if not fetch_check:
+            query = """INSERT INTO player_flags (player_tag, clan_tag, reason, responsible_author, timestamp) 
+                           VALUES ($1, $2, $3, $4, $5)"""
+            await ctx.db.execute(query, player.tag, clan.tag, reason.content, ctx.author.id, datetime.utcnow())
+            await ctx.send(
+                f"Successfully flagged player {player.name} for {clan.name} with reason {reason.content}")
+        else:
+            await ctx.db.execute("UPDATE player_flags SET reason = $1 WHERE player_tag = $2 AND clan_tag = $3",
+                                 reason.content, player.tag, clan.tag)
+
+    @kick.command()
+    async def check(self, ctx, player_tag):
+        player_tag = coc.utils.correct_tag(player_tag)
+        if not coc.utils.is_valid_tag(player_tag):
+            embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
+            return await ctx.send(embed=embed)
+        try:
+            player = await ctx.coc.get_player(player_tag)
+        except coc.NotFound:
+            embed = ctx.error_helper.error_embed(
+                description="Player for the provided tag doesn't exist. Please check your tag!")
+            return await ctx.send(embed=embed)
+
+        query = "SELECT responsible_author, clan_tag, reason, timestamp FROM player_flags WHERE player_tag = $1"
+        fetch = await ctx.db.fetch(query, player.tag)
+        if not fetch:
+            embed = ctx.error_helper.error_embed(
+                description=f"I can't find any flag note for the provided tag - {player.tag}")
+            return await ctx.send(embed=embed)
+        else:
+            data = {n["clan_tag"]: {'flagged_by': n['responsible_author'], 'reason': n['reason'],
+                                    'flagged_time': n['timestamp']} for n in fetch}
+            total_embeds = []
+            for clan_tag, details in data.items():
+                embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.utcnow())
+                embed.title = f"Flag info for {player.tag}"
+                desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - {details['reason']}\n" \
+                       f"Flagged Time - {human_timedelta(details['flagged_time'])}"
+                embed.description = desc
+                total_embeds.append(embed)
+            p = EmbedPages(ctx, entries=total_embeds, per_page=1)
+            await p.paginate()
+
+    # @kick.command()
+    # async def remove(self, ctx, player_tag):
+    #     player_tag = coc.utils.correct_tag(player_tag)
+    #     if not coc.utils.is_valid_tag(player_tag):
+    #         embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
+    #         return await ctx.send(embed=embed)
+    #     try:
+    #         player = await ctx.coc.get_player(player_tag)
+    #     except coc.NotFound:
+    #         embed = ctx.error_helper.error_embed(
+    #             description="Player for the provided tag doesn't exist. Please check your tag!")
+    #         return await ctx.send(embed=embed)
+    #     fetch = await ctx.db.fetch("SELECT player_tag FROM player_flags WHERE player_tag = $1")
+    #     if not fetch:
+    #         embed = ctx.error_helper.error_embed(description="Can't fine any flagged record for the provided player tag.")
+    #         return await ctx.send(embed=embed)
+    #     else:
 
 
 def setup(bot):
