@@ -7,6 +7,7 @@ import traceback
 import coc
 import discord
 from discord.ext import commands
+from cogs.utils import paginator
 
 import secrets
 
@@ -49,6 +50,9 @@ async def error_handler(ctx, error):
             return
     if isinstance(error, commands.CommandNotFound):
         return
+    if isinstance(error, paginator.CannotPaginate):
+        log.info('command raised checks failure: %s, author: %s', ctx.invoked_with, ctx.author.id)
+        return await ctx.send(str(error))
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
         return await ctx.send(str(error) if error else f"Please cross check the bot permission in channel and try again. "
