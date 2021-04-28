@@ -171,7 +171,7 @@ class Clan(commands.Cog):
         average_compo = 0
         for x, y in clan_compo.items():
             average_compo += x * y
-            average = average_compo / 50
+            average = average_compo / clan.member_count
             if x in [1, 2, 3, 4, 5, 6, 7, 8]:
                 emoji = peach_numbers
             if x == 9:
