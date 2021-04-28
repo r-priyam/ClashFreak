@@ -124,7 +124,7 @@ class ClashFreak(commands.Bot):
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False,
                          allowed_mentions=allowed_mentions
                          )
-        self.version = "v2.1.a rewrite"
+        self.version = "v2.1.1"
         self.client_id = secrets.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
