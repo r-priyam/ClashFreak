@@ -209,6 +209,8 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}stats`**\nGet stats of Bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
                                       f"**`{ctx.prefix}serverinfo`**\nGet details about clans linked in a server\n\n"
+                                      f"**`{ctx.prefix}kick PlayerTag`**\nAdd a note for a player with a reason why kicked!\n\n"
+                                      f"**`{ctx.prefix}kick check PlayerTag`**\n\nChecks if there's any past kick note(s) for a player.\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
                           colour=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
@@ -220,6 +222,8 @@ class Help(commands.Cog):
                           description=f"**`{ctx.prefix}prefix`**\nChange bot prefix for the Server\n\n"
                                       f"**`{ctx.prefix}resetprefix`**\nReset prefix to default for a server\n\n"
                                       f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"
+                                      f"**`{ctx.prefix}link ClanTag`**\nLinks a Clan to the Channel\n\n"
+                                      f"**`{ctx.prefix}unlink ClanTag`**\nUnlinks a ClanTag from the channel if previously linked\n\n"
                                       f"**`{ctx.prefix}enable`**\nEnables bot command in channel if disabled\n\n"
                                       f"**`{ctx.prefix}requirements`**\nUpdate clan requirement for clan embed\n\n"
                                       f"**`{ctx.prefix}timezone location`**\nSets your timezone, Helpful for Activity graphs\n\n"
