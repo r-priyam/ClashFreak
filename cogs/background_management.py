@@ -385,7 +385,8 @@ class BackgroundManagement(commands.Cog):
                    donations = excluded.donations + donation_records.donations, receives = excluded.receives + donation_records.receives"""
 
         if self.donation_data_batch:
-            await self.bot.db.execute(query, self.donation_data_batch)
+            unique = {each['player_tag']: each for each in self.donation_data_batch}
+            await self.bot.db.execute(query, unique)
             self.donation_data_batch.clear()
 
     @tasks.loop(seconds=10.0)
