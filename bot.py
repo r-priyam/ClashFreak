@@ -183,11 +183,12 @@ class ClashFreak(commands.Bot):
             return
 
         if message.channel.id in self.disable:
-            if ctx.command.qualified_name is None:
+            try:
+                if ctx.command.qualified_name == 'enable':
+                    await ctx.command.invoke(ctx)
                 return
-            elif ctx.command.qualified_name == 'enable':
-                await ctx.command.invoke(ctx)
-            return
+            except AttributeError:
+                return
 
         if ctx.command is None:
             if self.user in message.mentions:
