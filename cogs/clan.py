@@ -191,7 +191,7 @@ class Clan(commands.Cog):
         try:
             e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
                                           f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` "
-                                          f"<:50:813801189258035210> [Average - {average}]",
+                                          f"<:50:813801189258035210> **`[Average - {average:.2f}]`**",
                               )
             e.set_thumbnail(url=clan.badge.small)
             e.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
