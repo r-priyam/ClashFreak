@@ -6,6 +6,7 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils.error_handler import error_handler
 
 
 class ChannelLink(commands.Cog):
@@ -71,12 +72,14 @@ class ChannelLink(commands.Cog):
 
     @link.error
     @unlink.error
-    async def link_error(self, ctx, error):
-        error = getattr(error, 'original', error)
+    async def link_error(self, ctx, exception):
+        error = getattr(exception, 'original', exception)
 
         if isinstance(error, commands.MissingRequiredArgument):
             embed = ctx.error_helper.error_embed(description="Please provide me the Clan Tag too")
             await ctx.send(embed=embed)
+        else:
+            await error_handler(ctx, exception)
 
 
 def setup(bot):
