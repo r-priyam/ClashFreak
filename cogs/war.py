@@ -14,13 +14,6 @@ class War(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
-            await ctx.send(embed=embed)
-            return False
-        return True
-
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 

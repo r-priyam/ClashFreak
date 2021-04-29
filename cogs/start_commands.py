@@ -20,13 +20,6 @@ class SetupStart(commands.Cog):
         self.bot = bot
         bot.current_queue = dict()
 
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=0xFF3333)
-            await ctx.send(embed=embed)
-            return False
-        return True
-
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):

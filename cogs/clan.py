@@ -27,13 +27,6 @@ class Clan(commands.Cog):
         self.bot = bot
         self.reactions = ["<:backward:830474679411933216>", "<:forward:830474647463002162>"]
 
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
-            await ctx.send(embed=embed)
-            return False
-        return True
-
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
