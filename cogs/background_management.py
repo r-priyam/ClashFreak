@@ -401,7 +401,6 @@ class BackgroundManagement(commands.Cog):
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave_donation(self, member, clan):
-        print(member.name, clan.tag)
         async with self.donation_data_batch_lock:
             self.donation_data_batch.append({'clan_tag': clan.tag,
                                              'player_tag': member.tag,
