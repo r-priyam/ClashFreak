@@ -68,22 +68,6 @@ class ClanWarLeague(commands.Cog):
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, WrongTagError):
-            embed = ctx.error_helper.error_embed(
-                                  description="You didn't give me a proper tag, Please check your tag!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPositionError):
-            embed = ctx.error_helper.error_embed(
-                description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-            await ctx.send(embed=embed)
-        elif isinstance(error, NegativeError):
-            embed = ctx.error_helper.error_embed(
-                description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-            await ctx.send(embed=embed)
-        elif isinstance(error, NotFoundError):
-            embed = ctx.error_helper.error_embed(
-                                  description="Clan for the provided tag doesn't exist. Please check your tag!")
-            await ctx.send(embed=embed)
         elif isinstance(error, NotInCWLError):
             embed = ctx.error_helper.error_embed(
                                   description="Looks like Clan is currently not in CWL.")
@@ -92,13 +76,6 @@ class ClanWarLeague(commands.Cog):
             embed = ctx.error_helper.error_embed(
                                   description="Looks like Clan war log is Private or Clan is currently not in CWL")
             await ctx.send(embed=embed)
-        elif isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(f"**{str(error)}**")
-        elif isinstance(error, coc.HTTPException):
-            return await ctx.send(f"COC API returned {error.message}. "
-                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, error)
 

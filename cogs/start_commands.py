@@ -27,21 +27,6 @@ class SetupStart(commands.Cog):
                                                              f"Please provide the Clan Tag!**\n**Correct way - "
                                                              f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
             await ctx.send(embed=embed)
-        if isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(str(error))
-        if isinstance(error, commands.CheckFailure):
-            return await ctx.send(str(error))
-        if isinstance(error, commands.BotMissingPermissions):
-            return await ctx.send(str(error))
-        elif isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(f"**{str(error)}**")
-        elif isinstance(error, coc.HTTPException):
-            return await ctx.send(f"COC API returned {error.message}. "
-                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, exception)
 
