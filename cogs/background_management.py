@@ -68,7 +68,7 @@ class BackgroundManagement(commands.Cog):
             self.on_clan_member_donation,
             self.on_clan_member_received,
             self.dispatch_callbacks,
-            self.on_clan_member_leave
+            self.on_clan_member_leave_donation
         )
         self.bot.coc_donation.add_events(*listeners)
 
@@ -83,6 +83,13 @@ class BackgroundManagement(commands.Cog):
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
+        listeners = (
+            self.on_clan_member_donation,
+            self.on_clan_member_received,
+            self.dispatch_callbacks,
+            self.on_clan_member_leave_donation
+        )
+        self.bot.coc_donation.add_events(*listeners)
 
     @tasks.loop(seconds=1.0)
     async def tags_updater(self):
@@ -393,7 +400,8 @@ class BackgroundManagement(commands.Cog):
             await self.insert_donation_data_data()
 
     @coc.ClanEvents.member_leave()
-    async def on_clan_member_leave(self, member, clan):
+    async def on_clan_member_leave_donation(self, member, clan):
+        print(member.name, clan.tag)
         async with self.donation_data_batch_lock:
             self.donation_data_batch.append({'clan_tag': clan.tag,
                                              'player_tag': member.tag,
