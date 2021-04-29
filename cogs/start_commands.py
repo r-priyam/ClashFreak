@@ -26,7 +26,7 @@ class SetupStart(commands.Cog):
             embed = ctx.error_helper.error_embed(description=f"**Clan Tag is a required argument which is missing. "
                                                              f"Please provide the Clan Tag!**\n**Correct way - "
                                                              f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
-            await ctx.send(embed=embed)
+            return await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, exception)
 
@@ -507,6 +507,8 @@ class SetupStart(commands.Cog):
                 await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
                                      ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
             await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
+            if clan.tag not in self.bot.donation_board_tags:
+                self.bot.donation_board_tags.append(clan.tag)
         else:
             await ctx.send(embed=clan_check)
 
