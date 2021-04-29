@@ -17,13 +17,6 @@ class Player(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=ctx.red)
-            await ctx.send(embed=embed)
-            return False
-        return True
-
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
@@ -33,40 +26,11 @@ class Player(commands.Cog):
                                               f"`{ctx.prefix}add player #PlayerTag`.\n To look for an individual player run "
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPositionError):
-            embed = ctx.error_helper.error_embed(
-                description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-            await ctx.send(embed=embed)
         elif isinstance(error, WrongPositionError):
             embed = ctx.error_helper.error_embed(
                 description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked accounts. To link a new account use `{ctx.prefix}add player #PlayerTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, NegativeError):
-            embed = ctx.error_helper.error_embed(description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-            await ctx.send(embed=embed)
-        elif isinstance(error, WrongTagError):
-            embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, NotFoundError):
-            embed = ctx.error_helper.error_embed(description="Player for the provided tag doesn't exist. Please check your tag!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, DetailsNotFoundError):
-            embed = ctx.error_helper.error_embed(description="Can't find any Player account linked for the user in my database..")
-            await ctx.send(embed=embed)
-        elif isinstance(error, InvalidArgumentError):
-            embed = ctx.error_helper.error_embed(
-                description="Looks like an invalid argument!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, commands.BotMissingPermissions):
-            return await ctx.send(str(error))
-        elif isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(f"**{str(error)}**")
-        elif isinstance(error, coc.HTTPException):
-            return await ctx.send(f"COC API returned {error.message}. "
-                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, error)
 

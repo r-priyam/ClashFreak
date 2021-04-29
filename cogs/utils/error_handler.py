@@ -7,9 +7,10 @@ import traceback
 import coc
 import discord
 from discord.ext import commands
-from cogs.utils import paginator
 
 import secrets
+from cogs.utils import custom_error
+from cogs.utils import paginator
 
 log = logging.getLogger()
 
@@ -40,6 +41,7 @@ def readable_time(delta_seconds):
     return fmt
 
 
+# noinspection PyProtectedMember
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
 
@@ -55,8 +57,9 @@ async def error_handler(ctx, error):
         return await ctx.send(str(error))
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
-        return await ctx.send(str(error) if error else f"Please cross check the bot permission in channel and try again. "
-                                                       f"Run {ctx.prefix}permissions to check permissions")
+        return await ctx.send(
+            str(error) if error else f"Please cross check the bot permission in channel and try again. "
+                                     f"Run {ctx.prefix}permissions to check permissions")
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
         if str(error):
@@ -78,7 +81,8 @@ async def error_handler(ctx, error):
         return await ctx.send(f"COC API returned {error.message}. "
                               f"If this continues then please join the support server!")
     elif isinstance(error, discord.errors.HTTPException):
-        return await ctx.send("Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq")
+        return await ctx.send(
+            "Oh! looks like something is wrong. Feel free to report it on Support Server - https://discord.gg/VmK3hQmysq")
 
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
@@ -96,7 +100,8 @@ async def error_handler(ctx, error):
 
         exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
 
-        log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id, exc_info=error)
+        log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id,
+                      exc_info=error)
 
         if len(exc) > 2000:
             fp = io.BytesIO(exc.encode('utf-8'))
@@ -119,7 +124,7 @@ async def error_handler(ctx, error):
                 pass
 
 
-# noinspection PyBroadException
+# noinspection PyBroadException,PyUnusedLocal
 async def discord_event_error(bot, event_method, *args, **kwargs):
     e = discord.Embed(title='Discord Event Error', colour=0xff3333)
     e.add_field(name='Event', value=event_method)
@@ -139,27 +144,68 @@ async def discord_event_error(bot, event_method, *args, **kwargs):
 
 async def custom_error_handler(ctx, exception):
     error = getattr(exception, 'original', exception)
-    await ctx.send(
-        embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
-                                        "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
-                            colour=0xff3333))
 
-    e = discord.Embed(title='Command Error', colour=0xff3333)
-    e.add_field(name='Name', value=ctx.command.qualified_name)
-    e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
+    if isinstance(error, custom_error.ZeroPositionError):
+        embed = ctx.error_helper.error_embed(
+            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, custom_error.NegativeError):
+        embed = ctx.error_helper.error_embed(
+            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, custom_error.NotFoundError):
+        if ctx.cog.qualified_name == 'Player':
+            value = 'Player'
+        else:
+            value = 'Clan'
+        embed = ctx.error_helper.error_embed(
+            description=f"{value} for the provided tag doesn't exist. Please check your tag!")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, commands.CommandOnCooldown):
+        if await ctx.bot.is_owner(ctx.author):
+            return await ctx.reinvoke()
+        time = readable_time(error.retry_after)
+        return await ctx.send(f"**You are on cool down. Retry after: {time}**")
+    elif isinstance(error, coc.Maintenance):
+        embed = ctx.error_helper.error_embed(
+            description=f"Clash of Clans API is currently under Maintenance. Please wait until then :)")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, commands.BotMissingPermissions):
+        return await ctx.send(str(error))
+    elif isinstance(error, custom_error.InvalidArgumentError):
+        embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, custom_error.DetailsNotFoundError):
+        embed = ctx.error_helper.error_embed(description="Can't find any Clan linked for the user in my database..")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, custom_error.WrongTagError):
+        embed = ctx.error_helper.error_embed(
+            description="You didn't give me a proper tag, Please check your tag!")
+        return await ctx.send(embed=embed)
+    elif isinstance(error, commands.CheckFailure):
+        return await ctx.send(str(error))
+    else:
+        await ctx.send(
+            embed=discord.Embed(description="Oh! looks like something is wrong. I have reported it to the bot "
+                                            "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU",
+                                colour=0xff3333))
 
-    fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-    if ctx.guild:
-        fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
+        e = discord.Embed(title='Command Error', colour=0xff3333)
+        e.add_field(name='Name', value=ctx.command.qualified_name)
+        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
 
-    e.add_field(name='Location', value=fmt, inline=False)
-    e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
+        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
+        if ctx.guild:
+            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
 
-    exc = ''.join(
-        traceback.format_exception(type(error), error, error.__traceback__, chain=False))
-    e.description = f'```py\n{exc}\n```'
+        e.add_field(name='Location', value=fmt, inline=False)
+        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
 
-    e.timestamp = datetime.datetime.utcnow()
-    if not secrets.live:
-        return await ctx.send(embed=e)
-    await ctx.bot.error_webhook.send(embed=e)
+        exc = ''.join(
+            traceback.format_exception(type(error), error, error.__traceback__, chain=False))
+        e.description = f'```py\n{exc}\n```'
+
+        e.timestamp = datetime.datetime.utcnow()
+        if not secrets.live:
+            return await ctx.send(embed=e)
+        await ctx.bot.error_webhook.send(embed=e)

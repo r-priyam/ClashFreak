@@ -14,13 +14,6 @@ class Add(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
-            await ctx.send(embed=embed)
-            return False
-        return True
-
     @commands.group(name="add")
     async def add(self, ctx):
         if ctx.invoked_subcommand is None:
@@ -134,13 +127,6 @@ class Remove(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
-
-    async def cog_check(self, ctx):
-        if self.bot.maintenance is True:
-            embed = discord.Embed(description='COC Api is under Maintenance.', colour=error_colour)
-            await ctx.send(embed=embed)
-            return False
-        return True
 
     @commands.group(name="remove")
     async def remove(self, ctx):

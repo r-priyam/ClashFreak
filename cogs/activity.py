@@ -31,43 +31,12 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                             f"link #ClanTag` for channel.\n To look for an individual clan run "
                             f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, ZeroPositionError):
-            embed = ctx.error_helper.error_embed(
-                description=f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
-            await ctx.send(embed=embed)
         elif isinstance(error, WrongPositionError):
             embed = ctx.error_helper.error_embed(
                 description=f"No clan is linked at the position you have provided to your profile. "
                             f"Run `{ctx.prefix}userinfo` to check the position of linked clans. "
                             f"To link a new clan use `{ctx.prefix}add clan #ClanTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, NegativeError):
-            embed = ctx.error_helper.error_embed(
-                description=f"I don't take negative input. Run `{ctx.prefix}help db` for more help.")
-            await ctx.send(embed=embed)
-        elif isinstance(error, WrongTagError):
-            embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, NotFoundError):
-            embed = ctx.error_helper.error_embed(
-                description="Can't find any Clan or Player for the provided tag. Please check your Tag!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, DetailsNotFoundError):
-            embed = ctx.error_helper.error_embed(description="Can't find any Clan linked for the user in my database..")
-            await ctx.send(embed=embed)
-        elif isinstance(error, InvalidArgumentError):
-            embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
-            await ctx.send(embed=embed)
-        elif isinstance(error, commands.BotMissingPermissions):
-            embed = ctx.error_helper.error_embed(description=str(error))
-            await ctx.send(embed=embed)
-        elif isinstance(error, commands.CommandOnCooldown):
-            if await ctx.bot.is_owner(ctx.author):
-                return await ctx.reinvoke()
-            return await ctx.send(f"**{str(error)}**")
-        elif isinstance(error, coc.HTTPException):
-            return await ctx.send(f"COC API returned {error.message}. "
-                                  f"If this continues then please join the support server!")
         else:
             await custom_error_handler(ctx, error)
 
