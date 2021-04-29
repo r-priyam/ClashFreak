@@ -356,7 +356,7 @@ class SetupStart(commands.Cog):
                 else:
                     data = await embed_update(clan, message.content)
                     msg = await ctx.send(embed=data)
-                    await self.bot.db.execute(to_update, msg.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                    await self.bot.db.execute(to_update, msg.guild.name, ctx.gild.id, ctx.channel.name, ctx.channel.id,
                                               msg.id,
                                               clan.name, clan.tag, message.content, True)
                     await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
