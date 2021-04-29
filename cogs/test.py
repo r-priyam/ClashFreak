@@ -21,11 +21,6 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
         return None
 
     @commands.command()
-    async def abc(self, ctx):
-        a = await self.get_clans(ctx.author.id)
-        print(a)
-
-    @commands.command()
     async def test(self, ctx):
         data = {}
         opponent_tags = []

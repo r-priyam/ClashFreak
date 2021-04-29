@@ -96,16 +96,18 @@ async def donation_board(self, clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
-            query = "SELECT donations, receives FROM donation_records WHERE player_tag = $1 and clan_tag = $2"
-            fetch = await self.bot.db.fetch(query, player.tag, clan.tag)
-            if fetch:
-                name = player.name
-                donation = player.donations + sum([n[0] for n in fetch])
-                receive = player.received + sum([n[1] for n in fetch])
-            else:
-                name = player.name
-                donation = player.donations
-                receive = player.received
+            query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
+                            WHERE clan_tag = $1 GROUP BY player_tag"""
+            fetch = await self.bot.db.fetch(query, clan.tag)
+            print(fetch)
+            saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+            print(saved_donations)
+            data = saved_donations.get(player.tag)
+            name = player.name
+            donation = data['don'] + player.donations if data is not None else player.donations
+            print(donation)
+            receive = data['rec'] + player.received if data is not None else player.received
+            print(receive)
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
                                   description=f"`#  Don.   Rec.     Name          `\n")
@@ -114,14 +116,9 @@ async def donation_board(self, clan):
             e.colour = colour
             e.timestamp = datetime.utcnow()
             e.set_author(name=f"{clan.name} - {clan.tag}", url=clan.share_link, icon_url=clan.badge.url)
-            if clan.member_count <= 30:
-                e.set_footer(
-                    text=f'Page - {embeds.index(e) + 1} [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
-                    icon_url=url)
-            else:
-                e.set_footer(
-                    text=f'Page - {embeds.index(e) + 1}/2 [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
-                    icon_url=url)
+            e.set_footer(
+                text=f'Page: 1 [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
+                icon_url=url)
         return embeds
     else:
         embeds = []
@@ -132,9 +129,18 @@ async def donation_board(self, clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
+            query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
+                    WHERE clan_tag = $1 GROUP BY player_tag"""
+            fetch = await self.bot.db.fetch(query, clan.tag)
+            print(fetch)
+            saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+            print(saved_donations)
+            data = saved_donations.get(player.tag)
             name = player.name
-            donation = player.donations
-            receive = player.received
+            donation = data['don'] + player.donations if data is not None else player.donations
+            print(donation)
+            receive = data['rec'] + player.received if data is not None else player.received
+            print(receive)
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
                                   description=f"`#  Don.   Rec.     Name          `\n")
@@ -143,14 +149,9 @@ async def donation_board(self, clan):
             e.colour = colour
             e.timestamp = datetime.utcnow()
             e.set_author(name=f"{clan.name} - {clan.tag}", url=clan.share_link, icon_url=clan.badge.url)
-            if clan.member_count <= 30:
-                e.set_footer(
-                    text=f'Page - {embeds.index(e) + 1} [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
-                    icon_url=url)
-            else:
-                e.set_footer(
-                    text=f'Page - {embeds.index(e) + 1}/2 [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
-                    icon_url=url)
+            e.set_footer(
+                text=f'Page: {embeds.index(e) + 1} [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
+                icon_url=url)
         return embeds
 
 
