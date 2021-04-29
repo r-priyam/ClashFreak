@@ -19,6 +19,7 @@ class SetupStop(commands.Cog):
             embed = ctx.error_helper.error_embed(description=f"**Clan Tag is a required argument which is missing. "
                                                              f"Please provide the Clan Tag!**\n**Correct way - "
                                                              f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+            return await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, exception)
 
@@ -177,6 +178,8 @@ class SetupStop(commands.Cog):
             query_update = "UPDATE clan_donation_board SET channel_id=NULL WHERE clan_tag = $1"
             await ctx.db.execute(query_update, clan_tag)
             await self.success_embed(ctx, clan, 'donation board', [n[1] for n in query][0])
+            if clan.tag in self.bot.donation_board_tags:
+                self.bot.donation_board_tags.remove(clan.tag)
         else:
             await self.error_embed(ctx, clan, "donation board")
 
