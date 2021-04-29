@@ -371,7 +371,7 @@ async def home_hero_max(town_hall):
     elif town_hall == 12:
         levels = {"Barbarian King": 65,
                   "Archer Queen": 65,
-                  "Grand Warden": 30
+                  "Grand Warden": 40
                   }
         return levels
     elif town_hall == 11:
