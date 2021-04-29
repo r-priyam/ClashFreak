@@ -40,6 +40,7 @@ def readable_time(delta_seconds):
     return fmt
 
 
+# noinspection PyProtectedMember
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
 
@@ -119,7 +120,7 @@ async def error_handler(ctx, error):
                 pass
 
 
-# noinspection PyBroadException
+# noinspection PyBroadException,PyUnusedLocal
 async def discord_event_error(bot, event_method, *args, **kwargs):
     e = discord.Embed(title='Discord Event Error', colour=0xff3333)
     e.add_field(name='Event', value=event_method)
