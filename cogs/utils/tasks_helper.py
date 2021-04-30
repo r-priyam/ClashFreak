@@ -95,11 +95,11 @@ async def donation_board(self, clan):
         embeds.append(e)
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
-        for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
+        for idx, player in enumerate(players):
             query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
                             WHERE clan_tag = $1 GROUP BY player_tag"""
             fetch = await self.bot.db.fetch(query, clan.tag)
-            print(fetch)
+
             saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
             print(saved_donations)
             data = saved_donations.get(player.tag)
@@ -128,11 +128,11 @@ async def donation_board(self, clan):
         embeds.append(e)
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
-        for idx, player in enumerate(sorted(players, key=lambda p: p.donations, reverse=True)):
+        for idx, player in enumerate(players):
             query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
                     WHERE clan_tag = $1 GROUP BY player_tag"""
             fetch = await self.bot.db.fetch(query, clan.tag)
-            print(fetch)
+
             saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
             print(saved_donations)
             data = saved_donations.get(player.tag)
