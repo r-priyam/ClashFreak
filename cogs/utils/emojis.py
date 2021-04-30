@@ -15,6 +15,11 @@ elixir_troops_emojis = {'Barbarian': "<:Barbarian:763014679139581953>",
                         'Yeti': "<:yeti:763265088857178116>"
                         }
 
+clan_type_emojis = {"open": "<:open:787927605109325824>",
+                    "inviteOnly": "<:inviteonly:787927653944524822>",
+                    "closed": "<:close:787927741558816798>"
+                    }
+
 # noinspection SpellCheckingInspection
 town_hall_emojis = {14: "<:14:830151945200992256>",
                     13: "<:13:768828624538697728>",
