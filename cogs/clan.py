@@ -8,17 +8,10 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils import custom_error
+from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.custom_error import DatabaseError, WrongPositionError, WrongTagError, ZeroPositionError, NegativeError, \
-    NotFoundError, DetailsNotFoundError, InvalidArgumentError
-from cogs.utils.emojis import town_hall_emojis, blue_numbers, labels, cwl_badge, peach_numbers, black_numbers, \
-    sky_blue_numbers, yellow_numbers, red_numbers, light_green_emojis, league
 from cogs.utils.error_handler import custom_error_handler
-
-clan_type_emojis = {"open": "<:open:787927605109325824>",
-                    "inviteOnly": "<:inviteonly:787927653944524822>",
-                    "closed": "<:close:787927741558816798>"
-                    }
 
 
 # noinspection SpellCheckingInspection
@@ -30,17 +23,18 @@ class Clan(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
-        if isinstance(error, DatabaseError):
+        if isinstance(error, custom_error.DatabaseError):
             embed = ctx.error_helper.error_embed(
                 description=f"No Clan is Linked to your profile or to this channel. To link one please do "
                             f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
                             f"for channel.\nTo look for an individual clan run "
                             f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, WrongPositionError):
+        elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
-                description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
-                            f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
+                description=f"No clan is linked at the position you have provided to your profile. "
+                            f"Run `{ctx.prefix}userinfo` to check the position of linked clans. To link a new clan use "
+                            f"`{ctx.prefix}add clan #ClanTag`")
             await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
@@ -55,7 +49,7 @@ class Clan(commands.Cog):
         if clan_tag is position is None:
             if not fetch_channel:
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 else:
                     clan_tag = [n[0] for n in fetch][0]
             else:
@@ -65,20 +59,20 @@ class Clan(commands.Cog):
         elif clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
-                    raise ZeroPositionError()
+                    raise custom_error.ZeroPositionError()
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
-                    raise WrongPositionError()
+                    raise custom_error.WrongPositionError()
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan
             elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan
@@ -87,36 +81,36 @@ class Clan(commands.Cog):
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgumentError()
+                    raise custom_error.InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan
             elif clan_tag[0] == '-':
-                raise NegativeError()
+                raise custom_error.NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTagError()
+                    raise custom_error.WrongTagError()
                 try:
                     clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 return clan
         else:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
             except ValueError:
-                raise InvalidArgumentError()
+                raise custom_error.InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             else:
                 try:
                     clan_tag = [n[0] for n in fetch][int(position) - 1]
                 except IndexError:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
 
@@ -135,24 +129,24 @@ class Clan(commands.Cog):
             average_compo += x * y
             average = average_compo / clan.member_count
             if x in [1, 2, 3, 4, 5, 6, 7, 8]:
-                emoji = peach_numbers
+                emoji = emojis.peach_numbers
             if x == 9:
-                emoji = black_numbers
+                emoji = emojis.black_numbers
             if x == 10:
-                emoji = red_numbers
+                emoji = emojis.red_numbers
             if x == 11:
-                emoji = yellow_numbers
+                emoji = emojis.yellow_numbers
             if x == 12:
-                emoji = sky_blue_numbers
+                emoji = emojis.sky_blue_numbers
             if x == 13:
-                emoji = blue_numbers
+                emoji = emojis.blue_numbers
             if x == 14:
-                emoji = light_green_emojis
-            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} \n"
+                emoji = emojis.light_green_emojis
+            clan_compo_send += f"{emojis.town_hall_emojis[x]} {emoji[y]} \n"
         end = time()
         try:
             e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
-                                          f"<:members:782927495241662504> {blue_numbers[clan.member_count]} `OF` "
+                                          f"<:members:782927495241662504> {emojis.blue_numbers[clan.member_count]} `OF` "
                                           f"<:50:813801189258035210> **`[Average - {average:.2f}]`**",
                               )
             e.set_thumbnail(url=clan.badge.small)
@@ -179,20 +173,20 @@ class Clan(commands.Cog):
             clan_compo[member.town_hall] += 1
         for x, y in clan_compo.items():
             if x in [1, 2, 3, 4, 5, 6, 7, 8]:
-                emoji = peach_numbers
+                emoji = emojis.peach_numbers
             if x == 9:
-                emoji = black_numbers
+                emoji = emojis.black_numbers
             if x == 10:
-                emoji = red_numbers
+                emoji = emojis.red_numbers
             if x == 11:
-                emoji = yellow_numbers
+                emoji = emojis.yellow_numbers
             if x == 12:
-                emoji = sky_blue_numbers
+                emoji = emojis.sky_blue_numbers
             if x == 13:
-                emoji = blue_numbers
+                emoji = emojis.blue_numbers
             if x == 14:
-                emoji = light_green_emojis
-            clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]}"
+                emoji = emojis.light_green_emojis
+            clan_compo_send += f"{emojis.town_hall_emojis[x]} {emoji[y]}"
 
         two = ""
         if clan.type == "inviteOnly":
@@ -205,10 +199,10 @@ class Clan(commands.Cog):
         lab = ""
         a = [label.name for label in clan.labels]
         for b in a:
-            lab += f"{labels[b]} {b}\n"
+            lab += f"{emojis.labels[b]} {b}\n"
 
         a = clan.war_league.name
-        b = cwl_badge[a]
+        b = emojis.cwl_badge[a]
 
         colour = await clan_embed_colour(clan.level)
 
@@ -217,7 +211,7 @@ class Clan(commands.Cog):
             colour=colour)
         embed.add_field(name="**General**",
                         value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
-                              f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n"
+                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n"
                               f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>"
                               f"{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
                               f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}",
@@ -246,7 +240,7 @@ class Clan(commands.Cog):
                 e = discord.Embed(title="",
                                   description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
                 embeds.append(e)
-            e.description += f'{league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
+            e.description += f'{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
             e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
             e.colour = colour
             if clan.member_count <= 25:
