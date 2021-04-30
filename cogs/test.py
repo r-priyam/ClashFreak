@@ -1,5 +1,7 @@
 import logging
+import time
 
+import coc
 import discord
 from discord.ext import commands
 from openpyxl import Workbook
@@ -13,12 +15,20 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
 
-    async def get_clans(self, user_id):
-        query = """SELECT tag FROM clans WHERE user_id = $1"""
-        fetch = await self.bot.db.fetch(query, user_id)
-        if fetch:
-            return fetch
-        return None
+    @commands.command()
+    async def abc(self, ctx):
+        start = time.perf_counter()
+        halls = {}
+        clan = await ctx.coc.get_clan('#8uqc2rvy')
+        async for member in clan.get_detailed_members(cls=CustomClanMember):
+            # if member.town_hall not in halls
+            try:
+                halls[member.town_hall] += 1
+            except KeyError:
+                halls[member.town_hall] = 0
+        end = time.perf_counter()
+        print({(time.perf_counter() - start) * 1000})
+        print(halls)
 
     @commands.command()
     async def test(self, ctx):
