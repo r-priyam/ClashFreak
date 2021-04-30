@@ -101,13 +101,10 @@ async def donation_board(self, clan):
             fetch = await self.bot.db.fetch(query, clan.tag)
 
             saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
-            print(saved_donations)
             data = saved_donations.get(player.tag)
             name = player.name
             donation = data['don'] + player.donations if data is not None else player.donations
-            print(donation)
             receive = data['rec'] + player.received if data is not None else player.received
-            print(receive)
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
                                   description=f"`#  Don.   Rec.     Name          `\n")
@@ -134,13 +131,10 @@ async def donation_board(self, clan):
             fetch = await self.bot.db.fetch(query, clan.tag)
 
             saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
-            print(saved_donations)
             data = saved_donations.get(player.tag)
             name = player.name
             donation = data['don'] + player.donations if data is not None else player.donations
-            print(donation)
             receive = data['rec'] + player.received if data is not None else player.received
-            print(receive)
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
                                   description=f"`#  Don.   Rec.     Name          `\n")
