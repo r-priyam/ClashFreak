@@ -63,6 +63,8 @@ class ChannelLink(commands.Cog):
             return await ctx.send(f"I can't find {clan.name}({clan.tag}) linked to {channel.mention}. Please make sure "
                                   f"you have linked clan first to the channel.")
         else:
+            query = "DELETE FROM channel_link WHERE channel_id = $1"
+            await ctx.db.execute(query, channel.id)
             embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
