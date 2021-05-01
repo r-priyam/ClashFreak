@@ -41,8 +41,7 @@ class Player(commands.Cog):
         if player_tag is position is None:
             if not fetch:
                 raise DatabaseError()
-            else:
-                player_tag = [n[0] for n in fetch][0]
+            player_tag = [n[0] for n in fetch][0]
             player = await ctx.coc.get_player(player_tag)
             return player
         elif player_tag is not position is None:
@@ -95,11 +94,10 @@ class Player(commands.Cog):
                 raise InvalidArgumentError()
             if not fetch:
                 raise DetailsNotFoundError()
-            else:
-                try:
-                    player_tag = [n[0] for n in fetch][int(position) - 1]
-                except IndexError:
-                    raise DetailsNotFoundError()
+            try:
+                player_tag = [n[0] for n in fetch][int(position) - 1]
+            except IndexError:
+                raise DetailsNotFoundError()
             player = await ctx.coc.get_player(player_tag)
             return player
 

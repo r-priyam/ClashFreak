@@ -50,8 +50,7 @@ class Clan(commands.Cog):
             if not fetch_channel:
                 if not fetch:
                     raise custom_error.DatabaseError()
-                else:
-                    clan_tag = [n[0] for n in fetch][0]
+                clan_tag = [n[0] for n in fetch][0]
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
             clan = await ctx.coc.get_clan(clan_tag)
@@ -106,11 +105,10 @@ class Clan(commands.Cog):
                 raise custom_error.InvalidArgumentError()
             if not fetch:
                 raise custom_error.DetailsNotFoundError()
-            else:
-                try:
-                    clan_tag = [n[0] for n in fetch][int(position) - 1]
-                except IndexError:
-                    raise custom_error.DetailsNotFoundError()
+            try:
+                clan_tag = [n[0] for n in fetch][int(position) - 1]
+            except IndexError:
+                raise custom_error.DetailsNotFoundError()
             clan = await ctx.coc.get_clan(clan_tag)
             return clan
 
