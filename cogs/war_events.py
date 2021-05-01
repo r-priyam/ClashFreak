@@ -11,12 +11,7 @@ from cogs.utils.war_events_helper import war_message, attacks_message
 log = logging.getLogger(__name__)
 
 
-async def war_rounds(clan_tags, opponent_tag):
-    for i, j in enumerate(clan_tags):
-        if j == opponent_tag:
-            return i + 1
-
-
+# noinspection PyUnusedLocal
 class WarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
