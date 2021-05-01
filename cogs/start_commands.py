@@ -18,7 +18,7 @@ from cogs.utils.time_danny import human_timedelta
 class SetupStart(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        bot.current_queue = dict()
+        bot.current_queue = {}
 
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)

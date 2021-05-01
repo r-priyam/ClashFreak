@@ -128,10 +128,10 @@ class ClashFreak(commands.Bot):
         self.client_id = secrets.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
-        self.prefixes = dict()
-        self.disable = list()
-        self.blacklisted = list()
-        self.blacklisted_guilds = list()
+        self.prefixes = {}
+        self.disable = []
+        self.blacklisted = []
+        self.blacklisted_guilds = []
         self.ready = False
 
         self.coc = coc_client
@@ -141,12 +141,12 @@ class ClashFreak(commands.Bot):
         self.coc_war = coc_war
         self.coc_donation = coc_donations
 
-        self.clan_games_tags = list()
-        self.last_online_tags = list()
-        self.clan_member_logs_tags = list()
-        self.war_tags = list()
-        self.clan_donation_tags = list()
-        self.donation_board_tags = list()
+        self.clan_games_tags = []
+        self.last_online_tags = []
+        self.clan_member_logs_tags = []
+        self.war_tags = []
+        self.clan_donation_tags = []
+        self.donation_board_tags = []
 
         self.scheduler = AsyncIOScheduler()
         self.start_time = datetime.datetime.utcnow()
