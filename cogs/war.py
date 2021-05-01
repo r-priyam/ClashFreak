@@ -44,8 +44,7 @@ class War(commands.Cog):
             if not fetch_channel:
                 if not fetch:
                     raise DatabaseError()
-                else:
-                    clan_tag = [n[0] for n in fetch][0]
+                clan_tag = [n[0] for n in fetch][0]
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
             try:
@@ -122,11 +121,10 @@ class War(commands.Cog):
                 raise InvalidArgumentError()
             if not fetch:
                 raise DetailsNotFoundError()
-            else:
-                try:
-                    clan_tag = [n[0] for n in fetch][int(position) - 1]
-                except IndexError:
-                    raise DetailsNotFoundError()
+            try:
+                clan_tag = [n[0] for n in fetch][int(position) - 1]
+            except IndexError:
+                raise DetailsNotFoundError()
             try:
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             except coc.NotFound:
