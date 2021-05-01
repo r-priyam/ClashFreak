@@ -284,7 +284,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                 clan_tag = [n[0] for n in fetch_channel][0]
             clan = await ctx.coc.get_clan(clan_tag)
             return clan, None
-        elif clan_tag is not position is None:
+        if clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
                     raise ZeroPositionError()
@@ -296,7 +296,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                     raise WrongPositionError()
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
-            elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
+            if clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
@@ -304,7 +304,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
-            elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
+            if clan_tag.startswith('<@') and clan_tag.endswith('>'):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
@@ -315,7 +315,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
-            elif clan_tag[0] == '-':
+            if clan_tag[0] == '-':
                 raise NegativeError()
             else:
                 tag = coc.utils.correct_tag(clan_tag)

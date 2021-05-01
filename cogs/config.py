@@ -42,7 +42,7 @@ class Config(commands.Cog):
         if new_prefix == ctx.prefix:
             await ctx.send(embed=discord.Embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
             return
-        elif pfx is None:
+        if pfx is None:
             await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix)VALUES ($1, $2)""",
                                       ctx.guild.id, new_prefix)
             self.bot.prefixes[ctx.guild.id] = new_prefix
@@ -191,13 +191,12 @@ class Config(commands.Cog):
                                 f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:",
                     color=error_colour)
                 return await ctx.send(embed=e)
-            else:
-                query_update = "UPDATE clanmessage SET requirements = $1 WHERE clan_tag = $2"
-                await self.bot.db.execute(query_update, message.content, clan.tag)
-                await ctx.send(embed=discord.Embed(
-                    description="Clan Requirements updated..Changes will reflect in Clan Embed message in the next sync!",
-                    color=fetch_data))
-                return
+            query_update = "UPDATE clanmessage SET requirements = $1 WHERE clan_tag = $2"
+            await self.bot.db.execute(query_update, message.content, clan.tag)
+            await ctx.send(embed=discord.Embed(
+                description="Clan Requirements updated..Changes will reflect in Clan Embed message in the next sync!",
+                color=fetch_data))
+            return
         else:
             await ctx.send(embed=discord.Embed(
                 description=f"I can't find any clan embed with {clan_tag} in this server. Please check your tag!",
@@ -332,8 +331,7 @@ class Config(commands.Cog):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.MissingRequiredArgument):
             return await ctx.send("Timezone/Country/Location is a required argument..Re run the command again with it!")
-        else:
-            await custom_error_handler(ctx, exception)
+        await custom_error_handler(ctx, exception)
 
 
 def setup(bot):

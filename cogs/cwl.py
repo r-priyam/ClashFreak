@@ -135,7 +135,7 @@ class ClanWarLeague(commands.Cog):
             async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                 clan_tags.append(x.opponent.tag)
             return war, clan_tags, war_tags
-        elif clan_tag is not position is None:
+        if clan_tag is not position is None:
             if clan_tag.isdigit():
                 if int(clan_tag) == 0:
                     raise ZeroPositionError()
@@ -170,7 +170,7 @@ class ClanWarLeague(commands.Cog):
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
                 return war, clan_tags, war_tags
-            elif clan_tag[0] == '-':
+            if clan_tag[0] == '-':
                 raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
@@ -650,7 +650,7 @@ class ClanWarLeague(commands.Cog):
             except coc.NotFound:
                 raise NotInCWLError()
             return clan, group
-        elif clan_tag is not position is None:
+        if clan_tag is not position is None:
             if clan_tag.isdigit():
                 if int(clan_tag) == 0:
                     raise ZeroPositionError()
@@ -669,7 +669,7 @@ class ClanWarLeague(commands.Cog):
                 except coc.NotFound:
                     raise NotInCWLError()
                 return clan, group
-            elif clan_tag[0] == '-':
+            if clan_tag[0] == '-':
                 raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)

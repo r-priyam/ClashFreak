@@ -54,7 +54,7 @@ class War(commands.Cog):
             except coc.PrivateWarLog:
                 raise PrivateWarLogError()
             return war
-        elif clan_tag is not position is None:
+        if clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
                     raise ZeroPositionError()
@@ -71,7 +71,7 @@ class War(commands.Cog):
                 except coc.PrivateWarLog:
                     raise PrivateWarLogError()
                 return war
-            elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
+            if clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
@@ -84,7 +84,7 @@ class War(commands.Cog):
                 except coc.PrivateWarLog:
                     raise PrivateWarLogError()
                 return war
-            elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
+            if clan_tag.startswith('<@') and clan_tag.endswith('>'):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
@@ -100,7 +100,7 @@ class War(commands.Cog):
                 except coc.PrivateWarLog:
                     raise PrivateWarLogError()
                 return war
-            elif clan_tag[0] == '-':
+            if clan_tag[0] == '-':
                 raise NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
@@ -158,90 +158,89 @@ class War(commands.Cog):
         if war is None:
             return await ctx.send(f"Looks like Clan isn't in war or Clan in CWL? Please run {ctx.prefix}help cwl for CWL "
                                   "commands.")
+        if war.state == "notInWaR":
+            return await ctx.send(f"**Seems that clan is Currently not in War!**")
+        if war.state == "preparation":
+            return await ctx.send(f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
+        status_message = ""
+        if war.state == 'inWar':
+            state = "Battle Day"
+            war_timer = f"War Ends In: {human_timedelta(war.end_time.time, suffix=False)}"
+            if war.status == 'winning':
+                status_message = "You're Winning The War!"
+            elif war.status == 'tied':
+                status_message = "War Tied!"
+            elif war.status == 'losing':
+                status_message = "You're Losing The War!"
         else:
-            if war.state == "notInWaR":
-                return await ctx.send(f"**Seems that clan is Currently not in War!**")
-            if war.state == "preparation":
-                return await ctx.send(f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
-            status_message = ""
-            if war.state == 'inWar':
-                state = "Battle Day"
-                war_timer = f"War Ends In: {human_timedelta(war.end_time.time, suffix=False)}"
-                if war.status == 'winning':
-                    status_message = "You're Winning The War!"
-                elif war.status == 'tied':
-                    status_message = "War Tied!"
-                elif war.status == 'losing':
-                    status_message = "You're Losing The War!"
+            state = "War Ended"
+            war_timer = f"War Ended: {human_timedelta(war.end_time.time, suffix=False)} Ago!"
+            if war.status == 'won':
+                status_message = "You Won The War!"
+            elif war.status == 'tie':
+                status_message = "War Tied!"
+            elif war.status == 'lost':
+                status_message = "You Lost The War!"
+
+        war_clan_destruction = f"{war.clan.destruction:.2f}"
+        war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+        message = f"**{war.clan.name}** vs **{war.opponent.name}**\n" \
+                              f"**War State: {state}**\n" \
+                              f"**War Size: {war.team_size} vs {war.team_size}**\n" \
+                              f"**{war_timer}**\n" \
+                              f"**Stars:**  `{war.clan.stars}⭐` | `{war.opponent.stars}⭐`\n" \
+                              f"**Destruction:**  `{war_clan_destruction}` | `{war_oppo_destruction:<6}`\n" \
+                              f"**Attacks Used:** `{war.clan.attacks_used}` | `{war.opponent.attacks_used}`\n" \
+                              f"**{status_message}**"
+
+        data = []
+        attacks = {}
+        for attack in war.clan.attacks:
+            data.append((attack.attacker.name, attack.attacker_tag, attack.stars, attack.destruction))
+
+        for name, tag, stars, percentage in data:
+            if tag in attacks:
+                attack_one = attacks.get(tag)
+                attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
+                                "second_attack": attack_one["first_attack"],
+                                "second_destruction": f'{attack_one["first_destruction"]}'}
             else:
-                state = "War Ended"
-                war_timer = f"War Ended: {human_timedelta(war.end_time.time, suffix=False)} Ago!"
-                if war.status == 'won':
-                    status_message = "You Won The War!"
-                elif war.status == 'tie':
-                    status_message = "War Tied!"
-                elif war.status == 'lost':
-                    status_message = "You Lost The War!"
+                attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
+                                "second_attack": 0, "second_destruction": 000}
 
-            war_clan_destruction = f"{war.clan.destruction:.2f}"
-            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-            message = f"**{war.clan.name}** vs **{war.opponent.name}**\n" \
-                      f"**War State: {state}**\n" \
-                      f"**War Size: {war.team_size} vs {war.team_size}**\n" \
-                      f"**{war_timer}**\n" \
-                      f"**Stars:**  `{war.clan.stars}⭐` | `{war.opponent.stars}⭐`\n" \
-                      f"**Destruction:**  `{war_clan_destruction}` | `{war_oppo_destruction:<6}`\n" \
-                      f"**Attacks Used:** `{war.clan.attacks_used}` | `{war.opponent.attacks_used}`\n" \
-                      f"**{status_message}**"
-
-            data = []
-            attacks = {}
-            for attack in war.clan.attacks:
-                data.append((attack.attacker.name, attack.attacker_tag, attack.stars, attack.destruction))
-
-            for name, tag, stars, percentage in data:
-                if tag in attacks:
-                    attack_one = attacks.get(tag)
-                    attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                    "second_attack": attack_one["first_attack"],
-                                    "second_destruction": f'{attack_one["first_destruction"]}'}
-                else:
-                    attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                    "second_attack": 0, "second_destruction": 000}
-
-            data = []
-            max_lines = 26
-            lines = f"**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
-            for member in war.clan.members:
-                values = attacks.get(member.tag, None)
-                try:
-                    if values['first_attack']:
-                        attack1 = f"{values['first_attack']} | {values['first_destruction']}"
-                    else:
-                        attack1 = "x | xxxx "
-                except TypeError:
-                    attack1 = "x | xxxx "
-
-                try:
-                    if values['second_attack']:
-                        attack2 = f"{values['second_attack']} | {values['second_destruction']}"
-                    else:
-                        attack2 = "x | xxxx "
-                except TypeError:
-                    attack2 = "x | xxxx "
-
-                if len(lines.splitlines()) >= max_lines:
-                    data.append(lines)
-                    lines = ""
-                lines += f"`{member.map_position:^3}`  `{attack1:<9}  {attack2:<9}` `{member.name:<15}`\n"
-            if lines:
-                data.append(lines)
-            await ctx.send(message)
-            await ctx.send(data[0])
+        data = []
+        max_lines = 26
+        lines = f"**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
+        for member in war.clan.members:
+            values = attacks.get(member.tag, None)
             try:
-                await ctx.send(data[1])
-            except IndexError:
-                return
+                if values['first_attack']:
+                    attack1 = f"{values['first_attack']} | {values['first_destruction']}"
+                else:
+                    attack1 = "x | xxxx "
+            except TypeError:
+                attack1 = "x | xxxx "
+
+            try:
+                if values['second_attack']:
+                    attack2 = f"{values['second_attack']} | {values['second_destruction']}"
+                else:
+                    attack2 = "x | xxxx "
+            except TypeError:
+                attack2 = "x | xxxx "
+
+            if len(lines.splitlines()) >= max_lines:
+                data.append(lines)
+                lines = ""
+            lines += f"`{member.map_position:^3}`  `{attack1:<9}  {attack2:<9}` `{member.name:<15}`\n"
+        if lines:
+            data.append(lines)
+        await ctx.send(message)
+        await ctx.send(data[0])
+        try:
+            await ctx.send(data[1])
+        except IndexError:
+            return
 
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)

@@ -97,7 +97,7 @@ async def donation_board(self, clan):
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(players):
             query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
-                            WHERE clan_tag = $1 GROUP BY player_tag"""
+                                WHERE clan_tag = $1 GROUP BY player_tag"""
             fetch = await self.bot.db.fetch(query, clan.tag)
 
             saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
@@ -117,36 +117,35 @@ async def donation_board(self, clan):
                 text=f'Page: 1 [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
                 icon_url=url)
         return embeds
-    else:
-        embeds = []
-        max_embed = 27
-        e = discord.Embed(title="",
-                          description=f"`#  Don.   Rec.     Name          `\n")
-        embeds.append(e)
-        colour = await clan_embed_colour(clan.level)
-        players = await clan.get_detailed_members().flatten()
-        for idx, player in enumerate(players):
-            query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
-                    WHERE clan_tag = $1 GROUP BY player_tag"""
-            fetch = await self.bot.db.fetch(query, clan.tag)
+    embeds = []
+    max_embed = 27
+    e = discord.Embed(title="",
+                      description=f"`#  Don.   Rec.     Name          `\n")
+    embeds.append(e)
+    colour = await clan_embed_colour(clan.level)
+    players = await clan.get_detailed_members().flatten()
+    for idx, player in enumerate(players):
+        query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records 
+                        WHERE clan_tag = $1 GROUP BY player_tag"""
+        fetch = await self.bot.db.fetch(query, clan.tag)
 
-            saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
-            data = saved_donations.get(player.tag)
-            name = player.name
-            donation = data['don'] + player.donations if data is not None else player.donations
-            receive = data['rec'] + player.received if data is not None else player.received
-            if len(e.description.splitlines()) >= max_embed:
-                e = discord.Embed(title="",
-                                  description=f"`#  Don.   Rec.     Name          `\n")
-                embeds.append(e)
-            e.description += f'`{idx + 1:<3}{donation:<7}{receive:<7}{name:<16}`\n'
-            e.colour = colour
-            e.timestamp = datetime.utcnow()
-            e.set_author(name=f"{clan.name} - {clan.tag}", url=clan.share_link, icon_url=clan.badge.url)
-            e.set_footer(
-                text=f'Page: {embeds.index(e) + 1} [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
-                icon_url=url)
-        return embeds
+        saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+        data = saved_donations.get(player.tag)
+        name = player.name
+        donation = data['don'] + player.donations if data is not None else player.donations
+        receive = data['rec'] + player.received if data is not None else player.received
+        if len(e.description.splitlines()) >= max_embed:
+            e = discord.Embed(title="",
+                              description=f"`#  Don.   Rec.     Name          `\n")
+            embeds.append(e)
+        e.description += f'`{idx + 1:<3}{donation:<7}{receive:<7}{name:<16}`\n'
+        e.colour = colour
+        e.timestamp = datetime.utcnow()
+        e.set_author(name=f"{clan.name} - {clan.tag}", url=clan.share_link, icon_url=clan.badge.url)
+        e.set_footer(
+            text=f'Page: {embeds.index(e) + 1} [{datetime.utcnow().strftime("%B")} {datetime.utcnow().strftime("%Y")}]',
+            icon_url=url)
+    return embeds
 
 
 async def super_troops_board(clan):

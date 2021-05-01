@@ -27,8 +27,7 @@ class SetupStart(commands.Cog):
                                                              f"Please provide the Clan Tag!**\n**Correct way - "
                                                              f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
             return await ctx.send(embed=embed)
-        else:
-            await custom_error_handler(ctx, exception)
+        await custom_error_handler(ctx, exception)
 
     @staticmethod
     async def proper_tag_error(ctx):
@@ -125,48 +124,43 @@ class SetupStart(commands.Cog):
 
         if not fetch:
             query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
-                                               VALUES ($1, $2, $3, $4, $5, $6)"""
+                                                       VALUES ($1, $2, $3, $4, $5, $6)"""
             await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False,
                                  verification_label)
             self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
             return await self.embed_message(clan, raw_labels, emoji, verification_label)
-        else:
-            label_emoji = ""
-            guild_id = fetch["guild_id"]
-            label = fetch["label"]
-            state = fetch["state"]
-            if label is not None:
-                label_emoji = labels[label]
+        label_emoji = ""
+        guild_id = fetch["guild_id"]
+        label = fetch["label"]
+        state = fetch["state"]
+        if label is not None:
+            label_emoji = labels[label]
 
-            if guild_id == ctx.guild.id:
-                if state is True:
-                    return True
-                else:
-                    if label in clan_labels:
-                        query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
-                                        clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
-                        await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
-                                             True, None, clan.tag)
-                        self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
-                        return True
-                    else:
-                        return await self.embed_message(clan, raw_labels, label_emoji, label)
-            else:
-                if label is None:
-                    query = """UPDATE clan_ver_conf SET label = $1 WHERE clan_tag = $2"""
-                    await ctx.db.execute(query, verification_label, clan.tag)
-                    self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
-                    return await self.embed_message(clan, raw_labels, emoji, verification_label)
-                else:
-                    if label in clan_labels:
-                        query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
-                                        clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
-                        await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
-                                             True, None, clan.tag)
-                        self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
-                        return True
-                    else:
-                        return await self.embed_message(clan, raw_labels, label_emoji, label)
+        if guild_id == ctx.guild.id:
+            if state is True:
+                return True
+            if label in clan_labels:
+                query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
+                                                    clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
+                await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
+                                     True, None, clan.tag)
+                self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
+                return True
+            return await self.embed_message(clan, raw_labels, label_emoji, label)
+        else:
+            if label is None:
+                query = """UPDATE clan_ver_conf SET label = $1 WHERE clan_tag = $2"""
+                await ctx.db.execute(query, verification_label, clan.tag)
+                self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
+                return await self.embed_message(clan, raw_labels, emoji, verification_label)
+            if label in clan_labels:
+                query = """UPDATE clan_ver_conf SET guild_name = $1, guild_id = $2, clan_name = $3, 
+                                                    clan_tag = $4, state = $5, label = $6 WHERE clan_tag = $7"""
+                await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag,
+                                     True, None, clan.tag)
+                self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
+                return True
+            return await self.embed_message(clan, raw_labels, label_emoji, label)
 
     async def clan_verification(self, ctx, clan):
         if clan.member_count == 0:
@@ -174,28 +168,25 @@ class SetupStart(commands.Cog):
                                   description=f"Looks like clan {clan.name} has 0 member? Cross check your Clan Tag!")
             return embed
 
-        elif ctx.author.id in [554882868091027456, 753235286066200596]:
+        if ctx.author.id in [554882868091027456, 753235286066200596]:
             return True
-        else:
-            query = """SELECT tag FROM players WHERE user_id = $1"""
-            fetch = await ctx.db.fetch(query, ctx.author.id)
-            if not fetch:
-                return await self.verification_helper(ctx, clan)
+        query = """SELECT tag FROM players WHERE user_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.author.id)
+        if not fetch:
+            return await self.verification_helper(ctx, clan)
+        async for player in self.bot.coc_events_imp.get_players([n[0] for n in fetch], update_cache=False):
+            if clan.tag == player.clan.tag:
+                if str(player.role) in ['Leader', 'Co-Leader']:
+                    query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
+                                                               VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(clan_tag) DO UPDATE set guild_name = $1,
+                                                               guild_id = $2, clan_name = $3, clan_tag = $4, state = $5"""
+                    await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True,
+                                              None)
+                    self.bot.dispatch('verification_completion_player', ctx, clan, player)
+                    return True
+                await self.verification_helper(ctx, clan)
             else:
-                async for player in self.bot.coc_events_imp.get_players([n[0] for n in fetch], update_cache=False):
-                    if clan.tag == player.clan.tag:
-                        if str(player.role) in ['Leader', 'Co-Leader']:
-                            query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
-                                               VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(clan_tag) DO UPDATE set guild_name = $1,
-                                               guild_id = $2, clan_name = $3, clan_tag = $4, state = $5"""
-                            await self.bot.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, True,
-                                                      None)
-                            self.bot.dispatch('verification_completion_player', ctx, clan, player)
-                            return True
-                        else:
-                            await self.verification_helper(ctx, clan)
-                    else:
-                        await self.verification_helper(ctx, clan)
+                await self.verification_helper(ctx, clan)
 
     @staticmethod
     async def last_online_message(self, clan_tag):
@@ -331,13 +322,12 @@ class SetupStart(commands.Cog):
                         f"Your Clan Requirements total length is exceeding 100. It's {len(message.content)} "
                         f"at the moment.\nPlease run the command again and make sure that it shouldn't "
                         f"cross *100 length*. Thank you :smiley:")
-                else:
-                    data = await embed_update(clan, message.content)
-                    msg = await ctx.send(embed=data)
-                    await self.bot.db.execute(to_update, msg.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                              msg.id,
-                                              clan.name, clan.tag, message.content, True)
-                    await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
+                data = await embed_update(clan, message.content)
+                msg = await ctx.send(embed=data)
+                await self.bot.db.execute(to_update, msg.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                          msg.id,
+                                          clan.name, clan.tag, message.content, True)
+                await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
             elif message.content.lower() == 'no':
                 a = await embed_update(clan, None)
                 m = await ctx.send(embed=a)

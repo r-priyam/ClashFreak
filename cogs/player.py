@@ -44,7 +44,7 @@ class Player(commands.Cog):
             player_tag = [n[0] for n in fetch][0]
             player = await ctx.coc.get_player(player_tag)
             return player
-        elif player_tag is not position is None:
+        if player_tag is not position is None:
             if player_tag.isdigit() and len(str(player_tag)) < 2:
                 if int(player_tag) == 0:
                     raise ZeroPositionError()
@@ -56,7 +56,7 @@ class Player(commands.Cog):
                     raise WrongPositionError()
                 player = await ctx.coc.get_player(player_tag)
                 return player
-            elif player_tag.isdigit() and len(str(player_tag)) > 13:
+            if player_tag.isdigit() and len(str(player_tag)) > 13:
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(player_tag))
                 if not fetch:
@@ -64,7 +64,7 @@ class Player(commands.Cog):
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
-            elif player_tag.startswith('<@') and player_tag.endswith('>'):
+            if player_tag.startswith('<@') and player_tag.endswith('>'):
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 try:
                     fetch = await ctx.db.fetch(query, int(player_tag[2:-1]))
@@ -75,7 +75,7 @@ class Player(commands.Cog):
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
-            elif player_tag[0] == '-':
+            if player_tag[0] == '-':
                 raise NegativeError()
             else:
                 player_tag = coc.utils.correct_tag(player_tag)

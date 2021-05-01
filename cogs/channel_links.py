@@ -62,13 +62,12 @@ class ChannelLink(commands.Cog):
         if not fetch:
             return await ctx.send(f"I can't find {clan.name}({clan.tag}) linked to {channel.mention}. Please make sure "
                                   f"you have linked clan first to the channel.")
-        else:
-            embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"Successfully Removed {clan.name} to {channel.mention}"
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed)
+        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"Successfully Removed {clan.name} to {channel.mention}"
+        embed.set_thumbnail(url=clan.badge.small)
+        await ctx.send(embed=embed)
 
     @link.error
     @unlink.error

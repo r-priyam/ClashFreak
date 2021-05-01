@@ -31,7 +31,7 @@ async def war_attack(war):
         e = discord.Embed(description='Not in war')
         e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
         return e
-    elif war.state == "preparation":
+    if war.state == "preparation":
         one = "Preparation Day"
         e = discord.Embed(title="", colour=colour)
         e.add_field(name="War State:", value=one, inline=False)
@@ -40,7 +40,7 @@ async def war_attack(war):
         e.add_field(name="Preparation Day Against", value=f"`{war.opponent.name} - {war.opponent.tag}`",
                     inline=False)
         return e
-    elif war.state == "inWar":
+    if war.state == "inWar":
         one = "Battle Day"
         war_attacks = []
         one_attack = ""
@@ -71,7 +71,7 @@ async def war_attack(war):
                           colour=colour)
         e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
         return e
-    elif war.state == "warEnded":
+    if war.state == "warEnded":
         one = "War Ended"
         war_attacks = []
         one_attack = ""
@@ -155,7 +155,7 @@ async def clan_war(war):
         e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                           f"{war_oppo_composition_send}", inline=False)
         return e
-    elif war.state == "inWar":
+    if war.state == "inWar":
         war_clan_destruction = f"{war.clan.destruction:.2f}"
         war_oppo_destruction = f"{war.opponent.destruction:.2f}"
         size = f"{war.team_size} vs {war.team_size}"
@@ -181,7 +181,7 @@ async def clan_war(war):
         elif war.status == 'losing':
             e.set_footer(text=f"Losing War", icon_url=url)
         return e
-    elif war.state == "warEnded":
+    if war.state == "warEnded":
         size = f"{war.team_size} vs {war.team_size}"
         time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
         colour = await clan_embed_colour(war.clan.level)

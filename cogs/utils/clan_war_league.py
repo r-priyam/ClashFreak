@@ -27,7 +27,7 @@ async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
         cwl_round = await war_rounds(clan_tags, oppo_clan.tag)
         e.set_footer(text=cwl_round, icon_url=url)
         return e
-    elif state == "inWar":
+    if state == "inWar":
         time = f'Ends in {human_timedelta(end_time, brief=True)}'
         stars = {3: "⭐⭐⭐",
                  2: "⭐⭐",
@@ -70,48 +70,47 @@ async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
         cwl_round = await war_rounds(clan_tags, oppo_clan.tag)
         e.set_footer(text=cwl_round, icon_url=url)
         return e
+    time = f'Ended {human_timedelta(end_time, brief=True)}'
+    stars = {3: "⭐⭐⭐",
+             2: "⭐⭐",
+             0: "🔴",
+             1: "⭐"}
+    war_attack = []
+    abc = ""
+    de = []
+    ef = ""
+    for attack in war.members:
+        war_attack.append(attack.tag)
+    for tag in war.attacks:
+        de.append(tag.attacker_tag)
+
+    for a in sorted(war.members, key=lambda b: b.map_position, reverse=False):
+        if a.tag in de:
+            continue
+        ef += f'{a.map_position:<3}{a.town_hall:<3}{a.name:<16}\n'
+
+    for a in sorted(war.attacks, key=lambda b: b.attacker.map_position, reverse=False):
+        abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}{a.destruction:<4}{stars[a.stars]}\n"
+
+    colour = await clan_embed_colour(war.level)
+    e = discord.Embed(title=f"War Ended against {oppo_clan.name}\n**{time}**",
+                      timestamp=datetime.utcnow(),
+                      colour=colour)
+    if len(ef) == 0:
+        e.add_field(name="<:green:770283297422835722>**Attack Completed**",
+                    value=f'```#  TH In Game Name   %age Stars\n{abc}```', inline=False)
+    elif len(abc) == 0:
+        e.add_field(name="<:red:770283275246632981>**Not Attacked**", value=f'```#  TH  In Game Name\n{ef}```',
+                    inline=False)
     else:
-        time = f'Ended {human_timedelta(end_time, brief=True)}'
-        stars = {3: "⭐⭐⭐",
-                 2: "⭐⭐",
-                 0: "🔴",
-                 1: "⭐"}
-        war_attack = []
-        abc = ""
-        de = []
-        ef = ""
-        for attack in war.members:
-            war_attack.append(attack.tag)
-        for tag in war.attacks:
-            de.append(tag.attacker_tag)
-
-        for a in sorted(war.members, key=lambda b: b.map_position, reverse=False):
-            if a.tag in de:
-                continue
-            ef += f'{a.map_position:<3}{a.town_hall:<3}{a.name:<16}\n'
-
-        for a in sorted(war.attacks, key=lambda b: b.attacker.map_position, reverse=False):
-            abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}{a.destruction:<4}{stars[a.stars]}\n"
-
-        colour = await clan_embed_colour(war.level)
-        e = discord.Embed(title=f"War Ended against {oppo_clan.name}\n**{time}**",
-                          timestamp=datetime.utcnow(),
-                          colour=colour)
-        if len(ef) == 0:
-            e.add_field(name="<:green:770283297422835722>**Attack Completed**",
-                        value=f'```#  TH In Game Name   %age Stars\n{abc}```', inline=False)
-        elif len(abc) == 0:
-            e.add_field(name="<:red:770283275246632981>**Not Attacked**", value=f'```#  TH  In Game Name\n{ef}```',
-                        inline=False)
-        else:
-            e.add_field(name="<:green:770283297422835722>**Attack Completed**",
-                        value=f'```#  TH In Game Name   %age Stars\n{abc}```', inline=False)
-            e.add_field(name="<:red:770283275246632981>**Not Attacked**", value=f'```#  TH  In Game Name\n{ef}```',
-                        inline=False)
-        e.set_author(name=war.name, icon_url=f'{war.badge.url}')
-        cwl_round = await war_rounds(clan_tags, oppo_clan.tag)
-        e.set_footer(text=cwl_round, icon_url=url)
-        return e
+        e.add_field(name="<:green:770283297422835722>**Attack Completed**",
+                    value=f'```#  TH In Game Name   %age Stars\n{abc}```', inline=False)
+        e.add_field(name="<:red:770283275246632981>**Not Attacked**", value=f'```#  TH  In Game Name\n{ef}```',
+                    inline=False)
+    e.set_author(name=war.name, icon_url=f'{war.badge.url}')
+    cwl_round = await war_rounds(clan_tags, oppo_clan.tag)
+    e.set_footer(text=cwl_round, icon_url=url)
+    return e
 
 
 async def cwl_war_test(war, oppo, team_size, end_time, f_text):

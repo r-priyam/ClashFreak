@@ -168,19 +168,18 @@ class Misc(commands.Cog):
             embed = ctx.error_helper.error_embed(
                 description=f"I can't find any flag note for the provided tag - {player.tag}")
             return await ctx.send(embed=embed)
-        else:
-            data = {n["clan_tag"]: {'flagged_by': n['responsible_author'], 'reason': n['reason'],
-                                    'flagged_time': n['timestamp']} for n in fetch}
-            total_embeds = []
-            for clan_tag, details in data.items():
-                embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.utcnow())
-                embed.title = f"Flag info for {player.tag}"
-                desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - {details['reason']}\n" \
-                       f"Flagged Time - {human_timedelta(details['flagged_time'])}"
-                embed.description = desc
-                total_embeds.append(embed)
-            p = EmbedPages(ctx, entries=total_embeds, per_page=1)
-            await p.paginate()
+        data = {n["clan_tag"]: {'flagged_by': n['responsible_author'], 'reason': n['reason'],
+                                'flagged_time': n['timestamp']} for n in fetch}
+        total_embeds = []
+        for clan_tag, details in data.items():
+            embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.utcnow())
+            embed.title = f"Flag info for {player.tag}"
+            desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - {details['reason']}\n" \
+                               f"Flagged Time - {human_timedelta(details['flagged_time'])}"
+            embed.description = desc
+            total_embeds.append(embed)
+        p = EmbedPages(ctx, entries=total_embeds, per_page=1)
+        await p.paginate()
 
     # @kick.command()
     # async def remove(self, ctx, player_tag):

@@ -266,8 +266,7 @@ class Help(commands.Cog):
         error = getattr(exception, 'original', exception)
         if isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
-        else:
-            raise error
+        raise error
 
 
 def setup(bot):

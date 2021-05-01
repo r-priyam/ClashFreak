@@ -20,8 +20,7 @@ class SetupStop(commands.Cog):
                                                              f"Please provide the Clan Tag!**\n**Correct way - "
                                                              f"{ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
             return await ctx.send(embed=embed)
-        else:
-            await custom_error_handler(ctx, exception)
+        await custom_error_handler(ctx, exception)
 
     @commands.group()
     @commands.has_guild_permissions(manage_guild=True)
