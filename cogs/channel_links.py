@@ -68,7 +68,7 @@ class ChannelLink(commands.Cog):
             embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
             embed.title = clan.name
             embed.url = clan.share_link
-            embed.description = f"Successfully Removed {clan.name} to {channel.mention}"
+            embed.description = f"Successfully Removed {clan.name} from {channel.mention}"
             embed.set_thumbnail(url=clan.badge.small)
             await ctx.send(embed=embed)
 
