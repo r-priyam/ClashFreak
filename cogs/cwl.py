@@ -47,6 +47,8 @@ async def war_players(clan, opponent, cwl_round):
 
 
 async def round_check(clan_tags, opponent_tag):
+    if len(clan_tags) == 1:
+        return 1
     return clan_tags.index(opponent_tag) + 1
 
 
@@ -104,7 +106,7 @@ class ClanWarLeague(commands.Cog):
         await ctx.trigger_typing()
 
     @staticmethod
-    async def user_clan_war(ctx, clan_tag=None, position=None):
+    async def user_clan_war(ctx, clan_tag, position):
         query = """SELECT tag FROM clans WHERE user_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if clan_tag is position is None:
@@ -120,19 +122,19 @@ class ClanWarLeague(commands.Cog):
                 cwl_round = coc.WarRound.current_preparation
             else:
                 cwl_round = coc.WarRound.current_war
-            war = await ctx.coc.get_current_war(clan_tag, cwl_round=cwl_round)
+            war = await ctx.coc.get_current_war([n[0] for n in fetch][0], cwl_round=cwl_round)
             if not war.is_cwl:
                 raise NotInCWLError()
             war_tags = [tags for elem in war.league_group.rounds for tags in elem]
             clan_tags = []
-            async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+            async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
                 clan_tags.append(war_opponent.opponent.tag)
             cwl_round_number = await round_check(clan_tags, war.opponent.tag)
             if cwl_round_number == 6 and war.state == 'warEnded':
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             war_tags = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
-            async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
+            async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
                 clan_tags.append(x.opponent.tag)
             return war, clan_tags, war_tags
         elif clan_tag is not position is None:
@@ -142,7 +144,7 @@ class ClanWarLeague(commands.Cog):
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    clan_tag = [n[0] for n in fetch][position - 1]
+                    clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
                     raise WrongPositionError()
                 try:
@@ -271,7 +273,7 @@ class ClanWarLeague(commands.Cog):
                                                  f"<:members:782883609036062740> **{war.team_size} vs {war.team_size}**\n"
                                                  f":clock1: {human_timedelta(war.start_time.time, brief=True)} for Battle day",
                         inline=False)
-            e.add_field(name="Clans Roaster",
+            e.add_field(name="Clans Rosters",
                         value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
                         inline=False)
             e.set_footer(text=f"{cwl_round_number}")
@@ -292,7 +294,7 @@ class ClanWarLeague(commands.Cog):
                               f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
                               f"`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                         inline=False)
-            e.add_field(name="Clans Roaster",
+            e.add_field(name="Clans Rosters",
                         value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
                         inline=False)
             if war.status == 'winning':
@@ -320,7 +322,7 @@ class ClanWarLeague(commands.Cog):
                               f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                               f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                         inline=False)
-            e.add_field(name="Roaster",
+            e.add_field(name="Rosters",
                         value=f"**{war.clan.name}**\n{clan_compo}\n\n**{war.opponent.name}**\n{opponent_compo}",
                         inline=False)
 
@@ -646,7 +648,7 @@ class ClanWarLeague(commands.Cog):
             except coc.NotFound:
                 raise NotFoundError()
             try:
-                group = await ctx.coc.get_league_group(clan_tag)
+                group = await ctx.coc.get_league_group([n[0] for n in fetch][0])
             except coc.NotFound:
                 raise NotInCWLError()
             return clan, group
@@ -657,11 +659,11 @@ class ClanWarLeague(commands.Cog):
                 if not fetch:
                     raise DatabaseError()
                 try:
-                    clan_tag = [n[0] for n in fetch][position - 1]
+                    clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
                     raise WrongPositionError()
                 try:
-                    clan = await ctx.coc.get_clan([n[0] for n in fetch][0])
+                    clan = await ctx.coc.get_clan(clan_tag)
                 except coc.NotFound:
                     raise NotFoundError()
                 try:
@@ -747,7 +749,7 @@ class ClanWarLeague(commands.Cog):
         clan, cwl_group = data
         await self.cwl_total_stars(ctx, cwl_group, clan)
 
-    async def roaster_helper(self, ctx, war, clan_tags):
+    async def Rosters_helper(self, ctx, war, clan_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         msg = await ctx.send(embed=embed)
         all_tag = []
@@ -865,7 +867,7 @@ class ClanWarLeague(commands.Cog):
     async def roster(self, ctx, clan_tag=None, position=None):
         data = await self.user_clan_war(ctx, clan_tag, position)
         war, clan_tags, war_tags = data
-        await self.roaster_helper(ctx, war, clan_tags)
+        await self.Rosters_helper(ctx, war, clan_tags)
 
     async def players_helper(self, ctx, war, clan_tags, war_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)

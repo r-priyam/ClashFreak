@@ -156,7 +156,7 @@ async def cwl_war_test(war, oppo, team_size, end_time, f_text):
                       f"`{war.attacks_used:>6}` :crossed_swords: `{oppo.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roaster", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
+    e.add_field(name="Rosters", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
                 inline=False)
     e.set_footer(text=f_text)
     return e
@@ -195,7 +195,7 @@ async def cwl_preparation_test(war, oppo, team_size, start_time, f_text):
                 inline=False)
     e.add_field(name="War State:", value=f"Preparation Day\n<:members:782883609036062740> {team_size} vs {team_size}\n"
                                          f":clock1: {time}", inline=False)
-    e.add_field(name="Roaster", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
+    e.add_field(name="Rosters", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
                 inline=False)
     e.set_footer(text=f_text)
     return e
@@ -241,7 +241,7 @@ async def cwl_war_last_test(war, oppo, team_size, end_time, f_text):
                       f"`{war.attacks_used:>6}` :crossed_swords: `{oppo.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roaster", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
+    e.add_field(name="Rosters", value=f"**{war.name}**\n{b[:]}\n**{oppo.name}**\n{c[:]}",
                 inline=False)
     e.set_footer(text=f_text)
     return e

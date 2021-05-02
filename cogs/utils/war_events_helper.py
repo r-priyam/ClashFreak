@@ -53,7 +53,7 @@ async def war_message(war):
                     value=f'[{war.opponent.name} - {war.opponent.tag}]({war.opponent.share_link})', inline=False)
         e.add_field(name="War Size",
                     value=f"<:members:782883609036062740> {war.team_size} vs {war.team_size}", inline=False)
-        e.add_field(name="Roasters",
+        e.add_field(name="Rosterss",
                     value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                           f"{war_oppo_composition_send}", inline=False)
         e.set_thumbnail(url=war.clan.badge.url)
@@ -84,7 +84,7 @@ async def war_message(war):
                           f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                           f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                     inline=False)
-        e.add_field(name="Roaster", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+        e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                           f"{war_oppo_composition_send}", inline=False)
         e.set_footer(text=f"Last Updated", icon_url=url)
         e.set_thumbnail(url=war.clan.badge.url)
@@ -110,7 +110,7 @@ async def war_message(war):
                           f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
                           f"`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                     inline=False)
-        e.add_field(name="Roasters",
+        e.add_field(name="Rosterss",
                     value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                           f"{war_oppo_composition_send}", inline=False)
         e.set_footer(text="Last Updated", icon_url=url)
@@ -146,7 +146,7 @@ async def cwl_prep_message(war, cwl_round):
     e.add_field(name="War State:",
                 value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
                       f":clock1: {time}", inline=False)
-    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+    e.add_field(name="Rosterss", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
     e.set_footer(text=f"Round #{cwl_round}", icon_url=url)
     e.set_thumbnail(url=war.clan.badge.url)
@@ -202,7 +202,7 @@ async def cwl_war_message(war, cwl_round):
                       f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+    e.add_field(name="Rosterss", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
     if war.status == 'winning':
         e.set_footer(text=f"Winning War Round #{cwl_round}", icon_url=url)
@@ -261,7 +261,7 @@ async def cwl_end_message(war, cwl_round):
                       f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
                       f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
                 inline=False)
-    e.add_field(name="Roasters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+    e.add_field(name="Rosterss", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                        f"{war_oppo_composition_send}", inline=False)
     if war.status == 'lost':
         e.set_footer(text=f"War Lost Round #{cwl_round}", icon_url=url)
