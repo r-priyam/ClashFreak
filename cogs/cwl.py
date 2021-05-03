@@ -95,8 +95,8 @@ class ClanWarLeague(commands.Cog):
                                           f"• `{ctx.prefix}cwl players ClanTag `\n"
                                           f"• `{ctx.prefix}cwl attacks ClanTag `\n\n"
                                           f"Please run **{ctx.prefix}help cwl** for more help.\n"
-                                          f"**If you have linked any account to __Bot__ then you can \nalso do `{ctx.prefix}player command 1 or 2`**\n"
-                                          f"Please run **{ctx.prefix}help db** for further help.",
+                                          f"**If you have linked any account to __Bot__ then you can\nalso use Number Shortcuts.**\n"
+                                          f"Run **{ctx.prefix}help db** for detailed help.",
                               color=0x1faaea)
             e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
             await ctx.send(embed=e)
@@ -232,9 +232,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def squad(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.say_squad(ctx, war, war.clan.tag)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.say_squad(ctx, war, war.clan.tag)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
     async def cwl_war(self, ctx, war, clan_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -339,9 +342,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def war(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.cwl_war(ctx, war, clan_tags)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.cwl_war(ctx, war, clan_tags)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
     async def cwl_attacks_helper(self, ctx, war, clan_tags, war_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -632,9 +638,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def attacks(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.cwl_attacks_helper(ctx, war, clan_tags, war_tags)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.cwl_attacks_helper(ctx, war, clan_tags, war_tags)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
     @staticmethod
     async def user_clan_group(ctx, clan_tag=None, position=None):
@@ -745,11 +754,14 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def stars(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_group(ctx, clan_tag, position)
-        clan, cwl_group = data
-        await self.cwl_total_stars(ctx, cwl_group, clan)
+        try:
+            data = await self.user_clan_group(ctx, clan_tag, position)
+            clan, cwl_group = data
+            await self.cwl_total_stars(ctx, cwl_group, clan)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
-    async def Rosters_helper(self, ctx, war, clan_tags):
+    async def rosters_helper(self, ctx, war, clan_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         msg = await ctx.send(embed=embed)
         all_tag = []
@@ -865,9 +877,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def roster(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.Rosters_helper(ctx, war, clan_tags)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.rosters_helper(ctx, war, clan_tags)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
     async def players_helper(self, ctx, war, clan_tags, war_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -1126,9 +1141,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def players(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.players_helper(ctx, war, clan_tags, war_tags)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.players_helper(ctx, war, clan_tags, war_tags)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
     async def rounds_helper(self, ctx, war, clan_tags, war_tags):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -1409,9 +1427,12 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def rounds(self, ctx, clan_tag=None, position=None):
-        data = await self.user_clan_war(ctx, clan_tag, position)
-        war, clan_tags, war_tags = data
-        await self.rounds_helper(ctx, war, clan_tags, war_tags)
+        try:
+            data = await self.user_clan_war(ctx, clan_tag, position)
+            war, clan_tags, war_tags = data
+            await self.rounds_helper(ctx, war, clan_tags, war_tags)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 
 
 def setup(bot):
