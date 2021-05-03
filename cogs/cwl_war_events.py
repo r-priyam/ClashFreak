@@ -70,8 +70,9 @@ class CwlWarEvents(commands.Cog):
             await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
         try:
-            mess = await channel.fetch_message(message_id)
-            await mess.edit(embed=embed)
+            if message_id:
+                mess = await channel.fetch_message(message_id)
+                await mess.edit(embed=embed)
         except(discord.Forbidden, discord.NotFound):
             return
 
