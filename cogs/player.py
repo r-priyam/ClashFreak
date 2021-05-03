@@ -13,6 +13,7 @@ from cogs.utils.player_helper import command_player
 from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
 
+# noinspection PyBroadException
 class Player(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -141,7 +142,12 @@ class Player(commands.Cog):
                 elif str(reaction) == "<:10:768856818361171968>":
                     break
             except asyncio.TimeoutError:
-                return await msg.clear_reactions()
+                try:
+                    await msg.clear_reactions()
+                except:
+                    pass
+                finally:
+                    break
 
     @commands.command(aliases=['p'])
     @checks.start_required_perms()

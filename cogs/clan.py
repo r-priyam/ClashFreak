@@ -14,7 +14,7 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.error_handler import custom_error_handler
 
 
-# noinspection SpellCheckingInspection
+# noinspection SpellCheckingInspection,PyBroadException
 class Clan(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -267,7 +267,12 @@ class Clan(commands.Cog):
                 elif str(reaction) == "<:10:768856818361171968>":
                     break
             except asyncio.TimeoutError:
-                return await message.clear_reactions()
+                try:
+                    await message.clear_reactions()
+                except:
+                    pass
+                finally:
+                    break
 
     @commands.command()
     @checks.bot_required_perms()
@@ -336,7 +341,12 @@ class Clan(commands.Cog):
                     data_descending = await self.donation_descending(clan)
                     return await message.edit(embed=data_descending)
             except asyncio.TimeoutError:
-                return await message.clear_reactions()
+                try:
+                    await message.clear_reactions()
+                except:
+                    pass
+                finally:
+                    break
 
     @commands.command()
     @checks.bot_required_perms()
@@ -409,7 +419,12 @@ class Clan(commands.Cog):
                 elif str(reaction) == "<:10:768856818361171968>":
                     break
             except asyncio.TimeoutError:
-                return await msg.clear_reactions()
+                try:
+                    await msg.clear_reactions()
+                except:
+                    pass
+                finally:
+                    break
 
     @commands.command()
     @checks.bot_required_perms()
