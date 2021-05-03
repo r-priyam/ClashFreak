@@ -10,6 +10,7 @@ main_help = 0x1faaea
 sub_help = 0x1faaea
 
 
+# noinspection PyBroadException
 class Help(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -113,7 +114,12 @@ class Help(commands.Cog):
                     await ctx.send(embed=embed)
                     break
             except asyncio.TimeoutError:
-                return await message.clear_reactions()
+                try:
+                    await message.clear_reactions()
+                except:
+                    pass
+                finally:
+                    break
 
     @help.command()
     async def cwl(self, ctx):
