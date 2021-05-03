@@ -262,7 +262,7 @@ class ClanWarLeague(commands.Cog):
             clan_compo += f"{town_hall_emoji} {numbers_emoji} "
 
         opponent_compo = ""
-        for town_hall, count in clan_composition.items():
+        for town_hall, count in opponent_composition.items():
             town_hall_emoji = town_hall_emojis[town_hall]
             numbers_emoji = red_numbers[count]
             opponent_compo += f"{town_hall_emoji} {numbers_emoji} "
