@@ -149,8 +149,9 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                         f"• Help Command is `+help`\n"
                         f"• Example: `+help setup`.\n"
                         f"Other Info:\n"
-                        f"**Bot service is totally free and unlimited**\n"
+                        f"**Bot service is totally Free and Unlimited**\n"
                         f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
+                        f"• [Support Us On Patreon](https://www.patreon.com/clashfreak)"
                         f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})",
             colour=0x1faaea)
         if guild.system_channel:

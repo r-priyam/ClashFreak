@@ -49,6 +49,7 @@ class Help(commands.Cog):
             e.add_field(name='Config', value=f"**`{ctx.prefix}help config`**")
             e.add_field(name='Misc', value=f"**`{ctx.prefix}help misc`**")
             e.add_field(name='Support', value=f"**[Support Server]({self.support})**")
+            e.add_field(name="Support Us", value="[Support Us On Patreon](https://www.patreon.com/clashfreak)")
             e.set_author(name='Clash Freak Help commands', icon_url=self.bot.user.avatar_url)
             e.set_thumbnail(url=self.bot.user.avatar_url)
             e.set_footer(text=f"Use {ctx.prefix}help command for more info on a category.")
