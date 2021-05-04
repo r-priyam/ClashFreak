@@ -325,7 +325,8 @@ async def player_spell_max(town_hall):
                   'Freeze Spell': 1,
                   'Poison Spell': 3,
                   'Earthquake Spell': 3,
-                  'Haste Spell': 2
+                  'Haste Spell': 2,
+                  'Skeleton Spell': 1
                   }
         return levels
     elif town_hall == 8:
