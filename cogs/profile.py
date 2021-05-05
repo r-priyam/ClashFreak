@@ -140,7 +140,7 @@ class Remove(commands.Cog):
             await ctx.send(embed=e)
 
     @remove.command(name="base", aliases=["b"])
-    async def base(self, ctx, *, player_tag=None):
+    async def base(self, ctx, player_tag=None):
         if not player_tag:
             return await ctx.send("You haven't provided me the Player Tag to remove from your Profile!")
         query = "SELECT user_id FROM players WHERE user_id = $1"
@@ -163,7 +163,7 @@ class Remove(commands.Cog):
                 return await ctx.send(embed=embed)
             query = "SELECT tag FROM players WHERE user_id = $1"
             fetch = await ctx.db.fetch(query, ctx.author.id)
-            if player_tag in fetch:
+            if player_tag in [n[0] for n in fetch]:
                 await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player_tag,
                                           ctx.author.id)
                 embed = discord.Embed(description=f"Successfully unlinked **{player.name} - {player_tag}**",
@@ -178,7 +178,7 @@ class Remove(commands.Cog):
                 await ctx.send(embed=embed)
 
     @remove.command(name="clan", aliases=['c'])
-    async def clan(self, ctx, *, clan_tag=None):
+    async def clan(self, ctx, clan_tag=None):
         if not clan_tag:
             return await ctx.send("You haven't provided me the Clan Tag to remove from your Profile!")
         clan_tag = coc.utils.correct_tag(clan_tag)
