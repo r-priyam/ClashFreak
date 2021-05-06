@@ -130,6 +130,7 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}cwl roster ClanTag`**\nGet a list of all clans composition in CWL\n\n" \
                         f"**`{ctx.prefix}cwl rounds ClanTag`**\nGet war info for the available rounds in CWL\n\n" \
                         f"**`{ctx.prefix}cwl players ClanTag`**\nGet a list of Players in war for clan and opponent\n\n" \
+                        f"**`{ctx.prefix}cwl export ClanTag`**\nExport Current CWL data into Excel sheet\n\n" \
                         f"**`{ctx.prefix}cwl attacks ClanTag`**\nGet a list of attacks for the available rounds in CWL\n\n" \
                         f"`ClanTag` is optional if you have linked a clan with bot. " \
                         f"Run `{ctx.prefix}help profile` for more info.\n\n" \

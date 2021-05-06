@@ -5,6 +5,10 @@ import coc
 import discord
 from coc import utils
 from discord.ext import commands
+from openpyxl import Workbook
+from openpyxl.styles import Alignment
+from openpyxl.styles import Font
+from cogs.utils import emojis
 
 from cogs.utils.clan_war_league import cwl_attacks, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 from cogs.utils.colours import clan_embed_colour
@@ -94,6 +98,7 @@ class ClanWarLeague(commands.Cog):
                                           f"• `{ctx.prefix}cwl roster ClanTag  `\n"
                                           f"• `{ctx.prefix}cwl rounds ClanTag  `\n"
                                           f"• `{ctx.prefix}cwl players ClanTag `\n"
+                                          f"• `{ctx.prefix}cwl export ClanTag  `\n"
                                           f"• `{ctx.prefix}cwl attacks ClanTag `\n\n"
                                           f"Please run **{ctx.prefix}help cwl** for more help.\n"
                                           f"**If you have linked any account to __Bot__ then you can\nalso use Number Shortcuts.**\n"
@@ -1524,6 +1529,144 @@ class ClanWarLeague(commands.Cog):
             await self.rounds_helper(ctx, war, clan_tags, war_tags)
         except TypeError:
             await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+
+    @cwl.command()
+    @commands.cooldown(3, 15, commands.BucketType.user)
+    async def export(self, ctx, clan_tag=None):
+        if not clan_tag:
+            embed = ctx.error_helper.error_embed(description="Run this command with Clan Tag")
+            return await ctx.send(embed=embed)
+        clan_tag = coc.utils.correct_tag(clan_tag)
+        if not utils.is_valid_tag(clan_tag):
+            raise WrongTagError()
+        try:
+            group = await self.bot.coc.get_league_group(clan_tag)
+        except (coc.NotFound, coc.GatewayError):
+            raise NotInCWLError()
+
+        if group.state == 'preparation':
+            embed = ctx.error_helper.error_embed(
+                description=f"Clan War League Group is currently in Preparation day.")
+            return await ctx.send(embed=embed)
+
+        message = await ctx.send(
+            embed=discord.Embed(description="Generating Excel Data <a:loading:784651381419409408>"))
+        data = {}
+        opponent_tags = []
+        final_data = []
+        stars = {}
+        total_destruction = {}
+        defense_percentage = {}
+        defence_take = {}
+        war_attacks_one, war_attacks_two, war_attacks_three, war_attacks_four, war_attacks_five, war_attacks_six, war_attacks_seven \
+            = {}, {}, {}, {}, {}, {}, {}
+        helper = {1: war_attacks_one, 2: war_attacks_two, 3: war_attacks_three, 4: war_attacks_four,
+                  5: war_attacks_five, 6: war_attacks_six, 7: war_attacks_seven}
+
+        for clan in group.clans:
+            if clan.tag == clan_tag:
+                for x in sorted(clan.members, key=lambda p: p.town_hall, reverse=True):
+                    data[x.tag] = {'name': x.name, 'town_hall': x.town_hall}
+
+        async for war in group.get_wars_for_clan(clan_tag):
+            opponent_tags.append(war.opponent.tag)
+
+        async for war in group.get_wars_for_clan(clan_tag):
+            for i in range(0, len(group.rounds)):
+                for member in war.clan.members:
+                    if war.opponent.tag == opponent_tags[i]:
+                        war_attacks = helper[i + 1]
+                        war_attacks[member.tag] = war_attacks.get(member.tag, 0) + member.star_count
+
+        async for war in group.get_wars_for_clan(clan_tag):
+            for member in war.clan.members:
+                try:
+                    stars[member.tag] += member.star_count
+                except KeyError:
+                    stars[member.tag] = member.star_count
+
+            for member in war.clan.members:
+                for x in member.attacks:
+                    try:
+                        total_destruction[member.tag] += x.destruction
+                    except KeyError:
+                        total_destruction[member.tag] = x.destruction
+
+            for member in war.clan.members:
+                try:
+                    if member.best_opponent_attack.stars == 3:
+                        try:
+                            defence_take[member.tag] += 1
+                        except KeyError:
+                            defence_take[member.tag] = 1
+                except AttributeError:
+                    pass
+
+                for defense in member.defenses:
+                    try:
+                        defense_percentage[member.tag] += defense.destruction
+                    except KeyError:
+                        defense_percentage[member.tag] = defense.destruction
+
+        for x, y in data.items():
+            final_data.append(
+                [y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 'x'),
+                 total_destruction.get(x, 'x'), defence_take.get(x, 'x'), defense_percentage.get(x, 'x')])
+
+        final_data.insert(0,
+                          ['Player Name', 'Player Tag', 'Town Hall', 'War 1 Star(s)', 'War 2 Star(s)', 'War 3 Star(s)',
+                           'War 4 Star(s)', 'War 5 Star(s)', 'War 6 Star(s)', 'War 7 Star(s)', 'Total Stars',
+                           'Total Destruction', 'Defence Take', 'Total Defence'])
+
+        wb = Workbook()
+        ws = wb.active
+
+        for row in final_data:
+            ws.append(row)
+
+        ws['A1'].font = Font(bold=True)
+        ws['B1'].font = Font(bold=True)
+        ws['C1'].font = Font(bold=True)
+        ws['D1'].font = Font(bold=True)
+        ws['E1'].font = Font(bold=True)
+        ws['F1'].font = Font(bold=True)
+        ws['G1'].font = Font(bold=True)
+        ws['H1'].font = Font(bold=True)
+        ws['I1'].font = Font(bold=True)
+        ws['J1'].font = Font(bold=True)
+        ws['K1'].font = Font(bold=True)
+        ws['L1'].font = Font(bold=True)
+        ws['L1'].font = Font(bold=True)
+        ws['N1'].font = Font(bold=True)
+
+        ws.column_dimensions['A'].width = 19
+        ws.column_dimensions['B'].width = 17
+        ws.column_dimensions['C'].width = 9
+        ws.column_dimensions['D'].width = 12.5
+        ws.column_dimensions['E'].width = 12.5
+        ws.column_dimensions['F'].width = 12.5
+        ws.column_dimensions['G'].width = 12.5
+        ws.column_dimensions['H'].width = 12.5
+        ws.column_dimensions['I'].width = 12.5
+        ws.column_dimensions['J'].width = 12.5
+        ws.column_dimensions['K'].width = 10
+        ws.column_dimensions['L'].width = 16
+        ws.column_dimensions['M'].width = 14
+        ws.column_dimensions['N'].width = 14
+
+        for row in ws[1:ws.max_row]:
+            for cell_number in range(14):
+                cell = row[cell_number]
+                cell.alignment = Alignment(horizontal='center')
+        clan = await ctx.coc.get_clan(clan_tag)
+        wb.save(f"{clan.name}.xlsx")
+        await ctx.send(file=discord.File(f"{clan.name}.xlsx"))
+        embed = discord.Embed()
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}"
+        embed.set_thumbnail(url=clan.badge.url)
+        await message.edit(embed=embed)
 
 
 def setup(bot):
