@@ -186,7 +186,7 @@ async def custom_error_handler(ctx, exception):
         return await ctx.send(str(error))
     else:
         await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                       "owner. Feel free to join Support Server - https://discord.gg/wCa7raUdHU")
+                       "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
 
         e = discord.Embed(title='Command Error', colour=0xff3333)
         e.add_field(name='Name', value=ctx.command.qualified_name)
