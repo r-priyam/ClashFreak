@@ -21,8 +21,10 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         self._message = ' Road to 250 Servers ☘, Feel free to share!'
         self.stats.start()
         self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
-        self.bot.coc_events.add_events(self.on_maintenance)
-        self.bot.coc_events.add_events(self.on_maintenance_completion)
+        listeners = (self.on_maintenance,
+                     self.on_maintenance_completion,
+                     self.on_season_start)
+        self.bot.coc_events.add_events(*listeners)
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
@@ -252,6 +254,11 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         await self.bot.get_channel(761283707398258728).send(
             f"Maintenance Ended, Started - {human_timedelta(time_started)}")
         await self.maintenance_webhook.send(f"Maintenance Break Ended, Started - {human_timedelta(time_started)}")
+
+    @coc.ClientEvents.new_season_start()
+    async def on_season_start(self):
+        query = """DELETE FROM donation_records WHERE player_tag IS NOT NULL"""
+        await self.bot.db.execute(query)
 
 
 def setup(bot):
