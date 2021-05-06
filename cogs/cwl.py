@@ -8,8 +8,8 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment
 from openpyxl.styles import Font
-from cogs.utils import emojis
 
+from cogs.utils import emojis
 from cogs.utils.clan_war_league import cwl_attacks, war_rounds, cwl_war_test, cwl_preparation_test, cwl_war_last_test
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.custom_error import DatabaseError, WrongPositionError, WrongTagError, ZeroPositionError, NegativeError, \
@@ -1558,6 +1558,7 @@ class ClanWarLeague(commands.Cog):
         total_destruction = {}
         defense_percentage = {}
         defence_take = {}
+        player_attacks = {}
         war_attacks_one, war_attacks_two, war_attacks_three, war_attacks_four, war_attacks_five, war_attacks_six, war_attacks_seven \
             = {}, {}, {}, {}, {}, {}, {}
         helper = {1: war_attacks_one, 2: war_attacks_two, 3: war_attacks_three, 4: war_attacks_four,
@@ -1593,6 +1594,13 @@ class ClanWarLeague(commands.Cog):
                         total_destruction[member.tag] = x.destruction
 
             for member in war.clan.members:
+                count = 0
+                try:
+                    player_attacks[member.tag] += count + 1
+                except KeyError:
+                    player_attacks[member.tag] = count + 1
+
+            for member in war.clan.members:
                 try:
                     if member.best_opponent_attack.stars == 3:
                         try:
@@ -1611,12 +1619,13 @@ class ClanWarLeague(commands.Cog):
         for x, y in data.items():
             final_data.append(
                 [y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 'x'),
-                 total_destruction.get(x, 'x'), defence_take.get(x, 'x'), defense_percentage.get(x, 'x')])
+                 total_destruction.get(x, 'x'), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
+                 defense_percentage.get(x, 'x')])
 
         final_data.insert(0,
                           ['Player Name', 'Player Tag', 'Town Hall', 'War 1 Star(s)', 'War 2 Star(s)', 'War 3 Star(s)',
                            'War 4 Star(s)', 'War 5 Star(s)', 'War 6 Star(s)', 'War 7 Star(s)', 'Total Stars',
-                           'Total Destruction', 'Defence Take', 'Total Defence'])
+                           'Total Destruction', 'Rounds Played', 'Defence Take', 'Total Defence'])
 
         wb = Workbook()
         ws = wb.active
@@ -1636,8 +1645,9 @@ class ClanWarLeague(commands.Cog):
         ws['J1'].font = Font(bold=True)
         ws['K1'].font = Font(bold=True)
         ws['L1'].font = Font(bold=True)
-        ws['L1'].font = Font(bold=True)
+        ws['M1'].font = Font(bold=True)
         ws['N1'].font = Font(bold=True)
+        ws['O1'].font = Font(bold=True)
 
         ws.column_dimensions['A'].width = 19
         ws.column_dimensions['B'].width = 17
@@ -1653,14 +1663,14 @@ class ClanWarLeague(commands.Cog):
         ws.column_dimensions['L'].width = 16
         ws.column_dimensions['M'].width = 14
         ws.column_dimensions['N'].width = 14
+        ws.column_dimensions['O'].width = 14
 
         for row in ws[1:ws.max_row]:
-            for cell_number in range(14):
+            for cell_number in range(15):
                 cell = row[cell_number]
                 cell.alignment = Alignment(horizontal='center')
         clan = await ctx.coc.get_clan(clan_tag)
         wb.save(f"{clan.name}.xlsx")
-        await ctx.send(file=discord.File(f"{clan.name}.xlsx"))
         embed = discord.Embed()
         embed.title = clan.name
         embed.url = clan.share_link
