@@ -133,7 +133,7 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}cwl export ClanTag`**\nExport Current CWL data into Excel sheet\n\n" \
                         f"**`{ctx.prefix}cwl attacks ClanTag`**\nGet a list of attacks for the available rounds in CWL\n\n" \
                         f"`ClanTag` is optional if you have linked a clan with bot. " \
-                        f"Run `{ctx.prefix}help profile` for more info.\n\n" ,
+                        f"Run `{ctx.prefix}help profile` for more info.\n\n",
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 

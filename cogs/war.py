@@ -245,7 +245,7 @@ class War(commands.Cog):
                         value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                               f"{war_oppo_composition_send}", inline=False)
             e.set_footer(text=text, icon_url=self.bot.user.avatar_url)
-            return await msg.edit(embbed=e)
+            await msg.edit(embed=e)
         elif war.state == "warEnded":
             size = f"{war.team_size} vs {war.team_size}"
             time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
