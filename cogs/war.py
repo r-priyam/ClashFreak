@@ -1,13 +1,15 @@
+from datetime import datetime
+
 import coc
 import discord
 from coc import utils
 from discord.ext import commands
 
-from cogs.utils.custom_error import DatabaseError, ZeroPositionError, DetailsNotFoundError, WrongPositionError, NotFoundError, \
-    PrivateWarLogError, InvalidArgumentError, NegativeError, WrongTagError
+from cogs.utils import custom_error
+from cogs.utils import emojis
+from cogs.utils.colours import clan_embed_colour
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.war_helper import war_attack, clan_war
 
 
 class War(commands.Cog):
@@ -17,7 +19,7 @@ class War(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
-        if isinstance(error, DatabaseError):
+        if isinstance(error, custom_error.DatabaseError):
             embed = discord.Embed(title="Error",
                                   description=f"No Clan is Linked to your profile or to this channel. To link one please do "
                                               f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
@@ -25,7 +27,7 @@ class War(commands.Cog):
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
                                   colour=ctx.red)
             await ctx.send(embed=embed)
-        elif isinstance(error, WrongPositionError):
+        elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
                 description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
                             f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
@@ -43,126 +45,324 @@ class War(commands.Cog):
         if clan_tag is position is None:
             if not fetch_channel:
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 clan_tag = [n[0] for n in fetch][0]
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
             try:
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             except coc.NotFound:
-                raise NotFoundError()
+                raise custom_error.NotFoundError()
             except coc.PrivateWarLog:
-                raise PrivateWarLogError()
+                raise custom_error.PrivateWarLogError()
             return war
         elif clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
-                    raise ZeroPositionError()
+                    raise custom_error.ZeroPositionError()
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
-                    raise WrongPositionError()
+                    raise custom_error.WrongPositionError()
                 try:
                     war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLogError()
+                    raise custom_error.PrivateWarLogError()
                 return war
             elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
                     war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLogError()
+                    raise custom_error.PrivateWarLogError()
                 return war
             elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgumentError()
+                    raise custom_error.InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 try:
                     war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLogError()
+                    raise custom_error.PrivateWarLogError()
                 return war
             elif clan_tag[0] == '-':
-                raise NegativeError()
+                raise custom_error.NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
-                    raise WrongTagError()
+                    raise custom_error.WrongTagError()
                 try:
                     war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 except coc.PrivateWarLog:
-                    raise PrivateWarLogError()
+                    raise custom_error.PrivateWarLogError()
                 return war
         else:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
             except ValueError:
-                raise InvalidArgumentError()
+                raise custom_error.InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             try:
                 clan_tag = [n[0] for n in fetch][int(position) - 1]
             except IndexError:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             try:
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             except coc.NotFound:
-                raise NotFoundError()
+                raise custom_error.NotFoundError()
             except coc.PrivateWarLog:
-                raise PrivateWarLogError()
+                raise custom_error.PrivateWarLogError()
             return war
+
+    async def clan_war(self, ctx, war):
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        if not war:
+            embed = ctx.error_helper.error_embed(
+                description="Is clan doing CWL? Please check CWL commands for it")
+            return await msg.edit(embed=embed)
+        elif war.is_cwl:
+            embed = ctx.error_helper.error_embed(
+                description="Is clan doing CWL? Please check CWL commands for it")
+            return await msg.edit(embed=embed)
+        elif war.state == "notInWar":
+            embed = ctx.error_helper.error_embed(
+                description="Looks like Clan is currently Not In War")
+            return await msg.edit(embed=embed)
+
+        war_clan_composition, war_opponent_composition = {}, {}
+        war_clan_composition_send, war_oppo_composition_send = '', ''
+        colour = await clan_embed_colour(war.clan.level)
+
+        for member in war.clan.members:
+            if member.town_hall not in war_clan_composition:
+                war_clan_composition[member.town_hall] = 0
+            war_clan_composition[member.town_hall] += 1
+
+        for member in war.opponent.members:
+            if member.town_hall not in war_opponent_composition:
+                war_opponent_composition[member.town_hall] = 0
+            war_opponent_composition[member.town_hall] += 1
+
+        if war.state == 'preparation':
+            clan_emoji = emojis.orange_numbers
+            opponent_emoji = emojis.orange_numbers
+            text = None
+        elif war.state == 'inWar':
+            if war.status == 'winning':
+                clan_emoji = emojis.green_numbers
+                opponent_emoji = emojis.red_numbers
+                text = 'Winning War'
+            elif war.status == 'losing':
+                clan_emoji = emojis.red_numbers
+                opponent_emoji = emojis.green_numbers
+                text = 'Losing War'
+            else:
+                clan_emoji = emojis.orange_numbers
+                opponent_emoji = emojis.orange_numbers
+                text = 'War Tied'
+        else:
+            if war.status == 'won':
+                clan_emoji = emojis.green_numbers
+                opponent_emoji = emojis.red_numbers
+                text = 'War Won'
+            elif war.status == 'lost':
+                clan_emoji = emojis.red_numbers
+                opponent_emoji = emojis.green_numbers
+                text = 'War Lost'
+            else:
+                clan_emoji = emojis.orange_numbers
+                opponent_emoji = emojis.orange_numbers
+                text = 'War Tied'
+
+        line_break = 0
+        for town_hall, count in war_clan_composition.items():
+            line_break += 1
+            war_clan_composition_send += f"{emojis.town_hall_emojis[town_hall]} {clan_emoji[count]} "
+            if line_break == 5:
+                line_break = 0
+                war_clan_composition_send += "\n"
+
+        line_break = 0
+        for town_hall, count in war_opponent_composition.items():
+            line_break += 1
+            war_oppo_composition_send += f"{emojis.town_hall_emojis[town_hall]} {opponent_emoji[count]} "
+            if line_break == 5:
+                line_break = 0
+                war_oppo_composition_send += "\n"
+
+        if war.state == "preparation":
+            time = f'{human_timedelta(war.start_time.time, brief=True)} for Battle day'
+            e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Against:", value=f"{war.opponent.name} - {war.opponent.tag}",
+                        inline=False)
+            e.add_field(name="War State:",
+                        value=f"Preparation Day\n<:members:782883609036062740> {war.team_size} vs {war.team_size}\n"
+                              f":clock1: {time}", inline=False)
+            e.add_field(name="Clans Rosters",
+                        value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                              f"{war_oppo_composition_send}", inline=False)
+            return await msg.edit(embed=e)
+        elif war.state == "inWar":
+            war_clan_destruction = f"{war.clan.destruction:.2f}"
+            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            size = f"{war.team_size} vs {war.team_size}"
+            time = f'Ends in {human_timedelta(war.end_time.time, brief=True)}'
+
+            e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Against", value=f"{war.opponent.name} - {war.opponent.tag}\n\n"
+                                                  f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
+                                                  f":clock1: `{time:20}`", inline=False)
+            e.add_field(name="War Stats",
+                        value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
+                              f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                        inline=False)
+            e.add_field(name="Clans Rosters",
+                        value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                              f"{war_oppo_composition_send}", inline=False)
+            e.set_footer(text=text, icon_url=self.bot.user.avatar_url)
+            return await msg.edit(embbed=e)
+        elif war.state == "warEnded":
+            size = f"{war.team_size} vs {war.team_size}"
+            time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
+            war_clan_destruction = f"{war.clan.destruction:.2f}"
+            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
+            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name="War Ended Against", value=f"{war.opponent.name}({war.opponent.tag})\n\n"
+                                                        f"<:members:782883609036062740> {size}\n"
+                                                        f":clock1: {time:<29}", inline=False)
+            e.add_field(name="War Stats",
+                        value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
+                              f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                        inline=False)
+            e.add_field(name="Rosters",
+                        value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
+                              f"{war_oppo_composition_send}", inline=False)
+            e.set_footer(text=text, icon_url=self.bot.user.avatar_url)
+            return await msg.edit(embed=e)
 
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def war(self, ctx, clan_tag=None, position=None):
         war = await self.user_clan(ctx, clan_tag, position)
-        data = await clan_war(war)
+        await self.clan_war(ctx, war)
+
+    @staticmethod
+    async def remaining_attack(ctx, war):
+        colour = await clan_embed_colour(war.clan.level)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         msg = await ctx.send(embed=embed)
-        await msg.edit(embed=data)
+        if not war:
+            embed = ctx.error_helper.error_embed(
+                description="Is clan doing CWL? Please check CWL commands for it")
+            return await msg.edit(embed=embed)
+        elif war.is_cwl:
+            embed = ctx.error_helper.error_embed(
+                description="Is clan doing CWL? Please check CWL commands for it")
+            return await msg.edit(embed=embed)
+        elif war.state == "notInWar":
+            embed = ctx.error_helper.error_embed(
+                description="Looks like Clan is currently Not In War")
+            return await msg.edit(embed=embed)
+        elif war.state == "preparation":
+            embed = discord.Embed(description=f'Clan is currently in Preparation day against {war.opponent.name}')
+            embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            return await msg.edit(embed=embed)
+
+        war_attacks, one_attack, two_attacks = [], "", ""
+        for attack in war.attacks:
+            war_attacks.append(attack.attacker_tag)
+        for member in war.clan.members:
+            summary = war_attacks.count(member.tag)
+            if summary == 1:
+                one_attack += f'`{member.map_position:<3}{member.name:<17}`\n'
+            else:
+                if summary == 2:
+                    continue
+                else:
+                    two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
+        if war.state == "inWar":
+            if war.clan.attacks_used == 0:
+                text = "**War just started and No one attacked yet!**"
+            elif not one_attack:
+                text = f"**2 Attacks Remaining -**\n{two_attacks}"
+            elif not two_attacks:
+                text = f"**1 Attack Remaining -**\n{one_attack}"
+            elif war.team_size * 2 == war.clan.attacks_used:
+                text = "**All attacks are completed..Well done**"
+            else:
+                text = f"**1 Attack Remaining -**\n{one_attack}\n**2 Attacks Remaining -**\n{two_attacks}"
+
+            e = discord.Embed(
+                description=f"**War Against**\n{war.opponent.name}\n\n**War State**\nBattle Day\n\n{text}",
+                colour=colour)
+            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            await msg.edit(embed=e)
+        elif war.state == "warEnded":
+            if war.clan.attacks_used == 0:
+                text = f"**2 Attacks Missed -**\n{two_attacks}"
+            elif not one_attack:
+                text = f"**2 Attacks Missed -** -\n{two_attacks}"
+            elif not two_attacks:
+                text = f"**1 Attack Missed -** -\n{one_attack}"
+            elif war.team_size * 2 == war.clan.attacks_used:
+                text = "**All attacks are completed..Well done**"
+            else:
+                text = f"**1 Attack Missed -**\n{one_attack}\n**2 Attacks Missed -**\n{two_attacks}"
+            e = discord.Embed(
+                description=f"**War Ended Against**\n{war.opponent.name}\n\n**War State**\nWar Ended\n\n{text}",
+                colour=colour)
+            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            await msg.edit(embed=e)
 
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def remaining(self, ctx, clan_tag=None, position=None):
         war = await self.user_clan(ctx, clan_tag, position)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-        msg = await ctx.send(embed=embed)
-        data = await war_attack(war)
-        await msg.edit(embed=data)
+        await self.remaining_attack(ctx, war)
 
     @staticmethod
     async def war_attack_say(ctx, war):
         if war.is_cwl:
             return await ctx.send(f'Is clan doing CWL? Run {ctx.prefix}help cwl for CWL commands.')
         if war is None:
-            return await ctx.send(f"Looks like Clan isn't in war or Clan in CWL? Please run {ctx.prefix}help cwl for CWL "
-                                  "commands.")
+            return await ctx.send(
+                f"Looks like Clan isn't in war or Clan in CWL? Please run {ctx.prefix}help cwl for CWL "
+                "commands.")
         else:
             if war.state == "notInWaR":
-                return await ctx.send(f"**Seems that clan is Currently not in War!**")
+                embed = ctx.error_helper.error_embed(
+                    description="Looks like Clan is currently Not In War")
+                return await ctx.send(embed=embed)
             if war.state == "preparation":
-                return await ctx.send(f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
+                return await ctx.send(
+                    f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
             status_message = ""
             if war.state == 'inWar':
                 state = "Battle Day"
