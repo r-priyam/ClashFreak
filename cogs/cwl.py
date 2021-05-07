@@ -1675,7 +1675,7 @@ class ClanWarLeague(commands.Cog):
                              bottom=Side(style='thin'))
 
         row_count = 0
-        colours = random.choice(['#CD6155', 'EC7063', 'AF7AC5', '5DADE2', '48C9B0', 'EB984E'])
+        colours = random.choice(['CD6155', 'EC7063', 'AF7AC5', '5DADE2', '48C9B0', 'EB984E'])
         for rows in ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15):
             row_count += 1
             if row_count % 2 != 0:
