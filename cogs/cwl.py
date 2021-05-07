@@ -1,4 +1,5 @@
 import asyncio
+import random
 from datetime import datetime
 
 import coc
@@ -6,7 +7,7 @@ import discord
 from coc import utils
 from discord.ext import commands
 from openpyxl import Workbook
-from openpyxl.styles import Alignment
+from openpyxl.styles import Alignment, PatternFill, Border, Side
 from openpyxl.styles import Font
 
 from cogs.utils import emojis
@@ -1651,17 +1652,17 @@ class ClanWarLeague(commands.Cog):
 
         ws.column_dimensions['A'].width = 19
         ws.column_dimensions['B'].width = 17
-        ws.column_dimensions['C'].width = 9
-        ws.column_dimensions['D'].width = 12.5
-        ws.column_dimensions['E'].width = 12.5
-        ws.column_dimensions['F'].width = 12.5
-        ws.column_dimensions['G'].width = 12.5
-        ws.column_dimensions['H'].width = 12.5
-        ws.column_dimensions['I'].width = 12.5
-        ws.column_dimensions['J'].width = 12.5
-        ws.column_dimensions['K'].width = 10
-        ws.column_dimensions['L'].width = 16
-        ws.column_dimensions['M'].width = 14
+        ws.column_dimensions['C'].width = 10
+        ws.column_dimensions['D'].width = 13
+        ws.column_dimensions['E'].width = 13
+        ws.column_dimensions['F'].width = 13
+        ws.column_dimensions['G'].width = 13
+        ws.column_dimensions['H'].width = 13
+        ws.column_dimensions['I'].width = 13
+        ws.column_dimensions['J'].width = 13
+        ws.column_dimensions['K'].width = 11
+        ws.column_dimensions['L'].width = 17
+        ws.column_dimensions['M'].width = 15
         ws.column_dimensions['N'].width = 14
         ws.column_dimensions['O'].width = 14
 
@@ -1669,8 +1670,26 @@ class ClanWarLeague(commands.Cog):
             for cell_number in range(15):
                 cell = row[cell_number]
                 cell.alignment = Alignment(horizontal='center')
+
+        thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'),
+                             bottom=Side(style='thin'))
+
+        row_count = 0
+        colours = random.choice(['#CD6155', 'EC7063', 'AF7AC5', '5DADE2', '48C9B0', 'EB984E'])
+        for rows in ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15):
+            row_count += 1
+            if row_count % 2 != 0:
+                for cell in rows:
+                    cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type="lightDown")
+                    cell.border = thin_border
+            else:
+                for cell in rows:
+                    cell.fill = PatternFill(start_color='ffffff', end_color='ffffff', fill_type="solid")
+                    cell.border = thin_border
+
         clan = await ctx.coc.get_clan(clan_tag)
         wb.save(f"{clan.name}.xlsx")
+        await ctx.send(file=discord.File(f"{clan.name}.xlsx"))
         embed = discord.Embed()
         embed.title = clan.name
         embed.url = clan.share_link
