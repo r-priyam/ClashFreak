@@ -38,13 +38,6 @@ class Misc(commands.Cog):
         e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
-    @commands.command(hidden=True)
-    @commands.is_owner()
-    async def echo(self, ctx, *, message=None):
-        message = message or "Please provide the message to be repeated."
-        await ctx.message.delete()
-        await ctx.send(message)
-
     async def say_permissions(self, ctx, member, channel):
         bot_perms = ["Manage Server", "Read Messages", "External Emojis", "Send Messages", "Manage Channels",
                      "Manage Messages", "Embed Links", "Read Message History", "Add Reactions", "Attach Files"]
