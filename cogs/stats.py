@@ -289,6 +289,7 @@ class Stats(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 30.0, type=commands.BucketType.member)
+    @commands.is_owner()
     async def stats(self, ctx, ):
         """Tells you command usage stats for the server or a member."""
         async with ctx.typing():
