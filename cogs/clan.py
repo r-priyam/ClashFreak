@@ -209,10 +209,11 @@ class Clan(commands.Cog):
             colour=colour)
         embed.add_field(name="**General**",
                         value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
-                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n"
-                              f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>"
-                              f"{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                              f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}",
+                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {two}\n**Clan Location**\n"
+                              f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} "
+                              f"<:bbt:783285680750723092> {clan.versus_points}\n**Required Trophies**\n"
+                              f"<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n{b} "
+                              f"{clan.war_league.name}\n**Labels**\n{lab}**Composition**\n{clan_compo_send}",
                         inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
@@ -238,7 +239,8 @@ class Clan(commands.Cog):
                 e = discord.Embed(title="",
                                   description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
                 embeds.append(e)
-            e.description += f'{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} {player.name:<15} {player.tag:<11}`\n'
+            e.description += f'{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} ' \
+                             f'{player.name:<15} {player.tag:<11}`\n'
             e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
             e.colour = colour
             if clan.member_count <= 25:
