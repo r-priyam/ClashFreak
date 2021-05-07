@@ -305,8 +305,7 @@ class War(commands.Cog):
             else:
                 if summary == 2:
                     continue
-                else:
-                    two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
+                two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
         if war.state == "inWar":
             if war.clan.attacks_used == 0:
                 text = "**War just started and No one attacked yet!**"
