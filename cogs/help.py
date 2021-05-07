@@ -213,7 +213,7 @@ class Help(commands.Cog):
     async def misc(self, ctx):
         e = discord.Embed(title=f"Help for Misc\n",
                           description=f"**`{ctx.prefix}invite`**\nGet invite link of Bot\n\n"
-                                      f"**`{ctx.prefix}stats`**\nGet stats of Bot\n\n"
+                                      f"**`{ctx.prefix}about`**\nSome basic information about bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
                                       f"**`{ctx.prefix}serverinfo`**\nGet details about clans linked in a server\n\n"
                                       f"**`{ctx.prefix}kick PlayerTag`**\nAdd a note for a player with a reason why kicked!\n\n"
