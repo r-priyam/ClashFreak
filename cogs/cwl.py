@@ -1619,15 +1619,15 @@ class ClanWarLeague(commands.Cog):
 
         for x, y in data.items():
             final_data.append(
-                [y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 'x'),
+                [y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 0),
                  total_destruction.get(x, 'x'), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
                  defense_percentage.get(x, 'x')])
 
-        final_data.insert(0,
-                          ['Player Name', 'Player Tag', 'Town Hall', 'War 1 Star(s)', 'War 2 Star(s)', 'War 3 Star(s)',
-                           'War 4 Star(s)', 'War 5 Star(s)', 'War 6 Star(s)', 'War 7 Star(s)', 'Total Stars',
-                           'Total Destruction', 'Rounds Played', 'Defence Take', 'Total Defence'])
+        final_data.sort(key=lambda star: (star[10], star[11]), reverse=True)
 
+        final_data.insert(0, ['Player Name', 'Player Tag', 'Town Hall', 'War 1 Star(s)', 'War 2 Star(s)',
+                              'War 3 Star(s)', 'War 4 Star(s)', 'War 5 Star(s)', 'War 6 Star(s)', 'War 7 Star(s)',
+                              'Total Stars', 'Total Destruction', 'Rounds Played', 'Defence Take', 'Total Defence'])
         wb = Workbook()
         ws = wb.active
 
