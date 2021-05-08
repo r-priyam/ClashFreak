@@ -133,6 +133,9 @@ class ClanWarLeague(commands.Cog):
             if not war.is_cwl:
                 raise NotInCWLError()
             war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                        war_tags = excluded.war_tags"""
+            await ctx.db.execute(query, clan_tag, war_tags)
             clan_tags = []
             async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
                 clan_tags.append(war_opponent.opponent.tag)
@@ -168,6 +171,9 @@ class ClanWarLeague(commands.Cog):
                 if not war.is_cwl:
                     raise NotInCWLError()
                 war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                        war_tags = excluded.war_tags"""
+                await ctx.db.execute(query, clan_tag, war_tags)
                 clan_tags = []
                 async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(war_opponent.opponent.tag)
@@ -199,6 +205,9 @@ class ClanWarLeague(commands.Cog):
                 if not war.is_cwl:
                     raise NotInCWLError
                 war_tags = [tags for elem in war.league_group.rounds for tags in elem]
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                        war_tags = excluded.war_tags"""
+                await ctx.db.execute(query, clan_tag, war_tags)
                 clan_tags = []
                 async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(war_opponent.opponent.tag)
@@ -1542,8 +1551,15 @@ class ClanWarLeague(commands.Cog):
             raise WrongTagError()
         try:
             group = await self.bot.coc.get_league_group(clan_tag)
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+            war_tags = excluded.war_tags"""
+            await ctx.db.execute(query, clan_tag, [item for elem in group.rounds for item in elem])
         except (coc.NotFound, coc.GatewayError):
+            # query = """SELECT war_tags FROM war_tags WHERE clan_tag = $1"""
+            # fetch = await ctx.db.fetch(query, clan_tag)
+            # if not fetch:
             raise NotInCWLError()
+            # war_tags = [n for n in fetch][0]
 
         if group.state == 'preparation':
             embed = ctx.error_helper.error_embed(
