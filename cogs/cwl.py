@@ -1654,7 +1654,7 @@ class ClanWarLeague(commands.Cog):
             ws[cell].font = Font(bold=True)
 
         columns = [('A', 19), ('B', 17), ('C', 10), ('D', 13), ('E', 13), ('F', 13), ('G', 13), ('H', 13), ('I', 13),
-                        ('J', 13), ('K', 11), ('L', 17), ('M', 15), ('N', 14), ('O', 14)]
+                   ('J', 13), ('K', 11), ('L', 17), ('M', 15), ('N', 14), ('O', 14)]
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
 

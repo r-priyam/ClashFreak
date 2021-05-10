@@ -6,11 +6,9 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.custom_error import DatabaseError, WrongPositionError, WrongTagError, ZeroPositionError, NegativeError, \
-    NotFoundError, DetailsNotFoundError, InvalidArgumentError
+from cogs.utils import custom_error
+from cogs.utils import player_helper
 from cogs.utils.error_handler import custom_error_handler
-from cogs.utils.player_helper import command_player
-from cogs.utils.player_helper import player_troops, player_clan_detail, player_troops_checker
 
 
 # noinspection PyBroadException
@@ -21,16 +19,17 @@ class Player(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
-        if isinstance(error, DatabaseError):
+        if isinstance(error, custom_error.DatabaseError):
             embed = ctx.error_helper.error_embed(
-                                  description=f"No Player is Linked to your profile. To link one please do "
-                                              f"`{ctx.prefix}add player #PlayerTag`.\n To look for an individual player run "
+                                  description=f"No Player is Linked to your profile. To link one please do `{ctx.prefix}"
+                                              f"add player #PlayerTag`.\n To look for an individual player run "
                                               f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, WrongPositionError):
+        elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
-                description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
-                            f"position of linked accounts. To link a new account use `{ctx.prefix}add player #PlayerTag`")
+                description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}"
+                            f"userinfo` to check the position of linked accounts. To link a new account use `{ctx.prefix}"
+                            f"add player #PlayerTag`")
             await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
@@ -41,27 +40,27 @@ class Player(commands.Cog):
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if player_tag is position is None:
             if not fetch:
-                raise DatabaseError()
+                raise custom_error.DatabaseError()
             player_tag = [n[0] for n in fetch][0]
             player = await ctx.coc.get_player(player_tag)
             return player
         elif player_tag is not position is None:
             if player_tag.isdigit() and len(str(player_tag)) < 2:
                 if int(player_tag) == 0:
-                    raise ZeroPositionError()
+                    raise custom_error.ZeroPositionError()
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 try:
                     player_tag = [n[0] for n in fetch][int(player_tag) - 1]
                 except IndexError:
-                    raise WrongPositionError()
+                    raise custom_error.WrongPositionError()
                 player = await ctx.coc.get_player(player_tag)
                 return player
             elif player_tag.isdigit() and len(str(player_tag)) > 13:
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(player_tag))
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
@@ -70,35 +69,35 @@ class Player(commands.Cog):
                 try:
                     fetch = await ctx.db.fetch(query, int(player_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgumentError()
+                    raise custom_error.InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 player_tag = [n[0] for n in fetch][0]
                 player = await ctx.coc.get_player(player_tag)
                 return player
             elif player_tag[0] == '-':
-                raise NegativeError()
+                raise custom_error.NegativeError()
             else:
                 player_tag = coc.utils.correct_tag(player_tag)
                 if not utils.is_valid_tag(player_tag):
-                    raise WrongTagError()
+                    raise custom_error.WrongTagError()
                 try:
                     player = await ctx.coc.get_player(player_tag)
                 except coc.NotFound:
-                    raise NotFoundError()
+                    raise custom_error.NotFoundError()
                 return player
         else:
             query = """SELECT tag FROM players WHERE user_id = $1"""
             try:
                 fetch = await ctx.db.fetch(query, int(player_tag[2:-1]) if player_tag.startswith('<@') else int(player_tag))
             except ValueError:
-                raise InvalidArgumentError()
+                raise custom_error.InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             try:
                 player_tag = [n[0] for n in fetch][int(position) - 1]
             except IndexError:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             player = await ctx.coc.get_player(player_tag)
             return player
 
@@ -107,7 +106,7 @@ class Player(commands.Cog):
                               colour=ctx.green
                               )
         msg = await ctx.send(embed=embed)
-        data = await command_player(player)
+        data = await player_helper.command_player(player)
         await msg.edit(embed=data)
         reactions = ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"]
         for reaction in reactions:
@@ -119,7 +118,7 @@ class Player(commands.Cog):
                                                          reactions and u == ctx.author, timeout=80.0)
 
                 if str(reaction) == reactions[0]:
-                    a = await player_troops(player)
+                    a = await player_helper.player_troops(player)
                     await msg.edit(embed=a)
                     await msg.remove_reaction(reaction, user)
                 elif str(reaction) == reactions[1]:
@@ -136,7 +135,7 @@ class Player(commands.Cog):
                             colour=ctx.green
                         )
                         await msg.edit(embed=embed)
-                        a = await player_clan_detail(clan)
+                        a = await player_helper.player_clan_detail(clan)
                         await msg.edit(embed=a)
                         await msg.remove_reaction(reaction, user)
                 elif str(reaction) == "<:10:768856818361171968>":
@@ -161,7 +160,7 @@ class Player(commands.Cog):
         player = await self.user_player(ctx, player_tag, pos)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
-        data = await player_troops(player)
+        data = await player_helper.player_troops(player)
         await message.edit(embed=data)
 
     @commands.command(aliases=['u'])
@@ -169,7 +168,7 @@ class Player(commands.Cog):
         player = await self.user_player(ctx, player_tag, pos)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
-        data = await player_troops_checker(player)
+        data = await player_helper.player_troops_checker(player)
         await message.edit(embed=data)
 
 

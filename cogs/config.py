@@ -129,7 +129,8 @@ class Config(commands.Cog):
             ctx.guild.id, ctx.author.id, ctx.channel.id)
         self.bot.disable.append(ctx.channel.id)
         e = discord.Embed(title="Success",
-                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` command to enable this channel again.",
+                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` command"
+                                      f" to enable this channel again.",
                           colour=0x00ff00)
         await ctx.send(embed=e)
 
@@ -210,17 +211,15 @@ class Config(commands.Cog):
                 await ctx.guild.chunk(cache=True)
 
         query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clanmessage.channel_id AS clan_embed, 
-        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS war_feed,
-        clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board, clan_donation_logs.channel_id AS donation_logs,
-        clan_super_troops_board.channel_id AS super_troops FROM clan_ver_conf 
-        LEFT JOIN clanmessage on clan_ver_conf.clan_tag = clanmessage.clan_tag 
-        LEFT JOIN clan_member_log on clan_ver_conf.clan_tag = clan_member_log.clan_tag
-        LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag = clan_cg_board.clan_tag
-        LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag
-        LEFT JOIN clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag
-        LEFT JOIN clan_donation_board on clan_ver_conf.clan_tag = clan_donation_board.clan_tag
-        LEFT JOIN clan_super_troops_board on clan_ver_conf.clan_tag = clan_super_troops_board.clan_tag
-        LEFT JOIN clan_donation_logs on clan_ver_conf.clan_tag = clan_donation_logs.clan_tag
+        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS 
+        war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board, 
+        clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM 
+        clan_ver_conf LEFT JOIN clanmessage on clan_ver_conf.clan_tag = clanmessage.clan_tag LEFT JOIN clan_member_log 
+        on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag = 
+        clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN 
+        clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board 
+        on clan_ver_conf.clan_tag = clan_donation_board.clan_tag LEFT JOIN clan_super_troops_board on clan_ver_conf.clan_tag 
+        = clan_super_troops_board.clan_tag LEFT JOIN clan_donation_logs on clan_ver_conf.clan_tag = clan_donation_logs.clan_tag
         WHERE clan_ver_conf.guild_id = $1"""
         fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
 
@@ -293,12 +292,12 @@ class Config(commands.Cog):
                 embed.timestamp = datetime.utcnow()
 
                 data_total = ""
-                for x, y in info.items():
-                    if y is None:
+                for automation, channel_id in info.items():
+                    if channel_id is None:
                         value = '<:red:770283275246632981>'
                     else:
-                        value = f"<#{y}> <:green:770283297422835722>"
-                    data_total += f"{x.replace('_', ' ').title()}: {value}\n"
+                        value = f"<#{channel_id}> <:green:770283297422835722>"
+                    data_total += f"{automation.replace('_', ' ').title()}: {value}\n"
                 embed.description = f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n" \
                                     f"**Clan Type**\n{clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n{clan.location}\n" \
                                     f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>" \

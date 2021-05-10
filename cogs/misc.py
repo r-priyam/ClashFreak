@@ -38,13 +38,6 @@ class Misc(commands.Cog):
         e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
-    @commands.command(hidden=True)
-    @commands.is_owner()
-    async def echo(self, ctx, *, message=None):
-        message = message or "Please provide the message to be repeated."
-        await ctx.message.delete()
-        await ctx.send(message)
-
     async def say_permissions(self, ctx, member, channel):
         bot_perms = ["Manage Server", "Read Messages", "External Emojis", "Send Messages", "Manage Channels",
                      "Manage Messages", "Embed Links", "Read Message History", "Add Reactions", "Attach Files"]
@@ -87,6 +80,25 @@ class Misc(commands.Cog):
     async def permissions_error(self, ctx, error):
         if isinstance(error, commands.ChannelNotFound):
             await ctx.send("**Channel Not Found!**")
+
+    @commands.command()
+    async def about(self, ctx):
+        embed = discord.Embed(title=f"About {self.bot.user.name}",
+                              description='A Clash of Clans Free Discord bot to bring the Game things outside of Game '
+                                          'too.\nBot is made up with **[discord.py](https://github.com/Rapptz/discord.py)** '
+                                          'and **[coc.py](https://github.com/mathsman5133/coc.py)**',
+                              colour=ctx.author.colour)
+        support_guild = self.bot.get_guild(788481959835729920)
+        owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
+        embed.set_author(name=str(owner), icon_url=owner.avatar_url)
+        embed.add_field(name='Support Bot', value='**[Bot Patreon](https://www.patreon.com/clashfreak)**', inline=False)
+        embed.add_field(name='Support Server', value='**[Official Bot Server](https://discord.gg/VmK3hQmysq)**', inline=False)
+        embed.add_field(name='Note:', value=f"This content is not affiliated with, endorsed, sponsored, or specifically "
+                                            f"approved by Supercell and Supercell is not responsible for it. For more "
+                                            f"information see **[Supercell’s Fan Content Policy]"
+                                            f"(https://www.supercell.com/fan-content-policy)**", inline=False)
+        embed.set_footer(text='© Clash Freak 2021 | All rights reserved.', icon_url=self.bot.user.avatar_url)
+        await ctx.send(embed=embed)
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(3, 5, commands.BucketType.user)

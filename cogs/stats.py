@@ -49,6 +49,9 @@ class Stats(commands.Cog):
         self.bulk_insert_loop.start()
         self.process = psutil.Process()
 
+    async def cog_check(self, ctx):
+        return await self.bot.is_owner(ctx.author)
+
     async def bulk_insert(self):
         query = """INSERT INTO commands (guild_id, channel_id, author_id, used, prefix, command, failed)
                    SELECT x.guild, x.channel, x.author, x.used, x.prefix, x.command, x.failed
@@ -289,6 +292,7 @@ class Stats(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 30.0, type=commands.BucketType.member)
+    @commands.is_owner()
     async def stats(self, ctx, ):
         """Tells you command usage stats for the server or a member."""
         async with ctx.typing():

@@ -140,11 +140,11 @@ class Help(commands.Cog):
     @help.command()
     async def profile(self, ctx):
         e = discord.Embed(title=f"Help for Profile\n",
-                          description=f"**`{ctx.prefix}add base PlayerTag`**\nAliases - b\nLinks an account to user\n\n"
-                                      f"**`{ctx.prefix}add clan ClanTag`**\nAliases - c\nLinks a clan to user\n\n"
-                                      f"**`{ctx.prefix}remove base PlayerTag`**\nAliases - b\nRemoves linked account from user\n\n"
-                                      f"**`{ctx.prefix}remove clan ClanTag`**\nAliases - c\nRemoves linked clan from user\n\n"
-                                      f"**`{ctx.prefix}userinfo (optional member)`**\nAliases - ui\nGives a list of bases/clans linked with user\n\n"
+                          description=f"**`{ctx.prefix}add base PlayerTag`**\nLinks an account to user\n\n"
+                                      f"**`{ctx.prefix}add clan ClanTag`**\nLinks a clan to user\n\n"
+                                      f"**`{ctx.prefix}remove base PlayerTag`**\nRemoves linked account from user\n\n"
+                                      f"**`{ctx.prefix}remove clan ClanTag`**\nRemoves linked clan from user\n\n"
+                                      f"**`{ctx.prefix}userinfo (optional member)`**\nGives a list of bases/clans linked with user\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
                           color=sub_help, timestamp=datetime.utcnow())
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
@@ -168,9 +168,9 @@ class Help(commands.Cog):
     @help.command()
     async def player(self, ctx):
         e = discord.Embed(title=f"Help for Player\n",
-                          description=f"**`{ctx.prefix}player PlayerTag`**\nAliases - i\nGet info about a player\n\n"
-                                      f"**`{ctx.prefix}troops PlayerTag`**\nAliases - t, units\nGet info about player troops\n\n"
-                                      f"**`{ctx.prefix}upgrades PlayerTag`**\nAliases - u\nGet info about player troop upgrades\n\n"
+                          description=f"**`{ctx.prefix}player PlayerTag`**\nGet info about a player\n\n"
+                                      f"**`{ctx.prefix}troops PlayerTag`**\nGet info about player troops\n\n"
+                                      f"**`{ctx.prefix}upgrades PlayerTag`**\nGet info about player troop upgrades\n\n"
                                       f"`PlayerTag` is optional if you have linked an account with bot. "
                                       f"Run `{ctx.prefix}help profile` for more info.\n\n"
                                       f"**[Invite Bot]({self.bot.invite}) | [Join Bot Support Server]({self.support})**",
@@ -181,13 +181,13 @@ class Help(commands.Cog):
     @help.command()
     async def clan(self, ctx):
         e = discord.Embed(title=f"Help for Clan\n",
-                          description=f"**`{ctx.prefix}clan ClanTag`**\nAliases - c\nGet clan basic info\n\n"
-                                      f"**`{ctx.prefix}badge ClanTag`**\nAliases - b\nGet clan badge in high quality\n\n"
-                                      f"**`{ctx.prefix}compo ClanTag`**\nAliases - co\nGet clan current TownHall composition\n\n"
-                                      f"**`{ctx.prefix}heroes ClanTag`**\nAliases - h\nGet all players hero levels for a clan\n\n"
-                                      f"**`{ctx.prefix}players ClanTag`**\nAliases - p\nGet all players basic info for a clan\n\n"
+                          description=f"**`{ctx.prefix}clan ClanTag`**\nGet clan basic info\n\n"
+                                      f"**`{ctx.prefix}badge ClanTag`**\nGet clan badge in high quality\n\n"
+                                      f"**`{ctx.prefix}compo ClanTag`**\nGet clan current TownHall composition\n\n"
+                                      f"**`{ctx.prefix}heroes ClanTag`**\nGet all players hero levels for a clan\n\n"
+                                      f"**`{ctx.prefix}players ClanTag`**\nGet all players basic info for a clan\n\n"
                                       f"**`{ctx.prefix}trophies ClanTag`**\nGet all players Trophies, Attack and Defense wins\n\n"
-                                      f"**`{ctx.prefix}donations ClanTag`**\nAliases - d\nGet all players donations/receive for a clan\n\n"
+                                      f"**`{ctx.prefix}donations ClanTag`**\nGet all players donations/receive for a clan\n\n"
                                       f"**`{ctx.prefix}super troops ClanTag`**\nGet a list of clan players with active super troops\n\n"
                                       f"`ClanTag` is optional if you have linked a clan with bot. "
                                       f"Run `{ctx.prefix}help profile` for more info.\n\n"
@@ -213,7 +213,7 @@ class Help(commands.Cog):
     async def misc(self, ctx):
         e = discord.Embed(title=f"Help for Misc\n",
                           description=f"**`{ctx.prefix}invite`**\nGet invite link of Bot\n\n"
-                                      f"**`{ctx.prefix}stats`**\nGet stats of Bot\n\n"
+                                      f"**`{ctx.prefix}about`**\nSome basic information about bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
                                       f"**`{ctx.prefix}serverinfo`**\nGet details about clans linked in a server\n\n"
                                       f"**`{ctx.prefix}kick PlayerTag`**\nAdd a note for a player with a reason why kicked!\n\n"
