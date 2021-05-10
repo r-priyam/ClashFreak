@@ -153,7 +153,6 @@ class War(commands.Cog):
 
         war_clan_composition, war_opponent_composition = {}, {}
         war_clan_composition_send, war_oppo_composition_send = '', ''
-        colour = await clan_embed_colour(war.clan.level)
 
         for member in war.clan.members:
             if member.town_hall not in war_clan_composition:
@@ -169,35 +168,42 @@ class War(commands.Cog):
             clan_emoji = emojis.orange_numbers
             opponent_emoji = emojis.orange_numbers
             text = None
+            colour = 0xF2800f
         elif war.state == 'inWar':
             if war.status == 'winning':
                 clan_emoji = emojis.green_numbers
                 opponent_emoji = emojis.red_numbers
                 text = 'Winning War'
+                colour = 0x54ab3a
             elif war.status == 'losing':
                 clan_emoji = emojis.red_numbers
                 opponent_emoji = emojis.green_numbers
                 text = 'Losing War'
+                colour = 0xbe3737
             else:
                 clan_emoji = emojis.orange_numbers
                 opponent_emoji = emojis.orange_numbers
                 text = 'War Tied'
+                colour = 0xbe9e37
         else:
             if war.status == 'won':
                 clan_emoji = emojis.green_numbers
                 opponent_emoji = emojis.red_numbers
                 text = 'War Won'
+                colour = 0x54ab3a
             elif war.status == 'lost':
                 clan_emoji = emojis.red_numbers
                 opponent_emoji = emojis.green_numbers
                 text = 'War Lost'
+                colour = 0xbe3737
             else:
                 clan_emoji = emojis.orange_numbers
                 opponent_emoji = emojis.orange_numbers
                 text = 'War Tied'
+                colour = 0xbe9e37
 
         line_break = 0
-        for town_hall, count in war_clan_composition.items():
+        for town_hall, count in sorted(war_clan_composition.items(), reverse=True):
             line_break += 1
             war_clan_composition_send += f"{emojis.town_hall_emojis[town_hall]} {clan_emoji[count]} "
             if line_break == 5:
@@ -205,7 +211,7 @@ class War(commands.Cog):
                 war_clan_composition_send += "\n"
 
         line_break = 0
-        for town_hall, count in war_opponent_composition.items():
+        for town_hall, count in sorted(war_opponent_composition.items(), reverse=True):
             line_break += 1
             war_oppo_composition_send += f"{emojis.town_hall_emojis[town_hall]} {opponent_emoji[count]} "
             if line_break == 5:
