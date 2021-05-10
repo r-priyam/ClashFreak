@@ -197,7 +197,7 @@ async def super_troops_board(clan):
               ("<:superminion:833578104789663784> Super Minion", super_minion, False),
               ("<:supervalk:833578104785600512> Super Valkyrie", super_valkyrie, False),
               ("<:superwitch:833578104344805397> Super Witch", super_witch, False),
-              ("<:superwizard:833578104798576660> Ice Hound", ice_hound, False)]
+              ("<:superice:833578104399593492> Ice Hound", ice_hound, False)]
 
     embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
     embed.set_author(name=clan.name, icon_url=clan.badge.url)
