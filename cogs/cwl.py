@@ -133,9 +133,6 @@ class ClanWarLeague(commands.Cog):
             if not war.is_cwl:
                 raise NotInCWLError()
             war_tags = [tags for elem in war.league_group.rounds for tags in elem]
-            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
-                        war_tags = excluded.war_tags"""
-            await ctx.db.execute(query, clan_tag, war_tags)
             clan_tags = []
             async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
                 clan_tags.append(war_opponent.opponent.tag)
@@ -144,6 +141,9 @@ class ClanWarLeague(commands.Cog):
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             war_tags = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                            war_tags = excluded.war_tags"""
+            await ctx.db.execute(query, [n[0] for n in fetch][0], war_tags)
             async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
                 clan_tags.append(x.opponent.tag)
             return war, clan_tags, war_tags
@@ -171,9 +171,6 @@ class ClanWarLeague(commands.Cog):
                 if not war.is_cwl:
                     raise NotInCWLError()
                 war_tags = [tags for elem in war.league_group.rounds for tags in elem]
-                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
-                                        war_tags = excluded.war_tags"""
-                await ctx.db.execute(query, clan_tag, war_tags)
                 clan_tags = []
                 async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(war_opponent.opponent.tag)
@@ -184,6 +181,9 @@ class ClanWarLeague(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                            war_tags = excluded.war_tags"""
+                await ctx.db.execute(query, clan_tag, war_tags)
                 return war, clan_tags, war_tags
             elif clan_tag[0] == '-':
                 raise NegativeError()
@@ -205,9 +205,6 @@ class ClanWarLeague(commands.Cog):
                 if not war.is_cwl:
                     raise NotInCWLError
                 war_tags = [tags for elem in war.league_group.rounds for tags in elem]
-                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
-                                        war_tags = excluded.war_tags"""
-                await ctx.db.execute(query, clan_tag, war_tags)
                 clan_tags = []
                 async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(war_opponent.opponent.tag)
@@ -218,6 +215,9 @@ class ClanWarLeague(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                            war_tags = excluded.war_tags"""
+                await ctx.db.execute(query, clan_tag, war_tags)
                 return war, clan_tags, war_tags
 
     async def say_squad(self, ctx, war, clan_tag):
@@ -1552,7 +1552,7 @@ class ClanWarLeague(commands.Cog):
         try:
             group = await self.bot.coc.get_league_group(clan_tag)
             query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
-            war_tags = excluded.war_tags"""
+                war_tags = excluded.war_tags"""
             await ctx.db.execute(query, clan_tag, [item for elem in group.rounds for item in elem])
         except (coc.NotFound, coc.GatewayError):
             # query = """SELECT war_tags FROM war_tags WHERE clan_tag = $1"""
@@ -1634,10 +1634,9 @@ class ClanWarLeague(commands.Cog):
                         defense_percentage[member.tag] = defense.destruction
 
         for x, y in data.items():
-            final_data.append(
-                [y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 0),
-                 total_destruction.get(x, 'x'), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
-                 defense_percentage.get(x, 'x')])
+            final_data.append([y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 0),
+                               total_destruction.get(x, 0), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
+                               defense_percentage.get(x, 'x')])
 
         final_data.sort(key=lambda star: (star[10], star[11]), reverse=True)
 
@@ -1647,40 +1646,17 @@ class ClanWarLeague(commands.Cog):
         wb = Workbook()
         ws = wb.active
 
-        for row in final_data:
-            ws.append(row)
+        for row_data in final_data:
+            ws.append(row_data)
 
-        ws['A1'].font = Font(bold=True)
-        ws['B1'].font = Font(bold=True)
-        ws['C1'].font = Font(bold=True)
-        ws['D1'].font = Font(bold=True)
-        ws['E1'].font = Font(bold=True)
-        ws['F1'].font = Font(bold=True)
-        ws['G1'].font = Font(bold=True)
-        ws['H1'].font = Font(bold=True)
-        ws['I1'].font = Font(bold=True)
-        ws['J1'].font = Font(bold=True)
-        ws['K1'].font = Font(bold=True)
-        ws['L1'].font = Font(bold=True)
-        ws['M1'].font = Font(bold=True)
-        ws['N1'].font = Font(bold=True)
-        ws['O1'].font = Font(bold=True)
+        cells = ['A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1', 'J1', 'K1', 'L1', 'M1', 'N1', 'O1']
+        for cell in cells:
+            ws[cell].font = Font(bold=True)
 
-        ws.column_dimensions['A'].width = 19
-        ws.column_dimensions['B'].width = 17
-        ws.column_dimensions['C'].width = 10
-        ws.column_dimensions['D'].width = 13
-        ws.column_dimensions['E'].width = 13
-        ws.column_dimensions['F'].width = 13
-        ws.column_dimensions['G'].width = 13
-        ws.column_dimensions['H'].width = 13
-        ws.column_dimensions['I'].width = 13
-        ws.column_dimensions['J'].width = 13
-        ws.column_dimensions['K'].width = 11
-        ws.column_dimensions['L'].width = 17
-        ws.column_dimensions['M'].width = 15
-        ws.column_dimensions['N'].width = 14
-        ws.column_dimensions['O'].width = 14
+        columns = [('A', 19), ('B', 17), ('C', 10), ('D', 13), ('E', 13), ('F', 13), ('G', 13), ('H', 13), ('I', 13),
+                   ('J', 13), ('K', 11), ('L', 17), ('M', 15), ('N', 14), ('O', 14)]
+        for column_name, column_width in columns:
+            ws.column_dimensions[column_name].width = column_width
 
         for row in ws[1:ws.max_row]:
             for cell_number in range(15):
