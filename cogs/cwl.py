@@ -119,8 +119,9 @@ class ClanWarLeague(commands.Cog):
         if clan_tag is position is None:
             if not fetch:
                 raise DatabaseError()
+            clan_tag = [n[0] for n in fetch][0]
             try:
-                war = await ctx.coc.get_current_war([n[0] for n in fetch][0])
+                war = await ctx.coc.get_current_war(clan_tag)
             except coc.NotFound:
                 raise NotFoundError()
             except coc.PrivateWarLog:
@@ -129,23 +130,23 @@ class ClanWarLeague(commands.Cog):
                 cwl_round = coc.WarRound.current_preparation
             else:
                 cwl_round = coc.WarRound.current_war
-            war = await ctx.coc.get_current_war([n[0] for n in fetch][0], cwl_round=cwl_round)
+            war = await ctx.coc.get_current_war(clan_tag, cwl_round=cwl_round)
             if not war.is_cwl:
                 raise NotInCWLError()
             war_tags = [tags for elem in war.league_group.rounds for tags in elem]
             clan_tags = []
-            async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
+            async for war_opponent in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                 clan_tags.append(war_opponent.opponent.tag)
             cwl_round_number = await round_check(clan_tags, war.opponent.tag)
             if cwl_round_number == 6 and war.state == 'warEnded':
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             war_tags = [item for elem in war.league_group.rounds for item in elem]
             clan_tags = []
-            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
-                            war_tags = excluded.war_tags"""
-            await ctx.db.execute(query, [n[0] for n in fetch][0], war_tags)
-            async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=[n[0] for n in fetch][0]):
+            async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                 clan_tags.append(x.opponent.tag)
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                        war_tags = excluded.war_tags"""
+            await ctx.db.execute(query, clan_tag, war_tags)
             return war, clan_tags, war_tags
         elif clan_tag is not position is None:
             if clan_tag.isdigit():
