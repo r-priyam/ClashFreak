@@ -38,26 +38,21 @@ class Config(commands.Cog):
             ctx.command.reset_cooldown(ctx)
             return
 
-        pfx = await self.bot.db.fetchrow("SELECT guild_prefix FROM guilds_prefix WHERE guild_id=$1", ctx.guild.id)
         if new_prefix == ctx.prefix:
-            await ctx.send(embed=discord.Embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
+            await ctx.send(ctx.error_helper.error_embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
             return
-        elif pfx is None:
-            await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix)VALUES ($1, $2)""",
-                                      ctx.guild.id, new_prefix)
-            self.bot.prefixes[ctx.guild.id] = new_prefix
-            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
-                              colour=0x1faaea,
-                              timestamp=datetime.utcnow())
-            await ctx.send(embed=e)
-        else:
-            await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", new_prefix,
-                                      ctx.guild.id)
-            self.bot.prefixes[ctx.guild.id] = new_prefix
-            e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
-                              colour=0x1faaea,
-                              timestamp=datetime.utcnow())
-            await ctx.send(embed=e)
+        if len(new_prefix) > 10:
+            await ctx.send(ctx.error_helper.error_embed(description="Prefix length must be 10 or less than 10. Try to "
+                                                                    "choose a shorter prefix please."))
+            return
+        await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT 
+                                  DO UPDATE SET guild_prefix = excluded.guild_prefix""",
+                                  ctx.guild.id, new_prefix)
+        self.bot.prefixes[ctx.guild.id] = new_prefix
+        e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
+                          colour=0x1faaea,
+                          timestamp=datetime.utcnow())
+        await ctx.send(embed=e)
 
     @commands.command()
     @checks.is_admin()
