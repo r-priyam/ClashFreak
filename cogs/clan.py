@@ -53,8 +53,6 @@ class Clan(commands.Cog):
                 clan_tag = [n[0] for n in fetch][0]
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
-            clan = await ctx.coc.get_clan(clan_tag)
-            return clan
         elif clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
@@ -65,16 +63,12 @@ class Clan(commands.Cog):
                     clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
                     raise custom_error.WrongPositionError()
-                clan = await ctx.coc.get_clan(clan_tag)
-                return clan
             elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
                     raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
-                clan = await ctx.coc.get_clan(clan_tag)
-                return clan
             elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 try:
@@ -84,19 +78,12 @@ class Clan(commands.Cog):
                 if not fetch:
                     raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
-                clan = await ctx.coc.get_clan(clan_tag)
-                return clan
             elif clan_tag[0] == '-':
                 raise custom_error.NegativeError()
             else:
                 clan_tag = coc.utils.correct_tag(clan_tag)
                 if not utils.is_valid_tag(clan_tag):
                     raise custom_error.WrongTagError()
-                try:
-                    clan = await ctx.coc.get_clan(clan_tag)
-                except coc.NotFound:
-                    raise custom_error.NotFoundError()
-                return clan
         else:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             try:
@@ -109,8 +96,12 @@ class Clan(commands.Cog):
                 clan_tag = [n[0] for n in fetch][int(position) - 1]
             except IndexError:
                 raise custom_error.DetailsNotFoundError()
+
+        try:
             clan = await ctx.coc.get_clan(clan_tag)
-            return clan
+        except coc.NotFound:
+            raise custom_error.NotFoundError()
+        return clan
 
     async def clan_composition(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
