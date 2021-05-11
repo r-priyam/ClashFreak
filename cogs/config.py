@@ -46,7 +46,7 @@ class Config(commands.Cog):
                                                                     "choose a shorter prefix please."))
             return
         await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT 
-                                  DO UPDATE SET guild_prefix = excluded.guild_prefix""",
+                                 (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
                                   ctx.guild.id, new_prefix)
         self.bot.prefixes[ctx.guild.id] = new_prefix
         e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
@@ -57,20 +57,15 @@ class Config(commands.Cog):
     @commands.command()
     @checks.is_admin()
     async def resetprefix(self, ctx):
-        pfx = await self.bot.db.fetchrow("SELECT guild_prefix FROM guilds_prefix WHERE guild_id=$1", ctx.guild.id)
-        if pfx is None:
-            e = discord.Embed(description="Please set a custom prefix first before deleting")
+        try:
+            del self.bot.prefixes[ctx.guild.id]
+            await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", None,
+                                      ctx.guild.id)
+            e = discord.Embed(description=f"The prefix for the bot has been changed to default `+`",
+                              colour=0x1faaea, timestamp=datetime.utcnow())
             await ctx.send(embed=e)
-        else:
-            try:
-                del self.bot.prefixes[ctx.guild.id]
-                await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", None,
-                                          ctx.guild.id)
-                e = discord.Embed(description=f"The prefix for the bot has been changed to default `+`",
-                                  colour=0x1faaea, timestamp=datetime.utcnow())
-                await ctx.send(embed=e)
-            except KeyError:
-                await ctx.send(embed=discord.Embed(description='Prefix for this guild is already set to default'))
+        except KeyError:
+            await ctx.send(ctx.error_helper.error_embed(description='Prefix for this guild is already set to default'))
 
     @commands.command(aliases=['userinfo'])
     async def ui(self, ctx, target: Optional[discord.Member]):
@@ -138,10 +133,9 @@ class Config(commands.Cog):
             e = discord.Embed(title="Success", description='Channel activated successfully!', color=0x00ff00)
             await ctx.send(embed=e)
         except ValueError:
-            e = discord.Embed(title="Error",
-                              description="I can't find this channel in disabled channels...Do make sure that it's disabled first before enabling!",
-                              color=0xff3300)
-            await ctx.send(embed=e)
+            await ctx.send(ctx.error_helper.error_embed(description="I can't find this channel in disabled channels..."
+                                                                    "Do make sure that it's disabled first before enabling!",
+                                                        color=0xff3300))
 
     @commands.command()
     @checks.manage_guild()
