@@ -51,7 +51,7 @@ class MaybeAcquire:
 
 
 # noinspection DuplicatedCode,PyBroadException
-class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
+class Tournament(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self._have_data = asyncio.Event(loop=bot.loop)
@@ -141,8 +141,12 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
 
         return row[0]
 
-    @commands.command()
-    async def test(self, ctx, *, tournament_name):
+    @commands.group(invoke_without_command=True)
+    async def tournament(self, ctx):
+        await ctx.send(...)
+
+    @tournament.command()
+    async def create(self, ctx, *, tournament_name):
         important_message = f"Before we start making **{tournament_name}**, Please read some these Quick FAQ's.\n" \
                             f"1. When asked about time you have to provide time in the short format. I mean: For 10 days " \
                             f"you will send **10d** for 10 hours you will send **10h**.\n" \
@@ -193,19 +197,12 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
 
         end_time = converted_time.dt
 
-        unique_id = await self.create_tournament(clan_tag=clan.tag,
-                                                 event_name=tournament_name,
-                                                 start_time=datetime.datetime.utcnow(),
-                                                 end_time=end_time,
-                                                 guild_id=ctx.guild.id,
-                                                 channel_id=apply_channel.id,
-                                                 author_id=ctx.author.id,
-                                                 requirements=requirements,
-                                                 active=True,
-                                                 reporting_channel=feed_channel.id,
-                                                 applications=int(applications),
-                                                 role=role.id
-                                                 )
+        unique_id = await self.create_tournament(clan_tag=clan.tag, event_name=tournament_name,
+                                                 start_time=datetime.datetime.utcnow(), end_time=end_time,
+                                                 guild_id=ctx.guild.id, channel_id=apply_channel.id,
+                                                 author_id=ctx.author.id, requirements=requirements,
+                                                 active=True, reporting_channel=feed_channel.id,
+                                                 applications=int(applications), role=role.id)
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
         e.description = f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n" \
@@ -227,4 +224,4 @@ class Experiment(commands.Cog, command_attrs=dict(hidden=True)):
 
 
 def setup(bot):
-    bot.add_cog(Experiment(bot))
+    bot.add_cog(Tournament(bot))
