@@ -237,7 +237,11 @@ class Tournament(commands.Cog):
             return
 
         try:
-            await channel.send(f'Hello <@&{timer.role}>, Tournament: {timer.name} Registration Ended, Thank you :)')
+            embed = discord.Embed(title='Registration Time Ended',
+                                  description=f'Registration for {timer.name} has Ended. No Application will be '
+                                              f'Accepted Now.',
+                                  color=0x33ccff)
+            await channel.send(f'Hello <@&{timer.role}>', embed=embed)
         except discord.HTTPException:
             return
 
