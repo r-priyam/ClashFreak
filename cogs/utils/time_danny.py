@@ -111,7 +111,7 @@ class FutureTime(Time):
 class UserFriendlyTime(commands.Converter):
     """That way quotes aren't absolutely necessary."""
 
-    def __init__(self, converter=None, *, default=None):
+    def __init__(self, converter=None, *, default='\u2026'):
         if isinstance(converter, type) and issubclass(converter, commands.Converter):
             converter = converter()
 
