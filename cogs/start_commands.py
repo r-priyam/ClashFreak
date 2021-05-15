@@ -607,7 +607,8 @@ class SetupStart(commands.Cog):
         except coc.NotFound:
             return await self.error_not_found(ctx)
 
-        query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1", clan_tag)
+        query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1 AND toggle IS TRUE",
+                                   clan_tag)
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 0, clan, 'Clan donation log')
 
