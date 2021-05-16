@@ -303,22 +303,23 @@ class BoardsSyncer(commands.Cog):
                                                "clan_war_feed WHERE clan_tag=$1", x)
             if war is None:
                 pass
-            if not war.is_cwl:
-                if war.state == "inWar":
-                    message = await war_message(war)
-                    await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message)
-                elif war.state == "warEnded":
-                    message = await war_message(war)
-                    if [n[2] for n in to_fetch][0] is False:
-                        missed_message = await attacks_message(war)
-                        await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message,
-                                                         missed_message)
-                    else:
+            else:
+                if not war.is_cwl:
+                    if war.state == "inWar":
+                        message = await war_message(war)
                         await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message)
-                    to_update = "UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE clan_tag = $1"
-                    await self.bot.db.execute(to_update, war.clan.tag)
-                    if x in self.bot.war_tags:
-                        self.bot.war_tags.remove(x)
+                    elif war.state == "warEnded":
+                        message = await war_message(war)
+                        if [n[2] for n in to_fetch][0] is False:
+                            missed_message = await attacks_message(war)
+                            await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message,
+                                                             missed_message)
+                        else:
+                            await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message)
+                        to_update = "UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE clan_tag = $1"
+                        await self.bot.db.execute(to_update, war.clan.tag)
+                        if x in self.bot.war_tags:
+                            self.bot.war_tags.remove(x)
         self.bot.war_feed_sync = datetime.utcnow()
 
     async def safe_edit_super_troops_board(self, clan_tag, channel_id, message_id, data):
