@@ -2,6 +2,7 @@ import asyncio
 import logging
 from datetime import datetime
 
+import coc
 import discord
 import pytz
 from apscheduler.triggers.cron import CronTrigger
@@ -294,7 +295,10 @@ class BoardsSyncer(commands.Cog):
         if self.bot.maintenance:
             return
         for x in self.bot.war_tags:
-            war = await self.bot.coc_war.get_current_war(x)
+            try:
+                war = await self.bot.coc_war.get_current_war(x)
+            except(coc.PrivateWarLog, coc.GatewayError):
+                war = None
             to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id, missed_message from "
                                                "clan_war_feed WHERE clan_tag=$1", x)
             if war is None:
