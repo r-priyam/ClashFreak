@@ -59,16 +59,6 @@ class Tournament(commands.Cog):
         self._current_timer = None
         self._task = bot.loop.create_task(self.dispatch_timers())
 
-    async def wait_helper(self, ctx):
-        def check(msg):
-            return msg.author == ctx.author and ctx.channel == msg.channel
-
-        try:
-            message_wait = await self.bot.wait_for('message', check=check, timeout=120.0)
-        except asyncio.TimeoutError:
-            return await ctx.send('You took too long, Please run the command again.')
-        return message_wait.content
-
     async def get_active_timer(self, *, connection=None, days=7):
         query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY 
                 end_time LIMIT 1"""
@@ -146,6 +136,24 @@ class Tournament(commands.Cog):
     async def tournament(self, ctx):
         await ctx.send(...)
 
+    async def wait_helper(self, ctx):
+        def check(msg):
+            return msg.author == ctx.author and ctx.channel == msg.channel
+
+        try:
+            message_wait = await self.bot.wait_for('message', check=check, timeout=120.0)
+        except asyncio.TimeoutError:
+            await ctx.send('You took too long, Please run the command again.')
+            return
+        return message_wait.content
+
+    async def embed_builder(self, ctx, title, question):
+        embed = discord.Embed(color=0x5dade2, timestamp=datetime.datetime.utcnow())
+        embed.title = str(title)
+        embed.description = str(question)
+        embed.set_footer(text='You Have 2 Minutes To Answer', icon_url=self.bot.user.avatar_url)
+        await ctx.send(embed=embed)
+
     @tournament.command()
     async def create(self, ctx, *, tournament_name):
         embed = discord.Embed(title='Important FAQ\'s',
@@ -158,63 +166,69 @@ class Tournament(commands.Cog):
         await ctx.send(embed=embed)
         await asyncio.sleep(10)
 
-        note = 'You Have 2 Minutes To Answer.'
-
-        embed = discord.Embed(title='Question 1', description='Please send the Clan Tag for which you would like to '
-                                                              f'start the Tournament: {tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 1'
+        question = 'Please send the Clan Tag for which you would like to start the Tournament'
+        await self.embed_builder(ctx, title, question)
         clan_tag = await self.wait_helper(ctx)
+        if clan_tag is None:
+            return
         try:
             clan = await ctx.coc.get_clan(clan_tag)
         except (coc.NotFound, coc.InvalidArgument):
             return await ctx.send(ctx.error_helper.error_embed('No Clan Exist with the provided Clan Tag, Please check '
                                                                'your Tag and run command again'))
 
-        embed = discord.Embed(title='Question 2', description=f'Please provide the Requirements for Tournament: '
-                                                              f'{tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 2'
+        question = 'Please provide the requirements for the Tournament!'
+        await self.embed_builder(ctx, title, question)
         requirements = await self.wait_helper(ctx)
+        if requirements is None:
+            return
 
-        embed = discord.Embed(title='Question 3', description=f'Please provide the registration stop time for '
-                                                              f'Tournament: {tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 3'
+        question = 'When does Tournament registration will stop?'
+        await self.embed_builder(ctx, title, question)
         stop_time = await self.wait_helper(ctx)
+        if stop_time is None:
+            return
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
 
-        embed = discord.Embed(title='Question 4',
-                              description=f'What\'s the maximum number of applications for Tournament: {tournament_name}'
-                                          f'\n**NOTE: Answer must be an Integer, Ex: 10, 20 etc**\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 4'
+        question = 'What\'s the maximum number of applications for the Tournament?**NOTE: Answer must be an Integer, ' \
+                   'Ex: 10, 20 etc**\n'
+        await self.embed_builder(ctx, title, question)
         applications = await self.wait_helper(ctx)
-        if not str(applications).isdigit():
-            return await ctx.send('Applications max number should be in Digit, Please run the command again..')
+        if applications is None:
+            return
+        else:
+            if not str(applications).isdigit():
+                return await ctx.send('Applications max number should be in Digit, Please run the command again..')
 
-        embed = discord.Embed(title='Question 5',
-                              description=f'Please provide the Channel Name or Tag the Channel itself to post the '
-                                          f'Applicant details for Tournament: {tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 5'
+        question = 'Please provide the exact Channel Name or Tag the Channel itself to post the details when someone ' \
+                   'will register for the Tournament.'
+        await self.embed_builder(ctx, title, question)
         feed = await self.wait_helper(ctx)
+        if feed is None:
+            return
         feed_channel = await commands.TextChannelConverter().convert(ctx, feed)
 
-        embed = discord.Embed(title='Question 6',
-                              description=f'Please provide the Channel Name or Tag the Channel itself where i will '
-                                          f'accept the Applications for Tournament: {tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 6'
+        question = 'Please provide the exact Channel Name or Tag the Channel itself where i will accept the ' \
+                   'Applications for the Tournament.'
+        await self.embed_builder(ctx, title, question)
         apply = await self.wait_helper(ctx)
+        if apply is None:
+            return
         apply_channel = await commands.TextChannelConverter().convert(ctx, apply)
 
-        embed = discord.Embed(title='Question 7',
-                              description=f'Please provide the Exact Role Name or Tag Role Itself which will have '
-                                          f'**Admin** powers for the Tournament: {tournament_name}\n{note}',
-                              color=0xff944d)
-        await ctx.send(embed=embed)
+        title = 'Question 7'
+        question = 'Please provide the Exact Role Name or Tag Role Itself which will have the **Admin** powers for ' \
+                   'the Tournament'
+        await self.embed_builder(ctx, title, question)
         role_details = await self.wait_helper(ctx)
+        if role_details is None:
+            return
         role = await commands.RoleConverter().convert(ctx, role_details)
 
         unique_id = await self.create_tournament(clan_tag=clan.tag, tournament_name=tournament_name,
