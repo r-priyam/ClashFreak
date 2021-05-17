@@ -8,6 +8,7 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import time_danny
+from cogs.utils.emojis import town_hall_thumbnail
 
 log = logging.getLogger(__name__)
 
@@ -340,6 +341,7 @@ class Tournament(commands.Cog):
             embed.add_field(name='Player Discord Information',
                             value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
                             inline=False)
+            embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
             await channel.send(embed=embed)
         except discord.HTTPException:
             return
