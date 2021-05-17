@@ -18,7 +18,7 @@ class Timer:
     def __init__(self, *, record):
         self.id = record['id']
         self.expires = record['end_time']
-        self.name = record['event_name']
+        self.name = record['tournament_name']
         self.channel = record['channel_id']
         self.role = record['role_id']
 
@@ -69,7 +69,7 @@ class Tournament(commands.Cog):
         return message_wait.content
 
     async def get_active_timer(self, *, connection=None, days=7):
-        query = """SELECT * FROM tournament WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY 
+        query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY 
                 end_time LIMIT 1"""
         con = connection or self.bot.pool
 
@@ -89,7 +89,7 @@ class Tournament(commands.Cog):
             return await self.get_active_timer(connection=con, days=days)
 
     async def call_timer(self, timer):
-        query = "UPDATE tournament SET active = False WHERE id = $1"
+        query = "UPDATE tournaments SET active = False WHERE id = $1"
         await self.bot.db.execute(query, timer.id)
 
         self.bot.dispatch('tournament_timer_complete', timer)
@@ -121,12 +121,12 @@ class Tournament(commands.Cog):
         if delta <= 60:  # 21600
             pass
 
-        query = """INSERT INTO tournament (clan_tag, event_name, start_time, end_time, guild_id, channel_id, author_id,
+        query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, end_time, guild_id, channel_id, author_id,
                            requirements, active, reporting_channel, applications, role_id) VALUES ($1, $2, $3, $4, $5, 
                            $6, $7, $8, $9, $10, $11, $12) RETURNING id;
                                 """
 
-        row = await connection.fetchrow(query, kwargs.get('clan_tag'), kwargs.get('event_name'),
+        row = await connection.fetchrow(query, kwargs.get('clan_tag'), kwargs.get('tournament_name'),
                                         kwargs.get('start_time'),
                                         kwargs.get('end_time'), kwargs.get('guild_id'), kwargs.get('channel_id'),
                                         kwargs.get('author_id'), kwargs.get('requirements'), kwargs.get('active'),
@@ -157,7 +157,7 @@ class Tournament(commands.Cog):
         await ctx.send(embed=embed)
         await asyncio.sleep(10)
 
-        note = 'You have 2 minutes to answer this question or else it will be timed out, Thank you.'
+        note = 'You Have 2 Minutes To Answer.'
 
         embed = discord.Embed(title='Question 1', description='Please send the Clan Tag for which you would like to '
                                                               f'start the Tournament: {tournament_name}\n{note}',
@@ -216,7 +216,7 @@ class Tournament(commands.Cog):
         role_details = await self.wait_helper(ctx)
         role = await commands.RoleConverter().convert(ctx, role_details)
 
-        unique_id = await self.create_tournament(clan_tag=clan.tag, event_name=tournament_name,
+        unique_id = await self.create_tournament(clan_tag=clan.tag, tournament_name=tournament_name,
                                                  start_time=datetime.datetime.utcnow(), end_time=converted_time.dt,
                                                  guild_id=ctx.guild.id, channel_id=apply_channel.id,
                                                  author_id=ctx.author.id, requirements=requirements,
@@ -229,13 +229,104 @@ class Tournament(commands.Cog):
                         f"Apply Channel: {apply_channel.mention}\nApplication Feed: {feed_channel.mention}\n Role Managing: {role.mention}"
         await ctx.send(f'Tournament Unique ID: {unique_id}', embed=e)
 
+    @staticmethod
+    def verification_embed():
+        e = discord.Embed(title="Account Verification",
+                          description="Please send me your COC account API token.\n"
+                                      "To get your account API token follow the steps mentioned below:\n"
+                                      "1. Open the Account which you are trying to link with the bot.\n"
+                                      "2. **Go to Account settings and click on More Settings**\n"
+                                      "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API Token.\n"
+                                      "4. Click on **Copy** and paste it here in this channel.\n"
+                                      "**You have 2 minutes to complete this!**", colour=0x95a5a6)
+        e.set_image(
+            url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
+        return e
+
+    @staticmethod
+    async def register_player(ctx, tournament, player):
+        query = """INSERT INTO tournament_registrations (tournament_id, player_tag, registration_time, user_id) 
+                   VALUES ($1, $2, $3, $4)
+                """
+        await ctx.db.execute(query, tournament['id'], player.tag, datetime.datetime.utcnow(), ctx.author.id)
+        embed = discord.Embed(title='Success',
+                              description=f'Enrolled For Tournament Name: {tournament["tournament_name"]}\nPlayer Name:'
+                                          f' {player.name}\nPlayer Tag: {player.tag}\nDiscord User ID: {ctx.author.id}',
+                              color=ctx.green)
+        await ctx.send(embed=embed)
+
+    @tournament.command()
+    async def register(self, ctx, tournament_id: int = None, player_tag=None):
+        if not tournament_id and player_tag:
+            return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
+                                  f'{ctx.prefix}tournament register TournamentID PlayerTag**')
+
+        player_tag = coc.utils.correct_tag(player_tag)
+        if not coc.utils.is_valid_tag(player_tag):
+            return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+        try:
+            player = await ctx.coc.get_player(player_tag)
+        except coc.NotFound:
+            return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
+
+        query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
+        fetch = await ctx.db.fetchrow(query, tournament_id, ctx.guild.id)
+        if not fetch:
+            return await ctx.send(embed=ctx.error_helper.error_embed(f'No Tournament with the ID: {tournament_id} is '
+                                                                     f'initiated in this server'))
+
+        if ctx.guild.id == fetch['guild_id'] and ctx.channel.id == fetch['channel_id']:
+            query_applications = """SELECT count(*) as total FROM tournament_registrations WHERE tournament_id = $1"""
+            fetch_applications = await ctx.db.fetchrow(query_applications, tournament_id)
+            if fetch_applications['total'] == fetch['applications']:
+                return await ctx.send(embed=ctx.error_helper.error_embed('Maximum number of player has already '
+                                                                         'registered for this tournament.'))
+
+            query_duplicate = """SELECT player_tag FROM tournament_registrations WHERE player_tag = $1 AND 
+                                 tournament_id = $2"""
+            fetch_duplicate = await ctx.db.fetchrow(query_duplicate, player.tag, tournament_id)
+            if not fetch_duplicate:
+                def check(event):
+                    return event.author.id == ctx.author.id and event.channel == ctx.channel
+
+                query_player = """SELECT tag FROM players WHERE user_id = $1"""
+                fetch_player = await ctx.db.fetch(query_player, ctx.author.id)
+                if not fetch_player:
+                    await ctx.send(embed=self.verification_embed())
+                    try:
+                        api_token = await self.bot.wait_for("message", check=check, timeout=120.0)
+                    except asyncio.TimeoutError:
+                        return await ctx.send("Time ran out, please run the command again!")
+                    verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
+                    if verify:
+                        return await self.register_player(ctx, fetch, player)
+                    await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
+                                                                      'API Token.'))
+                else:
+                    if player.tag in [n[0] for n in fetch_player]:
+                        return await self.register_player(ctx, fetch, player)
+                    await ctx.send(embed=self.verification_embed())
+                    try:
+                        api_token = await self.bot.wait_for("message", check=check, timeout=120.0)
+                    except asyncio.TimeoutError:
+                        return await ctx.send("Time ran out, please run the command again!")
+                    verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
+                    if verify:
+                        return await self.register_player(ctx, fetch, player)
+                    await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
+                                                                      'API Token.'))
+            await ctx.send(embed=ctx.error_helper.error_embed(f'Provided player tag is already Enrolled for the '
+                                                              f'{fetch["tournament_name"]}'))
+        elif ctx.guild.id == fetch['guild_id'] and ctx.channel.id != fetch['channel_id']:
+            await ctx.send(f"You are running this command in wrong channel. Registration can only be done in "
+                           f"<#{fetch['channel_id']}>")
+
     @commands.Cog.listener()
     async def on_tournament_timer_complete(self, timer):
         try:
             channel = self.bot.get_channel(timer.channel) or (await self.bot.fetch_channel(timer.channel))
         except discord.HTTPException:
             return
-
         try:
             embed = discord.Embed(title='Registration Time Ended',
                                   description=f'Registration for {timer.name} has Ended. No Application will be '
