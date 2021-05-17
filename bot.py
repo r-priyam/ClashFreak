@@ -51,7 +51,8 @@ initial_extensions = ['cogs.activity',
                       'cogs.stop_commands',
                       'cogs.test',
                       'cogs.war',
-                      'cogs.war_events']
+                      'cogs.war_events',
+                      'cogs.tournament']
 
 
 async def setup_db():
