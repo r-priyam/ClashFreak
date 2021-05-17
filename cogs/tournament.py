@@ -243,8 +243,7 @@ class Tournament(commands.Cog):
             url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
         return e
 
-    @staticmethod
-    async def register_player(ctx, tournament, player):
+    async def register_player(self, ctx, tournament, player):
         query = """INSERT INTO tournament_registrations (tournament_id, player_tag, registration_time, user_id) 
                    VALUES ($1, $2, $3, $4)
                 """
@@ -254,6 +253,7 @@ class Tournament(commands.Cog):
                                           f' {player.name}\nPlayer Tag: {player.tag}\nDiscord User ID: {ctx.author.id}',
                               color=ctx.green)
         await ctx.send(embed=embed)
+        self.bot.dispatch('registered_player', ctx, tournament, player)
 
     @tournament.command()
     async def register(self, ctx, tournament_id: int = None, player_tag=None):
@@ -320,6 +320,29 @@ class Tournament(commands.Cog):
         elif ctx.guild.id == fetch['guild_id'] and ctx.channel.id != fetch['channel_id']:
             await ctx.send(f"You are running this command in wrong channel. Registration can only be done in "
                            f"<#{fetch['channel_id']}>")
+
+    @commands.Cog.listener()
+    async def on_registered_player(self, ctx, tournament, player):
+        try:
+            channel = tournament['reporting_channel']
+            channel = self.bot.get_channel(channel) or (await self.bot.fetch_channel(channel))
+        except discord.HTTPException:
+            return
+        try:
+            embed = discord.Embed(color=0x4c9a48, timestamp=datetime.datetime.utcnow())
+            embed.title = f'{player.name}({player.tag})'
+            embed.description = 'Player Registration'
+            embed.add_field(name='Tournament Details',
+                            value=f"Tournament Name: {tournament['tournament_name']}\n"
+                                  f"Unique ID: {tournament['id']}\n"
+                                  f"Registration Ends In: {time_danny.human_timedelta(tournament['end_time'])}",
+                            inline=False)
+            embed.add_field(name='Player Discord Information',
+                            value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
+                            inline=False)
+            await channel.send(embed=embed)
+        except discord.HTTPException:
+            return
 
     @commands.Cog.listener()
     async def on_tournament_timer_complete(self, timer):
