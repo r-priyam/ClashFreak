@@ -242,8 +242,11 @@ class Tournament(commands.Cog):
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
         e.description = f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n" \
-                        f"Requirements: {requirements}\nRegistration End Time: In {time_danny.human_timedelta(converted_time.dt)}\n" \
-                        f"Apply Channel: {apply_channel.mention}\nApplication Feed: {feed_channel.mention}\n Role Managing: {role.mention}"
+                        f"Requirements: {requirements}\nRegistration End Time: In " \
+                        f"{time_danny.human_timedelta(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n" \
+                        f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}"
+        if ctx.guild.icon:
+            e.set_thumbnail(url=ctx.guild.icon_url)
         await ctx.send(f'Tournament Unique ID: {unique_id}', embed=e)
 
     @staticmethod
