@@ -7,8 +7,10 @@ import coc
 import discord
 from discord.ext import commands
 
+from cogs.utils import emojis
+from cogs.utils import player_helper
 from cogs.utils import time_danny
-from cogs.utils.emojis import town_hall_thumbnail
+from cogs.utils.paginator import EmbedPages
 
 log = logging.getLogger(__name__)
 
@@ -336,6 +338,74 @@ class Tournament(commands.Cog):
             await ctx.send(f"You are running this command in wrong channel. Registration can only be done in "
                            f"<#{fetch['channel_id']}>")
 
+    @tournament.command()
+    async def unregister(self, ctx, tournament_id, player_tag):
+        ...
+
+    @staticmethod
+    async def player_details(player, discord_details, registered_at):
+        league_best = await player_helper.league_emoji(player.best_trophies)
+        colour = await player_helper.player_embed_colour(player.town_hall)
+        clan_details = f"[{player.clan}]({player.clan.share_link})" if player.clan else 'Not In Clan'
+        embed = discord.Embed(colour=colour)
+        embed.description = f"**[{player.name} - {player.tag}]({player.share_link})**\n" \
+                            f"<:xp:771745710739423242>**`{player.exp_level}`** {emojis.league[player.league.name]}**" \
+                            f"`{player.trophies}`** :star:**`{player.war_stars}`**\n\n**Clan**\n**{clan_details}**\n" \
+                            f"**Position**\n{emojis.position[str(player.role)]}`{str(player.role)}`\n**Best Trophies**" \
+                            f"\n{league_best} `{player.best_trophies}`\n**Received/Donated**\n`[{player.received}/" \
+                            f"{player.donations}]`\n**Attack Wins / Defense Wins**\n`[{player.attack_wins} / " \
+                            f"{player.defense_wins}]`"
+        embed.add_field(name='Registration Details',
+                        value=f"Discord Details: <@{discord_details}>(ID: {discord_details})\n"
+                              f"Registration Time: {time_danny.human_timedelta(registered_at)}")
+        embed.set_thumbnail(url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
+        return embed
+
+    @tournament.command()
+    async def applications(self, ctx, tournament_id: int):
+        query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
+                   LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
+                   tournaments.id = $1 GROUP BY tournaments.id;"""
+        fetch = await ctx.db.fetchrow(query, tournament_id)
+        if not fetch:
+            return
+        elif fetch['guild_id'] == ctx.guild.id:
+            query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
+            fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
+            if not fetch_players:
+                clan = await ctx.coc.get_clan(fetch["clan_tag"])
+                embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                                      timestamp=datetime.datetime.utcnow())
+                embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                                    f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                                    f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                                    f"Players Registered: 0\nStarted: {time_danny.human_timedelta(fetch['start_time'])}" \
+                                    f"\nEnds In: {time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
+                                    f"<@&{fetch['role_id']}>"
+                await ctx.send(embed=embed)
+            else:
+                details_embed = []
+                clan = await ctx.coc.get_clan(fetch["clan_tag"])
+                embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                                      timestamp=datetime.datetime.utcnow())
+                embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                                    f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                                    f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                                    f"Players Registered: {fetch['total']}\n" \
+                                    f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
+                                    f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
+                                    f"<@&{fetch['role_id']}>"
+                details_embed.append(embed)
+
+                player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
+                                     [n[3] for n in fetch_players])
+                for player_tag, registered_at, user_id in player_details:
+                    player = await ctx.coc.get_player(player_tag)
+                    data = await self.player_details(player, user_id, registered_at)
+                    details_embed.append(data)
+                pages = EmbedPages(ctx, entries=details_embed, per_page=1)
+                await pages.paginate()
+
     @commands.Cog.listener()
     async def on_registered_player(self, ctx, tournament, player):
         try:
@@ -355,7 +425,7 @@ class Tournament(commands.Cog):
             embed.add_field(name='Player Discord Information',
                             value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
                             inline=False)
-            embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
+            embed.set_thumbnail(url=emojis.town_hall_thumbnail[player.town_hall])
             await channel.send(embed=embed)
         except discord.HTTPException:
             return
