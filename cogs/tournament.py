@@ -7,11 +7,11 @@ import coc
 import discord
 from discord.ext import commands
 
+from cogs.utils import checks
 from cogs.utils import emojis
 from cogs.utils import player_helper
 from cogs.utils import time_danny
 from cogs.utils.paginator import EmbedPages
-from cogs.utils import checks
 
 log = logging.getLogger(__name__)
 
@@ -143,7 +143,7 @@ class Tournament(commands.Cog):
                                           f'`{ctx.prefix}tournament applications ID        `\n'
                                           f'`{ctx.prefix}tournament register ID PlayerTag  `\n'
                                           f'`{ctx.prefix}tournament create Tournament Name `\n'
-                                          f'`{ctx.prefix}tournament unregister ID PlayerTag`\n\n'                                          
+                                          f'`{ctx.prefix}tournament unregister ID PlayerTag`\n\n'
                                           f'Need Help? [Join Bot Support Server]("https://discord.gg/VmK3hQmysq")**')
         await ctx.send(embed=embed)
 
@@ -273,7 +273,8 @@ class Tournament(commands.Cog):
                                       "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API "
                                       "Token.\n4. Click on **Copy** and paste it here in this channel.\n"
                                       "**You have 2 minutes to complete this!**", colour=0x95a5a6)
-        e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
+        e.set_image(
+            url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
         return e
 
     async def register_player(self, ctx, tournament, player):
@@ -479,7 +480,7 @@ class Tournament(commands.Cog):
         else:
             await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
 
-    async def tournament_events(self, ctx, embed, player,  tournament):
+    async def tournament_events(self, ctx, embed, player, tournament):
         embed.add_field(name='Tournament Details',
                         value=f"Tournament Name: {tournament['tournament_name']}\n"
                               f"Unique ID: {tournament['id']}\n"
