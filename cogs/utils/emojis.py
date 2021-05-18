@@ -65,10 +65,10 @@ heroes = {'Barbarian King': "<:bk:790938570344103967>",
           }
 
 # noinspection SpellCheckingInspection
-position = {str('Leader'): "<:bk:763406582507372586>",
-            'Co-Leader': "<:aq:763406520926339102>",
-            'Elder': "<:gw:763406721736900619>",
-            'Member': "<:rc:763406800732815361>"
+position = {"Leader": "<:leader:787700344788484104>",
+            "Co-Leader": "<:co:787700369156210688>",
+            "Elder": "<:elder:787700394415095860>",
+            "Member": "<:member:787700421493391390>"
             }
 
 # noinspection SpellCheckingInspection
