@@ -164,10 +164,8 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
 
-        if len([n[1] for n in fetch]) < 6:
-            embed = ctx.error_helper.error_embed(
-                description="**Not Enough Data Available!**\n**Looks like this player wasn't "
-                            "tracked in the last 6 days!**")
+        if len([n[1] for n in fetch]) == 0:
+            embed = ctx.error_helper.error_embed(description="**Not Enough Data Available!**")
             return await ctx.send(embed=embed)
 
         query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
@@ -175,7 +173,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
         activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
-        query_date = "SELECT date_trunc('day', dd)::timestamptz FROM generate_series ( now() - INTERVAL '30 DAYS', now(), '1 day'::interval) dd"
+        query_date = "SELECT date_trunc('day', dd)::timestamptz FROM generate_series (now() - INTERVAL '30 DAYS', now(), '1 day'::interval) dd"
         date_fetch = await ctx.db.fetch(query_date)
         try:
             user_zone = [n[0] for n in fetch_user][0]
