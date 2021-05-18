@@ -54,6 +54,30 @@ class MaybeAcquire:
             await self.pool.release(self._connection)
 
 
+TOURNAMENT_HELP = """
+**Quick points regarding tournaments:**
+
+• When asked about time you have to provide the time in shorter format. Like for Example: 
+For 10 days you will send 10d, For 1 week you will send 1w.
+• When asked about the channel you have to type `#` in your chat box and then select the respective channel and send or just send the EXACT name of the channel.
+• When asked about role then tag the role itself or send the EXACT role name.
+
+**FAQ's:**
+1. Does bot will stop taking applications after stop time?
+- Correct, It will not accept any application as soon as end time is reached and it will also notify the Managing role about it.
+2. Why does bot asks for Player API token while registering for the tournament?
+- Because it ensures that you are the owner of the account and not impersonating anyone.
+3. Why does it asks for a role to manage the tournament?
+- It's so because that specific role will have all the ADMIN perms for the tournament. Like:
+• They can register for someone else when they are not able to.
+• THey can remove someone from the registration if they want to and etc..
+4. What is the maximum number of Tournament i can start at a time?
+- You can start maximum 2 tournaments at a time.
+
+Do you have cool ideas that can be implemented in tournaments? Feel free to contact me at [Support Server](https://discord.gg/VmK3hQmysq)
+"""
+
+
 # noinspection DuplicatedCode,PyBroadException
 class Tournament(commands.Cog):
     def __init__(self, bot):
@@ -191,8 +215,8 @@ class Tournament(commands.Cog):
         try:
             clan = await ctx.coc.get_clan(clan_tag)
         except (coc.NotFound, coc.InvalidArgument):
-            return await ctx.send(ctx.error_helper.error_embed('No Clan Exist with the provided Clan Tag, Please check '
-                                                               'your Tag and run command again'))
+            return await ctx.send(embed=ctx.error_helper.error_embed('No Clan Exist with the provided Clan Tag, '
+                                                                     'Please check your Tag and run command again'))
 
         title = 'Question 2'
         question = 'Please provide the requirements for the Tournament!'
@@ -272,7 +296,7 @@ class Tournament(commands.Cog):
                                       "2. **Go to Account settings and click on More Settings**\n"
                                       "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API "
                                       "Token.\n4. Click on **Copy** and paste it here in this channel.\n"
-                                      "**You have 2 minutes to complete this!**", colour=0x95a5a6)
+                                      "**You have 5 minutes to complete this!**", colour=0x95a5a6)
         e.set_image(
             url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
         return e
@@ -328,7 +352,7 @@ class Tournament(commands.Cog):
                 if not fetch_player:
                     await ctx.send(embed=self.verification_embed())
                     try:
-                        api_token = await self.bot.wait_for("message", check=check, timeout=120.0)
+                        api_token = await self.bot.wait_for("message", check=check, timeout=600.0)
                     except asyncio.TimeoutError:
                         return await ctx.send("Time ran out, please run the command again!")
                     verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
@@ -341,7 +365,7 @@ class Tournament(commands.Cog):
                         return await self.register_player(ctx, fetch, player)
                     await ctx.send(embed=self.verification_embed())
                     try:
-                        api_token = await self.bot.wait_for("message", check=check, timeout=120.0)
+                        api_token = await self.bot.wait_for("message", check=check, timeout=600.0)
                     except asyncio.TimeoutError:
                         return await ctx.send("Time ran out, please run the command again!")
                     verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
@@ -479,6 +503,11 @@ class Tournament(commands.Cog):
             await ctx.send(embed=embed)
         else:
             await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
+
+    @tournament.command()
+    async def help(self, ctx):
+        embed = discord.Embed(title='Tournament Help', description=TOURNAMENT_HELP, color=ctx.author.color)
+        await ctx.send(embed=embed)
 
     async def tournament_events(self, ctx, embed, player, tournament):
         embed.add_field(name='Tournament Details',
