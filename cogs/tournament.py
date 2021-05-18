@@ -11,6 +11,7 @@ from cogs.utils import emojis
 from cogs.utils import player_helper
 from cogs.utils import time_danny
 from cogs.utils.paginator import EmbedPages
+from cogs.utils import checks
 
 log = logging.getLogger(__name__)
 
@@ -136,7 +137,15 @@ class Tournament(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     async def tournament(self, ctx):
-        await ctx.send(...)
+        embed = discord.Embed(title='Commands Available for Tournament',
+                              description=f'`{ctx.prefix}tournament help                   `\n'
+                                          f'`{ctx.prefix}tournament info ID                `\n'
+                                          f'`{ctx.prefix}tournament applications ID        `\n'
+                                          f'`{ctx.prefix}tournament register ID PlayerTag  `\n'
+                                          f'`{ctx.prefix}tournament create Tournament Name `\n'
+                                          f'`{ctx.prefix}tournament unregister ID PlayerTag`\n\n'                                          
+                                          f'Need Help? [Join Bot Support Server]("https://discord.gg/VmK3hQmysq")**')
+        await ctx.send(embed=embed)
 
     async def wait_helper(self, ctx):
         def check(msg):
@@ -157,7 +166,12 @@ class Tournament(commands.Cog):
         await ctx.send(embed=embed)
 
     @tournament.command()
-    async def create(self, ctx, *, tournament_name):
+    @checks.manage_guild()
+    async def create(self, ctx, *, tournament_name=None):
+        if tournament_name is None:
+            return await ctx.send(f'**Please provide Tournament Name with command. Correct way is - '
+                                  f'{ctx.prefix}tournament create Tournament Name**')
+
         embed = discord.Embed(title='Important FAQ\'s',
                               description="**Process will start in next 10 seconds.**\n1. When asked about the End Time "
                                           "you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours = 10h"
@@ -196,7 +210,7 @@ class Tournament(commands.Cog):
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
 
         title = 'Question 4'
-        question = 'What\'s the maximum number of applications for the Tournament?**NOTE: Answer must be an Integer, ' \
+        question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be an Integer, ' \
                    'Ex: 10, 20 etc**\n'
         await self.embed_builder(ctx, title, question)
         applications = await self.wait_helper(ctx)
@@ -259,7 +273,7 @@ class Tournament(commands.Cog):
                                       "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API "
                                       "Token.\n4. Click on **Copy** and paste it here in this channel.\n"
                                       "**You have 2 minutes to complete this!**", colour=0x95a5a6)
-        e.set_image(url="https://imgur.com/a/9iowUgo")
+        e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
         return e
 
     async def register_player(self, ctx, tournament, player):
@@ -395,7 +409,11 @@ class Tournament(commands.Cog):
         return embed
 
     @tournament.command()
-    async def applications(self, ctx, tournament_id: int):
+    async def applications(self, ctx, tournament_id: int = None):
+        if tournament_id is None:
+            return await ctx.send(f'**Please provide Tournament ID with command. Correct way is - '
+                                  f'{ctx.prefix}tournament applications Tournament ID**')
+
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
                    LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
                    tournaments.id = $1 GROUP BY tournaments.id;"""
@@ -438,6 +456,28 @@ class Tournament(commands.Cog):
                     details_embed.append(data)
                 pages = EmbedPages(ctx, entries=details_embed, per_page=1)
                 await pages.paginate()
+
+    @tournament.command()
+    async def info(self, ctx, tournament_id: int = None):
+        query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
+                           LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
+                           tournaments.id = $1 GROUP BY tournaments.id;"""
+        fetch = await ctx.db.fetchrow(query, tournament_id)
+
+        if ctx.guild.id == fetch['guild_id']:
+            clan = await ctx.coc.get_clan(fetch["clan_tag"])
+            embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                                  timestamp=datetime.datetime.utcnow())
+            embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                                f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                                f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                                f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
+                                f"Started: {time_danny.human_timedelta(fetch['start_time'])}" \
+                                f"\nEnds In: {time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
+                                f"<@&{fetch['role_id']}>"
+            await ctx.send(embed=embed)
+        else:
+            await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
 
     async def tournament_events(self, ctx, embed, player,  tournament):
         embed.add_field(name='Tournament Details',
