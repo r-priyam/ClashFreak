@@ -256,8 +256,8 @@ class Tournament(commands.Cog):
                                       "To get your account API token follow the steps mentioned below:\n"
                                       "1. Open the Account which you are trying to link with the bot.\n"
                                       "2. **Go to Account settings and click on More Settings**\n"
-                                      "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API Token.\n"
-                                      "4. Click on **Copy** and paste it here in this channel.\n"
+                                      "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API "
+                                      "Token.\n4. Click on **Copy** and paste it here in this channel.\n"
                                       "**You have 2 minutes to complete this!**", colour=0x95a5a6)
         e.set_image(url="https://imgur.com/a/9iowUgo")
         return e
@@ -276,7 +276,7 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     async def register(self, ctx, tournament_id: int = None, player_tag=None):
-        if not tournament_id and player_tag:
+        if tournament_id is player_tag is None:
             return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
                                   f'{ctx.prefix}tournament register TournamentID PlayerTag**')
 
@@ -341,8 +341,39 @@ class Tournament(commands.Cog):
                            f"<#{fetch['channel_id']}>")
 
     @tournament.command()
-    async def unregister(self, ctx, tournament_id, player_tag):
-        ...
+    async def unregister(self, ctx, tournament_id: int = None, player_tag=None):
+        if tournament_id is player_tag is None:
+            return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
+                                  f'{ctx.prefix}tournament unregister TournamentID PlayerTag**')
+
+        player_tag = coc.utils.correct_tag(player_tag)
+        if not coc.utils.is_valid_tag(player_tag):
+            return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+        try:
+            player = await ctx.coc.get_player(player_tag)
+        except coc.NotFound:
+            return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
+
+        query = """SELECT tournament_registrations.*, tournaments.active, tournaments.guild_id, tournaments.id, 
+                   tournaments.tournament_name, tournaments.end_time, tournaments.reporting_channel FROM 
+                   tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id = 
+                   tournaments.id WHERE tournament_registrations.tournament_id = $1 AND 
+                   tournament_registrations.player_tag = $2;
+                """
+        fetch = await ctx.db.fetchrow(query, tournament_id, player.tag)
+        if fetch:
+            if ctx.author.id == fetch['user_id'] and ctx.guild.id == fetch['guild_id'] and fetch['active'] is True:
+                query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
+                await ctx.db.execute(query, player.tag)
+                embed = discord.Embed(title='Success',
+                                      description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
+                                                  f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
+                                                  f'ID: {ctx.author.id}',
+                                      color=ctx.green)
+                await ctx.send(embed=embed)
+                self.bot.dispatch('unregistered_player', ctx, fetch, player)
+            else:
+                await ctx.send('The one who registered can only unregister the account')
 
     @staticmethod
     async def player_details(player, discord_details, registered_at):
@@ -408,29 +439,43 @@ class Tournament(commands.Cog):
                 pages = EmbedPages(ctx, entries=details_embed, per_page=1)
                 await pages.paginate()
 
-    @commands.Cog.listener()
-    async def on_registered_player(self, ctx, tournament, player):
+    async def tournament_events(self, ctx, embed, player,  tournament):
+        embed.add_field(name='Tournament Details',
+                        value=f"Tournament Name: {tournament['tournament_name']}\n"
+                              f"Unique ID: {tournament['id']}\n"
+                              f"Registration Ends In: {time_danny.human_timedelta(tournament['end_time'])}",
+                        inline=False)
+        embed.add_field(name='Player Discord Information',
+                        value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
+                        inline=False)
+        embed.set_thumbnail(url=emojis.town_hall_thumbnail[player.town_hall])
+
         try:
             channel = tournament['reporting_channel']
             channel = self.bot.get_channel(channel) or (await self.bot.fetch_channel(channel))
         except discord.HTTPException:
             return
+
         try:
-            embed = discord.Embed(color=0x4c9a48, timestamp=datetime.datetime.utcnow())
-            embed.title = f'{player.name}({player.tag})'
-            embed.description = 'Player Registration'
-            embed.add_field(name='Tournament Details',
-                            value=f"Tournament Name: {tournament['tournament_name']}\n"
-                                  f"Unique ID: {tournament['id']}\n"
-                                  f"Registration Ends In: {time_danny.human_timedelta(tournament['end_time'])}",
-                            inline=False)
-            embed.add_field(name='Player Discord Information',
-                            value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
-                            inline=False)
-            embed.set_thumbnail(url=emojis.town_hall_thumbnail[player.town_hall])
             await channel.send(embed=embed)
         except discord.HTTPException:
             return
+
+    @commands.Cog.listener()
+    async def on_registered_player(self, ctx, tournament, player):
+        embed = discord.Embed(color=0x4c9a48, timestamp=datetime.datetime.utcnow())
+        embed.title = f'{player.name}({player.tag})'
+        embed.url = player.share_link
+        embed.description = 'Player Registration'
+        await self.tournament_events(ctx, embed, player, tournament)
+
+    @commands.Cog.listener()
+    async def on_unregistered_player(self, ctx, tournament, player):
+        embed = discord.Embed(color=ctx.red, timestamp=datetime.datetime.utcnow())
+        embed.title = f'{player.name}({player.tag})'
+        embed.url = player.share_link
+        embed.description = 'Player Unregistered'
+        await self.tournament_events(ctx, embed, player, tournament)
 
     @commands.Cog.listener()
     async def on_tournament_timer_complete(self, timer):
