@@ -129,7 +129,7 @@ class Tournament(commands.Cog):
             self._task.cancel()
             self._task = self.bot.loop.create_task(self.dispatch_timers())
 
-    async def create_tournament(self, **kwargs):
+    async def create_tournament(self, *args, **kwargs):
         try:
             connection = kwargs.pop('connection')
         except KeyError:
@@ -139,16 +139,12 @@ class Tournament(commands.Cog):
         if delta <= 60:  # 21600
             pass
 
-        query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, end_time, guild_id, channel_id, author_id,
-                           requirements, active, reporting_channel, applications, role_id) VALUES ($1, $2, $3, $4, $5, 
-                           $6, $7, $8, $9, $10, $11, $12) RETURNING id;
-                                """
+        query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
+                   requirements, active, reporting_channel, applications, role_id, end_time) VALUES 
+                   ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id;
+                """
 
-        row = await connection.fetchrow(query, kwargs.get('clan_tag'), kwargs.get('tournament_name'),
-                                        kwargs.get('start_time'),
-                                        kwargs.get('end_time'), kwargs.get('guild_id'), kwargs.get('channel_id'),
-                                        kwargs.get('author_id'), kwargs.get('requirements'), kwargs.get('active'),
-                                        kwargs.get('reporting_channel'), kwargs.get('applications'), kwargs.get('role'))
+        row = await connection.fetchrow(query, *args, kwargs.get('end_time'))
 
         if delta <= (86400 * 40):  # 40 days
             self._have_data.set()
@@ -271,12 +267,10 @@ class Tournament(commands.Cog):
             return
         role = await commands.RoleConverter().convert(ctx, role_details)
 
-        unique_id = await self.create_tournament(clan_tag=clan.tag, tournament_name=tournament_name,
-                                                 start_time=datetime.datetime.utcnow(), end_time=converted_time.dt,
-                                                 guild_id=ctx.guild.id, channel_id=apply_channel.id,
-                                                 author_id=ctx.author.id, requirements=requirements,
-                                                 active=True, reporting_channel=feed_channel.id,
-                                                 applications=int(applications), role=role.id)
+        unique_id = await self.create_tournament(clan.tag, tournament_name, datetime.datetime.utcnow(),
+                                                 ctx.guild.id, apply_channel.id, ctx.author.id, requirements,
+                                                 True, feed_channel.id, int(applications), role.id,
+                                                 end_time=converted_time.dt)
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
         e.description = f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n" \
