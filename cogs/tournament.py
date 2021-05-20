@@ -12,6 +12,7 @@ from cogs.utils import emojis
 from cogs.utils import player_helper
 from cogs.utils import time_danny
 from cogs.utils.paginator import EmbedPages
+from cogs.utils.verification import clan_verification
 
 log = logging.getLogger(__name__)
 
@@ -193,7 +194,7 @@ class Tournament(commands.Cog):
                                   f'{ctx.prefix}tournament create Tournament Name**')
 
         embed = discord.Embed(title='Important FAQ\'s',
-                              description="**Process will start in next 10 seconds.**\n1. When asked about the End Time "
+                              description="**Process will start in next 10 seconds.**\n\n1. When asked about the End Time "
                                           "you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours = 10h"
                                           "7 days = 7d or 1week.\n2. When asked about a channel type `#` in chat and "
                                           "mention the channel or send the exact name of a channel.\n3. When asked about"
@@ -213,6 +214,11 @@ class Tournament(commands.Cog):
         except (coc.NotFound, coc.InvalidArgument):
             return await ctx.send(embed=ctx.error_helper.error_embed('No Clan Exist with the provided Clan Tag, '
                                                                      'Please check your Tag and run command again'))
+        clan_check = await clan_verification(self, ctx, clan)
+        if clan_check is True:
+            pass
+        else:
+            return await ctx.send(embed=clan_check)
 
         title = 'Question 2'
         question = 'Please provide the requirements for the Tournament!'
