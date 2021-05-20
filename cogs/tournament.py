@@ -196,7 +196,9 @@ class Tournament(commands.Cog):
         query = """SELECT count(*) FROM tournaments WHERE guild_id = $1 AND active IS TRUE"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if len([n[0] for n in fetch]) == 2:
-            return await ctx.send(embed=ctx.error_helper.error_embed('Only 2 Active tournaments is allowed per server.'))
+            return await ctx.send(embed=ctx.error_helper.error_embed('Only 2 Active tournaments is allowed per server.\n'
+                                                                     'If you want to start extra please disable one of '
+                                                                     'them.'))
 
         embed = discord.Embed(title='Important FAQ\'s',
                               description="**Process will start in next 10 seconds.**\n\n1. When asked about the End Time "
