@@ -490,6 +490,28 @@ class Tournament(commands.Cog):
                 await pages.paginate()
 
     @tournament.command()
+    async def cancel(self, ctx, tournament_id: int = None):
+        if not ctx.guild.chunked:
+            async with ctx.typing():
+                await ctx.guild.chunk(cache=True)
+
+        query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
+        fetch = await ctx.db.fetchrow(query, tournament_id, ctx.guild.id)
+        if not fetch:
+            embed = ctx.error_helper.error_embed(f"I can't find any tournament running in this server for the "
+                                                 f"{tournament_id}")
+            return await ctx.send(embed=embed)
+
+        role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
+        for member in role.members:
+            if member.id == ctx.author.id:
+                query = """UPDATE tournaments SET active = FALSE WHERE id = $1"""
+                await ctx.db.execute(query, tournament_id)
+                break
+        embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can cancel the tournament.")
+        await ctx.send(embed=embed)
+
+    @tournament.command()
     async def info(self, ctx, tournament_id: int = None):
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
                            LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
