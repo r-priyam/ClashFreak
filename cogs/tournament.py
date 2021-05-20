@@ -195,17 +195,17 @@ class Tournament(commands.Cog):
 
         query = """SELECT count(*) FROM tournaments WHERE guild_id = $1 AND active IS TRUE"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
-        if len([n[0] for n in fetch]) == 2:
-            return await ctx.send(embed=ctx.error_helper.error_embed('Only 2 Active tournaments is allowed per server.\n'
+        if len([n[0] for n in fetch]) == 4:
+            return await ctx.send(embed=ctx.error_helper.error_embed('Only 4 Active tournaments is allowed per server.\n'
                                                                      'If you want to start extra please disable one of '
                                                                      'them.'))
 
         embed = discord.Embed(title='Important FAQ\'s',
-                              description="**Process will start in next 10 seconds.**\n\n1. When asked about the End Time "
-                                          "you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours = 10h"
-                                          "7 days = 7d or 1week.\n2. When asked about a channel type `#` in chat and "
-                                          "mention the channel or send the exact name of a channel.\n3. When asked about"
-                                          " a role tag the role itself or send the exact name of a role",
+                              description="**Process will start in next 10 seconds.**\n\n1. When asked about the End "
+                                          "Time you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours "
+                                          "= 10h, 7 days = 7d or 1week.\n2. When asked about a channel type `#` in chat"
+                                          " and mention the channel or send the exact name of a channel.\n3. When asked"
+                                          " about a role tag the role itself or send the exact name of a role",
                               color=0xff8566)
         await ctx.send(embed=embed)
         await asyncio.sleep(10)
