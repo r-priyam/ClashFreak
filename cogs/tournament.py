@@ -193,6 +193,11 @@ class Tournament(commands.Cog):
             return await ctx.send(f'**Please provide Tournament Name with command. Correct way is - '
                                   f'{ctx.prefix}tournament create Tournament Name**')
 
+        query = """SELECT count(*) FROM tournaments WHERE guild_id = $1 AND active IS TRUE"""
+        fetch = await ctx.db.fetch(query, ctx.guild.id)
+        if len([n[0] for n in fetch]) == 2:
+            return await ctx.send(embed=ctx.error_helper.error_embed('Only 2 Active tournaments is allowed per server.'))
+
         embed = discord.Embed(title='Important FAQ\'s',
                               description="**Process will start in next 10 seconds.**\n\n1. When asked about the End Time "
                                           "you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours = 10h"
