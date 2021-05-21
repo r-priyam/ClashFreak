@@ -158,14 +158,22 @@ class Tournament(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     async def tournament(self, ctx):
-        embed = discord.Embed(title='Commands Available for Tournament',
-                              description=f'`{ctx.prefix}tournament help                   `\n'
-                                          f'`{ctx.prefix}tournament info ID                `\n'
-                                          f'`{ctx.prefix}tournament applications ID        `\n'
-                                          f'`{ctx.prefix}tournament register ID PlayerTag  `\n'
-                                          f'`{ctx.prefix}tournament create Tournament Name `\n'
-                                          f'`{ctx.prefix}tournament unregister ID PlayerTag`\n\n'
-                                          f'Need Help? [Join Bot Support Server]("https://discord.gg/VmK3hQmysq")**')
+        embed = discord.Embed(title='Commands Available for Tournament')
+        embed.add_field(name='Tournament Start/Stop',
+                        value=f"`{ctx.prefix}tournament create Tournament Name `\n"
+                              f"`{ctx.prefix}tournament cancel Tournament ID   `\n",
+                        inline=False)
+        embed.add_field(name='Tournament Register/UnRegister',
+                        value=f"`{ctx.prefix}tournament register ID PlayerTag  `\n"
+                              f"`{ctx.prefix}tournament unregister ID PlayerTag`",
+                        inline=False)
+        embed.add_field(name='Tournament Misc',
+                        value=f"`{ctx.prefix}tournament info ID         `\n"
+                              f"`{ctx.prefix}tournament applications ID `\n"
+                              f"`{ctx.prefix}tournament stats           `\n"
+                              f"`{ctx.prefix}tournament active          `\n"
+                              f"Need Help? **[Join Bot Support Server](https://discord.gg/VmK3hQmysq)**",
+                        inline=False)
         await ctx.send(embed=embed)
 
     async def wait_helper(self, ctx):
@@ -188,6 +196,7 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     @checks.manage_guild()
+    @commands.cooldown(3, 120, commands.BucketType.user)
     async def create(self, ctx, *, tournament_name=None):
         if tournament_name is None:
             return await ctx.send(f'**Please provide Tournament Name with command. Correct way is - '
@@ -196,9 +205,10 @@ class Tournament(commands.Cog):
         query = """SELECT count(*) FROM tournaments WHERE guild_id = $1 AND active IS TRUE"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if len([n[0] for n in fetch]) == 4:
-            return await ctx.send(embed=ctx.error_helper.error_embed('Only 4 Active tournaments is allowed per server.\n'
-                                                                     'If you want to start extra please disable one of '
-                                                                     'them.'))
+            return await ctx.send(
+                embed=ctx.error_helper.error_embed('Only 4 Active tournaments is allowed per server.\n'
+                                                   'If you want to start extra please disable one of '
+                                                   'them.'))
 
         embed = discord.Embed(title='Important FAQ\'s',
                               description="**Process will start in next 10 seconds.**\n\n1. When asked about the End "
@@ -321,6 +331,7 @@ class Tournament(commands.Cog):
         self.bot.dispatch('registered_player', ctx, tournament, player)
 
     @tournament.command()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def register(self, ctx, tournament_id: int = None, player_tag=None):
         if tournament_id is player_tag is None:
             return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
@@ -395,6 +406,7 @@ class Tournament(commands.Cog):
                            f"<#{fetch['channel_id']}>")
 
     @tournament.command()
+    @commands.cooldown(3, 10, commands.BucketType.user)
     async def unregister(self, ctx, tournament_id: int = None, player_tag=None):
         if tournament_id is player_tag is None:
             return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
@@ -440,8 +452,9 @@ class Tournament(commands.Cog):
                         await ctx.send(embed=embed)
                         self.bot.dispatch('unregistered_player', ctx, fetch, player)
                         return
-                embed = ctx.error_helper.error_embed(f"The one who registered can only unregister or Only members having"
-                                                     f" {role.mention} can!")
+                embed = ctx.error_helper.error_embed(
+                    f"The one who registered can only unregister or Only members having"
+                    f" {role.mention} can!")
                 await ctx.send(embed=embed)
 
     @staticmethod
@@ -503,15 +516,16 @@ class Tournament(commands.Cog):
                     pages = EmbedPages(ctx, entries=details_embed, per_page=1)
                     await pages.paginate()
                     return
-            embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can view the tournament "
+            embed = ctx.error_helper.error_embed(f"Only members having {role.mention} role can view the tournament "
                                                  f"applications")
             await ctx.send(embed=embed)
 
     @tournament.command()
     async def cancel(self, ctx, tournament_id: int = None):
+        if not tournament_id:
+            return await ctx.send("Please provide the tournament id with the command which you want to cancel.")
         if not ctx.guild.chunked:
-            async with ctx.typing():
-                await ctx.guild.chunk(cache=True)
+            await ctx.guild.chunk(cache=True)
 
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
         fetch = await ctx.db.fetchrow(query, tournament_id, ctx.guild.id)
@@ -575,6 +589,9 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     async def info(self, ctx, tournament_id: int = None):
+        if not tournament_id:
+            return await ctx.send(
+                "Please provide the Tournament id for the tournament which info you would like to see")
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
                            LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
                            tournaments.id = $1 GROUP BY tournaments.id;"""
