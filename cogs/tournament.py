@@ -354,6 +354,12 @@ class Tournament(commands.Cog):
                 def check(event):
                     return event.author.id == ctx.author.id and event.channel == ctx.channel
 
+                role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
+                for member in role.members:
+                    if member.id == ctx.author.id:
+                        await self.register_player(ctx, fetch, player)
+                        break
+
                 query_player = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch_player = await ctx.db.fetch(query_player, ctx.author.id)
                 if not fetch_player:
@@ -401,8 +407,8 @@ class Tournament(commands.Cog):
             return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
 
         query = """SELECT tournament_registrations.*, tournaments.active, tournaments.guild_id, tournaments.id, 
-                   tournaments.tournament_name, tournaments.end_time, tournaments.reporting_channel FROM 
-                   tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id = 
+                   tournaments.tournament_name, tournaments.end_time, tournaments.reporting_channel, tournaments.role_id
+                   FROM tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id = 
                    tournaments.id WHERE tournament_registrations.tournament_id = $1 AND 
                    tournament_registrations.player_tag = $2;
                 """
@@ -419,7 +425,22 @@ class Tournament(commands.Cog):
                 await ctx.send(embed=embed)
                 self.bot.dispatch('unregistered_player', ctx, fetch, player)
             else:
-                await ctx.send('The one who registered can only unregister the account')
+                role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
+                for member in role.members:
+                    if member.id == ctx.author.id:
+                        query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
+                        await ctx.db.execute(query, player.tag)
+                        embed = discord.Embed(title='Success',
+                                              description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
+                                                          f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
+                                                          f'ID: {ctx.author.id}',
+                                              color=ctx.green)
+                        await ctx.send(embed=embed)
+                        self.bot.dispatch('unregistered_player', ctx, fetch, player)
+                        break
+                embed = ctx.error_helper.error_embed(f"The one who registered can only unregister or Only members having"
+                                                     f" {role.mention} can!")
+                await ctx.send(embed=embed)
 
     @staticmethod
     async def player_details(player, discord_details, registered_at):
@@ -453,29 +474,36 @@ class Tournament(commands.Cog):
         if not fetch:
             return
         elif fetch['guild_id'] == ctx.guild.id:
-            query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
-            fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
-            details_embed = []
-            clan = await ctx.coc.get_clan(fetch["clan_tag"])
-            embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
-                                  timestamp=datetime.datetime.utcnow())
-            embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
-                                f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
-                                f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
-                                f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
-                                f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
-                                f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
-                                f"<@&{fetch['role_id']}>"
-            details_embed.append(embed)
+            role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
+            for member in role.members:
+                if member.id == ctx.author.id:
+                    query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
+                    fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
+                    details_embed = []
+                    clan = await ctx.coc.get_clan(fetch["clan_tag"])
+                    embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                                          timestamp=datetime.datetime.utcnow())
+                    embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                                        f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                                        f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                                        f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
+                                        f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
+                                        f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
+                                        f"<@&{fetch['role_id']}>"
+                    details_embed.append(embed)
 
-            player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
-                                 [n[3] for n in fetch_players])
-            for player_tag, registered_at, user_id in player_details:
-                player = await ctx.coc.get_player(player_tag)
-                data = await self.player_details(player, user_id, registered_at)
-                details_embed.append(data)
-            pages = EmbedPages(ctx, entries=details_embed, per_page=1)
-            await pages.paginate()
+                    player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
+                                         [n[3] for n in fetch_players])
+                    for player_tag, registered_at, user_id in player_details:
+                        player = await ctx.coc.get_player(player_tag)
+                        data = await self.player_details(player, user_id, registered_at)
+                        details_embed.append(data)
+                    pages = EmbedPages(ctx, entries=details_embed, per_page=1)
+                    await pages.paginate()
+                    break
+            embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can view the tournament "
+                                                 f"applications")
+            await ctx.send(embed=embed)
 
     @tournament.command()
     async def cancel(self, ctx, tournament_id: int = None):
@@ -495,6 +523,9 @@ class Tournament(commands.Cog):
             if member.id == ctx.author.id:
                 query = """UPDATE tournaments SET active = FALSE WHERE id = $1"""
                 await ctx.db.execute(query, tournament_id)
+                embed = discord.Embed(title='Success', description=f"Successfully cancelled {tournament_id}.",
+                                      color=ctx.green, timestamp=datetime.datetime.utcnow())
+                await ctx.send(embed=embed)
                 break
         embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can cancel the tournament.")
         await ctx.send(embed=embed)
