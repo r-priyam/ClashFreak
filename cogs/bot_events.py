@@ -47,33 +47,39 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @tasks.loop(seconds=300)
     async def stats(self):
         await self.bot.wait_until_ready()
-        players = await self.bot.db.fetch("SELECT tag FROM players")
-        clans = await self.bot.db.fetch("SELECT tag FROM clans")
-        embeds = await self.bot.db.fetch("SELECT clan_tag FROM clanmessage WHERE channel_id IS NOT NULL")
-        donation_boards = await self.bot.db.fetch(
-            "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL")
-        war_feeds = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL")
+        players = await self.bot.db.fetchrow("SELECT COUNT(*) FROM players")
+        clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clans")
+        verified_clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_ver_conf")
+        embeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clanmessage WHERE channel_id IS NOT NULL")
+        war_feeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_war_feed WHERE channel_id IS NOT NULL")
+        super_troops = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_super_troops_board WHERE toggle IS TRUE")
+        last_online = await self.bot.db.fetchrow(
+            "SELECT COUNT(*) FROM clan_last_online_board WHERE channel_id IS NOT NULL")
+        players_track = await self.bot.db.fetchrow("SELECT COUNT(DISTINCT player_tag) FROM clan_activity_tracker")
 
-        last_synced = f"<:01:813801187727245422> Clan Embed - {human_timedelta(self.bot.clan_embed_sync, accuracy=None, suffix=False)}\n" \
-                      f"<:02:813801187992141824> Clan Donation Board - {human_timedelta(self.bot.clan_donation_board, accuracy=None, suffix=False)}\n" \
-                      f"<:03:813801187882172466> Clan War Feed - {human_timedelta(self.bot.war_feed_sync, accuracy=None, suffix=False)}\n" \
-                      f"<:04:813801188809375764> Clan Last Online Board - {human_timedelta(self.bot.last_online_sync, accuracy=None, suffix=False)}"
-
-        count_stats = f"<:01:813801187727245422> Total Players Account Linked - {len([n[0] for n in players])}\n" \
-                      f"<:02:813801187992141824> Total Clans Linked - {len([n[0] for n in clans])}\n" \
-                      f"<:03:813801187882172466> Total Clan Embeds - {len([n[0] for n in embeds])}\n" \
-                      f"<:04:813801188809375764> Total Clan Member Logs - {len(self.bot.clan_member_logs_tags)}\n" \
-                      f"<:05:813801189417156638> Total Clan Donation Boards - {len([n[0] for n in donation_boards])}\n" \
-                      f"<:06:813801188810162187> Total Clan Games Board - {len(self.bot.clan_games_tags)}\n" \
-                      f"<:07:813801189622939648> Total War Feeds - {len([n[0] for n in war_feeds])}\n" \
-                      f"<:08:813801189401034812> Total Last Online Boards - {len(self.bot.last_online_tags)}"
-
-        embed = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
-        embed.add_field(name="Sync Stats", value=last_synced, inline=False)
-        embed.add_field(name="Count Stats", value=count_stats, inline=False)
-        embed.set_footer(text="Last Updated")
-        channel = self.bot.get_channel(822354981721210910)
-        message = await channel.fetch_message(822365050353352704)
+        embed = discord.Embed(color=0x1faaea, timestamp=datetime.utcnow())
+        embed.set_author(name='Clash Freak Stats', icon_url=self.bot.user.avatar_url)
+        embed.add_field(name='Total Link Stats',
+                        value=f"Player Accounts Linked: {players['count']}\n"
+                              f"Player Clans Linked: {clans['count']}\n"
+                              f"Verified Clans: {verified_clans['count']}",
+                        inline=False)
+        embed.add_field(name='Total Automation Stats',
+                        value=f"Clan Embeds: {embeds['count']}\n"
+                              f"Member Logs: {len(self.bot.clan_member_logs_tags)}\n"
+                              f"Games Board: {len(self.bot.clan_games_tags)}\n"
+                              f"War Feeds: {war_feeds['count']}\n"
+                              f"Donation Logs: {len(self.bot.clan_donation_tags)}\n"
+                              f"Super Troops Boost Boards: {super_troops['count']}\n"
+                              f"Last Online Boards: {last_online['count']}\n"
+                              f"Donation Boards: {len(self.bot.donation_board_tags)}\n",
+                        inline=False)
+        embed.add_field(name='Total Tracking Stats',
+                        value=f"Clans: {len(self.bot.last_online_tags)}\n"
+                              f"Players: {players_track['count']}")
+        embed.set_footer(text='Last Updated')
+        channel = self.bot.get_channel(845226076896100392)
+        message = await channel.fetch_message(845238086984138772)
         await message.edit(embed=embed)
 
     @property
