@@ -333,10 +333,15 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def register(self, ctx, tournament_id: int = None, player_tag=None):
+    async def register(self, ctx, tournament_id=None, player_tag=None):
         if tournament_id is player_tag is None:
             return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
                                   f'{ctx.prefix}tournament register TournamentID PlayerTag**')
+        elif tournament_id.isdigit():
+            tournament_id = int(tournament_id)
+        else:
+            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
+                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
 
         player_tag = coc.utils.correct_tag(player_tag)
         if not coc.utils.is_valid_tag(player_tag):
@@ -408,10 +413,15 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def unregister(self, ctx, tournament_id: int = None, player_tag=None):
+    async def unregister(self, ctx, tournament_id=None, player_tag=None):
         if tournament_id is player_tag is None:
             return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
                                   f'{ctx.prefix}tournament unregister TournamentID PlayerTag**')
+        elif tournament_id.isdigit():
+            tournament_id = int(tournament_id)
+        else:
+            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
+                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
 
         player_tag = coc.utils.correct_tag(player_tag)
         if not coc.utils.is_valid_tag(player_tag):
@@ -478,10 +488,15 @@ class Tournament(commands.Cog):
         return embed
 
     @tournament.command()
-    async def applications(self, ctx, tournament_id: int = None):
+    async def applications(self, ctx, tournament_id=None):
         if tournament_id is None:
             return await ctx.send(f'**Please provide Tournament ID with command. Correct way is - '
                                   f'{ctx.prefix}tournament applications Tournament ID**')
+        elif tournament_id.isdigit():
+            tournament_id = int(tournament_id)
+        else:
+            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
+                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
 
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
                    LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
@@ -522,9 +537,14 @@ class Tournament(commands.Cog):
             await ctx.send(embed=embed)
 
     @tournament.command()
-    async def cancel(self, ctx, tournament_id: int = None):
+    async def cancel(self, ctx, tournament_id=None):
         if not tournament_id:
             return await ctx.send("Please provide the tournament id with the command which you want to cancel.")
+        elif tournament_id.isdigit():
+            tournament_id = int(tournament_id)
+        else:
+            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
+                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
         if not ctx.guild.chunked:
             await ctx.guild.chunk(cache=True)
 
@@ -550,7 +570,7 @@ class Tournament(commands.Cog):
     @staticmethod
     async def tournament_embed_helper(ctx, data):
         clan = await ctx.coc.get_clan(data["clan_tag"])
-        embed = discord.Embed(title=f'{data["tournament_name"]}', color=ctx.author.color,
+        embed = discord.Embed(title=f'{data["tournament_name"]}(ID: {data["id"]})', color=ctx.author.color,
                               timestamp=datetime.datetime.utcnow())
         embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {data['requirements']}" \
                             f"\nRegistration Channel: <#{data['channel_id']}>\nFeed Channel: " \
@@ -600,7 +620,7 @@ class Tournament(commands.Cog):
 
         if ctx.guild.id == fetch['guild_id']:
             clan = await ctx.coc.get_clan(fetch["clan_tag"])
-            embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+            embed = discord.Embed(title=f'{fetch["tournament_name"]}(ID: {fetch["id"]})', color=ctx.author.color,
                                   timestamp=datetime.datetime.utcnow())
             embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
                                 f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
@@ -664,8 +684,8 @@ class Tournament(commands.Cog):
             return
         try:
             embed = discord.Embed(title='Registration Time Ended',
-                                  description=f'Registration for {timer.name} has Ended. No Application will be '
-                                              f'Accepted Now.',
+                                  description=f'Registration for {timer.name}(ID: {timer.id})has Ended. No Application '
+                                              f'will be Accepted Now.',
                                   color=0x33ccff)
             await channel.send(f'Hello <@&{timer.role}>', embed=embed)
         except discord.HTTPException:
