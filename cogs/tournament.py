@@ -455,39 +455,27 @@ class Tournament(commands.Cog):
         elif fetch['guild_id'] == ctx.guild.id:
             query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
             fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
-            if not fetch_players:
-                clan = await ctx.coc.get_clan(fetch["clan_tag"])
-                embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
-                                      timestamp=datetime.datetime.utcnow())
-                embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
-                                    f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
-                                    f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
-                                    f"Players Registered: 0\nStarted: {time_danny.human_timedelta(fetch['start_time'])}" \
-                                    f"\nEnds In: {time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
-                                    f"<@&{fetch['role_id']}>"
-                await ctx.send(embed=embed)
-            else:
-                details_embed = []
-                clan = await ctx.coc.get_clan(fetch["clan_tag"])
-                embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
-                                      timestamp=datetime.datetime.utcnow())
-                embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
-                                    f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
-                                    f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
-                                    f"Players Registered: {fetch['total']}\n" \
-                                    f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
-                                    f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
-                                    f"<@&{fetch['role_id']}>"
-                details_embed.append(embed)
+            details_embed = []
+            clan = await ctx.coc.get_clan(fetch["clan_tag"])
+            embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                                  timestamp=datetime.datetime.utcnow())
+            embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                                f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                                f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                                f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
+                                f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
+                                f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
+                                f"<@&{fetch['role_id']}>"
+            details_embed.append(embed)
 
-                player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
-                                     [n[3] for n in fetch_players])
-                for player_tag, registered_at, user_id in player_details:
-                    player = await ctx.coc.get_player(player_tag)
-                    data = await self.player_details(player, user_id, registered_at)
-                    details_embed.append(data)
-                pages = EmbedPages(ctx, entries=details_embed, per_page=1)
-                await pages.paginate()
+            player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
+                                 [n[3] for n in fetch_players])
+            for player_tag, registered_at, user_id in player_details:
+                player = await ctx.coc.get_player(player_tag)
+                data = await self.player_details(player, user_id, registered_at)
+                details_embed.append(data)
+            pages = EmbedPages(ctx, entries=details_embed, per_page=1)
+            await pages.paginate()
 
     @tournament.command()
     async def cancel(self, ctx, tournament_id: int = None):
@@ -510,6 +498,47 @@ class Tournament(commands.Cog):
                 break
         embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can cancel the tournament.")
         await ctx.send(embed=embed)
+
+    @staticmethod
+    async def tournament_embed_helper(ctx, data):
+        clan = await ctx.coc.get_clan(data["clan_tag"])
+        embed = discord.Embed(title=f'{data["tournament_name"]}', color=ctx.author.color,
+                              timestamp=datetime.datetime.utcnow())
+        embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {data['requirements']}" \
+                            f"\nRegistration Channel: <#{data['channel_id']}>\nFeed Channel: " \
+                            f"<#{data['reporting_channel']}>\nMaximum Applications: {data['applications']}\n" \
+                            f"Started: {time_danny.human_timedelta(data['start_time'])}" \
+                            f"\nEnded/Ends In: {time_danny.human_timedelta(data['end_time'])}\nRole Managing: " \
+                            f"<@&{data['role_id']}>"
+        return embed
+
+    @tournament.command()
+    async def active(self, ctx):
+        query = """SELECT * FROM tournaments WHERE guild_id = $1 AND active IS TRUE ORDER BY end_time"""
+        fetch = await ctx.db.fetch(query, ctx.guild.id)
+        if not fetch:
+            embed = ctx.error_helper.error_embed(f"Can't find any active tournament in this server.")
+            return await ctx.send(embed=embed)
+        pages = []
+        for data in fetch:
+            page_data = await self.tournament_embed_helper(ctx, data)
+            pages.append(page_data)
+        pages = EmbedPages(ctx, entries=pages, per_page=1)
+        await pages.paginate()
+
+    @tournament.command()
+    async def stats(self, ctx):
+        query = """SELECT * FROM tournaments WHERE guild_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.guild.id)
+        if not fetch:
+            embed = ctx.error_helper.error_embed(f"Can't find any tournament in this server.")
+            return await ctx.send(embed=embed)
+        pages = []
+        for data in fetch:
+            page_data = await self.tournament_embed_helper(ctx, data)
+            pages.append(page_data)
+        pages = EmbedPages(ctx, entries=pages, per_page=1)
+        await pages.paginate()
 
     @tournament.command()
     async def info(self, ctx, tournament_id: int = None):
