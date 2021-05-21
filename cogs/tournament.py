@@ -137,8 +137,6 @@ class Tournament(commands.Cog):
             connection = self.bot.db
 
         delta = (kwargs.get('end_time') - datetime.datetime.utcnow()).total_seconds()
-        if delta <= 60:  # 21600
-            pass
 
         query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
                    requirements, active, reporting_channel, applications, role_id, end_time) VALUES 
@@ -246,12 +244,15 @@ class Tournament(commands.Cog):
             return
 
         title = 'Question 3'
-        question = 'When does Tournament registration will stop?'
+        question = 'When does Tournament registration will stop? **Should be Greater than 30 minutes**'
         await self.embed_builder(ctx, title, question)
         stop_time = await self.wait_helper(ctx)
         if stop_time is None:
             return
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
+        delta = (converted_time.dt - datetime.datetime.utcnow()).total_seconds()
+        if delta <= 1750:
+            return await ctx.send('End time must be greater than 30 minutes')
 
         title = 'Question 4'
         question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be an Integer, ' \
