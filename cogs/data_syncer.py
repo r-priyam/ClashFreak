@@ -15,12 +15,12 @@ IST = pytz.timezone('Asia/Kolkata')
 class DataSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.bot.scheduler.add_job(self.reset_clan_names,
+        self.bot.scheduler.add_job(self.reset_clan_games,
                                    CronTrigger(day="22", hour='11', minute='00', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.reset_clan_games_data,
-                                   CronTrigger(day="22", hour='12', minute='30', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='11', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clan_games_new_board,
-                                   CronTrigger(day="22", hour='12', minute='30', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='10', minute='30', second='00', timezone=IST))
         self.bot.scheduler.add_job(self.clear_clan_activity_data,
                                    CronTrigger(day="22", hour='05', minute='30', second='00', timezone=IST))
 
@@ -52,8 +52,8 @@ class DataSyncer(commands.Cog):
             await self.safe_send_clan_games_board(clan_tag, channel_id, e)
         log.info('All new board have been implemented and database updated')
 
-    async def reset_clan_names(self):
-        query = """UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE clan_name IS NOT NULL"""
+    async def reset_clan_games(self):
+        query = """DELETE FROM clan_games_points WHERE clan_tag IS NOT NULL"""
         await self.bot.db.execute(query)
 
     async def reset_clan_games_data(self):
