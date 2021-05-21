@@ -358,7 +358,7 @@ class Tournament(commands.Cog):
                 for member in role.members:
                     if member.id == ctx.author.id:
                         await self.register_player(ctx, fetch, player)
-                        break
+                        return
 
                 query_player = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch_player = await ctx.db.fetch(query_player, ctx.author.id)
@@ -373,6 +373,7 @@ class Tournament(commands.Cog):
                         return await self.register_player(ctx, fetch, player)
                     await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
                                                                       'API Token.'))
+                    return
                 else:
                     if player.tag in [n[0] for n in fetch_player]:
                         return await self.register_player(ctx, fetch, player)
@@ -386,6 +387,7 @@ class Tournament(commands.Cog):
                         return await self.register_player(ctx, fetch, player)
                     await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
                                                                       'API Token.'))
+                    return
             await ctx.send(embed=ctx.error_helper.error_embed(f'Provided player tag is already Enrolled for the '
                                                               f'{fetch["tournament_name"]}'))
         elif ctx.guild.id == fetch['guild_id'] and ctx.channel.id != fetch['channel_id']:
@@ -437,7 +439,7 @@ class Tournament(commands.Cog):
                                               color=ctx.green)
                         await ctx.send(embed=embed)
                         self.bot.dispatch('unregistered_player', ctx, fetch, player)
-                        break
+                        return
                 embed = ctx.error_helper.error_embed(f"The one who registered can only unregister or Only members having"
                                                      f" {role.mention} can!")
                 await ctx.send(embed=embed)
@@ -500,7 +502,7 @@ class Tournament(commands.Cog):
                         details_embed.append(data)
                     pages = EmbedPages(ctx, entries=details_embed, per_page=1)
                     await pages.paginate()
-                    break
+                    return
             embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can view the tournament "
                                                  f"applications")
             await ctx.send(embed=embed)
@@ -526,7 +528,7 @@ class Tournament(commands.Cog):
                 embed = discord.Embed(title='Success', description=f"Successfully cancelled {tournament_id}.",
                                       color=ctx.green, timestamp=datetime.datetime.utcnow())
                 await ctx.send(embed=embed)
-                break
+                return
         embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can cancel the tournament.")
         await ctx.send(embed=embed)
 
