@@ -303,7 +303,7 @@ class Tournament(commands.Cog):
                         f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}"
         if ctx.guild.icon:
             e.set_thumbnail(url=ctx.guild.icon_url)
-        await ctx.send(f'Tournament Unique ID: {unique_id}', embed=e)
+        await ctx.send(f'**Tournament Unique ID: {unique_id}**', embed=e)
 
     @staticmethod
     def verification_embed():
