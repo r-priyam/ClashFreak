@@ -47,7 +47,7 @@ class Help(commands.Cog):
             e.add_field(name='Clan', value=f"**`{ctx.prefix}help clan`**")
             e.add_field(name='Clan War', value=f"**`{ctx.prefix}help war`**")
             e.add_field(name='CWL', value=f"**`{ctx.prefix}help cwl`**")
-            e.add_field(name='Tournament Management', value=f"**`{ctx.prefix}help tournament`**")
+            e.add_field(name='Tournament', value=f"**`{ctx.prefix}help tournament`**")
             e.add_field(name='Config', value=f"**`{ctx.prefix}help config`**")
             e.add_field(name='Misc', value=f"**`{ctx.prefix}help misc`**")
             e.add_field(name='Support', value=f"**[Support Server]({self.support})**")
@@ -134,21 +134,22 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}cwl export ClanTag`**\nExport Current CWL data into Excel sheet\n\n" \
                         f"**`{ctx.prefix}cwl attacks ClanTag`**\nGet a list of attacks for the available rounds in CWL\n\n" \
                         f"`ClanTag` is optional if you have linked a clan with bot. " \
-                        f"Run `{ctx.prefix}help profile` for more info.\n\n",
+                        f"Run `{ctx.prefix}help profile` for more info.\n\n"
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
     @help.command()
     async def tournament(self, ctx):
-        e = discord.Embed(title=f"Help for CWL\n", colour=sub_help, timestamp=datetime.utcnow())
-        e.description = f"**`{ctx.prefix}tournament create Tournament Name `**\nCreate a Tournament\n\n" \
+        e = discord.Embed(title=f"Help for Tournament\n", colour=sub_help, timestamp=datetime.utcnow())
+        e.description = f"**`{ctx.prefix}tournament create Tournament Name`**\nCreate a Tournament\n\n" \
                         f"**`{ctx.prefix}tournament cancel Tournament ID`**\nStop ongoing Tournament\n\n" \
                         f"**`{ctx.prefix}tournament register ID PlayerTag`**\nRegister for ongoing Tournament\n\n" \
                         f"**`{ctx.prefix}tournament unregister ID PlayerTag`**\nUnResister for ongoing Tournament\n\n" \
                         f"**`{ctx.prefix}tournament info ID`**\nGet Tournament info for the provided ID\n\n" \
-                        f"**`{ctx.prefix}tournament applications ID `**\nGet a list of Players registered for the Tournament\n\n" \
+                        f"**`{ctx.prefix}tournament applications ID`**\nGet a list of Players registered for the Tournament\n\n" \
                         f"**`{ctx.prefix}tournament stats`**\nGet info about all the Tournaments in a Server\n\n" \
-                        f"**`{ctx.prefix}tournament active`**\nGet a list of all the Active Tournaments in a Server",
+                        f"**`{ctx.prefix}tournament active`**\nGet a list of all the Active Tournaments in a Server" \
+                        f"Need more help?\n**[Join Bot Support Server]({self.support})**"
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
