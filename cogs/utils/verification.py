@@ -50,7 +50,7 @@ async def verification_helper(self, ctx, clan):
         await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False,
                              verification_label)
         self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
-        verification_message = await self.embed_message(clan, raw_labels, emoji, verification_label)
+        verification_message = await embed_message(clan, raw_labels, emoji, verification_label)
         return verification_message
     else:
         label_emoji = ""
@@ -72,14 +72,14 @@ async def verification_helper(self, ctx, clan):
                     self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
                     return True
                 else:
-                    verification_message = await self.embed_message(clan, raw_labels, label_emoji, label)
+                    verification_message = await embed_message(clan, raw_labels, label_emoji, label)
                     return verification_message
         else:
             if label is None:
                 query = """UPDATE clan_ver_conf SET label = $1 WHERE clan_tag = $2"""
                 await ctx.db.execute(query, verification_label, clan.tag)
                 self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
-                verification_message = await self.embed_message(clan, raw_labels, emoji, verification_label)
+                verification_message = await embed_message(clan, raw_labels, emoji, verification_label)
                 return verification_message
             else:
                 if label in clan_labels:
@@ -90,7 +90,7 @@ async def verification_helper(self, ctx, clan):
                     self.bot.dispatch('verification_completion', ctx, clan, raw_labels, label)
                     return True
                 else:
-                    verification_message = await self.embed_message(clan, raw_labels, label_emoji, label)
+                    verification_message = await embed_message(clan, raw_labels, label_emoji, label)
                     return verification_message
 
 
@@ -103,13 +103,13 @@ async def clan_verification(self, ctx, clan):
     elif ctx.author.id in [554882868091027456, 753235286066200596]:
         return True
     else:
-        verification_check = await self.verification_helper(ctx, clan)
+        verification_check = await verification_helper(self, ctx, clan)
         if verification_check is True:
             return True
         query = """SELECT tag FROM players WHERE user_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
-            verification_check = await self.verification_helper(ctx, clan)
+            verification_check = await verification_helper(self, ctx, clan)
             if verification_check is True:
                 return True
             return verification_check
@@ -126,7 +126,7 @@ async def clan_verification(self, ctx, clan):
             self.bot.dispatch('verification_completion_player', ctx, clan)
             return True
         else:
-            verification_check = await self.verification_helper(ctx, clan)
+            verification_check = await verification_helper(self, ctx, clan)
             if verification_check is True:
                 return True
             return verification_check
