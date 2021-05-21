@@ -148,7 +148,7 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}tournament info ID`**\nGet Tournament info for the provided ID\n\n" \
                         f"**`{ctx.prefix}tournament applications ID`**\nGet a list of Players registered for the Tournament\n\n" \
                         f"**`{ctx.prefix}tournament stats`**\nGet info about all the Tournaments in a Server\n\n" \
-                        f"**`{ctx.prefix}tournament active`**\nGet a list of all the Active Tournaments in a Server" \
+                        f"**`{ctx.prefix}tournament active`**\nGet a list of all the Active Tournaments in a Server\n\n" \
                         f"Need more help?\n**[Join Bot Support Server]({self.support})**"
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
