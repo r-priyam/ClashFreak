@@ -12,7 +12,8 @@ from collections import Counter, defaultdict
 import asyncpg
 import discord
 import psutil
-from discord.ext import commands, tasks
+from discord.ext import commands, tasks, menus
+from tabulate import tabulate
 
 import secrets
 from cogs.admin import TabularData
@@ -22,6 +23,20 @@ log = logging.getLogger(__name__)
 
 # noinspection RegExpRedundantEscape
 _INVITE_REGEX = re.compile(r'(?:https?:\/\/)?discord(?:\.gg|\.com|app\.com\/invite)?\/[A-Za-z0-9]+')
+
+
+class TabulateData(menus.ListPageSource):
+    def __init__(self, data, headers, title):
+        super().__init__(data, per_page=7)
+        self.title = title
+        self.headers = headers
+
+    async def format_page(self, menu, entries):
+        headers = self.headers
+        embed = discord.Embed(title=self.title)
+        tab = tabulate(entries, headers, tablefmt="fancy_grid")
+        embed.description = f"```{tab}\n```"
+        return embed
 
 
 def censor_invite(obj, *, _regex=_INVITE_REGEX):
@@ -39,6 +54,7 @@ def object_at(addr):
     return None
 
 
+# noinspection PyProtectedMember
 class Stats(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -289,6 +305,24 @@ class Stats(commands.Cog):
 
     def get_bot_uptime(self, *, brief=False):
         return time_danny.human_timedelta(self.bot.start_time, accuracy=None, brief=brief, suffix=False)
+
+    @commands.command(hidden=True)
+    @commands.is_owner()
+    async def socketstats(self, ctx):
+        delta = datetime.datetime.utcnow() - self.bot.start_time
+        minutes = delta.total_seconds() / 60
+        total = len(self.bot.socket_stats)
+        cpm = total / minutes
+
+        tit = (
+            f'Socket Stats , {total} socket events observed ({cpm:.2f}/minute)')
+        usage = {key: value for key, value in sorted(self.bot.socket_stats.items(),
+                                                     key=lambda item: item[1], reverse=True)}
+        fl = [[key, val] for key, val in zip(usage.keys(), usage.values())]
+        pages = menus.MenuPages(
+            source=TabulateData(fl, ['Event', 'Occurrences'], tit),
+            clear_reactions_after=True)
+        return await pages.start(ctx)
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 30.0, type=commands.BucketType.member)

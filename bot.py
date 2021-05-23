@@ -130,6 +130,7 @@ class ClashFreak(commands.Bot):
         self.disable = []
         self.blacklisted = []
         self.blacklisted_guilds = []
+        self.socket_stats = {}
         self.ready = False
 
         self.coc = coc_client
