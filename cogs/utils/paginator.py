@@ -25,10 +25,10 @@ class Pages:
         self.paginating = len(entries) > per_page
         self.show_entry_count = show_entry_count
         self.reaction_emojis = [
-            ('\N{BLACK LEFT-POINTING TRIANGLE}', self.previous_page),
-            ('\N{BLACK RIGHT-POINTING TRIANGLE}', self.next_page),
-            ('\N{INPUT SYMBOL FOR NUMBERS}', self.numbered_page),
-            ('\N{WHITE QUESTION MARK ORNAMENT}', self.show_help),
+            ('<:backward:830474679411933216>', self.previous_page),
+            ('<:forward:830474647463002162>', self.next_page),
+            ('🔢', self.numbered_page),
+            ('<:question:845909597655269398>', self.show_help),
         ]
 
         if ctx.guild is not None:
@@ -108,19 +108,19 @@ class Pages:
             await self.show_page(page)
 
     async def first_page(self):
-        """Goes to the first page."""
+        """: Goes to the first page."""
         await self.show_page(1)
 
     async def last_page(self):
-        """Goes to the last page."""
+        """: Goes to the last page."""
         await self.show_page(self.maximum_pages)
 
     async def next_page(self):
-        """Goes to the next page."""
+        """: Goes to the next page."""
         await self.checked_show_page(self.current_page + 1)
 
     async def previous_page(self):
-        """Goes to the previous page."""
+        """: Goes to the previous page."""
         await self.checked_show_page(self.current_page - 1)
 
     async def show_current_page(self):
@@ -128,7 +128,7 @@ class Pages:
             await self.show_page(self.current_page)
 
     async def numbered_page(self):
-        """Lets you type a page number to go to."""
+        """: Lets you type a page number to go to."""
         to_delete = [await self.channel.send('What page do you want to go to?')]
 
         def message_check(m):
@@ -156,7 +156,7 @@ class Pages:
             pass
 
     async def show_help(self):
-        """Shows this message."""
+        """: Shows this message."""
         messages = ['Paginator Help!\n',
                     'Hello! Welcome to the help page.\n']
 
@@ -188,7 +188,7 @@ class Pages:
             return False
 
         for (emoji, func) in self.reaction_emojis:
-            if reaction.emoji == emoji:
+            if str(reaction.emoji) == emoji:
                 self.match = func
                 return True
         return False
