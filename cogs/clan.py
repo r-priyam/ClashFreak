@@ -353,7 +353,7 @@ class Clan(commands.Cog):
         msg = await ctx.send(embed=embed)
         colour = await clan_embed_colour(clan.level)
         embeds = []
-        max_embed = 28
+        max_embed = 26
         e = discord.Embed(title="",
                           description=f"`BK AQ GW RC  TH      Name        `\n")
         embeds.append(e)
