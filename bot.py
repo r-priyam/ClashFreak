@@ -66,7 +66,14 @@ async def setup_db():
         await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
                                  format='text')
 
-    return await asyncpg.create_pool(secrets.postgres_uri, max_size=20, init=init)
+    kwargs = {
+        'command_timeout': 60,
+        'max_size': 20,
+        'min_size': 20,
+        'init': init,
+        'loop': asyncio.get_event_loop()
+    }
+    return await asyncpg.create_pool(secrets.postgres_uri, **kwargs)
 
 
 default_prefix = secrets.prefix
@@ -120,7 +127,7 @@ class ClashFreak(commands.Bot):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False,
-                         allowed_mentions=allowed_mentions
+                         allowed_mentions=allowed_mentions, strip_after_prefix=True
                          )
         self.version = "v2.2.0"
         self.client_id = secrets.client_id
