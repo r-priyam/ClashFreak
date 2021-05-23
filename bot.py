@@ -190,8 +190,11 @@ class ClashFreak(commands.Bot):
 
         if ctx.command is None:
             if self.user in message.mentions:
-                await ctx.send(f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
-                               f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.")
+                try:
+                    await ctx.send(f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
+                                   f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.")
+                except discord.HTTPException:
+                    return
             return
 
         async with ctx.acquire():
