@@ -70,7 +70,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                               f"Games Board: {len(self.bot.clan_games_tags)}\n"
                               f"War Feeds: {war_feeds['count']}\n"
                               f"Donation Logs: {len(self.bot.clan_donation_tags)}\n"
-                              f"Super Troops Boost Boards: {super_troops['count']}\n"
+                              f"Super Troops Boards: {super_troops['count']}\n"
                               f"Last Online Boards: {last_online['count']}\n"
                               f"Donation Boards: {len(self.bot.donation_board_tags)}\n",
                         inline=False)
@@ -151,6 +151,9 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                     return
         e = discord.Embed(colour=0x53dda4, title='New Guild')  # green colour
         await self.send_guild_stats(e, guild)
+        channel = self.bot.get_channel(845912737744945162)
+        await channel.send(f"<:server_joined:845913989279645696> Joined Server: {guild.name}({guild.id}).\n"
+                           f"Now connected to {len(self.bot.guilds)}.")
         e = discord.Embed(
             description=f"Hello there 👋! I am Clash Freak, Thanks for giving me a small place in your Server 😃\n"
                         f"• My prefix is `+` You can change the prefix with `+prefix`\n"
@@ -197,6 +200,9 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
             del self.bot.prefixes[guild.id]
         except KeyError:
             pass
+        channel = self.bot.get_channel(845912737744945162)
+        await channel.send(f"<:server_left:845913220186112000> Left Server: {guild.name}({guild.id}).\n"
+                           f"Now connected to {len(self.bot.guilds)}.")
         e = discord.Embed(colour=0xdd5f53, title='Left Guild')  # red colour
         await self.send_guild_stats(e, guild)
 
