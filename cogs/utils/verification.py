@@ -46,7 +46,9 @@ async def verification_helper(self, ctx, clan):
 
     if not fetch:
         query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label) 
-                                                   VALUES ($1, $2, $3, $4, $5, $6)"""
+                   VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = excluded.guild_name,
+                   guild_id = excluded.guild_id, clan_name = excluded.clan_name, state = excluded.state, label = excluded.label
+                   """
         await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, clan.name, clan.tag, False,
                              verification_label)
         self.bot.dispatch('verification_request', ctx, clan, raw_labels, verification_label)
