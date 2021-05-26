@@ -372,6 +372,8 @@ class Tournament(commands.Cog):
                 def check(event):
                     return event.author.id == ctx.author.id and event.channel == ctx.channel
 
+                if not ctx.guild.chunked:
+                    await ctx.guild.chunk(cache=True)
                 role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
                 for member in role.members:
                     if member.id == ctx.author.id:
@@ -451,6 +453,8 @@ class Tournament(commands.Cog):
                 await ctx.send(embed=embed)
                 self.bot.dispatch('unregistered_player', ctx, fetch, player)
             else:
+                if not ctx.guild.chunked:
+                    await ctx.guild.chunk(cache=True)
                 role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
                 for member in role.members:
                     if member.id == ctx.author.id:
@@ -506,6 +510,8 @@ class Tournament(commands.Cog):
         if not fetch:
             return
         elif fetch['guild_id'] == ctx.guild.id:
+            if not ctx.guild.chunked:
+                await ctx.guild.chunk(cache=True)
             role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
             for member in role.members:
                 if member.id == ctx.author.id:
@@ -556,6 +562,8 @@ class Tournament(commands.Cog):
                                                  f"{tournament_id}")
             return await ctx.send(embed=embed)
 
+        if not ctx.guild.chunked:
+            await ctx.guild.chunk(cache=True)
         role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
         for member in role.members:
             if member.id == ctx.author.id:
