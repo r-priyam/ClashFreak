@@ -176,7 +176,7 @@ async def custom_error_handler(ctx, exception):
         embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
         return await ctx.send(embed=embed)
     elif isinstance(error, custom_error.DetailsNotFoundError):
-        embed = ctx.error_helper.error_embed(description="Can't find any Clan linked for the user in my database..")
+        embed = ctx.error_helper.error_embed(description="Can't find any Tag linked for the user in my database..")
         return await ctx.send(embed=embed)
     elif isinstance(error, custom_error.WrongTagError):
         embed = ctx.error_helper.error_embed(
