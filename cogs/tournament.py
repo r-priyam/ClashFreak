@@ -472,6 +472,10 @@ class Tournament(commands.Cog):
                     f"The one who registered can only unregister or Only members having"
                     f" {role.mention} can!")
                 await ctx.send(embed=embed)
+        else:
+            embed = ctx.error_helper.error_embed(f"{player_tag} is currently not registered for the Tournament ID: "
+                                                 f"{tournament_id}")
+            await ctx.send(embed=embed)
 
     @staticmethod
     async def player_details(player, discord_details, registered_at):
