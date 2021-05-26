@@ -343,10 +343,13 @@ class Tournament(commands.Cog):
         else:
             return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
                                   f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
+        try:
+            player_tag = coc.utils.correct_tag(player_tag)
 
-        player_tag = coc.utils.correct_tag(player_tag)
-        if not coc.utils.is_valid_tag(player_tag):
-            return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+            if not coc.utils.is_valid_tag(player_tag):
+                return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+        except:
+            return await ctx.send(embed=ctx.error_helper.error_embed(f'Please provide the Player Tag with the command'))
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
@@ -426,9 +429,12 @@ class Tournament(commands.Cog):
             return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
                                   f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
 
-        player_tag = coc.utils.correct_tag(player_tag)
-        if not coc.utils.is_valid_tag(player_tag):
-            return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+        try:
+            player_tag = coc.utils.correct_tag(player_tag)
+            if not coc.utils.is_valid_tag(player_tag):
+                return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
+        except:
+            return await ctx.send(embed=ctx.error_helper.error_embed(f'Please provide the Player Tag with the command'))
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
