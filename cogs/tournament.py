@@ -170,7 +170,7 @@ class Tournament(commands.Cog):
                               f"`{ctx.prefix}tournament applications ID `\n"
                               f"`{ctx.prefix}tournament stats           `\n"
                               f"`{ctx.prefix}tournament active          `\n"
-                              f"`{ctx.prefix}tournament help            `"
+                              f"`{ctx.prefix}tournament help            `\n"
                               f"Need Help? **[Join Bot Support Server](https://discord.gg/VmK3hQmysq)**",
                         inline=False)
         await ctx.send(embed=embed)
