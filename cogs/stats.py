@@ -15,7 +15,7 @@ import psutil
 from discord.ext import commands, tasks, menus
 from tabulate import tabulate
 
-import secrets
+import config
 from cogs.admin import TabularData
 from cogs.utils import time_danny
 
@@ -87,7 +87,7 @@ class Stats(commands.Cog):
 
     @discord.utils.cached_property
     def webhook(self):
-        wh_id, wh_token = secrets.command_webhook
+        wh_id, wh_token = config.command_webhook
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 
@@ -133,7 +133,7 @@ class Stats(commands.Cog):
 
         e.timestamp = datetime.datetime.utcnow()
         if not await self.bot.is_owner(ctx.author):
-            if not secrets.live:
+            if not config.live:
                 return
             await self.webhook.send(embed=e)
 

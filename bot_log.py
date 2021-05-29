@@ -7,11 +7,11 @@ import math
 import discord
 from google.cloud import logging as glogging
 
-import secrets
+import config
 
 
 def setup_logging(bot):
-    if not secrets.live:
+    if not config.live:
         return
     google_log_client = glogging.Client.from_service_account_json('clash_freak.json')
     google_log_client.setup_logging()
@@ -49,7 +49,7 @@ def setup_logging(bot):
     # noinspection PyBroadException
     class DiscordHandler(logging.NullHandler):
         def handle(self, record):
-            if not secrets.live:
+            if not config.live:
                 return
             if record.levelno < 20:
                 return

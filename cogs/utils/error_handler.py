@@ -8,7 +8,7 @@ import coc
 import discord
 from discord.ext import commands
 
-import secrets
+import config
 from cogs.utils import custom_error
 from cogs.utils import paginator
 
@@ -111,12 +111,12 @@ async def error_handler(ctx, error):
         e.description = f'```py\n{exc}\n```'
 
         e.timestamp = datetime.datetime.utcnow()
-        if not secrets.live:
+        if not config.live:
             return await ctx.send(embed=e)
         await ctx.bot.error_webhook.send(embed=e)
         if isinstance(error, commands.CheckFailure):
             return
-        if secrets.live:
+        if config.live:
             try:
                 await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
                                "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
@@ -204,6 +204,6 @@ async def custom_error_handler(ctx, exception):
         e.description = f'```py\n{exc}\n```'
 
         e.timestamp = datetime.datetime.utcnow()
-        if not secrets.live:
+        if not config.live:
             return await ctx.send(embed=e)
         await ctx.bot.error_webhook.send(embed=e)

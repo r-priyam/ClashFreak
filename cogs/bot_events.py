@@ -5,7 +5,7 @@ import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-import secrets
+import config
 from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 
@@ -33,13 +33,13 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @discord.utils.cached_property
     def webhook(self):
-        wh_id, wh_token = secrets.stat_webhook
+        wh_id, wh_token = config.stat_webhook
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 
     @discord.utils.cached_property
     def maintenance_webhook(self):
-        wh_id, wh_token = secrets.maintenance_webhook
+        wh_id, wh_token = config.maintenance_webhook
         maintenance_webhook = discord.Webhook.partial(id=wh_id, token=wh_token,
                                                       adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return maintenance_webhook
@@ -208,7 +208,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @discord.utils.cached_property
     def verification_webhook(self):
-        wh_id, wh_token = secrets.verification_webhook
+        wh_id, wh_token = config.verification_webhook
         hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return hook
 

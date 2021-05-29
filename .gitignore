@@ -1,7 +1,7 @@
 __pycache__
 .vscode
 .idea
-secrets.py
+config.py
 cogs/test.py
 clash_freak.log
 venv

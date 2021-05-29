@@ -22,12 +22,12 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 from bot_log import setup_logging
 
-import secrets
+import config
 
 from cogs.utils.error_handler import error_handler, discord_event_error
 from cogs.utils import context
 
-sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
+sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0)
 log = logging.getLogger(__name__)
 initial_extensions = ['cogs.activity',
                       'cogs.admin',
@@ -73,35 +73,35 @@ async def setup_db():
         'init': init,
         'loop': asyncio.get_event_loop()
     }
-    return await asyncpg.create_pool(secrets.postgres_uri, **kwargs)
+    return await asyncpg.create_pool(config.postgres_uri, **kwargs)
 
 
-default_prefix = secrets.prefix
-bot_token = secrets.bot_token
-database = secrets.postgres_uri
+default_prefix = config.prefix
+bot_token = config.bot_token
+database = config.postgres_uri
 
-coc_client = coc.login(secrets.coc_email, secrets.def_password, key_names=secrets.coc_client_name,
+coc_client = coc.login(config.coc_email, config.def_password, key_names=config.coc_client_name,
                        key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=50)
 
-coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient,
-                            key_names=secrets.coc_last_online_name,
+coc_last_online = coc.login(config.last_online_email, config.def_password, client=coc.EventsClient,
+                            key_names=config.coc_last_online_name,
                             key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
 
-coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20,
+coc_client_events = coc.login(config.coc_email, config.def_password, client=coc.EventsClient,
+                              key_names=config.coc_client_events_name, key_count=2, throttle_limit=20,
                               throttler=coc.BatchThrottler,
                               cache_max_size=None)
 
-coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=20,
+coc_client_imp = coc.login(config.coc_email, config.def_password, client=coc.EventsClient,
+                           key_names=config.coc_client_imp_name, key_count=3, throttle_limit=20,
                            throttler=coc.BatchThrottler,
                            cache_max_size=None)
-coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
-                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
+coc_war = coc.login(config.war_email, config.def_password, client=coc.EventsClient,
+                    key_names=config.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
                     cache_max_size=None)
 
-coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
-                          key_names=secrets.coc_donation_name, key_count=3, throttle_limit=20,
+coc_donations = coc.login(config.donation_email, config.def_password, client=coc.EventsClient,
+                          key_names=config.coc_donation_name, key_count=3, throttle_limit=20,
                           throttler=coc.BatchThrottler, cache_max_size=None)
 
 intents = discord.Intents.none()
@@ -115,7 +115,7 @@ intents.emojis = True
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
     base = []
-    if secrets.prefix is None:
+    if config.prefix is None:
         base.extend([f'<@!{user_id}> ', f'<@{user_id}> ', bot.prefixes.get(msg.guild.id, '+')])
     else:
         base.extend([f'<@!{user_id}> ', f'<@{user_id}> ', bot.prefixes.get(msg.guild.id, '++')])
@@ -130,7 +130,7 @@ class ClashFreak(commands.Bot):
                          allowed_mentions=allowed_mentions, strip_after_prefix=True
                          )
         self.version = "v2.2.0"
-        self.client_id = secrets.client_id
+        self.client_id = config.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
         self.prefixes = {}
@@ -225,8 +225,8 @@ class ClashFreak(commands.Bot):
     async def setup(cls):
         bot = cls()
         setup_logging(bot)
-        bot.error_webhook = discord.Webhook.partial(id=secrets.error_hook_id,
-                                                    token=secrets.error_hook_token,
+        bot.error_webhook = discord.Webhook.partial(id=config.error_hook_id,
+                                                    token=config.error_hook_token,
                                                     adapter=discord.AsyncWebhookAdapter
                                                     (session=bot.session))
         try:
