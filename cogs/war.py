@@ -419,7 +419,7 @@ class War(commands.Cog):
             max_lines = 26
             lines = f"**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
             for member in war.clan.members:
-                values = attacks.get(member.tag, None)
+                values = attacks.get(member.tag)
                 try:
                     if values['first_attack']:
                         attack1 = f"{values['first_attack']} | {values['first_destruction']}"
