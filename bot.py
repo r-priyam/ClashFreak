@@ -186,7 +186,7 @@ class ClashFreak(commands.Bot):
         ctx = await self.get_context(message, cls=context.Context)
 
         if ctx.author.id in self.blacklisted:
-            return
+            # return
 
         if message.channel.id in self.disable:
             try:
