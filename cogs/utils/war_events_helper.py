@@ -294,8 +294,7 @@ async def attacks_message(war):
             else:
                 if summary == 2:
                     continue
-                else:
-                    two_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+                two_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
         if war.clan.attacks_used == 0:
             text = f"**2 Attacks Missed -**\n{two_attack}"
         elif not one_attack:
