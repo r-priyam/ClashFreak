@@ -86,7 +86,7 @@ async def war_message(war):
                     inline=False)
         e.add_field(name="Rosters", value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
                                           f"{war_oppo_composition_send}", inline=False)
-        e.set_footer(text=f"Last Updated", icon_url=url)
+        e.set_footer(text="Last Updated", icon_url=url)
         e.set_thumbnail(url=war.clan.badge.url)
         return e
     if war.state == 'warEnded':

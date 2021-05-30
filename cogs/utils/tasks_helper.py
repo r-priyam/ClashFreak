@@ -43,7 +43,7 @@ async def embed_update(clan, message):
         clan_compo_send += f"{town_hall_emojis[x]} {emoji[y]} "
         if line_break == 5:
             line_break = 0
-            clan_compo_send += f"\n"
+            clan_compo_send += "\n"
 
     two = ""
     if clan.type == "inviteOnly":
@@ -91,7 +91,7 @@ async def donation_board(self, clan):
         embeds = []
         max_embed = 32
         e = discord.Embed(title="",
-                          description=f"`#  Don.   Rec.     Name          `\n")
+                          description="`#  Don.   Rec.     Name          `\n")
         embeds.append(e)
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
@@ -107,7 +107,7 @@ async def donation_board(self, clan):
             receive = data['rec'] + player.received if data is not None else player.received
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
-                                  description=f"`#  Don.   Rec.     Name          `\n")
+                                  description="`#  Don.   Rec.     Name          `\n")
                 embeds.append(e)
             e.description += f'`{idx + 1:<3}{donation:<7}{receive:<7}{name:<16}`\n'
             e.colour = colour
@@ -121,7 +121,7 @@ async def donation_board(self, clan):
         embeds = []
         max_embed = 27
         e = discord.Embed(title="",
-                          description=f"`#  Don.   Rec.     Name          `\n")
+                          description="`#  Don.   Rec.     Name          `\n")
         embeds.append(e)
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
@@ -137,7 +137,7 @@ async def donation_board(self, clan):
             receive = data['rec'] + player.received if data is not None else player.received
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
-                                  description=f"`#  Don.   Rec.     Name          `\n")
+                                  description="`#  Don.   Rec.     Name          `\n")
                 embeds.append(e)
             e.description += f'`{idx + 1:<3}{donation:<7}{receive:<7}{name:<16}`\n'
             e.colour = colour
