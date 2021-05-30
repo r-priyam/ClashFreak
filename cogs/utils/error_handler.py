@@ -168,7 +168,7 @@ async def custom_error_handler(ctx, exception):
         return await ctx.send(f"**You are on cool down. Retry after: {time}**")
     elif isinstance(error, coc.Maintenance):
         embed = ctx.error_helper.error_embed(
-            description=f"Clash of Clans API is currently under Maintenance. Please wait until then :)")
+            description="Clash of Clans API is currently under Maintenance. Please wait until then :)")
         return await ctx.send(embed=embed)
     elif isinstance(error, commands.BotMissingPermissions):
         return await ctx.send(str(error))

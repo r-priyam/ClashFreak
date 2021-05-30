@@ -241,7 +241,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def config(self, ctx):
-        e = discord.Embed(title=f"Help for Config\n",
+        e = discord.Embed(title="Help for Config\n",
                           description=f"**`{ctx.prefix}prefix`**\nChange bot prefix for the Server\n\n"
                                       f"**`{ctx.prefix}resetprefix`**\nReset prefix to default for a server\n\n"
                                       f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"

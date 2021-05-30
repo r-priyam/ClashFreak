@@ -799,7 +799,7 @@ async def player_troops(player):
     if player.clan:
         e.set_footer(text=f"{player.role} of {player.clan.name}", icon_url=url)
     else:
-        e.set_footer(text=f"Not in a clan!", icon_url=url)
+        e.set_footer(text="Not in a clan!", icon_url=url)
     return e
 
 

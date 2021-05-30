@@ -91,7 +91,7 @@ class ClanWarLeague(commands.Cog):
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def cwl(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands available for cwl\n",
+            e = discord.Embed(title="Commands available for cwl\n",
                               description=f"**Type**\n"
                                           f"• `{ctx.prefix}cwl war ClanTag     `\n"
                                           f"• `{ctx.prefix}cwl squad ClanTag   `\n"

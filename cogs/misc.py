@@ -93,7 +93,7 @@ class Misc(commands.Cog):
         embed.set_author(name=str(owner), icon_url=owner.avatar_url)
         embed.add_field(name='Support Bot', value='**[Bot Patreon](https://www.patreon.com/clashfreak)**', inline=False)
         embed.add_field(name='Support Server', value='**[Official Bot Server](https://discord.gg/VmK3hQmysq)**', inline=False)
-        embed.add_field(name='Note:', value=f"This content is not affiliated with, endorsed, sponsored, or specifically "
+        embed.add_field(name='Note:', value="This content is not affiliated with, endorsed, sponsored, or specifically "
                                             f"approved by Supercell and Supercell is not responsible for it. For more "
                                             f"information see **[Supercell’s Fan Content Policy]"
                                             f"(https://www.supercell.com/fan-content-policy)**", inline=False)
