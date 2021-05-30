@@ -65,7 +65,7 @@ class Help(commands.Cog):
     @help.command()
     @checks.bot_required_perms()
     async def setup(self, ctx):
-        e = discord.Embed(title=f"Help for Start Commands\n", colour=sub_help, timestamp=datetime.utcnow())
+        e = discord.Embed(title="Help for Start Commands\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}start embed ClanTag`**\nStarts the auto-updating clan promotional embed message in channel\n\n" \
                         f"**`{ctx.prefix}start clanlog ClanTag`**\nStarts the clan members-log in respective channel\n\n" \
                         f"**`{ctx.prefix}start cgboard ClanTag`**\nStarts the clan games points board\n\n" \
@@ -84,7 +84,7 @@ class Help(commands.Cog):
         for reaction in reactions:
             await message.add_reaction(reaction)
         while True:
-            embed = discord.Embed(title=f"Help for Stop Commands\n",
+            embed = discord.Embed(title="Help for Stop Commands\n",
                                   description=f"**`{ctx.prefix}stop embed ClanTag`**\nStops clan embed message in a channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop clanlog ClanTag`**\nStops clan member log in a channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop cgboard ClanTag`**\nStops clan games points board in a channel if enabled\n\n"
@@ -124,7 +124,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def cwl(self, ctx):
-        e = discord.Embed(title=f"Help for CWL\n", colour=sub_help, timestamp=datetime.utcnow())
+        e = discord.Embed(title="Help for CWL\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}cwl war ClanTag`**\nGet info for current cwl war\n\n" \
                         f"**`{ctx.prefix}cwl squad ClanTag`**\nGet a list of all players in CWL\n\n" \
                         f"**`{ctx.prefix}cwl stars ClanTag`**\nGet a list of total stars of players in CWL\n\n" \
@@ -140,7 +140,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def tournament(self, ctx):
-        e = discord.Embed(title=f"Help for Tournament\n", colour=sub_help, timestamp=datetime.utcnow())
+        e = discord.Embed(title="Help for Tournament\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}tournament create Tournament Name`**\nCreate a Tournament\n\n" \
                         f"**`{ctx.prefix}tournament cancel Tournament ID`**\nStop ongoing Tournament\n\n" \
                         f"**`{ctx.prefix}tournament register ID PlayerTag`**\nRegister for ongoing Tournament\n\n" \
@@ -155,7 +155,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def profile(self, ctx):
-        e = discord.Embed(title=f"Help for Profile\n",
+        e = discord.Embed(title="Help for Profile\n",
                           description=f"**`{ctx.prefix}add base PlayerTag`**\nLinks an account to user\n\n"
                                       f"**`{ctx.prefix}add clan ClanTag`**\nLinks a clan to user\n\n"
                                       f"**`{ctx.prefix}remove base PlayerTag`**\nRemoves linked account from user\n\n"
@@ -168,7 +168,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def activity(self, ctx):
-        e = discord.Embed(title=f"Help for Clan/Player Activity\n",
+        e = discord.Embed(title="Help for Clan/Player Activity\n",
                           description=f"**In order to get the activity data your Clan Last Online Board should be enabled. {ctx.prefix}help setup for more info.**\n\n"
                                       f"**`{ctx.prefix}activity bar ClanTag`**\nGet average activity recorded data for a clan in Bar graph format\n\n"
                                       f"**`{ctx.prefix}activity bar PlayerTag`**\nGet average activity recorded data for a player in Bar graph format\n\n"
@@ -183,7 +183,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def player(self, ctx):
-        e = discord.Embed(title=f"Help for Player\n",
+        e = discord.Embed(title="Help for Player\n",
                           description=f"**`{ctx.prefix}player PlayerTag`**\nGet info about a player\n\n"
                                       f"**`{ctx.prefix}troops PlayerTag`**\nGet info about player troops\n\n"
                                       f"**`{ctx.prefix}upgrades PlayerTag`**\nGet info about player troop upgrades\n\n"
@@ -196,7 +196,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def clan(self, ctx):
-        e = discord.Embed(title=f"Help for Clan\n",
+        e = discord.Embed(title="Help for Clan\n",
                           description=f"**`{ctx.prefix}clan ClanTag`**\nGet clan basic info\n\n"
                                       f"**`{ctx.prefix}badge ClanTag`**\nGet clan badge in high quality\n\n"
                                       f"**`{ctx.prefix}compo ClanTag`**\nGet clan current TownHall composition\n\n"
@@ -214,7 +214,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def war(self, ctx):
-        e = discord.Embed(title=f"Help for War\n",
+        e = discord.Embed(title="Help for War\n",
                           description=f"**`{ctx.prefix}war ClanTag`**\nGet info about current clan war\n\n"
                                       f"**`{ctx.prefix}attacks ClanTag`**\nGet info about the all war attacks of a clan\n\n"
                                       f"**`{ctx.prefix}remaining ClanTag`**\nGet info for number of remaining attacks in a war\n\n"
@@ -227,7 +227,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def misc(self, ctx):
-        e = discord.Embed(title=f"Help for Misc\n",
+        e = discord.Embed(title="Help for Misc\n",
                           description=f"**`{ctx.prefix}invite`**\nGet invite link of Bot\n\n"
                                       f"**`{ctx.prefix}about`**\nSome basic information about bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
@@ -257,7 +257,7 @@ class Help(commands.Cog):
 
     @help.command()
     async def db(self, ctx):
-        e = discord.Embed(title=f"Help for Database",
+        e = discord.Embed(title="Help for Database",
                           description=f"Unlike all other Bots,\n"  #
                                       f"{self.bot.user.mention} comes with an easier method to\n"
                                       f"check all villages and clans linked with a user.\n"

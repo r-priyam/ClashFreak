@@ -1564,7 +1564,7 @@ class ClanWarLeague(commands.Cog):
 
         if group.state == 'preparation':
             embed = ctx.error_helper.error_embed(
-                description=f"Clan War League Group is currently in Preparation day.")
+                description="Clan War League Group is currently in Preparation day.")
             return await ctx.send(embed=embed)
 
         message = await ctx.send(
