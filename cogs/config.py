@@ -39,7 +39,8 @@ class Config(commands.Cog):
             return
 
         if new_prefix == ctx.prefix:
-            await ctx.send(ctx.error_helper.error_embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
+            await ctx.send(
+                ctx.error_helper.error_embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
             return
         if len(new_prefix) > 10:
             await ctx.send(ctx.error_helper.error_embed(description="Prefix length must be 10 or less than 10. Try to "
@@ -133,9 +134,9 @@ class Config(commands.Cog):
             e = discord.Embed(title="Success", description='Channel activated successfully!', color=0x00ff00)
             await ctx.send(embed=e)
         except ValueError:
-            await ctx.send(ctx.error_helper.error_embed(description="I can't find this channel in disabled channels..."
-                                                                    "Do make sure that it's disabled first before enabling!",
-                                                        color=0xff3300))
+            await ctx.send(ctx.error_helper.error_embed(
+                description="I can't find this channel in disabled channels..."
+                            "Do make sure that it's disabled first before enabling!"))
 
     @commands.command()
     @checks.manage_guild()
