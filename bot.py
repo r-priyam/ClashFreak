@@ -36,7 +36,7 @@ initial_extensions = ['cogs.activity',
                       'cogs.channel_links',
                       'cogs.bot_events',
                       'cogs.clan',
-                      'cogs.config',
+                      'cogs.bot_config',
                       'cogs.cwl',
                       # 'cogs.cwl_war_events',
                       'cogs.data_syncer',
@@ -127,7 +127,7 @@ class ClashFreak(commands.Bot):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
                          help_command=None, cached_messages=False, chunk_guilds_at_startup=False,
-                         allowed_mentions=allowed_mentions, strip_after_prefix=True
+                         allowed_mentions=allowed_mentions, strip_after_prefix=True, activity=discord.Game(name="+help")
                          )
         self.version = "v2.2.0"
         self.client_id = config.client_id

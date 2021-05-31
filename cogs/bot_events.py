@@ -2,7 +2,6 @@ from datetime import datetime
 
 import coc
 import discord
-from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
 import config
@@ -18,9 +17,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         bot.clan_donation_board = datetime.utcnow()
         bot.war_feed_sync = datetime.utcnow()
         bot.last_online_sync = datetime.utcnow()
-        self._message = ' Road to 350 Servers ☘, Feel free to share!'
+        self._message = None
         self.stats.start()
-        self.bot.scheduler.add_job(self.set, CronTrigger(minute='10'))
         listeners = (self.on_maintenance,
                      self.on_maintenance_completion,
                      self.on_season_start)
