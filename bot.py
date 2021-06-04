@@ -27,6 +27,10 @@ import config
 from cogs.utils.error_handler import error_handler, discord_event_error
 from cogs.utils import context
 
+description = """
+Hello! I am a Clash Of Clans Discord Bot.
+"""
+
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0)
 log = logging.getLogger(__name__)
 initial_extensions = ['cogs.activity',
@@ -125,11 +129,12 @@ def _prefix_callable(bot, msg):
 class ClashFreak(commands.Bot):
     def __init__(self):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
-        super().__init__(command_prefix=_prefix_callable, intents=intents, case_insensitive=True,
-                         help_command=None, cached_messages=False, chunk_guilds_at_startup=False,
-                         allowed_mentions=allowed_mentions, strip_after_prefix=True, activity=discord.Game(name="+help")
-                         )
-        self.version = "v2.2.0"
+        super().__init__(command_prefix=_prefix_callable, case_insensitive=True, help_command=None,
+                         cached_messages=False, chunk_guilds_at_startup=False, heartbeat_timeout=150.0,
+                         strip_after_prefix=True, activity=discord.Game(name="clashfreak.vercel.app"),
+                         allowed_mentions=allowed_mentions, intents=intents)
+
+        self.version = "v2.2.5"
         self.client_id = config.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
