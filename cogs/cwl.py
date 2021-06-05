@@ -96,6 +96,7 @@ class ClanWarLeague(commands.Cog):
                                           f"• `{ctx.prefix}cwl war ClanTag     `\n"
                                           f"• `{ctx.prefix}cwl squad ClanTag   `\n"
                                           f"• `{ctx.prefix}cwl stars ClanTag   `\n"
+                                          f"• `{ctx.prefix}cwl ranks ClanTag   `\n"
                                           f"• `{ctx.prefix}cwl roster ClanTag  `\n"
                                           f"• `{ctx.prefix}cwl rounds ClanTag  `\n"
                                           f"• `{ctx.prefix}cwl players ClanTag `\n"
@@ -805,6 +806,54 @@ class ClanWarLeague(commands.Cog):
             data = await self.user_clan_group(ctx, clan_tag, position)
             clan, cwl_group = data
             await self.cwl_total_stars(ctx, cwl_group, clan)
+        except TypeError:
+            await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
+
+    @staticmethod
+    async def cwl_clans_ranking(ctx, group):
+        if group.state == 'preparation':
+            embed = ctx.error_helper.error_embed(description='Clan War League group is currently in Preparation Day!')
+            return await ctx.send(embed=embed)
+
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        message = await ctx.send(embed=embed)
+        import math
+        clan_tags = []
+        total_destruction = {}
+        clan_stars = {}
+        final_data = []
+        for clan in group.clans:
+            clan_tags.append(clan.tag)
+        for clan_tag in clan_tags:
+            async for war in group.get_wars_for_clan(clan_tag):
+                try:
+                    clan_stars[war.clan.tag] += war.clan.stars
+                except KeyError:
+                    clan_stars[war.clan.tag] = war.clan.stars
+
+                total_clan_dest = 3000 if war.team_size == 30 else 1500
+                try:
+                    total_destruction[war.clan.tag] += math.trunc(total_clan_dest * war.clan.destruction / 100)
+                except KeyError:
+                    total_destruction[war.clan.tag] = math.trunc(total_clan_dest * war.clan.destruction / 100)
+        for tag in clan_tags:
+            clan = await ctx.coc.get_clan(tag)
+            final_data.append([clan.name, tag, clan_stars.get(tag, 0), total_destruction.get(tag, 0)])
+        final_data.sort(key=lambda star: (star[2], star[3]), reverse=True)
+        data_to_send = ""
+        for index, data in enumerate(final_data):
+            data_to_send += f'{index + 1}. {data[2]:<4} {data[3]:<6} {data[1]:<10} {data[0]}\n'
+        embed = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Clan Rankings',
+                              description=f"```#  🌟    🔥    Clan Tag   Clan Name\n{data_to_send}```",
+                              color=ctx.green, timestamp=datetime.utcnow())
+        await message.edit(embed=embed)
+
+    @cwl.command()
+    async def ranks(self, ctx, clan_tag=None, position=None):
+        try:
+            data = await self.user_clan_group(ctx, clan_tag, position)
+            clan, cwl_group = data
+            await self.cwl_clans_ranking(ctx, cwl_group)
         except TypeError:
             await ctx.send(f"**Correct way to run the command is: {ctx.prefix}{ctx.command.qualified_name} #ClanTag**")
 

@@ -127,6 +127,7 @@ class Help(commands.Cog):
         e = discord.Embed(title="Help for CWL\n", colour=sub_help, timestamp=datetime.utcnow())
         e.description = f"**`{ctx.prefix}cwl war ClanTag`**\nGet info for current cwl war\n\n" \
                         f"**`{ctx.prefix}cwl squad ClanTag`**\nGet a list of all players in CWL\n\n" \
+                        f"**`{ctx.prefix}cwl ranks ClanTag`**\nGet a clans leaderboard in CWL\n\n" \
                         f"**`{ctx.prefix}cwl stars ClanTag`**\nGet a list of total stars of players in CWL\n\n" \
                         f"**`{ctx.prefix}cwl roster ClanTag`**\nGet a list of all clans composition in CWL\n\n" \
                         f"**`{ctx.prefix}cwl rounds ClanTag`**\nGet war info for the available rounds in CWL\n\n" \
