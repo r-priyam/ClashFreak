@@ -826,10 +826,11 @@ class ClanWarLeague(commands.Cog):
             clan_tags.append(clan.tag)
         for clan_tag in clan_tags:
             async for war in group.get_wars_for_clan(clan_tag):
+                bonus_stars = 10 if war.status == 'won' else 0
                 try:
-                    clan_stars[war.clan.tag] += war.clan.stars
+                    clan_stars[war.clan.tag] += war.clan.stars + bonus_stars
                 except KeyError:
-                    clan_stars[war.clan.tag] = war.clan.stars
+                    clan_stars[war.clan.tag] = war.clan.stars + bonus_stars
 
                 total_clan_dest = 3000 if war.team_size == 30 else 1500
                 try:
