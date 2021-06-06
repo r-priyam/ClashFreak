@@ -12,7 +12,8 @@ from discord.ext import tasks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import embed_update, donation_board, super_troops_board
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.war_events_helper import war_message, attacks_message
+from cogs.utils.war_events_helper import war_message
+from cogs.war_events import WarEvents
 
 log = logging.getLogger(__name__)
 DEFAULT_SLEEP = 2.5
@@ -284,42 +285,43 @@ class BoardsSyncer(commands.Cog):
             return
         if missed_message is not None:
             try:
-                await channel.send(embed=missed_message)
-            except discord.HTTPException:
+                await channel.send(embed=missed_message[0])
+                await channel.send(embed=missed_message[1])
+            except (discord.HTTPException, IndexError):
                 return
 
     async def war_message_update(self):
         await self.bot.wait_until_ready()
-        if len(self.bot.war_tags) == 0:
-            return
-        if self.bot.maintenance:
-            return
-        for x in self.bot.war_tags:
-            try:
-                war = await self.bot.coc_war.get_current_war(x)
-            except(coc.PrivateWarLog, coc.GatewayError):
-                war = None
-            to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id, missed_message from "
-                                               "clan_war_feed WHERE clan_tag=$1", x)
-            if war is None:
-                pass
-            else:
-                if not war.is_cwl:
+        query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND 
+                   channel_id IS NOT NULL"""
+        fetch = await self.bot.db.fetch(query)
+        if fetch:
+            clan_details = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
+                                            'missed': n['missed_message']} for n in fetch}
+            for clan_tag, details in clan_details.items():
+                channel_id = details.get('channel')
+                message_id = details.get('message')
+                missed = details.get('missed_message')
+
+                try:
+                    war = await self.bot.coc_war.get_clan_war(clan_tag)
+                except(coc.PrivateWarLog, coc.GatewayError, coc.Maintenance):
+                    war = None
+
+                if war.clan.tag is not None or war is not None:
+                    message = await war_message(war)
                     if war.state == "inWar":
-                        message = await war_message(war)
-                        await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message)
+                        await self.safe_edit_war_message(channel_id, message_id, message)
                     elif war.state == "warEnded":
                         message = await war_message(war)
-                        if [n[2] for n in to_fetch][0] is False:
-                            missed_message = await attacks_message(war)
-                            await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message,
-                                                             missed_message)
+                        if missed is False:
+                            missed_message = await WarEvents.attacks_message(war)
+                            await self.safe_edit_war_message(channel_id, message_id, message, missed_message)
                         else:
-                            await self.safe_edit_war_message(*[n[0] for n in to_fetch], *[n[1] for n in to_fetch], message)
-                        to_update = "UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE clan_tag = $1"
-                        await self.bot.db.execute(to_update, war.clan.tag)
-                        if x in self.bot.war_tags:
-                            self.bot.war_tags.remove(x)
+                            await self.safe_edit_war_message(channel_id, message_id, message)
+                            to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE 
+                                           clan_tag = $1"""
+                            await self.bot.db.execute(to_update, war.clan.tag)
         self.bot.war_feed_sync = datetime.utcnow()
 
     async def safe_edit_super_troops_board(self, clan_tag, channel_id, message_id, data):
