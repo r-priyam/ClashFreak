@@ -1,12 +1,14 @@
 import asyncio
+import datetime
 import logging
 
-import coc
+import discord
 import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-from cogs.utils.war_events_helper import war_message, attacks_message
+from cogs.utils import emojis
+from cogs.utils.war_events_helper import war_message
 
 log = logging.getLogger(__name__)
 
@@ -15,17 +17,19 @@ log = logging.getLogger(__name__)
 class WarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.add_war_event.start()
-        self.bot.coc_war.add_events(self.war_update)
+        self.check_clan_war.start()
+
+        self.war_batch_data = []
+        self.war_tags = []
+        self.war_batch_lock = asyncio.Lock(loop=bot.loop)
+
         self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00',
                                                                      timezone=pytz.timezone('Asia/Kolkata')))
         self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30',
                                                                       timezone=pytz.timezone('Asia/Kolkata')))
 
     def cog_unload(self):
-        self.bot.coc_war.remove_events(self.war_update)
-        self.add_war_event.cancel()
-        self.add_war_event.cancel()
+        self.check_clan_war.cancel()
 
     async def load_cwl_checker(self):
         self.bot.load_extension("cogs.cwl_war_events")
@@ -37,74 +41,129 @@ class WarEvents(commands.Cog):
         """
         await self.bot.db.execute(query)
 
-    @tasks.loop(seconds=10)
-    async def add_war_event(self):
-        await self.bot.wait_until_ready()
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_war_feed WHERE channel_id IS NOT NULL")
-        self.bot.coc_war.add_war_updates(*[n[0] for n in query])
+    @staticmethod
+    async def attacks_message(war):
+        numbers = ""
+        if war.status == 'lost':
+            numbers = emojis.red_numbers
+        elif war.status == 'tie':
+            numbers = emojis.yellow_numbers
+        elif war.status == 'won':
+            numbers = emojis.green_numbers
+        war_attacks = []
+        one_attack = ""
+        two_attack = ""
+        for a in war.attacks:
+            war_attacks.append(a.attacker_tag)
+        for member in war.clan.members:
+            summary = war_attacks.count(member.tag)
+            if summary == 1:
+                one_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+            else:
+                if summary == 2:
+                    continue
+                two_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
 
-    @coc.WarEvents.state()
-    async def war_update(self, current_state, war):
-        if war.state == 'preparation':
-            if war is None:
-                pass
-            if war.is_cwl:
-                pass
-            if not war.is_cwl:
-                to_fetch = await self.bot.db.fetch("SELECT channel_id from clan_war_feed WHERE clan_tag=$1",
-                                                   war.clan.tag)
-                message = await war_message(war)
-                await asyncio.sleep(2)
-                m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
-                query = 'UPDATE clan_war_feed SET message_id=$1, missed_message=FALSE WHERE clan_tag=$2'
-                await self.bot.db.execute(query, m.id, war.clan.tag)
-        elif war.state == 'inWar':
-            if war is None:
-                pass
-            if war.is_cwl:
-                pass
-            else:
-                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id from clan_war_feed WHERE clan_tag=$1",
-                                                   war.clan.tag)
-                await asyncio.sleep(2)
-                m = await war_message(war)
-                if [n[1] for n in to_fetch][0] is None:
+        embeds = []
+        if len(one_attack) > 5:
+            one_embed = discord.Embed(
+                description=f"**War Ended Against**\n{war.opponent.name}\n\nOne attack missed -\n\n{one_attack}")
+            one_embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            embeds.append(one_embed)
+        if len(two_attack) > 5:
+            two_embed = discord.Embed(
+                description=f"Two attacks missed -\n\n{two_attack}")
+            embeds.append(two_embed)
+        return embeds
+
+    @tasks.loop(minutes=10)
+    async def check_clan_war(self):
+        query = """SELECT clan_tag, opponent_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE 
+                   channel_id IS NOT NULL AND cwl IS NULL"""
+        fetch = await self.bot.db.fetch(query)
+        clan_details = {n['clan_tag']: {'opponent': n['opponent_tag'], 'channel': n['channel_id'],
+                                        'message_id': n['message_id'], 'missed_message': n['missed_message']}
+                        for n in fetch}
+
+        async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch), cache=False, update_cache=False):
+            if war.clan.tag is not None:
+                opponent_tag = clan_details.get(war.clan.tag).get('opponent')
+                channel_id = clan_details.get(war.clan.tag).get('channel')
+                message_id = clan_details.get(war.clan.tag).get('message_id')
+
+                if opponent_tag == war.opponent.tag:
+                    if war.state == 'inWar':
+                        if war.clan.tag in self.war_tags:
+                            continue
+                        query = """UPDATE clan_war_feed SET update = TRUE WHERE clan_tag = $1"""
+                        await self.bot.db.execute(query, war.clan.tag)
+                        self.war_tags.append(war.clan.tag)
+                    elif war.state == 'warEnded':
+                        if war.clan.tag in self.war_tags:
+                            try:
+                                channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+                            except (discord.Forbidden, discord.NotFound):
+                                query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                                await self.bot.db.execute(query, war.clan.tag)
+                                continue
+
+                            end_message = await war_message(war)
+                            missed_message = await self.attacks_message(war)
+                            if clan_details.get(war.clan.tag).get('missed_message') is False:
+                                try:
+                                    message = await channel.fetch_message(message_id)
+                                    await message.edit(embed=end_message)
+                                    await channel.send(embed=missed_message[0])
+                                    await channel.send(embed=missed_message[1])
+                                except (discord.Forbidden, discord.NotFound, IndexError):
+                                    continue
+                            else:
+                                try:
+                                    message = await channel.fetch_message(message_id)
+                                    await message.edit(embed=end_message)
+                                except (discord.Forbidden, discord.NotFound, IndexError):
+                                    continue
+                            to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message = 
+                                           TRUE WHERE clan_tag = $1"""
+                            await self.bot.db.execute(to_update, war.clan.tag)
+                            if war.clan.tag in self.war_tags:
+                                self.bot.war_tags.remove(war.clan.tag)
+                else:
                     message = await war_message(war)
-                    await asyncio.sleep(2)
-                    m = await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=message)
-                    query = 'UPDATE clan_war_feed SET message_id=$1, update=$2, missed_message=FALSE WHERE clan_tag=$3'
-                    await self.bot.db.execute(query, m.id, True, war.clan.tag)
-                else:
-                    channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                    await message.edit(embed=m)
-                query = 'UPDATE clan_war_feed SET update=$1 WHERE clan_tag=$2'
-                await self.bot.db.execute(query, True, war.clan.tag)
-                self.bot.war_tags.append(war.clan.tag)
-        elif war.state == 'warEnded':
-            if war is None:
-                pass
-            if war.is_cwl:
-                pass
-            else:
-                to_fetch = await self.bot.db.fetch("SELECT channel_id, message_id, missed_message from clan_war_feed "
-                                                   "WHERE clan_tag=$1", war.clan.tag)
-                await asyncio.sleep(1)
-                m = await war_message(war)
-                channel = self.bot.get_channel([n[0] for n in to_fetch][0])
-                if [n[1] for n in to_fetch][0] is None:
-                    await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=m)
-                else:
-                    message = await channel.fetch_message([n[1] for n in to_fetch][0])
-                    await message.edit(embed=m)
-                if [n[2] for n in to_fetch][0] is False:
-                    missed_message = await attacks_message(war)
-                    await self.bot.get_channel([n[0] for n in to_fetch][0]).send(embed=missed_message)
-                to_update = "UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message = TRUE WHERE " \
-                            "clan_tag = $1"
-                await self.bot.db.execute(to_update, war.clan.tag)
-                if war.clan.tag in self.bot.war_tags:
-                    self.bot.war_tags.remove(war.clan.tag)
+                    try:
+                        channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+                    except (discord.Forbidden, discord.NotFound):
+                        query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                        await self.bot.db.execute(query, war.clan.tag)
+                        continue
+
+                    try:
+                        message = await channel.send(embed=message)
+                    except (discord.Forbidden, discord.NotFound):
+                        query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                        await self.bot.db.execute(query, war.clan.tag)
+                        continue
+
+                    async with self.war_batch_lock:
+                        self.war_batch_data.append({'clan_tag': war.clan.tag,
+                                                    'opponent_tag': war.opponent.tag,
+                                                    'update': True if war.state == 'inWar' else False,
+                                                    'message_id': message.id,
+                                                    'missed_message': False if war.state in ('preparation', 'inWar')
+                                                    else True})
+                    await asyncio.sleep(0.01)
+
+                    if self.war_batch_data:
+                        async with self.war_batch_lock:
+                            query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id, missed_message)
+                                       SELECT x.clan_tag, x.opponent_tag, x.update, x.message_id, x.missed_message FROM 
+                                       jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT, update BOOLEAN,
+                                        message_id BIGINT, missed_message BOOLEAN) ON CONFLICT(clan_tag) DO UPDATE SET 
+                                        opponent_tag = excluded.opponent_tag, update = excluded.update, message_id = 
+                                        excluded.message_id, missed_message = excluded.missed_message"""
+                            await self.bot.db.execute(query, self.war_batch_data)
+                            self.war_batch_data.clear()
+        log.info('Checked all clan wars at %s', datetime.datetime.utcnow())
 
 
 def setup(bot):
