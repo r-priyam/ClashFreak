@@ -118,7 +118,7 @@ class GlobalChannel(commands.Converter):
                 return channel
 
 
-# noinspection SpellCheckingInspection
+# noinspection SpellCheckingInspection,PyBroadException
 class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     """Admin-only commands that make the bot dynamic."""
 
@@ -156,14 +156,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
 
     @commands.command(hidden=True)
     @commands.is_owner()
-    async def restart(self, ctx):
-        await ctx.send('Restarting')
-        await self.bot.db.close()
-
-    @commands.command(hidden=True)
-    @commands.is_owner()
     async def load(self, ctx, *, module):
-        """Loads a module."""
         try:
             self.bot.load_extension(module)
         except commands.ExtensionError as e:
@@ -174,7 +167,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.command(hidden=True)
     @commands.is_owner()
     async def unload(self, ctx, *, module):
-        """Unloads a module."""
         try:
             self.bot.unload_extension(module)
         except commands.ExtensionError as e:
@@ -185,7 +177,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.group(name='reload', hidden=True, invoke_without_command=True)
     @commands.is_owner()
     async def _reload(self, ctx, *, module):
-        """Reloads a module."""
         try:
             self.bot.reload_extension(module)
         except commands.ExtensionError as e:
@@ -262,9 +253,9 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         query = self.cleanup_code(query)
         is_multistatement = query.count(';') > 1
         if is_multistatement:
-            strategy = self.bot.db.fetch
+            strategy = ctx.db.fetch
         else:
-            strategy = self.bot.db.fetch
+            strategy = ctx.db.fetch
 
         try:
             start = time.perf_counter()
@@ -340,7 +331,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @ban.command()
     async def user(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
+        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason)
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
@@ -356,6 +347,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send(f'Banned Guild id - {guild_id} from bot')
 
 
+# noinspection PyBroadException
 class Unban(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
