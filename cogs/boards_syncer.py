@@ -33,12 +33,9 @@ class BoardsSyncer(commands.Cog):
                                    CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23'))
 
     def cog_unload(self):
-        self.bot.scheduler.remove_job(self.clan_embed_update)
-        self.bot.scheduler.remove_job(self.donation_board_update)
-        self.bot.scheduler.remove_job(self.last_online_board_update)
-        self.bot.scheduler.remove_job(self.clan_games_board_update)
-        self.bot.scheduler.remove_job(self.war_message_update)
-        self.bot.scheduler.remove_job(self.super_troops_board_update)
+        scheduler_tasks = [self.clan_embed_update, self.donation_board_update, self.last_online_board_update,
+                           self.clan_games_board_update, self.war_message_update, self.super_troops_board_update]
+        self.bot.scheduler.remove_job(*scheduler_tasks)
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -68,7 +65,6 @@ class BoardsSyncer(commands.Cog):
                 self.bot.clan_games = False
 
     async def clan_embed_update(self):
-        await self.bot.wait_until_ready()
         if self.bot.maintenance:
             return
         query = "SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE"
@@ -127,7 +123,6 @@ class BoardsSyncer(commands.Cog):
                     return
 
     async def donation_board_update(self):
-        await self.bot.wait_until_ready()
         if self.bot.maintenance:
             return
         query = "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
@@ -157,7 +152,6 @@ class BoardsSyncer(commands.Cog):
             return
 
     async def last_online_board_update(self):
-        await self.bot.wait_until_ready()
         if self.bot.maintenance:
             return
         for clan_tag in self.bot.last_online_tags:
@@ -233,7 +227,6 @@ class BoardsSyncer(commands.Cog):
             return
 
     async def clan_games_board_update(self):
-        await self.bot.wait_until_ready()
         if self.bot.clan_games:
             if self.bot.maintenance:
                 return
@@ -285,7 +278,6 @@ class BoardsSyncer(commands.Cog):
                 return
 
     async def war_message_update(self):
-        await self.bot.wait_until_ready()
         query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND 
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
