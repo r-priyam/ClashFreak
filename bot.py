@@ -8,6 +8,7 @@ import aiohttp
 import asyncpg
 import coc
 import discord
+import pytz
 import sentry_sdk
 
 try:
@@ -134,31 +135,33 @@ class ClashFreak(commands.Bot):
                          strip_after_prefix=True, activity=discord.Game(name="clashfreak.vercel.app"),
                          allowed_mentions=allowed_mentions, intents=intents)
 
-        self.version = "v2.2.5"
+        self.version = "v2.2.5a"
         self.client_id = config.client_id
         self.owner_ids = {554882868091027456, 753235286066200596}
 
-        self.prefixes = {}
         self.disable = []
-        self.blacklisted = []
-        self.blacklisted_guilds = []
-        self.socket_stats = {}
         self.ready = False
+        self.prefixes = {}
+        self.blacklisted = []
+        self.socket_stats = {}
+        self.maintenance = False
+        self.blacklisted_guilds = []
 
         self.coc = coc_client
+        self.coc_war = coc_war
+        self.coc_donation = coc_donations
         self.coc_events = coc_client_events
         self.coc_events_imp = coc_client_imp
         self.coc_last_online = coc_last_online
-        self.coc_war = coc_war
-        self.coc_donation = coc_donations
 
         self.clan_games_tags = []
         self.last_online_tags = []
-        self.clan_member_logs_tags = []
         self.clan_donation_tags = []
         self.donation_board_tags = []
+        self.clan_member_logs_tags = []
 
         self.scheduler = AsyncIOScheduler()
+        self.scheduler.configure(timezone=pytz.timezone('Asia/Kolkata'))
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
 

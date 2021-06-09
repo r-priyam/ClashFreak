@@ -3,7 +3,6 @@ import datetime
 import logging
 
 import discord
-import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
@@ -23,10 +22,8 @@ class WarEvents(commands.Cog):
         self.war_tags = []
         self.war_batch_lock = asyncio.Lock(loop=bot.loop)
 
-        self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00',
-                                                                     timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30',
-                                                                      timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00'))
+        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30'))
 
     def cog_unload(self):
         self.check_clan_war.cancel()

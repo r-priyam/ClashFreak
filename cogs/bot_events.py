@@ -12,7 +12,6 @@ from cogs.utils.time_danny import human_timedelta
 class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
-        bot.maintenance = False
         bot.clan_embed_sync = datetime.utcnow()
         bot.clan_donation_board = datetime.utcnow()
         bot.war_feed_sync = datetime.utcnow()
@@ -254,15 +253,11 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
-        await self.bot.get_channel(761283707398258728).send(
-            "Maintenance break started. Commands will not work for a while!")
         await self.maintenance_webhook.send("Maintenance Break Started!")
 
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
         self.bot.maintenance = False
-        await self.bot.get_channel(761283707398258728).send(
-            f"Maintenance Ended, Started - {human_timedelta(time_started)}")
         await self.maintenance_webhook.send(f"Maintenance Break Ended, Started - {human_timedelta(time_started)}")
 
     @coc.ClientEvents.new_season_start()

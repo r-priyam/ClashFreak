@@ -4,7 +4,6 @@ import time
 from datetime import datetime
 
 import coc
-import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
@@ -37,9 +36,7 @@ class LastOnline(commands.Cog):
         self.insert_activity.start()
         self.insert_activity_tracker_data.start()
         self.insert_activity_donation.start()
-        self.bot.scheduler.add_job(self.check_last_online,
-                                   CronTrigger(hour='18', minute='45', second='00',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00'))
 
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,

@@ -24,19 +24,13 @@ class BoardsSyncer(commands.Cog):
         self.bot = bot
         bot.clan_games = False
         self.check_clan_games_time.start()
-        self.bot.scheduler.add_job(self.clan_embed_update,
-                                   CronTrigger(minute='59', timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.donation_board_update,
-                                   CronTrigger(minute='59', timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.last_online_board_update,
-                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.clan_games_board_update,
-                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
-        self.bot.scheduler.add_job(self.war_message_update,
-                                   CronTrigger(minute='59, 30', timezone=pytz.timezone('Asia/Kolkata')))
+        self.bot.scheduler.add_job(self.clan_embed_update, CronTrigger(minute='59'))
+        self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute='59'))
+        self.bot.scheduler.add_job(self.last_online_board_update, CronTrigger(minute='59, 30'))
+        self.bot.scheduler.add_job(self.clan_games_board_update, CronTrigger(minute='59, 30'))
+        self.bot.scheduler.add_job(self.war_message_update, CronTrigger(minute='59, 30'))
         self.bot.scheduler.add_job(self.super_troops_board_update,
-                                   CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23'))
 
     def cog_unload(self):
         self.bot.scheduler.remove_job(self.clan_embed_update)

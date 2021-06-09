@@ -3,7 +3,6 @@ import logging
 
 import coc
 import discord
-import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
@@ -26,8 +25,7 @@ class CwlWarEvents(commands.Cog):
         self.update_cwl_war_message.start()
         self.update_cwl_end_message.start()
         self.bot.scheduler.add_job(self.cwl_last_war_update,
-                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30',
-                                               timezone=pytz.timezone('Asia/Kolkata')))
+                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30'))
 
     def cog_unload(self):
         self.check_cwl_war.stop()

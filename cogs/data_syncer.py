@@ -4,25 +4,23 @@ import time
 from datetime import datetime
 
 import discord
-import pytz
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands
 
 log = logging.getLogger(__name__)
-IST = pytz.timezone('Asia/Kolkata')
 
 
 class DataSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.bot.scheduler.add_job(self.reset_clan_games,
-                                   CronTrigger(day="22", hour='11', minute='00', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='11', minute='00', second='00'))
         self.bot.scheduler.add_job(self.reset_clan_games_data,
-                                   CronTrigger(day="22", hour='11', minute='30', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='11', minute='30', second='00'))
         self.bot.scheduler.add_job(self.clan_games_new_board,
-                                   CronTrigger(day="22", hour='10', minute='30', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='10', minute='30', second='00'))
         self.bot.scheduler.add_job(self.clear_clan_activity_data,
-                                   CronTrigger(day="22", hour='05', minute='30', second='00', timezone=IST))
+                                   CronTrigger(day="22", hour='05', minute='30', second='00'))
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
         await asyncio.sleep(1.3)
