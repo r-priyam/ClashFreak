@@ -16,7 +16,7 @@ from cogs.utils.war_events_helper import war_message
 from cogs.war_events import WarEvents
 
 log = logging.getLogger(__name__)
-DEFAULT_SLEEP = 2.5
+DEFAULT_SLEEP = 1.5
 
 
 class BoardsSyncer(commands.Cog):
