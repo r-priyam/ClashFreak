@@ -98,64 +98,39 @@ class BackgroundManagement(commands.Cog):
         self.bot.coc_last_online.add_clan_updates(*self.bot.last_online_tags)
         self.bot.coc_donation.add_clan_updates(*self.bot.clan_donation_tags, *self.bot.donation_board_tags)
 
-    # async def test(self):
-    #     query = "SELECT DISTINCT player_tag FROM last_online_data"
-    #     fetch = await self.bot.db.fetch(query)
-    #
-    #     query = """UPDATE last_online_data
-    #                               SET donations   = x.fin + x.sic
-    #                               FROM (SELECT x.player_tag, x.fin, x.sic
-    #                               FROM jsonb_to_recordset($1::jsonb)
-    #                               AS x (player_tag TEXT, fin INTEGER, sic INTEGER))
-    #                               AS x WHERE last_online_data.player_tag = x.player_tag
-    #                                            """
-    #     to_insert = []
-    #     print(f'Starting loop for player updates. {len(fetch)} players to update!')
-    #     start = time.perf_counter()
-    #     async for player in self.bot.coc.get_players((n[0] for n in fetch), update_cache=False):
-    #         to_insert.append({
-    #             'player_tag': player.tag,
-    #             'fin': player.get_achievement('Friend in Need').value,
-    #             'sic': player.get_achievement('Sharing is caring').value
-    #         })
-    #         await asyncio.sleep(0.01)
-    #     await self.bot.db.execute(query, to_insert)
-    #     print(f'Loop for event updates finished. Took {(time.perf_counter() - start) * 1000}ms')
-
     @tasks.loop(minutes=30)
     async def clan_trophies(self):
         """ Function to update the clan trophy boards """
         await self.bot.wait_until_ready()
         if self.bot.maintenance is True:
-            pass
-        else:
-            conn = await self.bot.db.fetch(
+            return
+        conn = await self.bot.db.fetch(
                 """SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
-            clan_tags = [n[0] for n in conn]
-            for x in clan_tags:
-                clan = await self.bot.coc_events.get_clan(x)
-                query = await self.bot.db.fetch(
-                    "SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
-                e = ""
-                i = 00
-                colour = await clan_embed_colour(clan.level)
-                async for player in clan.get_detailed_members():
-                    i += 0o1
-                    name = player.name
-                    attack_win = player.attack_wins
-                    defense_win = player.defense_wins
-                    e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
-                embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
-                                      timestamp=datetime.utcnow())
-                embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-                embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-                try:
-                    await asyncio.sleep(2)
-                    channel = self.bot.get_channel(*[n[0] for n in query])
-                    message = await channel.fetch_message(*[n[1] for n in query])
-                    await message.edit(embed=embed)
-                except (discord.Forbidden, discord.NotFound, AttributeError):
-                    await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
+        clan_tags = [n[0] for n in conn]
+        for x in clan_tags:
+            clan = await self.bot.coc_events.get_clan(x)
+            query = await self.bot.db.fetch(
+                "SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
+            e = ""
+            i = 00
+            colour = await clan_embed_colour(clan.level)
+            async for player in clan.get_detailed_members():
+                i += 0o1
+                name = player.name
+                attack_win = player.attack_wins
+                defense_win = player.defense_wins
+                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                                  timestamp=datetime.utcnow())
+            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+            try:
+                await asyncio.sleep(2)
+                channel = self.bot.get_channel(*[n[0] for n in query])
+                message = await channel.fetch_message(*[n[1] for n in query])
+                await message.edit(embed=embed)
+            except (discord.Forbidden, discord.NotFound, AttributeError):
+                await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
     async def safe_send_member_logs(self, channel_id, embed=None):
         try:
