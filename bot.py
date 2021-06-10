@@ -204,7 +204,7 @@ class ClashFreak(commands.Bot):
                 return
 
         if ctx.command is None:
-            if self.user in message.mentions:
+            if message.reference is None and self.user in message.mentions:
                 try:
                     await ctx.send(f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
                                    f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.")
