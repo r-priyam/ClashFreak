@@ -248,7 +248,7 @@ class Clan(commands.Cog):
         while True:
             try:
                 reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
-                                                         and str(r) in self.reactions and u == ctx.author, timeout=80.0)
+                                                         and str(r) in self.reactions and u == ctx.author, timeout=300.0)
                 if str(reaction) == self.reactions[0]:
                     await message.edit(embed=embeds[0])
                     await message.remove_reaction(reaction, user)
@@ -325,7 +325,7 @@ class Clan(commands.Cog):
                 reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
                                                          and str(r) in ["<:ascending:831803197550100521>", 
                                                                         "<:descending:831803230128308224>"]
-                                                         and u == ctx.author, timeout=80.0)
+                                                         and u == ctx.author, timeout=300.0)
                 if str(reaction) == "<:ascending:831803197550100521>":
                     await message.clear_reactions()
                     data_ascending = await self.donation_ascending(clan)
@@ -400,7 +400,7 @@ class Clan(commands.Cog):
             try:
                 reaction, user = await self.bot.wait_for("reaction_add",
                                                          check=lambda r, u: r.message.id == msg.id and str(
-                                                             r) in self.reactions and u == ctx.author, timeout=80.0)
+                                                             r) in self.reactions and u == ctx.author, timeout=300.0)
                 if str(reaction) == self.reactions[0]:
                     await msg.edit(embed=embeds[0])
                     await msg.remove_reaction(reaction, user)
