@@ -206,7 +206,7 @@ class Clan(commands.Cog):
                               f"<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n{b} "
                               f"{clan.war_league.name}\n**Labels**\n{lab}",
                         inline=False)
-        embed.add_field(name='**Composition**', value=f"{clan_compo_send}", inline=False)
+        embed.add_field(name='**Composition**', value=f"\u200b{clan_compo_send}", inline=False)
         embed.set_thumbnail(url=clan.badge.small)
         embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
         await message.edit(embed=embed)
