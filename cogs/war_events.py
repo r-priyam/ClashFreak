@@ -77,6 +77,9 @@ class WarEvents(commands.Cog):
 
     @tasks.loop(minutes=10)
     async def check_clan_war(self):
+        await self.bot.wait_until_ready()
+        if self.bot.maintenance:
+            return
         query = """SELECT clan_tag, opponent_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE 
                    channel_id IS NOT NULL AND cwl IS NULL"""
         fetch = await self.bot.db.fetch(query)
