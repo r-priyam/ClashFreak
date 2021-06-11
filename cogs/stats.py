@@ -54,7 +54,7 @@ def object_at(addr):
     return None
 
 
-# noinspection PyProtectedMember
+# noinspection PyProtectedMember,PyBroadException
 class Stats(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -500,7 +500,10 @@ class Stats(commands.Cog):
     @stats_today.before_invoke
     @stats_global.before_invoke
     async def before_stats_invoke(self, ctx):
-        await ctx.trigger_typing()
+        try:
+            await ctx.trigger_typing()
+        except:
+            return
 
     @staticmethod
     async def tabulate_query(ctx, query, *args):

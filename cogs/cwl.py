@@ -111,7 +111,10 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.before_invoke
     async def before_activity(self, ctx):
-        await ctx.trigger_typing()
+        try:
+            await ctx.trigger_typing()
+        except:
+            return
 
     @staticmethod
     async def user_clan_war(ctx, clan_tag, position):

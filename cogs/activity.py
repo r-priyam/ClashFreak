@@ -16,7 +16,7 @@ from cogs.utils.error_handler import custom_error_handler
 log = logging.getLogger(__name__)
 
 
-# noinspection DuplicatedCode
+# noinspection DuplicatedCode,PyBroadException
 class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
@@ -386,7 +386,10 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
     @activity_line.before_invoke
     @activity_bar.before_invoke
     async def before_test_invoke(self, ctx):
-        await ctx.trigger_typing()
+        try:
+            await ctx.trigger_typing()
+        except:
+            return
 
 
 def setup(bot):

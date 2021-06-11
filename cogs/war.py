@@ -12,6 +12,7 @@ from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.time_danny import human_timedelta
 
 
+# noinspection PyBroadException
 class War(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -457,7 +458,10 @@ class War(commands.Cog):
 
     @attacks.before_invoke
     async def attacks_invoke(self, ctx):
-        await ctx.trigger_typing()
+        try:
+            await ctx.trigger_typing()
+        except:
+            return
 
 
 def setup(bot):
