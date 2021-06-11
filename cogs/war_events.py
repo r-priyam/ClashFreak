@@ -4,6 +4,7 @@ import logging
 
 import discord
 from apscheduler.triggers.cron import CronTrigger
+from asyncpg import PostgresConnectionError
 from discord.ext import commands, tasks
 
 from cogs.utils import emojis
@@ -17,6 +18,7 @@ class WarEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.check_clan_war.start()
+        self.check_clan_war.add_exception_type(PostgresConnectionError)
 
         self.war_batch_data = []
         self.war_tags = []
@@ -96,16 +98,17 @@ class WarEvents(commands.Cog):
                         await self.bot.db.execute(query, war.clan.tag)
                         self.war_tags.append(war.clan.tag)
                     elif war.state == 'warEnded':
-                        if war.clan.tag in self.war_tags:
-                            try:
-                                channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
-                            except (discord.Forbidden, discord.NotFound):
-                                query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
-                                await self.bot.db.execute(query, war.clan.tag)
-                                continue
+                        end_message = await war_message(war)
+                        missed_message = await self.attacks_message(war)
 
-                            end_message = await war_message(war)
-                            missed_message = await self.attacks_message(war)
+                        try:
+                            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+                        except (discord.Forbidden, discord.NotFound):
+                            query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                            await self.bot.db.execute(query, war.clan.tag)
+                            continue
+
+                        if war.clan.tag in self.war_tags:
                             if clan_details.get(war.clan.tag).get('missed_message') is False:
                                 try:
                                     message = await channel.fetch_message(message_id)
@@ -120,11 +123,19 @@ class WarEvents(commands.Cog):
                                     await message.edit(embed=end_message)
                                 except (discord.Forbidden, discord.NotFound, IndexError):
                                     continue
-                            to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message = 
+                        else:
+                            try:
+                                message = await channel.fetch_message(message_id)
+                                await message.edit(embed=end_message)
+                                await channel.send(embed=missed_message[0])
+                                await channel.send(embed=missed_message[1])
+                            except (discord.Forbidden, discord.NotFound, IndexError):
+                                continue
+                        to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message = 
                                            TRUE WHERE clan_tag = $1"""
-                            await self.bot.db.execute(to_update, war.clan.tag)
-                            if war.clan.tag in self.war_tags:
-                                self.bot.war_tags.remove(war.clan.tag)
+                        await self.bot.db.execute(to_update, war.clan.tag)
+                        if war.clan.tag in self.war_tags:
+                            self.war_tags.remove(war.clan.tag)
                 else:
                     message = await war_message(war)
                     try:
