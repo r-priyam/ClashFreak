@@ -188,7 +188,8 @@ class BoardsSyncer(commands.Cog):
             last_online_data = ""
             last_online = [(n['last_updated'], n['player_name']) for n in fetch_data]
             for details in last_online:
-                converted_time = f'{human_timedelta(details[0], accuracy=2, brief=True, suffix=False)}' if details[0] is not None else str(None)
+                converted_time = f'{human_timedelta(details[0], accuracy=2, brief=True, suffix=False)}' \
+                    if details[0] is not None else str(None)
                 last_online_data += f'{converted_time:<13}{details[1]}\n'
             embed = discord.Embed(description=f"```Last Online  In Game Name\n{last_online_data}```",
                                   colour=colour, timestamp=datetime.utcnow())
