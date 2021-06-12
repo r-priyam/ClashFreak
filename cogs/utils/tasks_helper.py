@@ -16,7 +16,7 @@ clan_type_emojis = {"open": "<:open:787927605109325824>",
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
 
-async def embed_update(clan, message):
+async def embed_update(clan, requirements):
     clan_compo, clan_compo_send, emoji = {}, '', ''
     players = await clan.get_detailed_members().flatten()
     for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
@@ -66,12 +66,12 @@ async def embed_update(clan, message):
     embed = discord.Embed(
         description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\n**Description**\n{clan.description}",
         colour=colour, timestamp=datetime.utcnow())
-    if message:
+    if requirements:
         embed.add_field(name="__**General**__",
                         value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
                               f"**Clan Type**\n{clan_type_emojis[clan.type]} {two}\n**Clan Location**\n{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points}"
                               f" <:bbt:783285680750723092>{clan.versus_points}\n**Required Trophies**\n<:hbt:783285740049006682> {clan.required_trophies}\n"
-                              f"**Clan Requirements**\n{message}\n"
+                              f"**Clan Requirements**\n{requirements}\n"
                               f"**Clan War League**\n{b} {clan.war_league.name}\n**Labels**\n{lab}", inline=False)
     else:
         embed.add_field(name="__**General**__",
