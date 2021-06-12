@@ -119,10 +119,12 @@ intents.emojis = True
 
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
-    prefix = [f'<@!{user_id}> ', f'<@{user_id}> ']
+    prefix = [f'<@!{user_id}> ', f'<@{user_id}>']
     if config.prefix is None:
-        return prefix.extend([bot.prefixes.get(msg.guild.id, '+')])
-    return prefix.extend([bot.prefixes.get(msg.guild.id, '++')])
+        prefix.extend([bot.prefixes.get(msg.guild.id, '+')])
+    else:
+        prefix.extend([bot.prefixes.get(msg.guild.id, '++')])
+    return prefix
 
 
 class ClashFreak(commands.Bot):
@@ -130,7 +132,7 @@ class ClashFreak(commands.Bot):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         super().__init__(command_prefix=_prefix_callable, case_insensitive=True, help_command=None,
                          cached_messages=False, chunk_guilds_at_startup=False, heartbeat_timeout=150.0,
-                         strip_after_prefix=True, activity=discord.Game(name="clashfreak.games"),
+                         strip_after_prefix=True, activity=discord.Game(name="+help"),
                          allowed_mentions=allowed_mentions, intents=intents)
 
         self.version = "v2.2.5a"
