@@ -176,9 +176,9 @@ class SetupStart(commands.Cog):
         except coc.NotFound:
             return await self.error_not_found(ctx)
 
-        query = await self.bot.db.fetch("SELECT channel_id FROM clanmessage WHERE clan_tag = $1 AND toggle IS TRUE",
+        query = await self.bot.db.fetch("SELECT channel_id FROM clan_embed WHERE clan_tag = $1 AND toggle IS TRUE",
                                         clan_tag)
-        to_update = """INSERT INTO clanmessage (guild_name, guild_id, channel_name, channel_id, message_id, clan_name,
+        to_update = """INSERT INTO clan_embed (guild_name, guild_id, channel_name, channel_id, message_id, clan_name,
                        clan_tag, requirements, toggle) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (clan_tag)
                         DO UPDATE SET guild_name = $1,
                            guild_id = $2,

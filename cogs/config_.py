@@ -162,7 +162,7 @@ class Config(commands.Cog):
                 colour=0xb61717)
             await ctx.send(embed=embed)
             return
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clanmessage WHERE guild_id=$1", ctx.guild.id)
+        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_embed WHERE guild_id=$1", ctx.guild.id)
         if clan_tag in [n[0] for n in query]:
             def check(abc):
                 return abc.author.id == ctx.author.id and abc.channel == ctx.channel
@@ -183,7 +183,7 @@ class Config(commands.Cog):
                     color=error_colour)
                 return await ctx.send(embed=e)
             else:
-                query_update = "UPDATE clanmessage SET requirements = $1 WHERE clan_tag = $2"
+                query_update = "UPDATE clan_embed SET requirements = $1 WHERE clan_tag = $2"
                 await self.bot.db.execute(query_update, message.content, clan.tag)
                 await ctx.send(embed=discord.Embed(
                     description="Clan Requirements updated..Changes will reflect in Clan Embed message in the next sync!",
@@ -200,11 +200,11 @@ class Config(commands.Cog):
             async with ctx.typing():
                 await ctx.guild.chunk(cache=True)
 
-        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clanmessage.channel_id AS clan_embed, 
+        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clan_embed.channel_id AS clan_embed, 
         clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS 
         war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board, 
         clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM 
-        clan_ver_conf LEFT JOIN clanmessage on clan_ver_conf.clan_tag = clanmessage.clan_tag LEFT JOIN clan_member_log 
+        clan_ver_conf LEFT JOIN clan_embed on clan_ver_conf.clan_tag = clan_embed.clan_tag LEFT JOIN clan_member_log 
         on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag = 
         clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN 
         clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board 

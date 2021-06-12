@@ -47,7 +47,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         players = await self.bot.db.fetchrow("SELECT COUNT(*) FROM players")
         clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clans")
         verified_clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_ver_conf")
-        embeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clanmessage WHERE channel_id IS NOT NULL")
+        embeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_embed WHERE channel_id IS NOT NULL")
         war_feeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_war_feed WHERE channel_id IS NOT NULL")
         super_troops = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_super_troops_board WHERE toggle IS TRUE")
         last_online = await self.bot.db.fetchrow(
@@ -180,7 +180,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        queries = ["UPDATE clanmessage SET toggle = FALSE WHERE guild_id = $1",
+        queries = ["UPDATE clan_embed SET toggle = FALSE WHERE guild_id = $1",
                    "UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_last_online_board SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_cg_board SET channel_id = NULL WHERE guild_id = $1",

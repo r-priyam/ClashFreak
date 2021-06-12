@@ -150,12 +150,12 @@ class SetupStop(commands.Cog):
             return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch(
-            "SELECT guild_id, channel_id FROM clanmessage WHERE clan_tag=$1 AND channel_id IS NOT NULL",
+            "SELECT guild_id, channel_id FROM clan_embed WHERE clan_tag=$1 AND channel_id IS NOT NULL",
             clan_tag)
         if ctx.guild.id not in [n[0] for n in query]:
             return await self.error_embed(ctx, clan, "clan embed")
 
-        query_update = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
+        query_update = "UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"
         await ctx.db.execute(query_update, clan_tag)
         await self.success_embed(ctx, clan, 'clan embed', [n[1] for n in query][0])
 

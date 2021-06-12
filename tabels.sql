@@ -247,7 +247,7 @@ CREATE TABLE public.clanmessage (
 );
 
 
-ALTER TABLE public.clanmessage OWNER TO postgres;
+ALTER TABLE public.clan_embed OWNER TO postgres;
 
 --
 -- Name: clans; Type: TABLE; Schema: public; Owner: postgres
@@ -423,7 +423,7 @@ ALTER TABLE ONLY public.clan_war_feed
 -- Name: clanmessage clanmessage_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.clanmessage
+ALTER TABLE ONLY public.clan_embed
     ADD CONSTRAINT clanmessage_pk PRIMARY KEY (clan_tag);
 
 

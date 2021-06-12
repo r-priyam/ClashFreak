@@ -39,7 +39,7 @@ class BoardsSyncer(commands.Cog):
 
     async def safe_update_embed(self, clan_tag, channel_id, message_id, embed):
         await asyncio.sleep(DEFAULT_SLEEP)
-        query = "UPDATE clanmessage SET toggle = FALSE WHERE clan_tag = $1"
+        query = "UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
         except discord.HTTPException:
@@ -67,11 +67,11 @@ class BoardsSyncer(commands.Cog):
     async def clan_embed_update(self):
         if self.bot.maintenance:
             return
-        query = "SELECT clan_tag FROM clanmessage WHERE toggle IS TRUE"
+        query = """SELECT clan_tag, requirements, channel_id, message_id FROM clan_embed WHERE toggle IS TRUE"""
         fetch = await self.bot.db.fetch(query)
         for clan_tag in [n[0] for n in fetch]:
             clan = await self.bot.coc_events.get_clan(clan_tag)
-            query = "SELECT requirements, channel_id, message_id FROM clanmessage WHERE clan_tag = $1"
+            query = "SELECT requirements, channel_id, message_id FROM clan_embed WHERE clan_tag = $1"
             fetch = await self.bot.db.fetch(query, clan_tag)
             message = await embed_update(clan, [n[0] for n in fetch][0])
             await self.safe_update_embed(clan_tag, [n[1] for n in fetch][0], [n[2] for n in fetch][0], message)
