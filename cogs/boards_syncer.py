@@ -33,7 +33,6 @@ class Details:
         self.missed_message = data('missed_message')
 
 
-# noinspection PyTypeChecker
 class BoardsSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -184,7 +183,8 @@ class BoardsSyncer(commands.Cog):
         data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             colour = await clan_embed_colour(clan.level)
-            query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated"""
+            query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated 
+                       DESC NULLS LAST"""
             fetch_data = await self.bot.db.fetch(query, clan.tag)
 
             last_online_data = ""
@@ -197,6 +197,7 @@ class BoardsSyncer(commands.Cog):
                                   colour=colour, timestamp=datetime.utcnow())
             embed.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
             embed.set_author(name=clan.name, icon_url=clan.badge.url)
+            # noinspection PyTypeChecker
             await self.safe_edit_last_online_board(Details(clan_tag=clan.tag,
                                                            channel_id=data.get(clan.tag).get('channel'),
                                                            message_id=data.get(clan.tag).get('message'),
@@ -227,7 +228,8 @@ class BoardsSyncer(commands.Cog):
 
             data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
             async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
-                query = "SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points"
+                query = """SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points
+                        DESC"""
                 data_to_fetch = await self.bot.db.fetch(query, clan.tag)
                 games_data = [(n['player_name'], n['new_points']) for n in data_to_fetch]
 
@@ -244,6 +246,7 @@ class BoardsSyncer(commands.Cog):
                 embed.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
                                     f"```# Points  In Game Name\n{final_points}```"
                 embed.set_footer(text=f'Total Points - {point}')
+                # noinspection PyTypeChecker
                 await self.safe_edit_clan_games_board(Details(clan_tag=clan.tag,
                                                               channel_id=data.get(clan.tag).get('channel'),
                                                               message_id=data.get(clan.tag).get('message'),
