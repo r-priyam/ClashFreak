@@ -19,6 +19,20 @@ log = logging.getLogger(__name__)
 DEFAULT_SLEEP = 1.0
 
 
+class Details:
+    __slots__ = ('clan', 'clan_tag', 'channel_id', 'message_id', 'message_two', 'content', 'missed_message')
+
+    def __init__(self, **kwargs: dict) -> None:
+        data = kwargs.get
+        self.clan = data('clan')
+        self.clan_tag = data('clan_tag')
+        self.channel_id = data('channel_id')
+        self.message_id = data('message_id')
+        self.message_two = data('message_two')
+        self.content = data('content')
+        self.missed_message = data('missed_message')
+
+
 class BoardsSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -51,22 +65,19 @@ class BoardsSyncer(commands.Cog):
 
     async def safe_update_embed(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
-        clan_tag = kwargs.get('clan_tag')
-        channel_id = kwargs.get('channel_id')
-        message_id = kwargs.get('message_id')
-        content = kwargs.get('content')
+        details = Details(**kwargs)
         query = "UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"
 
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
         try:
-            message = await channel.fetch_message(message_id)
-            await message.edit(embed=content)
+            message = await channel.fetch_message(details.message_id)
+            await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
 
     async def clan_embed_update(self):
@@ -87,53 +98,49 @@ class BoardsSyncer(commands.Cog):
 
     async def safe_edit_donation_board(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
-        clan = kwargs.get('clan_tag')
-        channel_id = kwargs.get('channel_id')
-        message_one = kwargs.get('message_one')
-        message_two = kwargs.get('message_two')
-        content = kwargs.get('content')
+        details = Details(**kwargs)
         query = "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"
 
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute(query, clan.tag)
+            await self.bot.db.execute(query, details.clan.tag)
             return
-        if clan.member_count <= 30:
+        if details.clan.member_count <= 30:
             try:
-                message = await channel.fetch_message(message_one)
-                await message.edit(embed=content[0])
+                message = await channel.fetch_message(details.message_id)
+                await message.edit(embed=details.content[0])
             except(discord.Forbidden, discord.NotFound):
-                await self.bot.db.execute(query, clan.tag)
+                await self.bot.db.execute(query, details.clan.tag)
                 return
-            if message_two:
+            if details.message_two:
                 try:
-                    message = await channel.fetch_message(message_two)
+                    message = await channel.fetch_message(details.message_two)
                     await message.delete()
                     await self.bot.db.execute("UPDATE clan_donation_board SET message_id_2 = NULL WHERE clan_tag = $1",
-                                              content.tag)
+                                              details.content.tag)
                 except(discord.Forbidden, discord.NotFound):
-                    await self.bot.db.execute(query, clan.tag)
+                    await self.bot.db.execute(query, details.clan.tag)
                     return
         else:
-            if not message_two:
+            if not details.message_two:
                 try:
-                    message = await channel.fetch_message(message_one)
-                    await message.edit(embed=content[0])
-                    message_t = await channel.send(embed=content[1])
+                    message = await channel.fetch_message(details.message_id)
+                    await message.edit(embed=details.content[0])
+                    message_t = await channel.send(embed=details.content[1])
                     await self.bot.db.execute("UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2",
-                                              message_t.id, clan.tag)
+                                              message_t.id, details.clan.tag)
                 except(discord.Forbidden, discord.NotFound):
-                    await self.bot.db.execute(query, clan.tag)
+                    await self.bot.db.execute(query, details.clan.tag)
                     return
             else:
                 try:
-                    message = await channel.fetch_message(message_one)
-                    message_2 = await channel.fetch_message(message_two)
-                    await message.edit(embed=content[0])
-                    await message_2.edit(embed=content[1])
+                    message = await channel.fetch_message(details.message_id)
+                    message_2 = await channel.fetch_message(details.message_two)
+                    await message.edit(embed=details.content[0])
+                    await message_2.edit(embed=details.content[1])
                 except(discord.Forbidden, discord.NotFound):
-                    await self.bot.db.execute(query, clan.tag)
+                    await self.bot.db.execute(query, details.clan.tag)
                     return
 
     async def donation_board_update(self):
@@ -149,28 +156,25 @@ class BoardsSyncer(commands.Cog):
             message_update = await donation_board(self, clan)
             await self.safe_edit_donation_board(clan=clan,
                                                 channel_id=data.get(clan.tag).get('channel'),
-                                                message_one=data.get(clan.tag).get('message_one'),
+                                                message_id=data.get(clan.tag).get('message_one'),
                                                 message_two=data.get(clan.tag).get('message_two'),
                                                 content=message_update)
 
     async def safe_edit_last_online_board(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
-        clan_tag = kwargs.get('clan_tag')
-        channel_id = kwargs.get('channel_id')
-        message_id = kwargs.get('message_id')
-        content = kwargs.get('content')
+        details = Details(**kwargs)
         query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
 
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
         try:
-            message = await channel.fetch_message(message_id)
-            await message.edit(embed=content)
+            message = await channel.fetch_message(details.message_id)
+            await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
 
     async def last_online_board_update(self):
@@ -202,22 +206,19 @@ class BoardsSyncer(commands.Cog):
 
     async def safe_edit_clan_games_board(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
-        clan_tag = kwargs.get('clan_tag')
-        channel_id = kwargs.get('channel_id')
-        message_id = kwargs.get('message_id')
-        content = kwargs.get('content')
+        details = Details(**kwargs)
         query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
 
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
         try:
-            message = await channel.fetch_message(message_id)
-            await message.edit(embed=content)
+            message = await channel.fetch_message(details.message_id)
+            await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
 
     async def clan_games_board_update(self):
@@ -251,21 +252,22 @@ class BoardsSyncer(commands.Cog):
                                                       message_id=data.get(clan.tag).get('message'),
                                                       content=embed)
 
-    async def safe_edit_war_message(self, channel_id, message_id, data, missed_message=None):
+    async def safe_edit_war_message(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
+        details = Details(**kwargs)
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
             return
         try:
-            message = await channel.fetch_message(message_id)
-            await message.edit(embed=data)
+            message = await channel.fetch_message(details.message_id)
+            await message.edit(embed=details.content)
         except discord.HTTPException:
             return
-        if missed_message is not None:
+        if details.missed_message is not None:
             try:
-                await channel.send(embed=missed_message[0])
-                await channel.send(embed=missed_message[1])
+                await channel.send(embed=details.missed_message[0])
+                await channel.send(embed=details.missed_message[1])
             except (discord.HTTPException, IndexError):
                 return
 
@@ -289,36 +291,35 @@ class BoardsSyncer(commands.Cog):
                 if war.clan.tag is not None:
                     message = await war_message(war)
                     if war.state == "inWar":
-                        await self.safe_edit_war_message(channel_id, message_id, message)
+                        await self.safe_edit_war_message(channel_id=channel_id, message_id=message_id, content=message)
                     elif war.state == "warEnded":
                         message = await war_message(war)
                         if missed is False:
                             missed_message = await WarEvents.attacks_message(war)
-                            await self.safe_edit_war_message(channel_id, message_id, message, missed_message)
+                            await self.safe_edit_war_message(channel_id=channel_id, message_id=message_id,
+                                                             content=message, missed_message=missed_message)
                         else:
-                            await self.safe_edit_war_message(channel_id, message_id, message)
+                            await self.safe_edit_war_message(channel_id=channel_id, message_id=message_id,
+                                                             content=message)
                             to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE 
                                            clan_tag = $1"""
                             await self.bot.db.execute(to_update, war.clan.tag)
 
     async def safe_edit_super_troops_board(self, **kwargs):
         await asyncio.sleep(DEFAULT_SLEEP)
-        clan_tag = kwargs.get('clan_tag')
-        channel_id = kwargs.get('channel_id')
-        message_id = kwargs.get('message_id')
-        content = kwargs.get('content')
+        details = Details(**kwargs)
         query = "UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"
 
         try:
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+            channel = self.bot.get_channel(details.channel_id) or (await self.bot.fetch_channel(details.channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
         try:
-            message = await channel.fetch_message(message_id)
-            await message.edit(embed=content)
+            message = await channel.fetch_message(details.message_id)
+            await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute(query, clan_tag)
+            await self.bot.db.execute(query, details.clan_tag)
             return
 
     async def super_troops_board_update(self):
