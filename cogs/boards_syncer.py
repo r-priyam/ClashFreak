@@ -148,7 +148,7 @@ class BoardsSyncer(commands.Cog):
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
 
-        data = {n['clan_tag']: {'channel': ['channel_id'], 'message_one': n['message_id'],
+        data = {n['clan_tag']: {'channel': n['channel_id'], 'message_one': n['message_id'],
                                 'message_two': n['message_id_2']} for n in fetch}
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await donation_board(self, clan)
