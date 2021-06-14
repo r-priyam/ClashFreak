@@ -1,6 +1,7 @@
 import asyncio
 import datetime
 import logging
+import traceback
 
 import discord
 from apscheduler.triggers.cron import CronTrigger
@@ -179,6 +180,11 @@ class WarEvents(commands.Cog):
                             await self.bot.db.execute(query, self.war_batch_data)
                             self.war_batch_data.clear()
         log.info('Checked all clan wars at %s', datetime.datetime.utcnow())
+
+    @check_clan_war.error
+    async def cog_task_error(self, error):
+        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
 def setup(bot):

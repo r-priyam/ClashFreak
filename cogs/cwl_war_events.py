@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import traceback
 
 import coc
 import discord
@@ -247,6 +248,13 @@ class CwlWarEvents(commands.Cog):
                         await self.bot.db.execute(to_update, None, x)
                         await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
         log.info('Last war message updated')
+
+    @check_cwl_war.error
+    @update_cwl_war_message.error
+    @update_cwl_end_message.error
+    async def cog_task_error(self, error):
+        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
 def setup(bot):

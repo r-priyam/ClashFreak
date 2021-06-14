@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+import traceback
 from datetime import datetime
 
 import coc
@@ -203,6 +204,13 @@ class ClanGames(commands.Cog):
                         log.info(f'Not updating clan name and tag for {player.tag}. Previous point - {score}')
                     except:
                         pass
+
+    @boards_checker.error
+    @update_cg_data.error
+    @clan_games_event_adder.error
+    async def cog_task_error(self, error):
+        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
 def setup(bot):

@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+import traceback
 from datetime import datetime
 
 import asyncpg
@@ -272,6 +273,15 @@ class LastOnline(commands.Cog):
         async with self.leave_batch_lock:
             log.debug(f"Received event for {member.name}")
             self.leave_batch_data.append({'player_tag': member.tag})
+
+    @insert_activity.error
+    @insert_join_data.error
+    @insert_leave_data.error
+    @insert_activity_donation.error
+    @insert_activity_tracker_data.error
+    async def cog_task_error(self, error):
+        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
 def setup(bot):
