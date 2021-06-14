@@ -22,6 +22,11 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                      self.on_maintenance_completion,
                      self.on_season_start)
         self.bot.coc_events.add_events(*listeners)
+        self.tasks = [self.stats]
+
+    @property
+    def cog_tasks(self) -> tasks:
+        return self.tasks
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance,
@@ -41,7 +46,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                                                       adapter=discord.AsyncWebhookAdapter(self.bot.session))
         return maintenance_webhook
 
-    @tasks.loop(seconds=600)
+    @tasks.loop(minutes=30)
     async def stats(self):
         await self.bot.wait_until_ready()
         players = await self.bot.db.fetchrow("SELECT COUNT(*) FROM players")

@@ -3,6 +3,7 @@ import logging
 import time
 from datetime import datetime
 
+import asyncpg
 import coc
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
@@ -31,12 +32,18 @@ class LastOnline(commands.Cog):
         self.update_batch_data = []
         self.update_batch_lock = asyncio.Lock(loop=bot.loop)
 
-        self.insert_leave_data.start()
-        self.insert_join_data.start()
         self.insert_activity.start()
-        self.insert_activity_tracker_data.start()
+        self.insert_join_data.start()
+        self.insert_leave_data.start()
         self.insert_activity_donation.start()
+        self.insert_activity_tracker_data.start()
         self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00'))
+
+        self.insert_activity.add_exception_type(asyncpg.PostgresConnectionError)
+        self.insert_join_data.add_exception_type(asyncpg.PostgresConnectionError)
+        self.insert_leave_data.add_exception_type(asyncpg.PostgresConnectionError)
+        self.insert_activity_donation.add_exception_type(asyncpg.PostgresConnectionError)
+        self.insert_activity_tracker_data.add_exception_type(asyncpg.PostgresConnectionError)
 
         event_listeners = (self.on_clan_member_join,
                            self.on_clan_member_leave,
@@ -48,7 +55,7 @@ class LastOnline(commands.Cog):
                       self.insert_activity_tracker_data, self.insert_activity_donation]
 
     @property
-    def cog_tasks(self):
+    def cog_tasks(self) -> tasks:
         return self.tasks
 
     def cog_unload(self):
@@ -144,45 +151,43 @@ class LastOnline(commands.Cog):
         async with self.donation_batch_lock:
             await self.bulk_insert_activity_donation()
 
-    @insert_activity.after_loop
-    @insert_join_data.after_loop
-    @insert_leave_data.after_loop
-    @insert_activity_donation.after_loop
-    @insert_activity_tracker_data.after_loop
-    async def on_bulks_cancel(self):
-        if self.insert_activity.is_being_cancelled() and len(self.update_batch_data) != 0:
-            async with self.update_batch_lock:
-                await self.bulk_insert_activity_data()
-
-        if self.insert_join_data.is_being_cancelled() and len(self.join_batch_data) != 0:
-            async with self.join_batch_lock:
-                await self.bulk_insert_join_data()
-
-        if self.insert_leave_data.is_being_cancelled() and len(self.leave_batch_data) != 0:
-            async with self.leave_batch_lock:
-                await self.bulk_insert_leave_data()
-
-        if self.insert_activity_donation.is_being_cancelled() and len(self.donation_batch_data) != 0:
-            async with self.donation_batch_lock:
-                await self.bulk_insert_activity_donation()
-
-        if self.insert_activity_tracker_data.is_being_cancelled() and len(self.activity_tracker_batch_data) != 0:
-            async with self.activity_tracker_batch_lock:
-                await self.bulk_insert_activity_tracker_data()
+    # @insert_activity.after_loop
+    # @insert_join_data.after_loop
+    # @insert_leave_data.after_loop
+    # @insert_activity_donation.after_loop
+    # @insert_activity_tracker_data.after_loop
+    # async def on_bulks_cancel(self):
+    #     if self.insert_activity.is_being_cancelled() and len(self.update_batch_data) != 0:
+    #         async with self.update_batch_lock:
+    #             await self.bulk_insert_activity_data()
+    #
+    #     if self.insert_join_data.is_being_cancelled() and len(self.join_batch_data) != 0:
+    #         async with self.join_batch_lock:
+    #             await self.bulk_insert_join_data()
+    #
+    #     if self.insert_leave_data.is_being_cancelled() and len(self.leave_batch_data) != 0:
+    #         async with self.leave_batch_lock:
+    #             await self.bulk_insert_leave_data()
+    #
+    #     if self.insert_activity_donation.is_being_cancelled() and len(self.donation_batch_data) != 0:
+    #         async with self.donation_batch_lock:
+    #             await self.bulk_insert_activity_donation()
+    #
+    #     if self.insert_activity_tracker_data.is_being_cancelled() and len(self.activity_tracker_batch_data) != 0:
+    #         async with self.activity_tracker_batch_lock:
+    #             await self.bulk_insert_activity_tracker_data()
 
     async def check_last_online(self):
         start = time.perf_counter()
         to_update = []
-        query = await self.bot.db.fetch("SELECT player_tag from last_online_data")
+        query = await self.bot.db.fetch("SELECT DISTINCT player_tag from last_online_data")
         log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
-        query = """UPDATE last_online_data SET clan_name = x.clan_name,
-                                               clan_tag = x.clan_tag
-                   FROM (SELECT x.clan_name, x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+        query = """UPDATE last_online_data SET clan_tag = x.clan_tag
+                   FROM (SELECT x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
                    AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE 
                    last_online_data.player_tag = x.player_tag"""
         async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
-            to_update.append({'clan_name': player.clan.name if player.clan else None,
-                              'clan_tag': player.clan.tag if player.clan else None,
+            to_update.append({'clan_tag': player.clan.tag if player.clan else None,
                               'player_tag': player.tag
                               })
             await asyncio.sleep(0.01)
@@ -198,16 +203,14 @@ class LastOnline(commands.Cog):
         async for clan in self.bot.coc_events_imp.get_clans([n[0] for n in query], update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
-            new_data.append({'clan_name': player.clan.name if player.clan else None,
-                             'clan_tag': player.clan.tag if player.clan else None,
+            new_data.append({'clan_tag': player.clan.tag if player.clan else None,
                              'player_name': player.tag,
                              'player_tag': player.tag
                              })
             await asyncio.sleep(0.01)
-        query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
-                   SELECT x.clan_name, x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb) 
-                   AS x(clan_name TEXT,
-                   clan_tag TEXT,
+        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag)
+                   SELECT x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb) 
+                   AS x(clan_tag TEXT,
                    player_name TEXT,
                    player_tag TEXT)
                    ON CONFLICT DO NOTHING"""
@@ -263,6 +266,7 @@ class LastOnline(commands.Cog):
                                                  'Sharing is caring').value
                                              })
 
+    # noinspection PyUnusedLocal
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         async with self.leave_batch_lock:

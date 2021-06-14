@@ -28,6 +28,12 @@ class ClanGames(commands.Cog):
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
+        self.tasks = [self.clan_games_event_adder, self.update_cg_data, self.boards_checker]
+
+    @property
+    def cog_tasks(self) -> tasks:
+        return self.tasks
+
     def cog_unload(self):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join,
                                               self.on_clan_member_leave)

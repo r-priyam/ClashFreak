@@ -26,6 +26,11 @@ class WarEvents(commands.Cog):
 
         self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00'))
         self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30'))
+        self.tasks = [self.check_clan_war]
+
+    @property
+    def cog_tasks(self) -> tasks:
+        return self.tasks
 
     def cog_unload(self):
         self.check_clan_war.cancel()
@@ -128,8 +133,7 @@ class WarEvents(commands.Cog):
                                     continue
                         else:
                             try:
-                                message = await channel.fetch_message(message_id)
-                                await message.edit(embed=end_message)
+                                await channel.send(embed=end_message)
                                 await channel.send(embed=missed_message[0])
                                 await channel.send(embed=missed_message[1])
                             except (discord.Forbidden, discord.NotFound, IndexError):

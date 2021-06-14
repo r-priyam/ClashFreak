@@ -80,6 +80,12 @@ class BackgroundManagement(commands.Cog):
 
         self.insert_donation_clan_data.start()
 
+        self.tasks = [self.tags_updater, self.clan_trophies, self.insert_donation_clan_data]
+
+    @property
+    def cog_tasks(self) -> tasks:
+        return self.tasks
+
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join,
                                           self.on_clan_member_leave)
