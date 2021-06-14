@@ -154,6 +154,11 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
             return f"```py\n{e.__class__.__name__}: {e}\n```"
         return f"```py\n{e.text}{'^':>{e.offset}}\n{e.__class__.__name__}: {e}```"
 
+    @commands.command(name='quit')
+    @commands.is_owner()
+    async def _quit(self, ctx):
+        await self.bot.close()
+
     @commands.command(hidden=True)
     @commands.is_owner()
     async def load(self, ctx, *, module):
