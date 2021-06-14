@@ -11,7 +11,7 @@ from discord.ext import tasks, commands
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
-from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail
+from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail, position
 from cogs.utils.player_helper import home_hero_max
 
 log = logging.getLogger(__name__)
@@ -105,7 +105,7 @@ class BackgroundManagement(commands.Cog):
         if self.bot.maintenance is True:
             return
         conn = await self.bot.db.fetch(
-                """SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
+            """SELECT clan_tag FROM clan_trophies_board WHERE clan_tag LIKE '#%'AND channel_id IS NOT NULL""")
         clan_tags = [n[0] for n in conn]
         for x in clan_tags:
             clan = await self.bot.coc_events.get_clan(x)
@@ -176,9 +176,9 @@ class BackgroundManagement(commands.Cog):
                 player_labels += f"{labels[label_name]} `{label_name}`\n"
 
         embed = discord.Embed(description=f"**[{player.name} - {player.tag}]({player.share_link})**\n"
-                                          f"<:xp:771745710739423242> `{player.exp_level}` {league[player.league.name]} `{player.trophies}`"
-                                          f" <:star:782926575578382386> `{player.war_stars}`\n\n{home_heroes_levels}\n\n"
-                                          f"{player_labels}\n**Attacks Won/Defenses Won**\n`{player.attack_wins}/{player.defense_wins}`",
+                                          f"<:xp:771745710739423242> `{player.exp_level}` {league[player.league.name]}"
+                                          f" `{player.trophies}` <:star:782926575578382386> `{player.war_stars}`\n\n"
+                                          f"{home_heroes_levels}\n\n{player_labels}",
                               colour=0x33cc33, timestamp=datetime.utcnow())
         embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
         embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
@@ -191,20 +191,14 @@ class BackgroundManagement(commands.Cog):
         if None in [n[0] for n in fetch]:
             return
 
-        log_channel = [n[0] for n in fetch]
         player = await self.bot.coc_events.get_player(member.tag)
-        pos = {"Leader": "<:leader:787700344788484104>",
-               "Co-Leader": "<:co:787700369156210688>",
-               "Elder": "<:elder:787700394415095860>",
-               "Member": "<:member:787700421493391390>"
-               }
-        embed = discord.Embed(description=f"**[{member.name} - {member.tag}]({member.share_link})**\n"
-                                          f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`"
-                                          f"{pos[str(member.role)]} {str(member.role)} <:donations:787725299721961472> "
-                                          f"<:donated:787717758762745916> {member.donations} | {member.received} <:received:787717758959091763>",
-                              colour=0xd52929, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=0xd52929, timestamp=datetime.utcnow())
+        embed.description = f"**[{member.name} - {member.tag}]({member.share_link})**\n" \
+                            f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`" \
+                            f"{position[str(member.role)]} {str(member.role)} <:donations:787725299721961472> " \
+                            f"<:donated:787717758762745916> {member.donations} | {member.received} <:received:787717758959091763>"
         embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
-        await self.safe_send_member_logs(log_channel[0], embed)
+        await self.safe_send_member_logs([n[0] for n in fetch][0], embed)
 
     async def safe_send(self, channel_id, content=None, embed=None):
         if content and len(content) > 2000:
@@ -219,6 +213,7 @@ class BackgroundManagement(commands.Cog):
         except Exception as e:
             log.exception(f"{channel_id} failed to send {content} {embed} {e}")
 
+    # noinspection PyUnusedLocal
     @coc.ClientEvents.clan_loop_finish()
     async def dispatch_callbacks(self, *args, **kwargs):
         try:
@@ -230,32 +225,13 @@ class BackgroundManagement(commands.Cog):
             log.debug('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
 
     async def send_donation_log_events(self):
-        query = """SELECT channel_id, 
-                          clan_tag,
-                                  guild_id, 
-                                  "interval", 
-                                  toggle,
-                                  type,
-                                  detailed 
-                          FROM clan_donation_logs  
-                          WHERE clan_tag = ANY($1::TEXT[]) 
-                          AND clan_donation_logs.toggle = TRUE
-                          AND clan_donation_logs.type = 'donation'
-                        """
-        query2 = """SELECT channel_id, 
-                                  clan_tag,
-                                  guild_id, 
-                                  "interval", 
-                                  toggle,
-                                  type,
-                                  detailed  
-                            FROM clan_donation_logs
-                            INNER JOIN players_test
-                            ON players_test.fake_clan_tag = clan_donation_logs.clan_tag
-                            WHERE player_tag = ANY($1::TEXT[])
-                            AND clan_donation_logs.toggle = True
-                            AND clan_donation_logs.type = 'donation'
-                        """
+        query = """SELECT channel_id, clan_tag, guild_id, "interval", toggle, type, detailed FROM clan_donation_logs 
+                   WHERE clan_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = TRUE AND clan_donation_logs.type = 
+                   'donation'"""
+        query2 = """SELECT channel_id, clan_tag, guild_id, "interval", toggle, type, detailed FROM clan_donation_logs
+                    INNER JOIN players_test ON players_test.fake_clan_tag = clan_donation_logs.clan_tag WHERE 
+                    player_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = True AND clan_donation_logs.type = 'donation'
+                    """
 
         clan_tags = list(set(n['clan_tag'] for n in self.donation_log_batch_data))
         player_tags = list(set(p['player_tag'] for p in self.donation_log_batch_data))
@@ -270,7 +246,8 @@ class BackgroundManagement(commands.Cog):
             except KeyError:
                 clan_tag_to_channel_data[row['clan_tag']] = [LogConfig(bot=None, record=row)]
 
-        query = """SELECT DISTINCT player_tag, fake_clan_tag FROM players_test WHERE fake_clan_tag is not null AND player_tag = ANY($1::TEXT[])"""
+        query = """SELECT DISTINCT player_tag, fake_clan_tag FROM players_test WHERE fake_clan_tag IS NOT NULL AND 
+                   player_tag = ANY($1::TEXT[])"""
         fetch = await self.bot.db.fetch(query, player_tags)
         fake_clan_players = {row['player_tag']: row['fake_clan_tag'] for row in fetch}
 
@@ -279,17 +256,9 @@ class BackgroundManagement(commands.Cog):
         self.donation_log_batch_data.clear()
         for event in data:
             for log_config in clan_tag_to_channel_data.get(event['clan_tag'], []):
-                events.append(
-                    SlimDonationEvent2(
-                        event['donations'],
-                        event['received'],
-                        event['player_name'],
-                        event['player_tag'],
-                        event['clan_tag'],
-                        event['clan_name'],
-                        log_config
-                    )
-                )
+                events.append(SlimDonationEvent2(event['donations'], event['received'], event['player_name'],
+                                                 event['player_tag'], event['clan_tag'], event['clan_name'], log_config
+                                                 ))
             try:
                 fake_clan_tag = fake_clan_players[event['player_tag']]
             except KeyError:
@@ -297,16 +266,8 @@ class BackgroundManagement(commands.Cog):
             else:
                 for log_config in clan_tag_to_channel_data.get(fake_clan_tag, []):
                     events.append(
-                        SlimDonationEvent2(
-                            event['donations'],
-                            event['received'],
-                            event['player_name'],
-                            event['player_tag'],
-                            event['clan_tag'],
-                            event['clan_name'],
-                            log_config
-                        )
-                    )
+                        SlimDonationEvent2(event['donations'], event['received'], event['player_name'],
+                                           event['player_tag'], event['clan_tag'], event['clan_name'], log_config))
 
         events.sort(key=lambda n: n.log_config.channel_id)
 
@@ -361,9 +322,9 @@ class BackgroundManagement(commands.Cog):
             })
 
     async def insert_donation_data_data(self):
-        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag, x.player_tag,
-                   x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_tag TEXT, 
-                   donations BIGINT, receives BIGINT)"""
+        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag, 
+                   x.player_tag, x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, 
+                   player_tag TEXT, donations BIGINT, receives BIGINT)"""
 
         if self.donation_data_batch:
             await self.bot.db.execute(query, self.donation_data_batch)

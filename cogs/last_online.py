@@ -44,6 +44,9 @@ class LastOnline(commands.Cog):
                            self.on_clan_member_donation)
         self.bot.coc_last_online.add_events(*event_listeners)
 
+        self.tasks = [self.insert_leave_data, self.insert_join_data, self.insert_activity,
+                      self.insert_activity_tracker_data, self.insert_activity_donation]
+
     @property
     def cog_tasks(self):
         return self.tasks
