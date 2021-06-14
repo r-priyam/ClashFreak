@@ -87,6 +87,9 @@ class Tournament(commands.Cog):
         self._current_timer = None
         self._task = bot.loop.create_task(self.dispatch_timers())
 
+    def cog_unload(self):
+        self._task.cancel()
+
     async def get_active_timer(self, *, connection=None, days=7):
         query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY 
                 end_time LIMIT 1"""
