@@ -22,7 +22,7 @@ DEFAULT_SLEEP = 1.0
 class Details:
     __slots__ = ('clan', 'clan_tag', 'channel_id', 'message_id', 'message_two', 'content', 'missed_message')
 
-    def __init__(self, **kwargs: dict) -> None:
+    def __init__(self, **kwargs) -> None:
         data = kwargs.get
         self.clan = data('clan')
         self.clan_tag = data('clan_tag')
@@ -144,7 +144,7 @@ class BoardsSyncer(commands.Cog):
     async def donation_board_update(self):
         if self.bot.maintenance:
             return
-        query = """SELECT clan_tag, channel_id, message_id, message_id_2 FROM clan_donation_board WHERE 
+        query = """SELECT clan_tag, channel_id, message_id, message_id_2 FROM clan_donation_board WHERE
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
 
@@ -183,7 +183,7 @@ class BoardsSyncer(commands.Cog):
         data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             colour = await clan_embed_colour(clan.level)
-            query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated 
+            query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated
                        DESC NULLS LAST"""
             fetch_data = await self.bot.db.fetch(query, clan.tag)
 
@@ -271,7 +271,7 @@ class BoardsSyncer(commands.Cog):
                 return
 
     async def war_message_update(self):
-        query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND 
+        query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
         if fetch:
@@ -301,7 +301,7 @@ class BoardsSyncer(commands.Cog):
                         else:
                             await self.safe_edit_war_message(Details(channel_id=channel_id, message_id=message_id,
                                                                      content=message))
-                            to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE 
+                            to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE
                                            clan_tag = $1"""
                             await self.bot.db.execute(to_update, war.clan.tag)
 
