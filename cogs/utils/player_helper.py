@@ -4,8 +4,8 @@ from time import time
 import coc
 import discord
 
-from cogs.utils import emojis
 from cogs.utils import colours
+from cogs.utils import emojis
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 
@@ -67,15 +67,16 @@ def player_troop_max(town_hall):
             "Giant": 10,
             "Goblin": 8,
             "Wall Breaker": 10,
-            "Balloon": 9,
+            "Balloon": 10,
             "Wizard": 10,
             "Healer": 7,
-            "Dragon": 8,
+            "Dragon": 9,
             "P.E.K.K.A": 9,
             "Baby Dragon": 8,
             "Miner": 7,
-            "Electro Dragon": 4,
-            "Yeti": 3}
+            "Electro Dragon": 5,
+            "Yeti": 3,
+            "Dragon Rider": 3}
         return levels
     if town_hall == 13:
         levels = {
