@@ -65,6 +65,11 @@ heroes = {'Barbarian King': "<:bk:790938570344103967>",
           'Battle Machine': "<:battlemachine:790926868236337152>",
           }
 
+pets = {'L.A.S.S.I': '<:lassi:854339550982045716>',
+        'Electro Owl': '<:owl:854339550053531679>',
+        'Mighty Yak': '<:yak:854339551476449312>',
+        'Unicorn': '<:unicorn:854339550154457118>'}
+
 # noinspection SpellCheckingInspection
 position = {"Leader": "<:leader:787700344788484104>",
             "Co-Leader": "<:co:787700369156210688>",
