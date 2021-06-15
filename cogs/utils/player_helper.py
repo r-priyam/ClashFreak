@@ -873,6 +873,7 @@ async def player_troops_checker(player):
     builder_troops_levels = ""
     builder_hero_level = ""
     siege_machine_levels = ""
+    player_pets = ""
 
     elixir = [troop for troop in player.home_troops if troop.name in elixir_troops]
     a = 0
@@ -955,6 +956,15 @@ async def player_troops_checker(player):
             home_heroes_levels = None
     else:
         home_heroes_levels = None
+
+    if player.hero_pets:
+        for pet in player.hero_pets:
+            if pet.level == pet.max_level:
+                continue
+            level = f'`{pet.level}/{pet.max_level}`'
+            player_pets += f"{emojis.pets[pet.name]} {level} "
+    else:
+        player_pets = None
 
     if player.heroes:
         for hero in player.heroes:
@@ -1055,6 +1065,7 @@ async def player_troops_checker(player):
                   ("**Spells**", spell_levels, False),
                   ("**Siege Machines**", siege_machine_levels, False),
                   ("**Heroes**", home_heroes_levels, False),
+                  ("Pets", player_pets, False),
                   ("**Builder Troops**", builder_troops_levels, False),
                   ("**Battle Machine**", builder_hero_level, False)]
         for name, value, inline in fields:
