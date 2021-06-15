@@ -162,6 +162,7 @@ async def super_troops_board(clan):
     super_valkyrie = ""
     super_witch = ""
     ice_hound = ""
+    rocket_balloon = ""
     async for member in clan.get_detailed_members():
         for troop in member.troops:
             if troop.is_active:
@@ -187,6 +188,8 @@ async def super_troops_board(clan):
                     super_witch += f"{member.name}\n"
                 if troop.name == "Super Wizard":
                     super_wizard += f"{member.name}\n"
+                if troop.name == "Rocket Balloon":
+                    rocket_balloon += f"{member.name}\n"
     fields = [("<:superbarb:833578104828067860> Super Barbarian", super_barbarian, False),
               ("<:superarch:833578104689393715> Super Archer", super_archer, False),
               ("<:supergiant:833578104865292308> Super Giant", super_giant, False),
@@ -197,7 +200,8 @@ async def super_troops_board(clan):
               ("<:superminion:833578104789663784> Super Minion", super_minion, False),
               ("<:supervalk:833578104785600512> Super Valkyrie", super_valkyrie, False),
               ("<:superwitch:833578104344805397> Super Witch", super_witch, False),
-              ("<:superice:833578104399593492> Ice Hound", ice_hound, False)]
+              ("<:superice:833578104399593492> Ice Hound", ice_hound, False),
+              ("Rocket Balloon", rocket_balloon, False)]
 
     embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
     embed.set_author(name=clan.name, icon_url=clan.badge.url)
