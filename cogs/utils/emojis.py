@@ -12,7 +12,8 @@ elixir_troops_emojis = {'Barbarian': "<:Barbarian:763014679139581953>",
                         'Baby Dragon': "<:BabyDragon:763031155238240287>",
                         'Miner': "<:Miner:763031303108820992>",
                         'Electro Dragon': "<:ed:763264985031376906>",
-                        'Yeti': "<:yeti:763265088857178116>"
+                        'Yeti': "<:yeti:763265088857178116>",
+                        'Dragon Rider': '<:dragonrider:854333695065980950>'
                         }
 
 clan_type_emojis = {"open": "<:open:787927605109325824>",

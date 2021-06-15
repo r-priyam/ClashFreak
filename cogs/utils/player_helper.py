@@ -633,14 +633,13 @@ async def command_player(player):
 
 async def player_troops(player):
     elixir_troops = ["Barbarian", "Archer", "Giant", "Goblin", "Wall Breaker", "Balloon", "Wizard",
-                     "Healer", "Dragon", "P.E.K.K.A", "Baby Dragon", "Miner", "Electro Dragon", "Yeti"]
+                     "Healer", "Dragon", "P.E.K.K.A", "Baby Dragon", "Miner", "Electro Dragon", "Yeti", "Dragon Rider"]
     dark_troops = ["Minion", "Hog Rider", "Valkyrie", "Golem", "Witch", "Lava Hound", "Bowler",
                    "Ice Golem", "Headhunter"]
     sm_troops = ["Wall Wrecker", "Battle Blimp", "Stone Slammer", "Siege Barracks", "Log Launcher"]
     builder_hero = ["Battle Machine"]
     home_hero = ["Barbarian King", "Archer Queen", "Grand Warden", "Royal Champion"]
 
-    line_break = 0
     elixir_troops_levels = ""
     dark_troops_levels = ""
     spell_levels = ""
@@ -652,6 +651,7 @@ async def player_troops(player):
     elixir = [troop for troop in player.home_troops if troop.name in elixir_troops]
 
     level = ""
+    line_break = 0
     if elixir:
         for x in elixir:
             line_break += 1
@@ -666,18 +666,19 @@ async def player_troops(player):
             if x.level >= 10 <= levels_m:
                 level = f'`{x.level}/{levels_m}`'
 
-            elixir_troops_levels += f'{emoji} {level}'
+            elixir_troops_levels += f'{emoji} {level} '
             if line_break == 4:
                 line_break = 0
                 elixir_troops_levels += "\n"
     else:
         elixir_troops_levels = None
 
+    line_break = 0
     dark = [troop for troop in player.home_troops if troop.name in dark_troops]
     if dark:
         for x in dark:
             line_break += 1
-            emoji = emojis.elixir_troops_emojis[x.name]
+            emoji = emojis.home_dark_troops[x.name]
             levels_max = dark_troops_max(player.town_hall)
             levels_m = levels_max[x.name]
 
@@ -688,19 +689,20 @@ async def player_troops(player):
             if x.level >= 10 <= levels_m:
                 level = f'`{x.level}/{levels_m}`'
 
-            dark_troops_levels += f'{emoji} {level}'
+            dark_troops_levels += f'{emoji} {level} '
             if line_break == 4:
                 line_break = 0
                 dark_troops_levels += "\n"
     else:
         dark_troops_levels = None
 
+    line_break = 0
     max_level = player_spell_max(player.town_hall)
     if player.spells:
         for spell in player.spells:
             line_break += 1
             level = f'` {spell.level}/{max_level[spell.name]} `'
-            spell_levels += f"{emojis.spell_emojis[spell.name]} {level}"
+            spell_levels += f"{emojis.spell_emojis[spell.name]} {level} "
             if line_break == 4:
                 line_break = 0
                 spell_levels += "\n"
@@ -718,7 +720,7 @@ async def player_troops(player):
                     level = f'` {hero.level}/{level_m}`'
                 else:
                     level = f'`{hero.level}/{level_m}`'
-                home_heroes_levels += f"{emoji} {level}"
+                home_heroes_levels += f"{emoji} {level} "
     else:
         home_heroes_levels = None
     her = [h for h in player.heroes if player.heroes and h in builder_hero]
@@ -727,7 +729,7 @@ async def player_troops(player):
             if hero.name in builder_hero:
                 emoji = emojis.heroes[hero.name]
                 max_level = builder_hero_max(player.builder_hall)
-                builder_hero_level += f"{emoji} `{hero.level}/{max_level}`"
+                builder_hero_level += f"{emoji} `{hero.level}/{max_level}` "
     else:
         builder_hero_level = None
 
@@ -747,7 +749,7 @@ async def player_troops(player):
                 if x.level >= 10 <= levels_m:
                     level = f'`{x.level}/{levels_m}`'
 
-                builder_troops_levels += f'{emoji} {level}'
+                builder_troops_levels += f'{emoji} {level} '
                 if d == 4:
                     d = 0
                     builder_troops_levels += "\n"
@@ -761,28 +763,27 @@ async def player_troops(player):
             e += 1
             emoji = emojis.siege_machines[x.name]
             level = f'` {x.level}/{x.max_level} `'
-            siege_machine_levels += f"{emoji} {level}"
+            siege_machine_levels += f"{emoji} {level} "
             if e == 4:
                 e = 0
                 siege_machine_levels += "\n"
     else:
         siege_machine_levels = None
-    colour = await colours.player_embed_colour(player.town_hall)
 
-    e = discord.Embed(colour=colour)
-    fields = [("**Elixir Troops**", elixir_troops_levels, False),
-              ("**Dark Troops**", dark_troops_levels, False),
-              ("**Spells**", spell_levels, False),
-              ("**Siege Machines**", siege_machine_levels, False),
-              ("**Heroes**", home_heroes_levels, False),
-              ("**Builder Troops**", builder_troops_levels, False),
-              ("**Battle Machine**", builder_hero_level, False)
+    e = discord.Embed()
+    fields = [("Elixir Troops", elixir_troops_levels, False),
+              ("Dark Troops", dark_troops_levels, False),
+              ("Spells", spell_levels, False),
+              ("Siege Machines", siege_machine_levels, False),
+              ("Heroes", home_heroes_levels, False),
+              ("Builder Troops", builder_troops_levels, False),
+              ("Battle Machine", builder_hero_level, False)
               ]
     for name, value, inline in fields:
         if value is None:
             continue
         e.add_field(name=name, value=value, inline=inline)
-    e.set_author(name=f'Troops of {player.name} {player.tag}',
+    e.set_author(name=f'Troops of {player.name}',
                  icon_url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
     if player.clan:
         e.set_footer(text=f"{player.role} of {player.clan.name}", icon_url=url)

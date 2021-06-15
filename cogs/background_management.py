@@ -162,7 +162,7 @@ class BackgroundManagement(commands.Cog):
         player = await self.bot.coc_events.get_player(member.tag)
         if player.heroes:
             line_break = 0
-            max_level = await home_hero_max(player.town_hall)
+            max_level = home_hero_max(player.town_hall)
             for hero in player.heroes:
                 if hero.name in home_hero:
                     line_break += 1
