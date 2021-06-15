@@ -49,6 +49,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @tasks.loop(minutes=30)
     async def stats(self):
         await self.bot.wait_until_ready()
+        if config.live is False:
+            return
         players = await self.bot.db.fetchrow("SELECT COUNT(*) FROM players")
         clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clans")
         verified_clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_ver_conf")
