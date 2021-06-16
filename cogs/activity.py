@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 # noinspection DuplicatedCode,PyBroadException
 class Activity(commands.Cog, command_attrs=dict(hidden=True)):
+
     def __init__(self, bot):
         self.bot = bot
 
