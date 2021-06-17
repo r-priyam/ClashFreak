@@ -32,7 +32,7 @@ description = """
 Hello! I am a Clash Of Clans Discord Bot.
 """
 
-sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0)
+sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
 log = logging.getLogger(__name__)
 initial_extensions = ['cogs.activity',
                       'cogs.admin',
