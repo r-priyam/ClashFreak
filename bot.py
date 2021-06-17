@@ -12,7 +12,6 @@ import pytz
 import sentry_sdk
 
 try:
-    # noinspection PyUnresolvedReferences
     import uvloop
 except ImportError:
     pass
@@ -137,7 +136,7 @@ class ClashFreak(commands.Bot):
 
         self.version = "v2.2.5a"
         self.client_id = config.client_id
-        self.owner_ids = {554882868091027456, 753235286066200596}
+        self.owner_ids = (554882868091027456, 753235286066200596)
 
         self.disable = []
         self.ready = False
@@ -277,7 +276,8 @@ class ClashFreak(commands.Bot):
                     bot.load_extension(extension)
                     log.info(f'Loaded {extension}')
                 except Exception as error:
-                    traceback.print_exc(error)
+                    print(error)
+                    traceback.print_exc()
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
@@ -287,5 +287,5 @@ if __name__ == '__main__':
     try:
         loop = asyncio.get_event_loop()
         loop.run_until_complete(ClashFreak.setup())
-    except Exception as e:
-        traceback.print_exc(e)
+    except Exception:
+        traceback.print_exc()
