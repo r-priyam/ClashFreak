@@ -10,21 +10,9 @@ jobs:
     runs-on: "ubuntu-18.04"
 
     steps:
-      - name: Checkout 🛎️
-        uses: "actions/checkout@v2"
-
-      - name: Setup Python 🐍
-        uses: "actions/setup-python@v2"
+      - uses: actions/checkout@v2
+      - uses: TrueBrain/actions-flake8@v2
         with:
-          python-version: "3.8"
-
-      - name: Install dependencies 🔧
-        run: |
-          python -VV
-          python -m site
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install flake8
-          python -m pip install flake8-github-actions
-
-      - name: "Run Flake8"
-        run: "flake8 --format github"
+#           only_warn: 1
+          max_line_length: 120
+          
