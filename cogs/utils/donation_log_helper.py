@@ -28,22 +28,6 @@ def get_line_chunks(lines, max_size=1950):
             yield lines[idx_start:]
 
 
-# def format_donation_log_message(player):
-#     if player.donations:
-#         emoji2 = 'online'
-#         if player.donations <= 50:
-#             number = blue_numbers[player.donations]
-#         else:
-#             number = str(player.donations)
-#     else:
-#         emoji2 = 'offline'
-#         if 0 < player.received <= 50:
-#             number = blue_numbers[player.received]
-#         else:
-#             number = str(player.received)
-#     return f'{emoji2} {number} {player.name} ({player.clan_name})'
-
-
 def format_donation_log_message_test(player):
     if player.donations:
         emoji2 = '<:don:822863655267074068>'
@@ -136,7 +120,8 @@ def get_events_fmt(events):
         messages.append("<:donated:787717758762745916> **Donated | Received** <:received:787717758959091763>")
         messages.extend(events["exact"])
     if any(n for n in events["combo"]):
-        messages.append("\n<:donated:787717758762745916> **Multiple Donations | Receives** <:received:787717758959091763>")
+        messages.append("\n<:donated:787717758762745916> **Multiple Donations | Receives** "
+                        "<:received:787717758959091763>")
         messages.extend(events["combo"])
     if any(n for n in events["unknown"]):
         messages.append("\n<:donated:787717758762745916> **Unknown** <:received:787717758959091763>")
@@ -165,15 +150,3 @@ async def get_detailed_log(coc_client, all_clan_events, raw_events: bool = False
             e.set_footer(text="Reported").timestamp = datetime.utcnow()
             embeds.append(e)
     return embeds
-
-
-# async def get_basic_log(events):
-#     messages = []
-#     for x in events:
-#         messages.append(format_donation_log_message(x))
-#
-#     group_batch = []
-#     for i in range(math.ceil(len(messages) / 20)):
-#         group_batch.append(messages[i * 20:(i + 1) * 20])
-#
-#     return group_batch
