@@ -62,7 +62,7 @@ class PlayerTroops:
         self._builder_hero = [hero for hero in player.heroes if hero.name not in home_hero_names]
 
     @staticmethod
-    def formatter(level, max_level):
+    def formatter(level, max_level) -> str:
         formatted_message = ''
         if level < 10 <= max_level:
             formatted_message = f'` {level}/{max_level}`'
@@ -73,7 +73,7 @@ class PlayerTroops:
         return formatted_message
 
     @staticmethod
-    def troops_message(details):
+    def troops_message(details) -> str:
         data, line_break = '', 0
         for emoji, detail in details:
             line_break += 1
@@ -84,7 +84,7 @@ class PlayerTroops:
         return data
 
     @property
-    def elixir_troops(self) -> str:
+    def elixir_troops(self):
         details = []
         if self.elixir:
             for troop in self.elixir:
@@ -93,7 +93,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def dark_troops(self) -> str:
+    def dark_troops(self):
         details = []
         if self.dark:
             for troop in self.dark:
@@ -102,7 +102,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def spells(self) -> str:
+    def spells(self):
         details = []
         if self.spell:
             for spell in self.spell:
@@ -111,7 +111,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def siege_machine(self) -> str:
+    def siege_machine(self):
         details = []
         if self.siege:
             for siege in self.siege:
@@ -119,7 +119,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def heroes(self) -> str:
+    def heroes(self):
         details = []
         if self.hero:
             for hero in self.hero:
@@ -128,7 +128,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def pets(self) -> str:
+    def pets(self):
         details = []
         if self.pet:
             for troop in self.pet:
@@ -136,7 +136,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def builder_troops(self) -> str:
+    def builder_troops(self):
         details = []
         if self.builder_troop:
             for troop in self.builder_troop:
@@ -145,7 +145,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def builder_hero(self) -> str:
+    def builder_hero(self):
         detail = []
         if self._builder_hero:
             for hero in self._builder_hero:
@@ -154,7 +154,7 @@ class PlayerTroops:
         return self.troops_message(detail) or None
 
     @property
-    def upgradable_elixir_troops(self) -> str:
+    def upgradable_elixir_troops(self):
         details = []
         if self.elixir:
             for troop in self.elixir:
@@ -165,7 +165,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_dark_troops(self) -> str:
+    def upgradable_dark_troops(self):
         details = []
         if self.dark:
             for troop in self.dark:
@@ -176,7 +176,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_spells(self) -> str:
+    def upgradable_spells(self):
         details = []
         if self.spell:
             for spell in self.spell:
@@ -187,7 +187,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_siege_machine(self) -> str:
+    def upgradable_siege_machine(self):
         details = []
         if self.siege:
             for siege in self.siege:
@@ -197,7 +197,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_heroes(self) -> str:
+    def upgradable_heroes(self):
         details = []
         if self.hero:
             for hero in self.hero:
@@ -208,7 +208,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_pets(self) -> str:
+    def upgradable_pets(self):
         details = []
         if self.pet:
             for troop in self.pet:
@@ -218,7 +218,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_builder_troops(self) -> str:
+    def upgradable_builder_troops(self):
         details = []
         if self.builder_troop:
             for troop in self.builder_troop:
@@ -229,7 +229,7 @@ class PlayerTroops:
         return self.troops_message(details) or None
 
     @property
-    def upgradable_builder_hero(self) -> str:
+    def upgradable_builder_hero(self):
         detail = []
         if self._builder_hero:
             for hero in self._builder_hero:
