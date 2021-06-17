@@ -150,6 +150,7 @@ def home_hero_max(town_hall: int):
 def builder_hero_max(builder_hall: int):
     if builder_hall == 9:
         return 30
+
     if builder_hall == 8:
         return 25
     if builder_hall == 7:
