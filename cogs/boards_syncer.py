@@ -147,7 +147,6 @@ class BoardsSyncer(commands.Cog):
 
     async def donation_board_update(self):
         if self.bot.maintenance:
-            
             return
 
         query = """SELECT clan_tag, channel_id, message_id, message_id_2 FROM clan_donation_board WHERE
