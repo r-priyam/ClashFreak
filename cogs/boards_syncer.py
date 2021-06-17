@@ -136,6 +136,7 @@ class BoardsSyncer(commands.Cog):
                         await self.bot.db.execute(query, details.clan.tag)
                         return
                 else:
+                    
                     try:
                         message = await details.channel.fetch_message(details.message_id)
                         message_2 = await details.channel.fetch_message(details.message_two)
