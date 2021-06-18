@@ -148,7 +148,7 @@ class ClanWarLeague(commands.Cog):
             clan_tags = []
             async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                 clan_tags.append(x.opponent.tag)
-            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET
                                         war_tags = excluded.war_tags"""
             await ctx.db.execute(query, clan_tag, war_tags)
             return war, clan_tags, war_tags
@@ -186,7 +186,7 @@ class ClanWarLeague(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
-                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET
                                             war_tags = excluded.war_tags"""
                 await ctx.db.execute(query, clan_tag, war_tags)
                 return war, clan_tags, war_tags
@@ -220,7 +220,7 @@ class ClanWarLeague(commands.Cog):
                 clan_tags = []
                 async for x in ctx.coc.get_league_wars(war_tags=war_tags, clan_tag=clan_tag):
                     clan_tags.append(x.opponent.tag)
-                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+                query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET
                                             war_tags = excluded.war_tags"""
                 await ctx.db.execute(query, clan_tag, war_tags)
                 return war, clan_tags, war_tags
@@ -1381,7 +1381,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author, timeout=60.0)
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣"] and u == ctx.author,
+                                                                     timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1427,7 +1428,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author, timeout=60.0)
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author,
+                                                                     timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1479,7 +1481,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author, timeout=60.0)
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"]
+                                                                     and u == ctx.author,timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1553,7 +1556,9 @@ class ClanWarLeague(commands.Cog):
                         await msg.add_reaction(emoji)
                     while True:
                         try:
-                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id and str(r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author, timeout=60.0)
+                            reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == msg.id
+                                                                     and str(r) in ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"]
+                                                                     and u == ctx.author, timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
@@ -1605,7 +1610,7 @@ class ClanWarLeague(commands.Cog):
             raise WrongTagError()
         try:
             group = await self.bot.coc.get_league_group(clan_tag)
-            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET 
+            query = """INSERT INTO war_tags (clan_tag, war_tags) VALUES ($1, $2) ON CONFLICT(clan_tag) DO UPDATE SET
                 war_tags = excluded.war_tags"""
             await ctx.db.execute(query, clan_tag, [item for elem in group.rounds for item in elem])
         except (coc.NotFound, coc.GatewayError):
@@ -1630,8 +1635,8 @@ class ClanWarLeague(commands.Cog):
         defense_percentage = {}
         defence_take = {}
         player_attacks = {}
-        war_attacks_one, war_attacks_two, war_attacks_three, war_attacks_four, war_attacks_five, war_attacks_six, war_attacks_seven \
-            = {}, {}, {}, {}, {}, {}, {}
+        war_attacks_one, war_attacks_two, war_attacks_three, war_attacks_four, war_attacks_five, war_attacks_six, \
+            war_attacks_seven = {}, {}, {}, {}, {}, {}, {}
         helper = {1: war_attacks_one, 2: war_attacks_two, 3: war_attacks_three, 4: war_attacks_four,
                   5: war_attacks_five, 6: war_attacks_six, 7: war_attacks_seven}
 
