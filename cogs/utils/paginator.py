@@ -147,7 +147,8 @@ class Pages:
             if page != 0 and page <= self.maximum_pages:
                 await self.show_page(page)
             else:
-                to_delete.append(await self.channel.send(f'**Wrong page number provided. Maximum Number of pages are {self.maximum_pages}**'))
+                to_delete.append(await self.channel.send(f'**Wrong page number provided. Maximum Number of pages '
+                                                         f'are {self.maximum_pages}**'))
                 await asyncio.sleep(5)
 
         try:
