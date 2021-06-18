@@ -17,34 +17,23 @@ async def embed_update(clan, requirements):
             clan_compo[member.town_hall] = 0
         clan_compo[member.town_hall] += 1
     line_break = 0
-    for x, y in clan_compo.items():
-        if x in [1, 2, 3, 4, 5, 6, 7, 8]:
-            emoji = emojis.peach_numbers
-        if x == 9:
-            emoji = emojis.black_numbers
-        if x == 10:
-            emoji = emojis.red_numbers
-        if x == 11:
-            emoji = emojis.yellow_numbers
-        if x == 12:
-            emoji = emojis.sky_blue_numbers
-        if x == 13:
-            emoji = emojis.blue_numbers
-        if x == 14:
-            emoji = emojis.light_green_emojis
+    emojis_config = {9: emojis.black_numbers, 10: emojis.red_numbers, 11: emojis.yellow_numbers,
+                     12: emojis.sky_blue_numbers, 13: emojis.blue_numbers, 14: emojis.light_green_emojis}
+    for town_hall, value in clan_compo.items():
+        emoji = emojis_config.get(town_hall, emojis.peach_numbers)
         line_break += 1
-        clan_compo_send += f'{emojis.town_hall_emojis[x]} {emoji[y]} '
+        clan_compo_send += f'{emojis.town_hall_emojis[town_hall]} {emoji[value]} '
         if line_break == 5:
             line_break = 0
             clan_compo_send += '\n'
 
-    two = ''
+    clan_type = ''
     if clan.type == 'inviteOnly':
-        two = 'Invite Only'
+        clan_type = 'Invite Only'
     elif clan.type == 'open':
-        two = 'Open'
+        clan_type = 'Open'
     elif clan.type == 'closed':
-        two = 'Closed'
+        clan_type = 'Closed'
 
     colour = await clan_embed_colour(clan.level)
 
@@ -55,7 +44,7 @@ async def embed_update(clan, requirements):
         embed.add_field(name='__Description__', value=clan.description, inline=False)
     embed.add_field(name='__General__',
                     value=f'**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n'
-                          f'**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {two}\n**Clan Location**\n'
+                          f'**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n'
                           f'{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682> {clan.points} '
                           f'<:bbt:783285680750723092> {clan.versus_points}\n**Required Trophies**\n'
                           f'<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n'
