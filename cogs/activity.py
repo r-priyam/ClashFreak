@@ -9,8 +9,7 @@ from PIL import Image
 from discord.ext import commands
 from quickchart import QuickChart
 
-from cogs.utils.custom_error import DatabaseError, ZeroPositionError, WrongPositionError, NegativeError, WrongTagError, \
-    NotFoundError, DetailsNotFoundError, InvalidArgumentError
+from cogs.utils import custom_error
 from cogs.utils.error_handler import custom_error_handler
 
 log = logging.getLogger(__name__)
@@ -24,14 +23,14 @@ class Activity(commands.Cog):
     async def cog_command_error(self, ctx, exception):
         error = getattr(exception, 'original', exception)
 
-        if isinstance(error, DatabaseError):
+        if isinstance(error, custom_error.DatabaseError):
             embed = ctx.error_helper.error_embed(
                 description=f"No Clan is Linked to your profile or to this channel. To link one "
                             f"please do `{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}"
                             f"link #ClanTag` for channel.\n To look for an individual clan run "
                             f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
             await ctx.send(embed=embed)
-        elif isinstance(error, WrongPositionError):
+        elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
                 description=f"No clan is linked at the position you have provided to your profile. "
                             f"Run `{ctx.prefix}userinfo` to check the position of linked clans. "
@@ -65,8 +64,9 @@ class Activity(commands.Cog):
             return await ctx.send(embed=embed)
 
         start = time.perf_counter()
-        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker aflahehaslhsvllahfllafhjfshljhSLFhfljscbSLJFhoufb
-                WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
+        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM
+                   clan_activity_tracker WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1
+                """
         fetch = await ctx.db.fetch(query, clan.tag)
 
         query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
@@ -74,7 +74,8 @@ class Activity(commands.Cog):
 
         activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
-        query_date = "SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL '24 HOURS', now(), '1 hour'::interval) dd"
+        query_date = """SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL '24 HOURS',
+                      now(), '1 hour'::interval) dd"""
         date_fetch = await ctx.db.fetch(query_date)
         try:
             user_zone = [n[0] for n in fetch_user][0]
@@ -141,8 +142,8 @@ class Activity(commands.Cog):
                                      'fontStyle': 'bold',
                                      'color': "#CCC8BC",
                                      'text': "Members Activity Recorded for Last 24 Hours",
-                                 }
-                                 }
+                     }
+                     }
                      }
         with Image.open(BytesIO(qc.get_bytes())) as activity_image:
             output_buffer = BytesIO()
@@ -173,7 +174,8 @@ class Activity(commands.Cog):
 
         activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
-        query_date = "SELECT date_trunc('day', dd)::timestamptz FROM generate_series (now() - INTERVAL '30 DAYS', now(), '1 day'::interval) dd"
+        query_date = """SELECT date_trunc('day', dd)::timestamptz FROM generate_series (now() - INTERVAL '30 DAYS',
+                        now(), '1 day'::interval) dd"""
         date_fetch = await ctx.db.fetch(query_date)
         try:
             user_zone = [n[0] for n in fetch_user][0]
@@ -240,8 +242,8 @@ class Activity(commands.Cog):
                                      'fontStyle': 'bold',
                                      'color': "#CCC8BC",
                                      'text': "Player Activity Recorded for Last 30 Days",
-                                 }
-                                 }
+                     }
+                     }
                      }
         with Image.open(BytesIO(qc.get_bytes())) as my_image:
             output_buffer = BytesIO()
@@ -249,7 +251,8 @@ class Activity(commands.Cog):
             output_buffer.seek(0)
         if fetch_user:
             await ctx.send(
-                f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - {[n[0] for n in fetch_user][0]}',
+                f'**Generated in: {(time.perf_counter() - start) * 1000:.2f}ms**\nTimeZone - '
+                f'{[n[0] for n in fetch_user][0]}',
                 file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
         else:
             await ctx.send(
@@ -276,7 +279,7 @@ class Activity(commands.Cog):
         if clan_tag is position is None:
             if not fetch_channel:
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 clan_tag = [n[0] for n in fetch][0]
             else:
                 clan_tag = [n[0] for n in fetch_channel][0]
@@ -285,20 +288,20 @@ class Activity(commands.Cog):
         elif clan_tag is not position is None:
             if clan_tag.isdigit() and len(str(clan_tag)) < 3:
                 if int(clan_tag) == 0:
-                    raise ZeroPositionError()
+                    raise custom_error.ZeroPositionError()
                 if not fetch:
-                    raise DatabaseError()
+                    raise custom_error.DatabaseError()
                 try:
                     clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
                 except IndexError:
-                    raise WrongPositionError()
+                    raise custom_error.WrongPositionError()
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
             elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetch(query, int(clan_tag))
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
@@ -307,18 +310,18 @@ class Activity(commands.Cog):
                 try:
                     fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
                 except ValueError:
-                    raise InvalidArgumentError()
+                    raise custom_error.InvalidArgumentError()
                 if not fetch:
-                    raise DetailsNotFoundError()
+                    raise custom_error.DetailsNotFoundError()
                 clan_tag = [n[0] for n in fetch][0]
                 clan = await ctx.coc.get_clan(clan_tag)
                 return clan, None
             elif clan_tag[0] == '-':
-                raise NegativeError()
+                raise custom_error.NegativeError()
             else:
                 tag = coc.utils.correct_tag(clan_tag)
                 if not coc.utils.is_valid_tag(tag):
-                    raise WrongTagError()
+                    raise custom_error.WrongTagError()
                 try:
                     clan = await ctx.coc.get_clan(tag)
                 except coc.NotFound:
@@ -333,13 +336,13 @@ class Activity(commands.Cog):
             try:
                 fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
             except ValueError:
-                raise InvalidArgumentError()
+                raise custom_error.InvalidArgumentError()
             if not fetch:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             try:
                 clan_tag = [n[0] for n in fetch][int(position) - 1]
             except IndexError:
-                raise DetailsNotFoundError()
+                raise custom_error.DetailsNotFoundError()
             clan = await ctx.coc.get_clan(clan_tag)
             return clan, None
 
@@ -361,7 +364,7 @@ class Activity(commands.Cog):
         elif clan is None and player is not None:
             await self.render_player_graph(ctx, player, 'line')
         elif clan and player is None:
-            return NotFoundError()
+            return custom_error.NotFoundError()
 
     @activity.group(name='bar', invoke_without_command=True)
     async def activity_bar(self, ctx, tag=None, position=None):
@@ -381,7 +384,7 @@ class Activity(commands.Cog):
         elif clan is None and player is not None:
             await self.render_player_graph(ctx, player, 'bar')
         elif clan and player is None:
-            return NotFoundError()
+            return custom_error.NotFoundError()
 
     @activity_line.before_invoke
     @activity_bar.before_invoke
