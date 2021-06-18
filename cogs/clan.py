@@ -135,8 +135,8 @@ class Clan(commands.Cog):
         end = time()
         try:
             e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
-                                          f"<:members:782927495241662504> {emojis.blue_numbers[clan.member_count]} `OF` "
-                                          f"<:50:813801189258035210> **`[Average - {average:.2f}]`**",
+                                          f"<:members:782927495241662504> {emojis.blue_numbers[clan.member_count]} `OF`"
+                                          f" <:50:813801189258035210> **`[Average - {average:.2f}]`**",
                               )
             e.set_thumbnail(url=clan.badge.small)
             e.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
@@ -223,7 +223,7 @@ class Clan(commands.Cog):
         message = await ctx.send(embed=embed)
         embeds = []
         max_embed = 26
-        e = discord.Embed(title="", description=f"<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
+        e = discord.Embed(title="", description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n")
         embeds.append(e)
         colour = await clan_embed_colour(clan.level)
         async for player in clan.get_detailed_members():
@@ -248,7 +248,8 @@ class Clan(commands.Cog):
         while True:
             try:
                 reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
-                                                         and str(r) in self.reactions and u == ctx.author, timeout=300.0)
+                                                         and str(r) in self.reactions and u == ctx.author,
+                                                         timeout=300.0)
                 if str(reaction) == self.reactions[0]:
                     await message.edit(embed=embeds[0])
                     await message.remove_reaction(reaction, user)
@@ -323,7 +324,7 @@ class Clan(commands.Cog):
         while True:
             try:
                 reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
-                                                         and str(r) in ["<:ascending:831803197550100521>", 
+                                                         and str(r) in ["<:ascending:831803197550100521>",
                                                                         "<:descending:831803230128308224>"]
                                                          and u == ctx.author, timeout=300.0)
                 if str(reaction) == "<:ascending:831803197550100521>":
@@ -350,13 +351,13 @@ class Clan(commands.Cog):
         await self.donations_helper(ctx, clan)
 
     async def heroes_command_say(self, ctx, clan):
-        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         colour = await clan_embed_colour(clan.level)
         embeds = []
         max_embed = 26
         e = discord.Embed(title="",
-                          description=f"`BK AQ GW RC  TH      Name        `\n")
+                          description="`BK AQ GW RC  TH      Name        `\n")
         embeds.append(e)
         async for player in clan.get_detailed_members():
             bk = player.get_hero("Barbarian King")
@@ -381,7 +382,7 @@ class Clan(commands.Cog):
                 rcl = rc.level
             if len(e.description.splitlines()) >= max_embed:
                 e = discord.Embed(title="",
-                                  description=f"`BK AQ GW RC  TH      Name        `\n")
+                                  description="`BK AQ GW RC  TH      Name        `\n")
                 embeds.append(e)
             e.description += f'`{bkl:<3}{aql:<3}{gwl:<3}{rcl:<4}{player.town_hall:<3}{player.name:<17}`\n'
             e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
@@ -428,7 +429,7 @@ class Clan(commands.Cog):
         await self.heroes_command_say(ctx, clan)
 
     async def trophies_say(self, ctx, clan):
-        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         e = ""
         i = 00
@@ -467,7 +468,7 @@ class Clan(commands.Cog):
 
     @staticmethod
     async def super_troops_say(ctx, clan):
-        embed = discord.Embed(description=f"Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         colour = await clan_embed_colour(clan.level)
         super_barbarian = ""

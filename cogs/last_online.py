@@ -82,11 +82,10 @@ class LastOnline(commands.Cog):
             self.leave_batch_data.clear()
 
     async def bulk_insert_join_data(self):
-        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag, donations)
-                           SELECT x.clan_tag, x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb)
-                           AS x(clan_tag TEXT, player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag)
-                           DO UPDATE SET clan_tag = excluded.clan_tag, player_name = excluded.player_name,
-                           donations = excluded.donations
+        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag, donations) SELECT x.clan_tag,
+                   x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                   player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag =
+                   excluded.clan_tag, player_name = excluded.player_name, donations = excluded.donations
                 """
 
         if self.join_batch_data:
@@ -107,7 +106,7 @@ class LastOnline(commands.Cog):
         query = """UPDATE last_online_data SET clan_tag = x.clan_tag,
                                                last_updated = x.last_updated
                            FROM (SELECT x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                           AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
+                           AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE
                            last_online_data.player_tag = x.player_tag
                 """
 
@@ -116,11 +115,10 @@ class LastOnline(commands.Cog):
             self.update_batch_data.clear()
 
     async def bulk_insert_activity_donation(self):
-        query = """UPDATE last_online_data SET clan_tag = x.clan_tag,
-                                               last_updated = x.last_updated
-                                   FROM (SELECT x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                                   AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE 
-                                   last_online_data.player_tag = x.player_tag
+        query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated
+                   FROM (SELECT x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
+                   AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE
+                   last_online_data.player_tag = x.player_tag
                 """
 
         if self.donation_batch_data:
@@ -185,7 +183,7 @@ class LastOnline(commands.Cog):
         log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
         query = """UPDATE last_online_data SET clan_tag = x.clan_tag
                    FROM (SELECT x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE 
+                   AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE
                    last_online_data.player_tag = x.player_tag"""
         async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
             to_update.append({'clan_tag': player.clan.tag if player.clan else None,
@@ -210,7 +208,7 @@ class LastOnline(commands.Cog):
                              })
             await asyncio.sleep(0.01)
         query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag)
-                   SELECT x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb) 
+                   SELECT x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb)
                    AS x(clan_tag TEXT,
                    player_name TEXT,
                    player_tag TEXT)

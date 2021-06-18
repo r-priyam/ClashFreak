@@ -202,7 +202,8 @@ class BackgroundManagement(commands.Cog):
         embed.description = f"**[{member.name} - {member.tag}]({member.share_link})**\n" \
                             f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`" \
                             f"{position[str(member.role)]} {str(member.role)} <:donations:787725299721961472> " \
-                            f"<:donated:787717758762745916> {member.donations} | {member.received} <:received:787717758959091763>"
+                            f"<:donated:787717758762745916> {member.donations} | " \
+                            f"{member.received} <:received:787717758959091763>"
         embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
         await self.safe_send_member_logs([n[0] for n in fetch][0], embed)
 
@@ -231,13 +232,13 @@ class BackgroundManagement(commands.Cog):
             log.debug('ran donation log events, at perf: %sms', (time.perf_counter() - s) * 1000)
 
     async def send_donation_log_events(self):
-        query = """SELECT channel_id, clan_tag, guild_id, "interval", toggle, type, detailed FROM clan_donation_logs 
-                   WHERE clan_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = TRUE AND clan_donation_logs.type = 
+        query = """SELECT channel_id, clan_tag, guild_id, "interval", toggle, type, detailed FROM clan_donation_logs
+                   WHERE clan_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = TRUE AND clan_donation_logs.type =
                    'donation'"""
         query2 = """SELECT channel_id, clan_tag, guild_id, "interval", toggle, type, detailed FROM clan_donation_logs
-                    INNER JOIN players_test ON players_test.fake_clan_tag = clan_donation_logs.clan_tag WHERE 
-                    player_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = True AND clan_donation_logs.type = 'donation'
-                    """
+                    INNER JOIN players_test ON players_test.fake_clan_tag = clan_donation_logs.clan_tag WHERE
+                    player_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = True AND clan_donation_logs.type =
+                    'donation' """
 
         clan_tags = list(set(n['clan_tag'] for n in self.donation_log_batch_data))
         player_tags = list(set(p['player_tag'] for p in self.donation_log_batch_data))
@@ -252,7 +253,7 @@ class BackgroundManagement(commands.Cog):
             except KeyError:
                 clan_tag_to_channel_data[row['clan_tag']] = [LogConfig(bot=None, record=row)]
 
-        query = """SELECT DISTINCT player_tag, fake_clan_tag FROM players_test WHERE fake_clan_tag IS NOT NULL AND 
+        query = """SELECT DISTINCT player_tag, fake_clan_tag FROM players_test WHERE fake_clan_tag IS NOT NULL AND
                    player_tag = ANY($1::TEXT[])"""
         fetch = await self.bot.db.fetch(query, player_tags)
         fake_clan_players = {row['player_tag']: row['fake_clan_tag'] for row in fetch}
@@ -328,8 +329,8 @@ class BackgroundManagement(commands.Cog):
             })
 
     async def insert_donation_data_data(self):
-        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag, 
-                   x.player_tag, x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, 
+        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag,
+                   x.player_tag, x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
                    player_tag TEXT, donations BIGINT, receives BIGINT)"""
 
         if self.donation_data_batch:

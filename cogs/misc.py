@@ -33,8 +33,8 @@ class Misc(commands.Cog):
     @commands.command(name="invite")
     async def invite(self, ctx):
         e = discord.Embed(description=f'You can add bot to Unlimited servers you want and **Each '
-                                      f'and Everything of this Bot is Free and Unlimited**. Feel free to share :slight_smile:\n\n'
-                                      f'**[Invite Bot](<{self.invite_link}>)**', colour=0x1faaea)
+                                      f'and Everything of this Bot is Free and Unlimited**. Feel free to share '
+                                      f':slight_smile:\n\n**[Invite Bot](<{self.invite_link}>)**', colour=0x1faaea)
         e.set_author(name='Clash Freak Invite Link', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=e)
 
@@ -85,18 +85,20 @@ class Misc(commands.Cog):
     async def about(self, ctx):
         embed = discord.Embed(title=f"About {self.bot.user.name}",
                               description='A Clash of Clans Free Discord bot to bring the Game things outside of Game '
-                                          'too.\nBot is made up with **[discord.py](https://github.com/Rapptz/discord.py)** '
-                                          'and **[coc.py](https://github.com/mathsman5133/coc.py)**',
+                                          'too.\nBot is made up with **[discord.py]'
+                                          '(https://github.com/Rapptz/discord.py)** and **[coc.py]'
+                                          '(https://github.com/mathsman5133/coc.py)**',
                               colour=ctx.author.colour)
         support_guild = self.bot.get_guild(788481959835729920)
         owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
         embed.set_author(name=str(owner), icon_url=owner.avatar_url)
         embed.add_field(name='Support Bot', value='**[Bot Patreon](https://www.patreon.com/clashfreak)**', inline=False)
-        embed.add_field(name='Support Server', value='**[Official Bot Server](https://discord.gg/VmK3hQmysq)**', inline=False)
+        embed.add_field(name='Support Server', value='**[Official Bot Server](https://discord.gg/VmK3hQmysq)**',
+                        inline=False)
         embed.add_field(name='Note:', value="This content is not affiliated with, endorsed, sponsored, or specifically "
-                                            f"approved by Supercell and Supercell is not responsible for it. For more "
-                                            f"information see **[Supercell’s Fan Content Policy]"
-                                            f"(https://www.supercell.com/fan-content-policy)**", inline=False)
+                                            "approved by Supercell and Supercell is not responsible for it. For more "
+                                            "information see **[Supercell’s Fan Content Policy]"
+                                            "(https://www.supercell.com/fan-content-policy)**", inline=False)
         embed.set_footer(text='© Clash Freak 2021 | All rights reserved.', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
@@ -152,7 +154,7 @@ class Misc(commands.Cog):
             "SELECT player_tag FROM player_flags WHERE player_tag = $1 AND clan_tag = $2",
             player.tag, clan.tag)
         if not fetch_check:
-            query = """INSERT INTO player_flags (player_tag, clan_tag, reason, responsible_author, timestamp) 
+            query = """INSERT INTO player_flags (player_tag, clan_tag, reason, responsible_author, timestamp)
                            VALUES ($1, $2, $3, $4, $5)"""
             await ctx.db.execute(query, player.tag, clan.tag, reason.content, ctx.author.id, datetime.utcnow())
             await ctx.send(
@@ -187,30 +189,12 @@ class Misc(commands.Cog):
             for clan_tag, details in data.items():
                 embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.utcnow())
                 embed.title = f"Flag info for {player.tag}"
-                desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - {details['reason']}\n" \
-                       f"Flagged Time - {human_timedelta(details['flagged_time'])}"
+                desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - " \
+                       f"{details['reason']}\nFlagged Time - {human_timedelta(details['flagged_time'])}"
                 embed.description = desc
                 total_embeds.append(embed)
             p = EmbedPages(ctx, entries=total_embeds, per_page=1)
             await p.paginate()
-
-    # @kick.command()
-    # async def remove(self, ctx, player_tag):
-    #     player_tag = coc.utils.correct_tag(player_tag)
-    #     if not coc.utils.is_valid_tag(player_tag):
-    #         embed = ctx.error_helper.error_embed(description="You didn't give me a proper tag, Please check your tag!")
-    #         return await ctx.send(embed=embed)
-    #     try:
-    #         player = await ctx.coc.get_player(player_tag)
-    #     except coc.NotFound:
-    #         embed = ctx.error_helper.error_embed(
-    #             description="Player for the provided tag doesn't exist. Please check your tag!")
-    #         return await ctx.send(embed=embed)
-    #     fetch = await ctx.db.fetch("SELECT player_tag FROM player_flags WHERE player_tag = $1")
-    #     if not fetch:
-    #         embed = ctx.error_helper.error_embed(description="Can't fine any flagged record for the provided player tag.")
-    #         return await ctx.send(embed=embed)
-    #     else:
 
     @check.error
     @kick.error

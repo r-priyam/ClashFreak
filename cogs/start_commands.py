@@ -69,7 +69,7 @@ class SetupStart(commands.Cog):
         embed.add_field(name='Type', value=automation_type, inline=False)
         embed.add_field(name='Channel', value=ctx.channel.mention, inline=False)
         embed.add_field(name='Update Time', value=update_time, inline=False)
-        embed.add_field(name='Enabled?', value=f"True <:green:770283297422835722>", inline=False)
+        embed.add_field(name='Enabled?', value="True <:green:770283297422835722>", inline=False)
         if automation_type in ['Clan Embed', 'Clan Last Online Board', 'Clan Trophies Board', 'Clan Donation Board',
                                'Clan Super Troops Board']:
             embed.add_field(name='**Note**',
@@ -85,7 +85,6 @@ class SetupStart(commands.Cog):
         embed.set_thumbnail(url=clan.badge.small)
         await ctx.send(embed=embed)
 
-    @staticmethod
     async def last_online_message(self, clan_tag):
         clan = await self.bot.coc.get_clan(clan_tag)
         to_insert = []
@@ -251,7 +250,7 @@ class SetupStart(commands.Cog):
             return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_member_log WHERE clan_tag = $1", clan_tag)
-        to_update = """INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) 
+        to_update = """INSERT INTO clan_member_log (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)
                        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
                        guild_id = $2, channel_name = $3, channel_id = $4, clan_name = $5, clan_tag = $6
                     """
@@ -281,8 +280,8 @@ class SetupStart(commands.Cog):
             return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_last_online_board WHERE clan_tag = $1", clan_tag)
-        to_update = """INSERT INTO clan_last_online_board (guild_name, guild_id, channel_name, channel_id, clan_name, 
-                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE 
+        to_update = """INSERT INTO clan_last_online_board (guild_name, guild_id, channel_name, channel_id, clan_name,
+                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE
                        SET guild_name = $1,
                            guild_id = $2,
                            channel_name = $3,
@@ -296,7 +295,7 @@ class SetupStart(commands.Cog):
 
         clan_check = await clan_verification(self, ctx, clan)
         if clan_check is True:
-            data = await self.last_online_message(self, clan_tag)
+            data = await self.last_online_message(clan_tag)
             m = await ctx.send(embed=data)
             if clan_tag not in self.bot.last_online_tags:
                 self.bot.last_online_tags.append(clan_tag)
@@ -319,8 +318,8 @@ class SetupStart(commands.Cog):
             return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_trophies_board WHERE clan_tag = $1", clan_tag)
-        to_update = """INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name, 
-                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE 
+        to_update = """INSERT INTO clan_trophies_board (guild_name, guild_id, channel_name, channel_id, clan_name,
+                       clan_tag, message_id) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE
                        SET guild_name = $1,
                            guild_id = $2,
                            channel_name = $3,
@@ -367,8 +366,8 @@ class SetupStart(commands.Cog):
             return await self.error_not_found(ctx)
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
-        to_update = """INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id, 
-                       clan_name, clan_tag, message_id_2) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag) 
+        to_update = """INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id,
+                       clan_name, clan_tag, message_id_2) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag)
                        DO UPDATE SET guild_name = $1,
                                      guild_id = $2,
                                      channel_name = $3,
@@ -414,13 +413,13 @@ class SetupStart(commands.Cog):
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_cg_board WHERE clan_tag = $1", clan_tag)
         query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                              SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM 
+                              SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM
                               jsonb_to_recordset($1::jsonb) AS x (player_name TEXT, player_tag TEXT, cg_points BIGINT,
-                              clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE SET cg_point = 
+                              clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE SET cg_point =
                               excluded.cg_point, clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
                             """
 
-        to_update = """INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) 
+        to_update = """INSERT INTO clan_cg_board (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)
                        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
                        guild_id = $2, channel_name = $3, channel_id = $4, clan_name = $5, clan_tag = $6
                     """
@@ -459,7 +458,7 @@ class SetupStart(commands.Cog):
         except coc.NotFound:
             return await self.error_not_found(ctx)
         query = await ctx.db.fetch("SELECT channel_id FROM clan_war_feed WHERE clan_tag LIKE $1", clan_tag)
-        to_update = """INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag) 
+        to_update = """INSERT INTO clan_war_feed (guild_name, guild_id, channel_name, channel_id, clan_name, clan_tag)
                        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name = $1,
                        guild_id = $2, channel_name = $3, channel_id = $4, clan_name = $5, clan_tag = $6"""
 
@@ -492,7 +491,7 @@ class SetupStart(commands.Cog):
             return await self.already_running_error(ctx, 0, clan, 'Clan donation log')
 
         clan_check = await clan_verification(self, ctx, clan)
-        to_update = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, clan_name, 
+        to_update = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, clan_name,
                        detailed) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
                        channel_id = $2, toggle = $3, type = $4, clan_tag = $5, clan_name = $6, detailed = $7"""
         if clan_check is True:
@@ -518,8 +517,8 @@ class SetupStart(commands.Cog):
 
         query = await ctx.db.fetch(
             "SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE", clan_tag)
-        to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES 
-                      ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE 
+        to_update = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES
+                      ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE
                            SET guild_id = $1,
                                channel_id = $2,
                                clan_tag = $3,

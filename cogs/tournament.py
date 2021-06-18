@@ -58,14 +58,16 @@ class MaybeAcquire:
 TOURNAMENT_HELP = """
 **Quick points regarding tournaments:**
 
-• When asked about time you have to provide the time in shorter format. Like for Example: 
+• When asked about time you have to provide the time in shorter format. Like for Example:
 For 10 days you will send 10d, For 1 week you will send 1w.
-• When asked about the channel you have to type `#` in your chat box and then select the respective channel and send or just send the EXACT name of the channel.
+• When asked about the channel you have to type `#` in your chat box and then select the respective channel and send or
+just send the EXACT name of the channel.
 • When asked about role then tag the role itself or send the EXACT role name.
 
 **FAQ's:**
 1. Does bot will stop taking applications after stop time?
-- Correct, It will not accept any application as soon as end time is reached and it will also notify the Managing role about it.
+- Correct, It will not accept any application as soon as end time is reached and it will also notify the Managing role
+about it.
 2. Why does bot asks for Player API token while registering for the tournament?
 - Because it ensures that you are the owner of the account and not impersonating anyone.
 3. Why does it asks for a role to manage the tournament?
@@ -75,7 +77,8 @@ For 10 days you will send 10d, For 1 week you will send 1w.
 4. What is the maximum number of Tournament i can start at a time?
 - You can start maximum 2 tournaments at a time.
 
-Do you have cool ideas that can be implemented in tournaments? Feel free to contact me at [Support Server](https://discord.gg/VmK3hQmysq)
+Do you have cool ideas that can be implemented in tournaments? Feel free to contact me at
+[Support Server](https://discord.gg/VmK3hQmysq)
 """
 
 
@@ -91,7 +94,7 @@ class Tournament(commands.Cog):
         self._task.cancel()
 
     async def get_active_timer(self, *, connection=None, days=7):
-        query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY 
+        query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY
                 end_time LIMIT 1"""
         con = connection or self.bot.pool
 
@@ -142,7 +145,7 @@ class Tournament(commands.Cog):
         delta = (kwargs.get('end_time') - datetime.datetime.utcnow()).total_seconds()
 
         query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
-                   requirements, active, reporting_channel, applications, role_id, end_time) VALUES 
+                   requirements, active, reporting_channel, applications, role_id, end_time) VALUES
                    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id;
                 """
 
@@ -258,8 +261,8 @@ class Tournament(commands.Cog):
             return await ctx.send('End time must be greater than 30 minutes')
 
         title = 'Question 4'
-        question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be an Integer, ' \
-                   'Ex: 10, 20 etc**\n'
+        question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be an Integer' \
+                   ', Ex: 10, 20 etc**\n'
         await self.embed_builder(ctx, title, question)
         applications = await self.wait_helper(ctx)
         if applications is None:
@@ -324,7 +327,7 @@ class Tournament(commands.Cog):
         return e
 
     async def register_player(self, ctx, tournament, player):
-        query = """INSERT INTO tournament_registrations (tournament_id, player_tag, registration_time, user_id) 
+        query = """INSERT INTO tournament_registrations (tournament_id, player_tag, registration_time, user_id)
                    VALUES ($1, $2, $3, $4)
                 """
         await ctx.db.execute(query, tournament['id'], player.tag, datetime.datetime.utcnow(), ctx.author.id)
@@ -352,7 +355,7 @@ class Tournament(commands.Cog):
             if not coc.utils.is_valid_tag(player_tag):
                 return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
         except:
-            return await ctx.send(embed=ctx.error_helper.error_embed(f'Please provide the Player Tag with the command'))
+            return await ctx.send(embed=ctx.error_helper.error_embed('Please provide the Player Tag with the command'))
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
@@ -371,7 +374,7 @@ class Tournament(commands.Cog):
                 return await ctx.send(embed=ctx.error_helper.error_embed('Maximum number of player has already '
                                                                          'registered for this tournament.'))
 
-            query_duplicate = """SELECT player_tag FROM tournament_registrations WHERE player_tag = $1 AND 
+            query_duplicate = """SELECT player_tag FROM tournament_registrations WHERE player_tag = $1 AND
                                  tournament_id = $2"""
             fetch_duplicate = await ctx.db.fetchrow(query_duplicate, player.tag, tournament_id)
             if not fetch_duplicate:
@@ -437,16 +440,16 @@ class Tournament(commands.Cog):
             if not coc.utils.is_valid_tag(player_tag):
                 return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
         except:
-            return await ctx.send(embed=ctx.error_helper.error_embed(f'Please provide the Player Tag with the command'))
+            return await ctx.send(embed=ctx.error_helper.error_embed('Please provide the Player Tag with the command'))
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
             return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
 
-        query = """SELECT tournament_registrations.*, tournaments.active, tournaments.guild_id, tournaments.id, 
+        query = """SELECT tournament_registrations.*, tournaments.active, tournaments.guild_id, tournaments.id,
                    tournaments.tournament_name, tournaments.end_time, tournaments.reporting_channel, tournaments.role_id
-                   FROM tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id = 
-                   tournaments.id WHERE tournament_registrations.tournament_id = $1 AND 
+                   FROM tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id =
+                   tournaments.id WHERE tournament_registrations.tournament_id = $1 AND
                    tournament_registrations.player_tag = $2;
                 """
         fetch = await ctx.db.fetchrow(query, tournament_id, player.tag)
@@ -517,7 +520,7 @@ class Tournament(commands.Cog):
                                   f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
 
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
-                   LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
+                   LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
                    tournaments.id = $1 GROUP BY tournaments.id;"""
         fetch = await ctx.db.fetchrow(query, tournament_id)
         if not fetch:
@@ -607,7 +610,7 @@ class Tournament(commands.Cog):
         query = """SELECT * FROM tournaments WHERE guild_id = $1 AND active IS TRUE ORDER BY end_time"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if not fetch:
-            embed = ctx.error_helper.error_embed(f"Can't find any active tournament in this server.")
+            embed = ctx.error_helper.error_embed("Can't find any active tournament in this server.")
             return await ctx.send(embed=embed)
         pages = []
         for data in fetch:
@@ -621,7 +624,7 @@ class Tournament(commands.Cog):
         query = """SELECT * FROM tournaments WHERE guild_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if not fetch:
-            embed = ctx.error_helper.error_embed(f"Can't find any tournament in this server.")
+            embed = ctx.error_helper.error_embed("Can't find any tournament in this server.")
             return await ctx.send(embed=embed)
         pages = []
         for data in fetch:
@@ -636,7 +639,7 @@ class Tournament(commands.Cog):
             return await ctx.send(
                 "Please provide the Tournament id for the tournament which info you would like to see")
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
-                           LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE 
+                           LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
                            tournaments.id = $1 GROUP BY tournaments.id;"""
         fetch = await ctx.db.fetchrow(query, tournament_id)
 
