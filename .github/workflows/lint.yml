@@ -1,4 +1,4 @@
-name: "Linter"
+name: Linter
 
 on:
   push:
@@ -13,7 +13,6 @@ jobs:
       - uses: actions/checkout@v2
       - uses: TrueBrain/actions-flake8@v2
         with:
-        python-version: 3.9.5
 #           only_warn: 1
           ignore: E722
           max_line_length: 120
