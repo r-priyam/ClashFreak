@@ -2,7 +2,7 @@ import asyncio
 import random
 from collections import Counter
 from datetime import datetime
-from typing import Optional
+from typing import Union
 
 import coc
 import discord
@@ -14,15 +14,11 @@ from cogs.utils import checks
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
+from cogs.utils import emojis
 from cogs.utils.timezones import timezones
 
 error_colour = 0xb61717
 fetch_data = 0x33ccff
-
-clan_type_emojis = {"open": "<:open:787927605109325824>",
-                    "inviteOnly": "<:inviteonly:787927653944524822>",
-                    "closed": "<:close:787927741558816798>"
-                    }
 
 
 class Config(commands.Cog):
@@ -46,7 +42,7 @@ class Config(commands.Cog):
             await ctx.send(ctx.error_helper.error_embed(description="Prefix length must be 10 or less than 10. Try to "
                                                                     "choose a shorter prefix please."))
             return
-        await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT 
+        await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
                                  (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
                                   ctx.guild.id, new_prefix)
         self.bot.prefixes[ctx.guild.id] = new_prefix
@@ -62,14 +58,14 @@ class Config(commands.Cog):
             del self.bot.prefixes[ctx.guild.id]
             await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", None,
                                       ctx.guild.id)
-            e = discord.Embed(description=f"The prefix for the bot has been changed to default `+`",
+            e = discord.Embed(description="The prefix for the bot has been changed to default `+`",
                               colour=0x1faaea, timestamp=datetime.utcnow())
             await ctx.send(embed=e)
         except KeyError:
             await ctx.send(ctx.error_helper.error_embed(description='Prefix for this guild is already set to default'))
 
     @commands.command(aliases=['userinfo'])
-    async def ui(self, ctx, target: Optional[discord.Member]):
+    async def ui(self, ctx, target: Union[discord.Member, discord.User] = None):
         target = target or ctx.author
         query_player = await self.bot.db.fetch("SELECT tag from players where user_id = $1", target.id)
         query_clan = await self.bot.db.fetch("SELECT tag from clans where user_id = $1", target.id)
@@ -120,9 +116,8 @@ class Config(commands.Cog):
             ctx.guild.id, ctx.author.id, ctx.channel.id)
         self.bot.disable.append(ctx.channel.id)
         e = discord.Embed(title="Success",
-                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` command"
-                                      f" to enable this channel again.",
-                          colour=0x00ff00)
+                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` "
+                          "command to enable this channel again.", colour=0x00ff00)
         await ctx.send(embed=e)
 
     @commands.command()
@@ -168,7 +163,8 @@ class Config(commands.Cog):
                 return abc.author.id == ctx.author.id and abc.channel == ctx.channel
 
             e = discord.Embed(
-                description="What is your clan new requirements? Please make sure that your clan requirements shouldn't exceed 100 Characters.",
+                description="What is your clan new requirements? Please make sure that your clan requirements "
+                            "shouldn't exceed 100 Characters.",
                 color=fetch_data)
             await ctx.send(embed=e)
             try:
@@ -178,15 +174,15 @@ class Config(commands.Cog):
                 return await ctx.send(embed=e)
             if len(message.content) > 100:
                 e = discord.Embed(
-                    description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the moment.\n"
-                                f"Please run the command again and make sure that it shouldn't cross 100. Thank you :smiley:",
+                    description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the "
+                    "moment.\nPlease run the command again and make sure that it shouldn't cross 100. Thank you!",
                     color=error_colour)
                 return await ctx.send(embed=e)
             else:
                 query_update = "UPDATE clan_embed SET requirements = $1 WHERE clan_tag = $2"
                 await self.bot.db.execute(query_update, message.content, clan.tag)
                 await ctx.send(embed=discord.Embed(
-                    description="Clan Requirements updated..Changes will reflect in Clan Embed message in the next sync!",
+                    description="Clan Requirements updated. Changes will reflect in Clan Embed in the next sync!",
                     color=fetch_data))
                 return
         else:
@@ -200,17 +196,17 @@ class Config(commands.Cog):
             async with ctx.typing():
                 await ctx.guild.chunk(cache=True)
 
-        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clan_embed.channel_id AS clan_embed, 
-        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS 
-        war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board, 
-        clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM 
-        clan_ver_conf LEFT JOIN clan_embed on clan_ver_conf.clan_tag = clan_embed.clan_tag LEFT JOIN clan_member_log 
-        on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag = 
-        clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN 
-        clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board 
-        on clan_ver_conf.clan_tag = clan_donation_board.clan_tag LEFT JOIN clan_super_troops_board on clan_ver_conf.clan_tag 
-        = clan_super_troops_board.clan_tag LEFT JOIN clan_donation_logs on clan_ver_conf.clan_tag = clan_donation_logs.clan_tag
-        WHERE clan_ver_conf.guild_id = $1"""
+        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clan_embed.channel_id AS clan_embed,
+        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS
+        war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board,
+        clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM
+        clan_ver_conf LEFT JOIN clan_embed on clan_ver_conf.clan_tag = clan_embed.clan_tag LEFT JOIN clan_member_log
+        on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag =
+        clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN
+        clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board
+        on clan_ver_conf.clan_tag = clan_donation_board.clan_tag LEFT JOIN clan_super_troops_board on
+        clan_ver_conf.clan_tag = clan_super_troops_board.clan_tag LEFT JOIN clan_donation_logs on
+        clan_ver_conf.clan_tag = clan_donation_logs.clan_tag WHERE clan_ver_conf.guild_id = $1"""
         fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
 
         data = {n["clan_tag"]: {'clan_embed': n['clan_embed'], 'member_logs': n['member_log'],
@@ -288,10 +284,11 @@ class Config(commands.Cog):
                     else:
                         value = f"<#{channel_id}> <:green:770283297422835722>"
                     data_total += f"{automation.replace('_', ' ').title()}: {value}\n"
-                embed.description = f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n" \
-                                    f"**Clan Type**\n{clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n{clan.location}\n" \
-                                    f"**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} <:bbt:783285680750723092>" \
-                                    f"{clan.versus_points}\n\n**Automations**\n{data_total}"
+                embed.description = f"**Leader**\n<:crown:783289641133801472>" \
+                                    f"{clan.get_member_by(role=coc.Role.leader)}\n**Clan Type**\n" \
+                                    f"{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n" \
+                                    f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} " \
+                                    f"<:bbt:783285680750723092>{clan.versus_points}\n\n**Automations**\n{data_total}"
                 total_embeds.append(embed)
         p = EmbedPages(ctx, entries=total_embeds, per_page=1)
         await p.paginate()
@@ -303,12 +300,11 @@ class Config(commands.Cog):
         if result:
             time = pytz.timezone(result)
             query = """INSERT INTO users_config (user_id, time_zone) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE
-                            SET time_zone = $2
-                        """
+                       SET time_zone = $2"""
             await ctx.db.execute(query, ctx.author.id, result)
             embed = discord.Embed(colour=0x53dda4)
             embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
-            embed.description = f"Timezone updated!."
+            embed.description = "Timezone updated!."
             embed.add_field(name="Timezone", value=datetime.now(time).strftime("%Z"), inline=False)
             embed.add_field(name="UTC Offset", value=datetime.now(time).strftime("%z"), inline=False)
             embed.add_field(name="Current Time", value=datetime.now(time).strftime("%c"), inline=False)
