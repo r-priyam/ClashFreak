@@ -17,8 +17,7 @@ log = logging.getLogger(__name__)
 
 
 # noinspection DuplicatedCode,PyBroadException
-class Activity(commands.Cog, command_attrs=dict(hidden=True)):
-
+class Activity(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
@@ -66,7 +65,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
             return await ctx.send(embed=embed)
 
         start = time.perf_counter()
-        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker 
+        query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec FROM clan_activity_tracker aflahehaslhsvllahfllafhjfshljhSLFhfljscbSLJFhoufb
                 WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, clan.tag)
 
@@ -161,7 +160,7 @@ class Activity(commands.Cog, command_attrs=dict(hidden=True)):
 
     async def render_player_graph(self, ctx, player, graph_type):
         start = time.perf_counter()
-        query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker 
+        query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM clan_activity_tracker
         WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS' GROUP BY 1"""
         fetch = await ctx.db.fetch(query, player.tag)
 
