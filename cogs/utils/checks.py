@@ -29,9 +29,9 @@ def bot_required_perms():  # Required permissions by bot to run commands. IMPORT
         perms = await check_bot_guild_permissions(ctx, {'external_emojis': True, 'manage_messages': True,
                                                         'embed_links': True, 'add_reactions': True})
         if not perms:
-            message = "some permissions to process this command. Please double check my permissions in this" \
-                      " channel. Permissions to check -\n1. Manage Messages\n2. Use External Emojis\n3. Add Reactions\n4. " \
-                      "Embed Links\nI Need These"
+            message = "some permissions to process this command. Please double check my permissions in this " \
+                      "channel. Permissions to check -\n1. Manage Messages\n2. Use External Emojis\n3. Add " \
+                      "Reactions\n4. Embed Links\nI Need These"
             raise commands.BotMissingPermissions([message])
         return True
     return commands.check(pred)
