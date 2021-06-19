@@ -36,7 +36,7 @@ pyparsing==2.4.7
 pypiwin32==223
 python-dateutil==2.8.1
 pytz==2020.5
-pywin32==300
+
 quickchart.io==0.2.0
 requests==2.25.1
 rsa==4.7.2
