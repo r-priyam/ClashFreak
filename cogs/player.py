@@ -21,15 +21,15 @@ class Player(commands.Cog):
 
         if isinstance(error, custom_error.DatabaseError):
             embed = ctx.error_helper.error_embed(
-                                  description=f"No Player is Linked to your profile. To link one please do `{ctx.prefix}"
-                                              f"add player #PlayerTag`.\n To look for an individual player run "
-                                              f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`")
+                description=f"No Player is Linked to your profile. To link one please do `{ctx.prefix}"
+                f"add player #PlayerTag`.\n To look for an individual player run "
+                f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`")
             await ctx.send(embed=embed)
         elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
                 description=f"No account is linked at the position you have provided to your profile. Run `{ctx.prefix}"
-                            f"userinfo` to check the position of linked accounts. To link a new account use `{ctx.prefix}"
-                            f"add player #PlayerTag`")
+                            f"userinfo` to check the position of linked accounts. To link a new account use "
+                            f"`{ctx.prefix}add player #PlayerTag`")
             await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
@@ -89,7 +89,8 @@ class Player(commands.Cog):
         else:
             query = """SELECT tag FROM players WHERE user_id = $1"""
             try:
-                fetch = await ctx.db.fetch(query, int(player_tag[2:-1]) if player_tag.startswith('<@') else int(player_tag))
+                user_id = int(player_tag[2:-1]) if player_tag.startswith('<@') else int(player_tag)
+                fetch = await ctx.db.fetch(query, user_id)
             except ValueError:
                 raise custom_error.InvalidArgumentError()
             if not fetch:

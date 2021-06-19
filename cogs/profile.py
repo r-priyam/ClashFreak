@@ -53,10 +53,11 @@ class Add(commands.Cog):
                                           "To get your account API token follow the steps mentioned below:\n"
                                           "1. Open the Account which you are trying to link with the bot.\n"
                                           "2. **Go to Account settings and click on More Settings**\n"
-                                          "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API Token.\n"
+                                          "3. Scroll to the **Bottom** of More Settings and click on **Show** to get "
+                                          "API Token.\n"
                                           "4. Click on **Copy** and paste it here in this channel.\n"
                                           "**You have 2 minutes to complete this!**", colour=0x95a5a6)
-            e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
+            # e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
             await ctx.send(embed=e)
             try:
                 m = await self.bot.wait_for("message", check=check, timeout=120.0)
@@ -73,7 +74,7 @@ class Add(commands.Cog):
                 await ctx.send(embed=embed)
             else:
                 embed = discord.Embed(title="Error",
-                                      description=f"Verification failed! Please cross check your account API token!",
+                                      description="Verification failed! Please cross check your account API token!",
                                       colour=0xff3333)
                 await ctx.send(embed=embed)
         else:
@@ -86,8 +87,8 @@ class Add(commands.Cog):
             else:
                 embed = discord.Embed(title="Error",
                                       description=f"Player Tag - {player_tag} is already linked to an user. "
-                                                  f"Double check your tag, If you think it's a mistake then contact the "
-                                                  f"bot owner at support server.",
+                                                  f"Double check your tag, If you think it's a mistake then contact the"
+                                                  f" bot owner at support server.",
                                       colour=0xff3333)
                 await ctx.send(embed=embed)
 
@@ -171,8 +172,8 @@ class Remove(commands.Cog):
                 await ctx.send(embed=embed)
             else:
                 embed = discord.Embed(title="Error",
-                                      description=f"You have not provided me the **Correct Player Tag** which is linked to your profile. "
-                                                  f"Provide me the Correct Player Tag to unlink.",
+                                      description="You have not provided me the **Correct Player Tag** which is linked "
+                                                  "to your profile. Provide me the Correct Player Tag to unlink.",
                                       colour=0xff3333)
                 await ctx.send(embed=embed)
 
@@ -208,8 +209,8 @@ class Remove(commands.Cog):
                 await ctx.send(embed=embed)
             else:
                 embed = discord.Embed(title="Error",
-                                      description=f"You have not provided me the **Correct Clan Tag** which is linked to your profile. "
-                                                  f"Provide me the Correct Clan Tag to remove.",
+                                      description="You have not provided me the **Correct Clan Tag** which is linked to"
+                                                  " your profile. Provide me the Correct Clan Tag to remove.",
                                       colour=0xff3333)
                 await ctx.send(embed=embed)
 
