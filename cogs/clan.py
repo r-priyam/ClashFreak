@@ -3,8 +3,8 @@ from datetime import datetime
 from time import time
 
 import coc
-import discord
 from coc import utils
+import discord
 from discord.ext import commands
 
 from cogs.utils import checks
@@ -12,6 +12,7 @@ from cogs.utils import custom_error
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.error_handler import custom_error_handler
+from cogs.utils.tasks_helper import super_troops_board
 
 
 # noinspection SpellCheckingInspection,PyBroadException
@@ -103,47 +104,45 @@ class Clan(commands.Cog):
             raise custom_error.NotFoundError()
         return clan
 
+    @staticmethod
+    def composition_format(town_hall: int, value: int) -> str:
+        emojis_config = {9: emojis.black_numbers, 10: emojis.red_numbers, 11: emojis.yellow_numbers,
+                         12: emojis.sky_blue_numbers, 13: emojis.blue_numbers, 14: emojis.light_green_emojis}
+
+        emoji = emojis_config.get(town_hall, emojis.peach_numbers)
+        composition_message = f'{emojis.town_hall_emojis[town_hall]} {emoji[value]}'
+        return composition_message
+
     async def clan_composition(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
         start = time()
-        clan_compo, clan_compo_send, emoji, average = {}, '', '', ''
+        clan_compo, clan_compo_send, average = {}, '', ''
         players = await clan.get_detailed_members().flatten()
         for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
             if member.town_hall not in clan_compo:
                 clan_compo[member.town_hall] = 0
             clan_compo[member.town_hall] += 1
+
         average_compo = 0
-        for x, y in clan_compo.items():
-            average_compo += x * y
+        for town_hall, value in clan_compo.items():
+            clan_compo_send += f'{self.composition_format(town_hall, value)}\n'
+            average_compo += town_hall * value
             average = average_compo / clan.member_count
-            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
-                emoji = emojis.peach_numbers
-            if x == 9:
-                emoji = emojis.black_numbers
-            if x == 10:
-                emoji = emojis.red_numbers
-            if x == 11:
-                emoji = emojis.yellow_numbers
-            if x == 12:
-                emoji = emojis.sky_blue_numbers
-            if x == 13:
-                emoji = emojis.blue_numbers
-            if x == 14:
-                emoji = emojis.light_green_emojis
-            clan_compo_send += f"{emojis.town_hall_emojis[x]} {emoji[y]} \n"
         end = time()
+        embed = discord.Embed()
+        embed.title = f'{clan.name}({clan.tag})'
+        embed.url = clan.share_link
+        embed.set_thumbnail(url=clan.badge.small)
+
         try:
-            e = discord.Embed(description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n{clan_compo_send}\n"
-                                          f"<:members:782927495241662504> {emojis.blue_numbers[clan.member_count]} `OF`"
-                                          f" <:50:813801189258035210> **`[Average - {average:.2f}]`**",
-                              )
-            e.set_thumbnail(url=clan.badge.small)
-            e.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
+            embed.description = f"{clan_compo_send}\n<:members:782927495241662504> "  \
+                                f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> "  \
+                                f"**`[Average - {average:.2f}]`**"
+            embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
         except KeyError:
-            e = discord.Embed(
-                description=f"[{clan.name} - {clan.tag}]({clan.share_link})\n\n**Clan is having 0 Clan Members**")
-        await message.edit(embed=e)
+            embed.description = 'Clan is having 0 members!'
+        await message.edit(embed=embed)
 
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
@@ -154,61 +153,48 @@ class Clan(commands.Cog):
     async def clan_say(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
-        clan_compo, clan_compo_send, emoji = {}, '', ''
+        clan_compo, clan_compo_send = {}, ''
         players = await clan.get_detailed_members().flatten()
         for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
             if member.town_hall not in clan_compo:
                 clan_compo[member.town_hall] = 0
             clan_compo[member.town_hall] += 1
-        for x, y in clan_compo.items():
-            if x in [1, 2, 3, 4, 5, 6, 7, 8]:
-                emoji = emojis.peach_numbers
-            if x == 9:
-                emoji = emojis.black_numbers
-            if x == 10:
-                emoji = emojis.red_numbers
-            if x == 11:
-                emoji = emojis.yellow_numbers
-            if x == 12:
-                emoji = emojis.sky_blue_numbers
-            if x == 13:
-                emoji = emojis.blue_numbers
-            if x == 14:
-                emoji = emojis.light_green_emojis
-            clan_compo_send += f"{emojis.town_hall_emojis[x]} {emoji[y]}"
+        for town_hall, value in clan_compo.items():
+            clan_compo_send += f'{self.composition_format(town_hall, value)}\n'
 
-        two = ""
+        clan_type = ""
         if clan.type == "inviteOnly":
-            two = "Invite Only"
+            clan_type = "Invite Only"
         elif clan.type == "open":
-            two = "Open"
+            clan_type = "Open"
         elif clan.type == "closed":
-            two = "Closed"
-
-        lab = ""
-        a = [label.name for label in clan.labels]
-        for b in a:
-            lab += f"{emojis.labels[b]} {b}\n"
-
-        a = clan.war_league.name
-        b = emojis.cwl_badge[a]
+            clan_type = "Closed"
 
         colour = await clan_embed_colour(clan.level)
 
-        embed = discord.Embed(
-            description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\n\n{clan.description}",
-            colour=colour)
-        embed.add_field(name="**General**",
+        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed.title = f'{clan.name}({clan.tag})'
+        embed.url = clan.share_link
+
+        if clan.description:
+            embed.description = f'{clan.description}'
+        embed.add_field(name="__General__",
                         value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
-                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {two}\n**Clan Location**\n"
+                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n"
                               f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} "
                               f"<:bbt:783285680750723092> {clan.versus_points}\n**Required Trophies**\n"
-                              f"<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n{b} "
-                              f"{clan.war_league.name}\n**Labels**\n{lab}",
+                              f"<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n"
+                              f"{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}",
                         inline=False)
-        embed.add_field(name='**Composition**', value=f"\u200b{clan_compo_send}", inline=False)
+        if clan.labels:
+            labels = ""
+            for label in clan.labels:
+                labels += f"{emojis.labels[label.name]} {label.name}\n"
+            embed.add_field(name='__Clan Labels__', value=labels, inline=False)
+        if clan.member_count > 0:
+            embed.add_field(name='__Composition__', value=f"\u200b{clan_compo_send}", inline=False)
         embed.set_thumbnail(url=clan.badge.small)
-        embed.set_footer(text=f"Total Members = {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
         await message.edit(embed=embed)
 
     @commands.command(aliases=['c'])
@@ -245,11 +231,15 @@ class Clan(commands.Cog):
         else:
             for reaction in self.reactions:
                 await message.add_reaction(reaction)
+
+        def check(reaction, user) -> bool:
+            if reaction.message.id == message.id and str(reaction) in self.reactions and user == ctx.author:
+                return True
+            return False
+
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
-                                                         and str(r) in self.reactions and u == ctx.author,
-                                                         timeout=300.0)
+                reaction, user = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
                 if str(reaction) == self.reactions[0]:
                     await message.edit(embed=embeds[0])
                     await message.remove_reaction(reaction, user)
@@ -319,14 +309,18 @@ class Clan(commands.Cog):
         message = await ctx.send(embed=embed)
         data = await self.donation_say(clan)
         await message.edit(embed=data)
-        for emoji in ("<:ascending:831803197550100521>", "<:descending:831803230128308224>"):
+        reactions = ("<:ascending:831803197550100521>", "<:descending:831803230128308224>")
+        for emoji in reactions:
             await message.add_reaction(emoji)
+
+        def check(reaction, user) -> bool:
+            if reaction.message.id == message.id and str(reaction) in reactions and user == ctx.author:
+                return True
+            return False
+
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add", check=lambda r, u: r.message.id == message.id
-                                                         and str(r) in ["<:ascending:831803197550100521>",
-                                                                        "<:descending:831803230128308224>"]
-                                                         and u == ctx.author, timeout=300.0)
+                reaction = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
                 if str(reaction) == "<:ascending:831803197550100521>":
                     await message.clear_reactions()
                     data_ascending = await self.donation_ascending(clan)
@@ -397,11 +391,15 @@ class Clan(commands.Cog):
         else:
             for reaction in self.reactions:
                 await msg.add_reaction(reaction)
+
+        def check(reaction, user) -> bool:
+            if reaction.message.id == msg.id and str(reaction) in self.reactions and user == ctx.author:
+                return True
+            return False
+
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add",
-                                                         check=lambda r, u: r.message.id == msg.id and str(
-                                                             r) in self.reactions and u == ctx.author, timeout=300.0)
+                reaction, user = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
                 if str(reaction) == self.reactions[0]:
                     await msg.edit(embed=embeds[0])
                     await msg.remove_reaction(reaction, user)
@@ -466,71 +464,13 @@ class Clan(commands.Cog):
         if ctx.invoked_subcommand is None:
             await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
 
-    @staticmethod
-    async def super_troops_say(ctx, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
-        msg = await ctx.send(embed=embed)
-        colour = await clan_embed_colour(clan.level)
-        super_barbarian = ""
-        super_archer = ""
-        super_giant = ""
-        super_goblin = ""
-        super_wall_breaker = ""
-        super_wizard = ""
-        inferno_dragon = ""
-        super_minion = ""
-        super_valkyrie = ""
-        super_witch = ""
-        ice_hound = ""
-        async for member in clan.get_detailed_members():
-            for troop in member.troops:
-                if troop.is_active:
-                    if troop.name == "Super Archer":
-                        super_archer += f"{member.name}\n"
-                    if troop.name == "Super Barbarian":
-                        super_barbarian += f"{member.name}\n"
-                    if troop.name == "Super Giant":
-                        super_giant += f"{member.name}\n"
-                    if troop.name == "Sneaky Goblin":
-                        super_goblin += f"{member.name}\n"
-                    if troop.name == "Ice Hound":
-                        ice_hound += f"{member.name}\n"
-                    if troop.name == "Inferno Dragon":
-                        inferno_dragon += f"{member.name}\n"
-                    if troop.name == "Super Minion":
-                        super_minion += f"{member.name}\n"
-                    if troop.name == "Super Valkyrie":
-                        super_valkyrie += f"{member.name}\n"
-                    if troop.name == "Super Wall Breaker":
-                        super_wall_breaker += f"{member.name}\n"
-                    if troop.name == "Super Witch":
-                        super_witch += f"{member.name}\n"
-                    if troop.name == "Super Wizard":
-                        super_wizard += f"{member.name}\n"
-        fields = [("<:superbarb:833578104828067860> Super Barbarian", super_barbarian, False),
-                  ("<:superarch:833578104689393715> Super Archer", super_archer, False),
-                  ("<:supergiant:833578104865292308> Super Giant", super_giant, False),
-                  ("<:supergob:833578104706170881> Sneaky Goblin", super_goblin, False),
-                  ("<:superwb:833578104651120680> Super Wall Breaker", super_wall_breaker, False),
-                  ("<:superwizard:833578104798576660> Super Wizard", super_wizard, False),
-                  ("<:superinferno:833578104458838037> Inferno Dragon", inferno_dragon, False),
-                  ("<:superminion:833578104789663784> Super Minion", super_minion, False),
-                  ("<:supervalk:833578104785600512> Super Valkyrie", super_valkyrie, False),
-                  ("<:superwitch:833578104344805397> Super Witch", super_witch, False),
-                  ("<:superice:833578104399593492> Ice Hound", ice_hound, False)]
-
-        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
-        embed.set_author(name=clan.name, icon_url=clan.badge.url)
-        for name, value, inline in fields:
-            if len(value) == 0:
-                continue
-            embed.add_field(name=name, value=f"```\n{value}```", inline=inline)
-        await msg.edit(embed=embed)
-
     @super.command()
     async def troops(self, ctx, clan_tag=None, pos=None):
         clan = await self.user_clan(ctx, clan_tag, pos)
-        await self.super_troops_say(ctx, clan)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        msg = await ctx.send(embed=embed)
+        data = await super_troops_board(clan)
+        await msg.edit(embed=data)
 
 
 def setup(bot):
