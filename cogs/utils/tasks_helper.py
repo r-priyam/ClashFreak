@@ -73,7 +73,7 @@ async def donation_board(self, clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(players):
-            query = """SELECT player_tag, SUM(donations) AS 'don', SUM(receives) AS 'rec' FROM donation_records
+            query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                             WHERE clan_tag = $1 GROUP BY player_tag"""
             fetch = await self.bot.db.fetch(query, clan.tag)
 
@@ -103,7 +103,7 @@ async def donation_board(self, clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for idx, player in enumerate(players):
-            query = """SELECT player_tag, SUM(donations) AS 'don', SUM(receives) AS 'rec' FROM donation_records
+            query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                     WHERE clan_tag = $1 GROUP BY player_tag"""
             fetch = await self.bot.db.fetch(query, clan.tag)
 
