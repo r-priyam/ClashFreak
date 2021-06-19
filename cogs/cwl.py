@@ -67,9 +67,9 @@ class ClanWarLeague(commands.Cog):
 
         if isinstance(error, DatabaseError):
             embed = ctx.error_helper.error_embed(
-                                  description=f"No Clan is Linked to your profile. To link one please do "
-                                              f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
-                                              f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
+                description=f"No Clan is Linked to your profile. To link one please do "
+                f"`{ctx.prefix}add clan #ClanTag`.\n To look for an individual clan run "
+                f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
             await ctx.send(embed=embed)
         elif isinstance(error, WrongPositionError):
             embed = ctx.error_helper.error_embed(
@@ -78,11 +78,11 @@ class ClanWarLeague(commands.Cog):
             await ctx.send(embed=embed)
         elif isinstance(error, NotInCWLError):
             embed = ctx.error_helper.error_embed(
-                                  description="Looks like Clan is currently not in CWL.")
+                description="Looks like Clan is currently not in CWL.")
             await ctx.send(embed=embed)
         elif isinstance(error, PrivateWarLogError):
             embed = ctx.error_helper.error_embed(
-                                  description="Looks like Clan war log is Private or Clan is currently not in CWL")
+                description="Looks like Clan war log is Private or Clan is currently not in CWL")
             await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
@@ -577,7 +577,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"] and u == ctx.author,
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣",
+                                                                         "6️⃣"] and u == ctx.author,
                                                                      timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
@@ -654,7 +655,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣",
+                                                                         "6️⃣", "7️⃣"] and u == ctx.author,
                                                                      timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
@@ -1123,7 +1125,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author,
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣",
+                                                                         "5️⃣"] and u == ctx.author,
                                                                      timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
@@ -1236,7 +1239,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣"] and u == ctx.author,
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣",
+                                                                         "6️⃣", "7️⃣"] and u == ctx.author,
                                                                      timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
@@ -1428,7 +1432,8 @@ class ClanWarLeague(commands.Cog):
                         try:
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
-                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"] and u == ctx.author,
+                                                                     ["1️⃣", "2️⃣", "3️⃣", "4️⃣",
+                                                                         "5️⃣"] and u == ctx.author,
                                                                      timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
@@ -1482,7 +1487,7 @@ class ClanWarLeague(commands.Cog):
                             reaction, user = await self.bot.wait_for("reaction_add", check=lambda r,
                                                                      u: r.message.id == msg.id and str(r) in
                                                                      ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"]
-                                                                     and u == ctx.author,timeout=60.0)
+                                                                     and u == ctx.author, timeout=60.0)
                             if str(reaction) == "1️⃣":
                                 await msg.edit(embed=clan_round_1)
                                 await msg.remove_reaction(reaction, user)
