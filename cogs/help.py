@@ -26,6 +26,7 @@ class Help(commands.Cog):
         self.bot = bot
         self.support = "https://discord.gg/VmK3hQmysq"
         self.help_colour = 0x1faaea
+        self.commands_link = 'https://www.clashfreak.games/commands'
 
     @commands.group(invoke_without_command=True)
     async def help(self, ctx):
@@ -69,7 +70,7 @@ class Help(commands.Cog):
             await message.add_reaction(reaction)
         while True:
             embed = discord.Embed(title="Stop Commands",
-                                  description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#start)\n\n"
+                                  description=f"Documentation Link : [Click Here]({self.commands_link}#start)\n\n"
                                               f"**`{ctx.prefix}stop embed ClanTag`**\nStops clan embed message in a "
                                               f"channel if enabled\n\n"
                                               f"**`{ctx.prefix}stop clanlog ClanTag`**\nStops clan member log in a "
@@ -121,9 +122,11 @@ class Help(commands.Cog):
                         f"**`{ctx.prefix}cwl stars ClanTag`**\nGet a list of total stars of players in CWL\n\n" \
                         f"**`{ctx.prefix}cwl roster ClanTag`**\nGet a list of all clans composition in CWL\n\n" \
                         f"**`{ctx.prefix}cwl rounds ClanTag`**\nGet war info for the available rounds in CWL\n\n" \
-                        f"**`{ctx.prefix}cwl players ClanTag`**\nGet a list of Players in war for clan and opponent\n\n" \
+                        f"**`{ctx.prefix}cwl players ClanTag`**\nGet a list of Players in war for clan and " \
+                        "opponent\n\n" \
                         f"**`{ctx.prefix}cwl export ClanTag`**\nExport Current CWL data into Excel sheet\n\n" \
-                        f"**`{ctx.prefix}cwl attacks ClanTag`**\nGet a list of attacks for the available rounds in CWL\n\n" \
+                        f"**`{ctx.prefix}cwl attacks ClanTag`**\nGet a list of attacks for the available rounds " \
+                        "in CWL\n\n" \
                         f"`ClanTag` is optional if you have linked a clan with bot. " \
                         f"Run `{ctx.prefix}help profile` for more info."
         e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
@@ -148,7 +151,7 @@ class Help(commands.Cog):
     @help.command()
     async def profile(self, ctx):
         e = discord.Embed(title="Profile Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#profile)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#profile)\n\n"
                                       f"**`{ctx.prefix}add base PlayerTag`**\nLinks an account to user\n\n"
                                       f"**`{ctx.prefix}add clan ClanTag`**\nLinks a clan to user\n\n"
                                       f"**`{ctx.prefix}remove base PlayerTag`**\nRemoves linked account from user\n\n"
@@ -162,7 +165,7 @@ class Help(commands.Cog):
     @help.command()
     async def activity(self, ctx):
         e = discord.Embed(title="Clan/Player Activity Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#activity)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#activity)\n\n"
                                       f"**In order to get the activity data your Clan Last Online Board should be "
                                       f"enabled. {ctx.prefix}help setup for more info.**\n\n"
                                       f"**`{ctx.prefix}activity bar ClanTag`**\nGet average activity recorded data "
@@ -180,7 +183,7 @@ class Help(commands.Cog):
     @help.command()
     async def player(self, ctx):
         e = discord.Embed(title="Player Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#player)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#player)\n\n"
                                       f"**`{ctx.prefix}player PlayerTag`**\nGet info about a player\n\n"
                                       f"**`{ctx.prefix}troops PlayerTag`**\nGet info about player troops\n\n"
                                       f"**`{ctx.prefix}upgrades PlayerTag`**\nGet info about player troop upgrades\n\n"
@@ -193,7 +196,7 @@ class Help(commands.Cog):
     @help.command()
     async def clan(self, ctx):
         e = discord.Embed(title="Clan Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#clan)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#clan)\n\n"
                                       f"**`{ctx.prefix}clan ClanTag`**\nGet clan basic info\n\n"
                                       f"**`{ctx.prefix}badge ClanTag`**\nGet clan badge in high quality\n\n"
                                       f"**`{ctx.prefix}compo ClanTag`**\nGet clan current TownHall composition\n\n"
@@ -214,7 +217,7 @@ class Help(commands.Cog):
     @help.command()
     async def war(self, ctx):
         e = discord.Embed(title="War Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#war)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#war)\n\n"
                                       f"**`{ctx.prefix}war ClanTag`**\nGet info about current clan war\n\n"
                                       f"**`{ctx.prefix}attacks ClanTag`**\nGet info about the all war attacks of a "
                                       f"clan\n\n"
@@ -229,7 +232,7 @@ class Help(commands.Cog):
     @help.command()
     async def misc(self, ctx):
         e = discord.Embed(title="Misc Commands",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#misc)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#misc)\n\n"
                                       f"**`{ctx.prefix}invite`**\nGet invite link of Bot\n\n"
                                       f"**`{ctx.prefix}about`**\nSome basic information about bot\n\n"
                                       f"**`{ctx.prefix}permissions`**\nGet Bot permissions for a channel\n\n"
@@ -245,7 +248,7 @@ class Help(commands.Cog):
     @help.command()
     async def config(self, ctx):
         e = discord.Embed(title="Config Commands\n",
-                          description=f"Documentation Link : [Click Here](https://www.clashfreak.games/commands#config)\n\n"
+                          description=f"Documentation Link : [Click Here]({self.commands_link}#config)\n\n"
                                       f"**`{ctx.prefix}prefix`**\nChange bot prefix for the Server\n\n"
                                       f"**`{ctx.prefix}resetprefix`**\nReset prefix to default for a server\n\n"
                                       f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"
@@ -295,7 +298,7 @@ class Help(commands.Cog):
         if isinstance(error, commands.BotMissingPermissions):
             return await ctx.send(str(error))
         else:
-            raise error
+            raise exception
 
 
 def setup(bot):
