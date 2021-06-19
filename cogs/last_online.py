@@ -82,10 +82,10 @@ class LastOnline(commands.Cog):
             self.leave_batch_data.clear()
 
     async def bulk_insert_join_data(self):
-        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag, donations) SELECT x.clan_tag,
-                   x.player_name, x.player_tag, x.donations FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
-                   player_name TEXT, player_tag TEXT, donations INT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag =
-                   excluded.clan_tag, player_name = excluded.player_name, donations = excluded.donations
+        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag) SELECT x.clan_tag, x.player_name,
+                   x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_name TEXT, player_tag
+                   TEXT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag = excluded.clan_tag, player_name =
+                   excluded.player_name
                 """
 
         if self.join_batch_data:
@@ -93,22 +93,18 @@ class LastOnline(commands.Cog):
             self.join_batch_data.clear()
 
     async def bulk_insert_activity_tracker_data(self):
-        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at)
-                                   SELECT x.clan_tag, x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb)
-                                   AS x(clan_tag TEXT, player_tag TEXT, recorded_at TIMESTAMP)
-                """
+        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at) SELECT x.clan_tag, 
+                   x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_tag TEXT, 
+                   recorded_at TIMESTAMP)"""
 
         if self.activity_tracker_batch_data:
             await self.bot.db.execute(query, self.activity_tracker_batch_data)
             self.activity_tracker_batch_data.clear()
 
     async def bulk_insert_activity_data(self):
-        query = """UPDATE last_online_data SET clan_tag = x.clan_tag,
-                                               last_updated = x.last_updated
-                           FROM (SELECT x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                           AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE
-                           last_online_data.player_tag = x.player_tag
-                """
+        query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated FROM (SELECT 
+                   x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x (clan_tag TEXT, 
+                   last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag"""
 
         if self.update_batch_data:
             await self.bot.db.execute(query, self.update_batch_data)
@@ -181,15 +177,14 @@ class LastOnline(commands.Cog):
         to_update = []
         query = await self.bot.db.fetch("SELECT DISTINCT player_tag from last_online_data")
         log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
-        query = """UPDATE last_online_data SET clan_tag = x.clan_tag
-                   FROM (SELECT x.clan_tag, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE
+        query = """UPDATE last_online_data SET clan_tag = x.clan_tag FROM (SELECT x.clan_tag, x.player_tag FROM
+                   jsonb_to_recordset($1::jsonb) AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE
                    last_online_data.player_tag = x.player_tag"""
+
         async for player in self.bot.coc_events_imp.get_players([n[0] for n in query], update_cache=False):
             to_update.append({'clan_tag': player.clan.tag if player.clan else None,
                               'player_tag': player.tag
                               })
-            await asyncio.sleep(0.01)
 
         if to_update:
             async with self.last_online_batch_lock:
@@ -207,12 +202,9 @@ class LastOnline(commands.Cog):
                              'player_tag': player.tag
                              })
             await asyncio.sleep(0.01)
-        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag)
-                   SELECT x.clan_tag, x.player_name, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                   AS x(clan_tag TEXT,
-                   player_name TEXT,
-                   player_tag TEXT)
-                   ON CONFLICT DO NOTHING"""
+        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag) SELECT x.clan_tag, x.player_name,
+                   x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_name TEXT, player_tag
+                   TEXT) ON CONFLICT DO NOTHING"""
         async with self.last_online_batch_lock:
             await self.bot.db.execute(query, new_data)
         log.info(f'Last online members check done in {(time.perf_counter() - start) * 1000}ms')
@@ -253,17 +245,12 @@ class LastOnline(commands.Cog):
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
-        player = await self.bot.coc_last_online.get_player(member.tag)
-        if player:
-            async with self.join_batch_lock:
-                log.debug(f"Received event for {member.name}")
-                self.join_batch_data.append({'clan_tag': clan.tag,
-                                             'player_name': member.name,
-                                             'player_tag': member.tag,
-                                             'donations': player.get_achievement(
-                                                 'Friend in Need').value + player.get_achievement(
-                                                 'Sharing is caring').value
-                                             })
+        async with self.join_batch_lock:
+            log.debug(f"Received event for {member.name}")
+            self.join_batch_data.append({'clan_tag': clan.tag,
+                                        'player_name': member.name,
+                                         'player_tag': member.tag
+                                         })
 
     # noinspection PyUnusedLocal
     @coc.ClanEvents.member_leave()
