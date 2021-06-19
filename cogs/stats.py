@@ -72,7 +72,8 @@ class Stats(commands.Cog):
         query = """INSERT INTO commands (guild_id, channel_id, author_id, used, prefix, command, failed)
                    SELECT x.guild, x.channel, x.author, x.used, x.prefix, x.command, x.failed
                    FROM jsonb_to_recordset($1::jsonb) AS
-                   x(guild BIGINT, channel BIGINT, author BIGINT, used TIMESTAMP, prefix TEXT, command TEXT, failed BOOLEAN)
+                   x(guild BIGINT, channel BIGINT, author BIGINT, used TIMESTAMP, prefix TEXT, command TEXT,
+                   failed BOOLEAN)
                 """
 
         if self._data_batch:
@@ -344,7 +345,7 @@ class Stats(commands.Cog):
             memory_usage = self.process.memory_full_info().uss / 1024 ** 2
             embed.add_field(name='RAM Usage', value=f'{memory_usage:.2f} MB')
             embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
-            embed.set_footer(text=f'Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
+            embed.set_footer(text='Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
             embed.set_thumbnail(url=self.bot.user.avatar_url)
             await ctx.send(embed=embed)
 
@@ -421,7 +422,8 @@ class Stats(commands.Cog):
     async def stats_today(self, ctx):
         """Global command statistics for the day."""
 
-        query = "SELECT failed, COUNT(*) FROM commands WHERE used > (CURRENT_TIMESTAMP - INTERVAL '1 day') GROUP BY failed;"
+        query = """SELECT failed, COUNT(*) FROM commands WHERE used > (CURRENT_TIMESTAMP - INTERVAL '1 day')
+                   GROUP BY failed;"""
         total = await ctx.db.fetch(query)
         failed = 0
         success = 0

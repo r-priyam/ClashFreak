@@ -132,9 +132,7 @@ class Pages:
         to_delete = [await self.channel.send('What page do you want to go to?')]
 
         def message_check(m):
-            return m.author == self.author and \
-                   self.channel == m.channel and \
-                   m.content.isdigit()
+            return m.author == self.author and self.channel == m.channel and m.content.isdigit()
 
         try:
             msg = await self.bot.wait_for('message', check=message_check, timeout=30.0)

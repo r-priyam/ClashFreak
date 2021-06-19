@@ -57,7 +57,7 @@ class Add(commands.Cog):
                                           "API Token.\n"
                                           "4. Click on **Copy** and paste it here in this channel.\n"
                                           "**You have 2 minutes to complete this!**", colour=0x95a5a6)
-            # e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
+            e.set_image(url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
             await ctx.send(embed=e)
             try:
                 m = await self.bot.wait_for("message", check=check, timeout=120.0)

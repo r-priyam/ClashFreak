@@ -305,7 +305,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         async for clan in self.bot.coc.get_clans((n[0] for n in cg_board)):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc.get_players(player_tags):
-            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, 
+            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month,
             new_points, last_updated, clan_name, clan_tag)VALUES
                          ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag,
                                       player.get_achievement("Games Champion").value, month, 0, now,
@@ -323,8 +323,9 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
             if player.tag in [n[0] for n in to_fetch]:
                 pass
             else:
-                await self.bot.db.execute("""INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag) VALUES ($1, $2, $3, $4)""",
-                                          player.clan.name, player.clan.tag, player.name, player.tag)
+                query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
+                           VALUES ($1, $2, $3, $4)"""
+                await self.bot.db.execute(query, player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
     @commands.is_owner()
@@ -336,7 +337,8 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @ban.command()
     async def user(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason)
+        query = """INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)"""
+        await self.bot.db.execute(query, user_id, u.name, reason)
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
@@ -383,8 +385,8 @@ class Unban(commands.Cog, command_attrs=dict(hidden=True)):
     async def pm(self, ctx, user_id: int, *, content: str):
         user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
 
-        fmt = content + '\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you ran earlier!**\n' \
-                        '**I do not monitor this DM**'
+        fmt = content + '\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you ran' \
+                        ' ran earlier!**\n**I do not monitor this DM**'
         try:
             await user.send(fmt)
         except:

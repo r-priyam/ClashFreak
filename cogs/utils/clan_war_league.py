@@ -49,7 +49,8 @@ async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
             ef += f'{a.map_position:<3}{a.town_hall:<3}{a.name:<16}\n'
 
         for a in sorted(war.attacks, key=lambda b: b.attacker.map_position, reverse=False):
-            abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}{a.destruction:<4}{stars[a.stars]}\n"
+            abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}" \
+                   f"{a.destruction:<4}{stars[a.stars]}\n"
 
         colour = await clan_embed_colour(war.level)
         e = discord.Embed(title=f"Battle Day against {oppo_clan.name}\n**{time}**",
@@ -91,7 +92,8 @@ async def cwl_attacks(war, clan_tags, state, oppo_clan, start_time, end_time):
             ef += f'{a.map_position:<3}{a.town_hall:<3}{a.name:<16}\n'
 
         for a in sorted(war.attacks, key=lambda b: b.attacker.map_position, reverse=False):
-            abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}{a.destruction:<4}{stars[a.stars]}\n"
+            abc += f"{a.attacker.map_position:<3}{a.attacker.town_hall:<3}{a.attacker.name:<16}" \
+                   f"{a.destruction:<4}{stars[a.stars]}\n"
 
         colour = await clan_embed_colour(war.level)
         e = discord.Embed(title=f"War Ended against {oppo_clan.name}\n**{time}**",
@@ -149,7 +151,8 @@ async def cwl_war_test(war, oppo, team_size, end_time, f_text):
     e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
     e.set_author(name=f"{war.name}", url=war.share_link, icon_url=war.badge.url)
     e.add_field(name="War Against", value=f"{oppo.name} - {oppo.tag}\n\n"
-                                          f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
+                                          f"<:war:782890877000876073> `Battle Day          `\n"
+                                          f"<:members:782883609036062740> `{size:20}`\n"
                                           f":clock1: `{time:20}`", inline=False)
     e.add_field(name="War Stats",
                 value=f"`{war.stars:>6}` <:star:782926575578382386> `{oppo.stars:<6}`\n"
