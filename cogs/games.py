@@ -87,34 +87,25 @@ class ClanGames(commands.Cog):
 
         player_tags_insert = list(dict.fromkeys(set(clan_player_tags) - set(player_tags)))
 
-        query_update = """UPDATE clan_games_points SET clan_name = x.clan_name,
-                                                       clan_tag = x.clan_tag,
-                                                       new_points = x.cg_point - clan_games_points.cg_point
-                        FROM (SELECT x.clan_name, x.clan_tag, x.cg_point, x.player_tag FROM jsonb_to_recordset($1::jsonb)
-                        AS x (clan_name TEXT, clan_tag TEXT, cg_point BIGINT, player_tag TEXT)) AS x WHERE 
-                        clan_games_points.player_tag = x.player_tag
-                        """
+        query_update = """UPDATE clan_games_points SET clan_name = x.clan_name, clan_tag = x.clan_tag,
+                          new_points = x.cg_point - clan_games_points.cg_point FROM (SELECT x.clan_name, x.clan_tag,
+                          x.cg_point, x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x (clan_name TEXT, clan_tag
+                          TEXT, cg_point BIGINT, player_tag TEXT)) AS x WHERE
+                          clan_games_points.player_tag = x.player_tag"""
 
         query_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
-                                       SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
-                                       FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT,
-                                                                               player_tag TEXT,
-                                                                               cg_point BIGINT,
-                                                                               month TEXT,
-                                                                               new_points INT,
-                                                                               clan_name TEXT,
-                                                                               clan_tag TEXT
-                                                                               )
-                                       ON CONFLICT (player_tag) DO UPDATE SET clan_name = excluded.clan_name,
-                                                                              clan_tag = excluded.clan_tag,
-                                                                              new_points = excluded.cg_point - clan_games_points.cg_point
-                                    """
+                          SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
+                          FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT, player_tag TEXT, cg_point BIGINT,
+                          month TEXT, new_points INT, clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE
+                          SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, new_points =
+                          excluded.cg_point - clan_games_points.cg_point"""
 
         start = time.perf_counter()
         log.info(f'Starting loop for player clan games updates. {len(player_tags)} players to update!')
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
+            _points = player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0
             self.games_batch_data_update.append({
-                'cg_point': player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0,
+                'cg_point': _points,
                 'clan_name': player.clan.name if player.clan else None,
                 'clan_tag': player.clan.tag if player.clan else None,
                 'player_tag': player.tag
@@ -128,10 +119,11 @@ class ClanGames(commands.Cog):
             start = time.perf_counter()
             log.info(f'Starting loop to insert player clan games. {len(player_tags)} players to update!')
             async for player in self.bot.coc_events_imp.get_players(player_tags_insert, update_cache=False):
+                val = player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0
                 self.games_batch_data_insert.append({
                     'player_name': player.name,
                     'player_tag': player.tag,
-                    'cg_point': player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0,
+                    'cg_point': val,
                     'month': datetime.utcnow().strftime("%B"),
                     'new_points': 0,
                     'clan_name': player.clan.name if player.clan else None,
@@ -166,7 +158,7 @@ class ClanGames(commands.Cog):
                                               player.get_achievement("Games Champion").value,
                                               datetime.utcnow().strftime("%B"), 0, datetime.utcnow(), player.clan.name,
                                               clan.tag)
-                    log.info(f'Added {player.name} in database for {clan.name}{clan.tag} because no previous records found for the player')
+                    log.info(f'Added {player.name} in database for {clan.name}{clan.tag}')
                 except:
                     pass
 
@@ -198,7 +190,8 @@ class ClanGames(commands.Cog):
                         pass
                 else:
                     score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
-                    query = "UPDATE clan_games_points SET new_points = $1, last_updated = $2 WHERE player_tag = $3 and clan_tag = $4"
+                    query = """UPDATE clan_games_points SET new_points = $1, last_updated = $2
+                               WHERE player_tag = $3 and clan_tag = $4"""
                     try:
                         await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
                         log.info(f'Not updating clan name and tag for {player.tag}. Previous point - {score}')

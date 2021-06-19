@@ -21,17 +21,17 @@ class War(commands.Cog):
         error = getattr(exception, 'original', exception)
 
         if isinstance(error, custom_error.DatabaseError):
-            embed = discord.Embed(title="Error",
-                                  description=f"No Clan is Linked to your profile or to this channel. To link one please do "
-                                              f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
-                                              f"for channel.\nTo look for an individual clan run "
-                                              f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`",
-                                  colour=ctx.red)
+            embed = discord.Embed(title="Error", colour=ctx.red)
+            embed.description = f"No Clan is Linked to your profile or to this channel. To link one please do " \
+                                f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` " \
+                                f"for channel.\nTo look for an individual clan run " \
+                                f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`"
             await ctx.send(embed=embed)
         elif isinstance(error, custom_error.WrongPositionError):
             embed = ctx.error_helper.error_embed(
-                description=f"No clan is linked at the position you have provided to your profile. Run `{ctx.prefix}userinfo` to check the "
-                            f"position of linked clans. To link a new clan use `{ctx.prefix}add clan #ClanTag`")
+                description=f"No clan is linked at the position you have provided to your profile. "
+                f"Run `{ctx.prefix}userinfo` to check the position of linked clans. To link a new clan use "
+                f"`{ctx.prefix}add clan #ClanTag`")
             await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
@@ -233,20 +233,21 @@ class War(commands.Cog):
                               f"{war_oppo_composition_send}", inline=False)
             return await msg.edit(embed=e)
         elif war.state == "inWar":
-            war_clan_destruction = f"{war.clan.destruction:.2f}"
-            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            clan_destruction = f"{war.clan.destruction:.2f}"
+            oppo_destruction = f"{war.opponent.destruction:.2f}"
             size = f"{war.team_size} vs {war.team_size}"
             time = f'Ends in {human_timedelta(war.end_time.time, brief=True)}'
 
             e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
             e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
             e.add_field(name="War Against", value=f"{war.opponent.name} - {war.opponent.tag}\n\n"
-                                                  f"<:war:782890877000876073> `Battle Day          `\n<:members:782883609036062740> `{size:20}`\n"
+                                                  f"<:war:782890877000876073> `Battle Day          `\n"
+                                                  f"<:members:782883609036062740> `{size:20}`\n"
                                                   f":clock1: `{time:20}`", inline=False)
             e.add_field(name="War Stats",
                         value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                              f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
+                              f"`{clan_destruction:>6}` <:destruction:782919990356606976> `{oppo_destruction:<6}`",
                         inline=False)
             e.add_field(name="Clans Rosters",
                         value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
@@ -256,8 +257,8 @@ class War(commands.Cog):
         elif war.state == "warEnded":
             size = f"{war.team_size} vs {war.team_size}"
             time = f'{human_timedelta(war.end_time.time, suffix=False)} ago'
-            war_clan_destruction = f"{war.clan.destruction:.2f}"
-            war_oppo_destruction = f"{war.opponent.destruction:.2f}"
+            clan_destruction = f"{war.clan.destruction:.2f}"
+            oppo_destruction = f"{war.opponent.destruction:.2f}"
             e = discord.Embed(title="", colour=colour, timestamp=datetime.utcnow())
             e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
             e.add_field(name="War Ended Against", value=f"{war.opponent.name}({war.opponent.tag})\n\n"
@@ -265,8 +266,8 @@ class War(commands.Cog):
                                                         f":clock1: {time:<29}", inline=False)
             e.add_field(name="War Stats",
                         value=f"`{war.clan.stars:>6}` <:star:782926575578382386> `{war.opponent.stars:<6}`\n"
-                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`"
-                              f"\n`{war_clan_destruction:>6}` <:destruction:782919990356606976> `{war_oppo_destruction:<6}`",
+                              f"`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n"
+                              f"`{clan_destruction:>6}` <:destruction:782919990356606976> `{oppo_destruction:<6}`",
                         inline=False)
             e.add_field(name="Rosters",
                         value=f"**{war.clan.name}**\n{war_clan_composition_send}\n**{war.opponent.name}**\n"
@@ -418,7 +419,7 @@ class War(commands.Cog):
 
             data = []
             max_lines = 26
-            lines = f"**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
+            lines = "**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
             for member in war.clan.members:
                 values = attacks.get(member.tag)
                 try:

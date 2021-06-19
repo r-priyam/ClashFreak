@@ -165,7 +165,7 @@ class CwlWarEvents(commands.Cog):
                             except Exception:
                                 pass
                         r_check = await war_rounds(clan_tags, war.opponent.tag)
-                        query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6, 
+                        query = """SELECT channel_id, message_1, message_2, message_3, message_4, message_5, message_6,
                                    message_7 from clan_war_feed WHERE clan_tag = $1
                                 """
                         fetch = await self.bot.db.fetch(query, x)
