@@ -127,7 +127,7 @@ class Context(commands.Context):
                   f'2\N{combining enclosing keycap} for option 2, etc. or \N{CROSS MARK} to select none.'
 
         author_id = author_id or self.author.id
-        msg = await self.send(embed=discord.Embed(colour=self.bot.colour, description=fmt))
+        msg = await self.send(embed=discord.Embed(description=fmt))
 
         confirm = None
 
@@ -177,11 +177,11 @@ class Context(commands.Context):
     @staticmethod
     def tick(opt=True, label=None):
         lookup = {
-            True: '\u2705',
-            False: '<:redTick:330090723011592193>',
-            None: '<:greyTick:563231201280917524>',
+            True: '<:green:770283297422835722>',
+            False: '<:red:854787358394417182>',
+            None: '<:red:854787358394417182>',
         }
-        emoji = lookup.get(opt, '<:redTick:330090723011592193>')
+        emoji = lookup.get(opt, '<:red:854787358394417182>')
         if label is not None:
             return f'{emoji}: {label}'
         return emoji
