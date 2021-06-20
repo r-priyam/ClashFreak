@@ -33,6 +33,10 @@ class War(commands.Cog):
                 f"Run `{ctx.prefix}userinfo` to check the position of linked clans. To link a new clan use "
                 f"`{ctx.prefix}add clan #ClanTag`")
             await ctx.send(embed=embed)
+        elif isinstance(error, custom_error.PrivateWarLogError):
+            embed = ctx.error_helper.error_embed(description="Clan war log is private! To obtain any regular war data "
+                                                             "war log should be public.")
+            await ctx.send(embed=embed)
         else:
             await custom_error_handler(ctx, error)
 
@@ -365,12 +369,12 @@ class War(commands.Cog):
                 "commands.")
         else:
             if war.state == "notInWaR":
-                embed = ctx.error_helper.error_embed(
-                    description="Looks like Clan is currently Not In War")
-                return await ctx.send(embed=embed)
+                embed = ctx.error_helper.error_embed(description="Looks like Clan is currently Not In War")
+                await ctx.send(embed=embed)
+                return
             if war.state == "preparation":
-                return await ctx.send(
-                    f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
+                await ctx.send(f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
+                return
             status_message = ""
             if war.state == 'inWar':
                 state = "Battle Day"
@@ -410,44 +414,46 @@ class War(commands.Cog):
             for name, tag, stars, percentage in data:
                 if tag in attacks:
                     attack_one = attacks.get(tag)
-                    attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                    "second_attack": attack_one["first_attack"],
-                                    "second_destruction": f'{attack_one["first_destruction"]}'}
+                    if attack_one and attack_one['first_attack'] and attack_one['first_destruction'] is not None:
+                        attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
+                                        "second_attack": attack_one["first_attack"],
+                                        "second_destruction": f'{attack_one["first_destruction"]}'}
                 else:
                     attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                    "second_attack": 0, "second_destruction": 000}
+                                    "second_attack": None, "second_destruction": None}
 
-            data = []
+            war_details = []
             max_lines = 26
             lines = "**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
             for member in war.clan.members:
                 values = attacks.get(member.tag)
-                try:
-                    if values['first_attack']:
-                        attack1 = f"{values['first_attack']} | {values['first_destruction']}"
-                    else:
-                        attack1 = "x | xxxx "
-                except TypeError:
-                    attack1 = "x | xxxx "
 
-                try:
-                    if values['second_attack']:
-                        attack2 = f"{values['second_attack']} | {values['second_destruction']}"
+                if values:
+                    if values['first_attack'] is not None:
+                        _attack_one = f"{values['first_attack']} | {values['first_destruction']}"
                     else:
-                        attack2 = "x | xxxx "
-                except TypeError:
-                    attack2 = "x | xxxx "
+                        _attack_one = 'x | xxxx '
+                else:
+                    _attack_one = 'x | xxxx '
+
+                if values:
+                    if values['second_attack'] is not None:
+                        _attack_two = f"{values['second_attack']} | {values['second_destruction']}"
+                    else:
+                        _attack_two = 'x | xxxx '
+                else:
+                    _attack_two = 'x | xxxx '
 
                 if len(lines.splitlines()) >= max_lines:
                     data.append(lines)
                     lines = ""
-                lines += f"`{member.map_position:^3}`  `{attack1:<9}  {attack2:<9}` `{member.name:<15}`\n"
+                lines += f"`{member.map_position:^3}`  `{_attack_one:<9}  {_attack_two:<9}` `{member.name:<15}`\n"
             if lines:
-                data.append(lines)
+                war_details.append(lines)
             await ctx.send(message)
-            await ctx.send(data[0])
+            await ctx.send(war_details[0])
             try:
-                await ctx.send(data[1])
+                await ctx.send(war_details[1])
             except IndexError:
                 return
 
