@@ -63,7 +63,7 @@ async def error_handler(ctx, error):
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
         if str(error):
-            return await ctx.send(str(error))
+            return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
         else:
             return
 
