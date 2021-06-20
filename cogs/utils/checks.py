@@ -34,6 +34,7 @@ def bot_required_perms():  # Required permissions by bot to run commands. IMPORT
                       "Reactions\n4. Embed Links\nI Need These"
             raise commands.BotMissingPermissions([message])
         return True
+
     return commands.check(pred)
 
 
@@ -45,6 +46,7 @@ def start_required_perms():  # Required permissions to run start commands. IMPOR
                       " channel. Permissions to check -\n1. Manage Messages\n2. Embed Links\nI Need These"
             raise commands.BotMissingPermissions([message])
         return True
+
     return commands.check(pred)
 
 
@@ -58,6 +60,7 @@ def manage_guild():  # Required permissions to run some command
         if not perms:
             raise commands.MissingPermissions(["**Manage Server**"])
         return True
+
     return commands.check(pred)
 
 
@@ -71,4 +74,26 @@ def is_admin():
         if not perms:
             raise commands.MissingPermissions(["**Administrator**"])
         return True
+
+    return commands.check(pred)
+
+
+def manage_profile():
+    async def pred(ctx):
+        is_owner = await ctx.bot.is_owner(ctx.author)
+        if is_owner:
+            return True
+
+        perms = await check_guild_permissions(ctx, {'administrator': True})
+        if not perms:
+            query = """SELECT profile_managing_role FROM guilds_prefix WHERE guild_id = $1"""
+            fetch = await ctx.db.fetchrow(query, ctx.guild.id)
+            if not fetch:
+                raise commands.MissingPermissions(["**Administrator**"])
+
+            if any(r.id == fetch['profile_managing_role'] for r in ctx.author.roles):
+                return True
+            raise commands.MissingPermissions(["**Administrator**"])
+        return True
+
     return commands.check(pred)
