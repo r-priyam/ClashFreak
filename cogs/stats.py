@@ -5,7 +5,6 @@ import io
 import logging
 import os
 import re
-import textwrap
 import typing
 from collections import Counter, defaultdict
 
@@ -15,7 +14,6 @@ import psutil
 from discord.ext import commands, tasks, menus
 from tabulate import tabulate
 
-import config
 from cogs.admin import TabularData
 from cogs.utils import time_danny
 
@@ -86,12 +84,6 @@ class Stats(commands.Cog):
     def cog_unload(self):
         self.bulk_insert_loop.stop()
 
-    @discord.utils.cached_property
-    def webhook(self):
-        wh_id, wh_token = config.command_webhook
-        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
-        return hook
-
     @tasks.loop(seconds=60.0)
     async def bulk_insert_loop(self):
         async with self._batch_lock:
@@ -105,10 +97,8 @@ class Stats(commands.Cog):
         self.bot.command_stats[command] += 1
         message = ctx.message
         if ctx.guild is None:
-            destination = 'Private Message'
             guild_id = None
         else:
-            destination = f'#{message.channel} ({message.guild})'
             guild_id = ctx.guild.id
 
         async with self._batch_lock:
@@ -121,23 +111,6 @@ class Stats(commands.Cog):
                 'command': command,
                 'failed': ctx.command_failed,
             })
-
-        e = discord.Embed(title='Command', colour=discord.Colour.green())
-        e.add_field(name='Name', value=ctx.command.qualified_name)
-        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
-        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-        if ctx.guild:
-            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
-        e.add_field(name='Destination', value=destination)
-        e.add_field(name='Location', value=fmt, inline=False)
-        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-
-        e.timestamp = datetime.datetime.utcnow()
-        if not await self.bot.is_owner(ctx.author):
-            if not config.live:
-                return
-            await self.webhook.send(embed=e)
-
         # log.info(f'{IST}: {message.author}({message.author.id}) in {destination}: {message.content}')
 
     @commands.Cog.listener()
