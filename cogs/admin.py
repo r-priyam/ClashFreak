@@ -248,6 +248,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
                     try:
                         importlib.reload(actual_module)
                     except Exception as e:
+                        print(e)
                         statuses.append((ctx.tick(False), module))
                     else:
                         statuses.append((ctx.tick(True), module))
