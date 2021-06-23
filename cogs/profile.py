@@ -128,7 +128,7 @@ class Remove(commands.Cog):
         query = "SELECT user_id, tag FROM players WHERE user_id = $1"
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
-            raise commands.BadArgument("No Clan is linked to your profile!")
+            raise commands.BadArgument("No Account is linked to your profile!")
 
         try:
             player = await self.bot.coc.get_player(player_tag)
@@ -234,7 +234,7 @@ class ForceAdd(commands.Cog):
                                        f'**Correct format is: {ctx.prefix}forcelink clan @user ClanTag**')
 
         if not coc.utils.is_valid_tag(args[1]):
-            raise commands.BadArgument('You haven\'t provided me the correct player tag. Make sure that you are '
+            raise commands.BadArgument('You haven\'t provided me the correct clan tag. Make sure that you are '
                                        'running the command in correct format. Correct format is: '
                                        f'**{ctx.prefix}forcelink clan @user ClanTag**')
 
@@ -243,8 +243,14 @@ class ForceAdd(commands.Cog):
         except coc.NotFound:
             raise commands.BadArgument('I can\'t find any clan for the provided tag')
 
+        query = "SELECT tag FROM clans WHERE user_id = $1 AND tag = $2"
+        fetch = await ctx.db.fetch(query, user.id, clan.tag)
+
+        if fetch:
+            raise commands.BadArgument(f'**{clan.name}({clan.tag})** is already linked to user profile.')
+
         query = """INSERT INTO clans(user_id, tag) VALUES ($1, $2)"""
-        await ctx.db.fetchrow(query, user.id, clan.tag)
+        await ctx.db.execute(query, user.id, clan.tag)
 
         embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
         embed.title = clan.name
@@ -254,7 +260,100 @@ class ForceAdd(commands.Cog):
         await ctx.send(embed=embed)
 
 
+class ForceRemove(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @commands.group(invoke_without_command=True)
+    async def forceremove(self, ctx):
+        e = discord.Embed(title=f"Commands for {ctx.prefix}forceremove:\n",
+                          description=f"• `{ctx.prefix}forceremove base BaseTag `\n"
+                                      f"• `{ctx.prefix}forceremove clan ClanTag `\n\n"
+                                      f"Run **{ctx.prefix}help profile** for more help.\n",
+                          color=discord.Color.dark_theme())
+        await ctx.send(embed=e)
+
+    @checks.manage_profile()
+    @forceremove.command()
+    async def base(self, ctx, *args):
+        if len(args) != 2:
+            raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
+                                       f'{ctx.prefix}forceremove base @user PlayerTag**')
+        try:
+            user = await commands.MemberConverter().convert(ctx, args[0])
+        except commands.errors.MemberNotFound:
+            raise commands.BadArgument(f'I can\'t find any user in this server for: {args[0]}. Please double check the '
+                                       f'user detail. Make sure that you are running the command in correct format. '
+                                       f'**Correct format is: {ctx.prefix}forceremove base @user PlayerTag**')
+
+        if not coc.utils.is_valid_tag(args[1]):
+            raise commands.BadArgument('You haven\'t provided me the correct player tag. Make sure that you are '
+                                       'running the command in correct format. Correct format is: '
+                                       f'**{ctx.prefix}forceremove base @user PlayerTag**')
+
+        try:
+            player = await ctx.coc.get_player(coc.utils.correct_tag(args[1]))
+        except coc.NotFound:
+            raise commands.BadArgument('I can\'t find any player for the provided tag')
+
+        query = "SELECT user_id, tag FROM players WHERE user_id = $1"
+        fetch = await ctx.db.fetch(query, user.id)
+        if not fetch:
+            raise commands.BadArgument("No Account is linked to the user profile!")
+
+        if player.tag not in [n[1] for n in fetch]:
+            raise commands.BadArgument(f'**{player.name}({player.tag})** isn\'t linked to the user profile.')
+
+        await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player.tag, user.id)
+        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed.title = player.name
+        embed.url = player.share_link
+        embed.description = f'Force removed the clash account from an user {user.mention}. Action carried out by ' \
+                            f'{ctx.author.mention}.'
+        await ctx.send(embed=embed)
+
+    @checks.manage_profile()
+    @forceremove.command()
+    async def clan(self, ctx, *args):
+        if len(args) != 2:
+            raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
+                                       f'{ctx.prefix}forceremove clan @user ClanTag**')
+        try:
+            user = await commands.MemberConverter().convert(ctx, args[0])
+        except commands.errors.MemberNotFound:
+            raise commands.BadArgument(f'I can\'t find any user in this server for: {args[0]}. Please double check the '
+                                       f'user detail. Make sure that you are running the command in correct format. '
+                                       f'**Correct format is: {ctx.prefix}forceremove clan @user ClanTag**')
+
+        if not coc.utils.is_valid_tag(args[1]):
+            raise commands.BadArgument('You haven\'t provided me the correct clan tag. Make sure that you are '
+                                       'running the command in correct format. Correct format is: '
+                                       f'**{ctx.prefix}forceremove clan @user ClanTag**')
+
+        try:
+            clan = await ctx.coc.get_clan(coc.utils.correct_tag(args[1]))
+        except coc.NotFound:
+            raise commands.BadArgument('I can\'t find any clan for the provided tag')
+
+        query = "SELECT user_id, tag FROM clans WHERE user_id = $1"
+        fetch = await ctx.db.fetch(query, user.id)
+        if not fetch:
+            raise commands.BadArgument("No Clan is linked to the user profile!")
+
+        if clan.tag not in [n[1] for n in fetch]:
+            raise commands.BadArgument(f'**{clan.name}({clan.tag})** isn\'t linked to the user profile.')
+
+        await self.bot.db.execute("DELETE FROM clans where tag = $1 AND user_id = $2", clan.tag, user.id)
+        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f'Force removed the clan from an user {user.mention}. Action carried out by ' \
+                            f'{ctx.author.mention}.'
+        await ctx.send(embed=embed)
+
+
 def setup(bot):
     bot.add_cog(Add(bot))
     bot.add_cog(Remove(bot))
     bot.add_cog(ForceAdd(bot))
+    bot.add_cog(ForceRemove(bot))
