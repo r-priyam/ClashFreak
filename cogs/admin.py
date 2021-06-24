@@ -402,10 +402,9 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send("Success!")
 
     @commands.is_owner()
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     async def ban(self, ctx):
-        if ctx.invoked_subcommand is None:
-            await ctx.send("Please specify ban what?")
+        await ctx.send("Please specify ban what?")
 
     @ban.command()
     async def user(self, ctx, user_id: int, reason: str):

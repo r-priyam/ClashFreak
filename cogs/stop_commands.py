@@ -23,11 +23,11 @@ class SetupStop(commands.Cog):
         else:
             await custom_error_handler(ctx, exception)
 
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     @commands.has_guild_permissions(manage_guild=True)
     async def stop(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {ctx.prefix}stop are -\n",
+            e = discord.Embed(title=f"Commands Available for {ctx.prefix}stop are:\n",
                               description=f"**Type**\n"
                                           f"• `{ctx.prefix}stop embed #CLANTAG            `\n"
                                           f"• `{ctx.prefix}stop boost #CLANTAG            `\n"

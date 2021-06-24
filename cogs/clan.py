@@ -459,10 +459,9 @@ class Clan(commands.Cog):
         embed.set_image(url=clan.badge.url)
         await ctx.send(embed=embed)
 
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     async def super(self, ctx):
-        if ctx.invoked_subcommand is None:
-            await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
+        await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
 
     @super.command()
     async def troops(self, ctx, clan_tag=None, pos=None):

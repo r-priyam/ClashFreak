@@ -260,11 +260,9 @@ class Activity(commands.Cog):
                 f'Timezone using {ctx.prefix}timezone location to get data in your time.*',
                 file=discord.File(fp=output_buffer, filename=f"{player.name}.png"))
 
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     @commands.cooldown(2, 10, commands.BucketType.user)
     async def activity(self, ctx):
-        if ctx.invoked_subcommand is not None:
-            return
         await ctx.send(f"Please specify what you need.\n**Format**\n• {ctx.prefix}activity bar #ClanTag\n"
                        f"• {ctx.prefix}activity bar #PlayerTag\n• {ctx.prefix}activity line #ClanTag\n"
                        f"• {ctx.prefix}activity line #PlayerTag")

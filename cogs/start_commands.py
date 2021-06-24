@@ -145,23 +145,22 @@ class SetupStart(commands.Cog):
             e.set_author(name=clan.name, icon_url=clan.badge.url)
         return e
 
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     @commands.cooldown(3, 5, commands.BucketType.user)
     async def start(self, ctx):
-        if ctx.invoked_subcommand is None:
-            e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are -\n",
-                              description=f"**Type**\n"
-                                          f"• `{ctx.prefix}start embed #CLANTAG           `\n"
-                                          f"• `{ctx.prefix}start boost #CLANTAG           `\n"
-                                          f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
-                                          f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
-                                          f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
-                                          f"• `{ctx.prefix}start donation #CLANTAG        `\n"
-                                          f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
-                                          f"• `{ctx.prefix}start donationboard #CLANTAG   `\n\n"
-                                          f"Run **{ctx.prefix}help setup** for more help.",
-                              colour=0x00afff)
-            await ctx.send(embed=e)
+        e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are:\n",
+                          description=f"**Type**\n"
+                                      f"• `{ctx.prefix}start embed #CLANTAG           `\n"
+                                      f"• `{ctx.prefix}start boost #CLANTAG           `\n"
+                                      f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
+                                      f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
+                                      f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
+                                      f"• `{ctx.prefix}start donation #CLANTAG        `\n"
+                                      f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
+                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `\n\n"
+                                      f"Run **{ctx.prefix}help setup** for more help.",
+                          colour=0x00afff)
+        await ctx.send(embed=e)
 
     @start.command()
     @checks.manage_guild()
