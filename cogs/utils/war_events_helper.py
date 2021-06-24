@@ -54,7 +54,7 @@ async def war_message(war):
 
         e = discord.Embed(timestamp=datetime.utcnow())
         colours = {'losing': 0xbe3737, 'tied': 0xbe9e37, 'winning': 0x54ab3a}
-        e.color = colours[war.status]
+        e.colour = colours[war.status]
         e.add_field(name='Our Clan', value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})',
                     inline=False)
         e.add_field(name='Opponent Clan',
@@ -77,7 +77,7 @@ async def war_message(war):
         war_clan_destruction = f'{war.clan.destruction:.2f}'
         war_oppo_destruction = f'{war.opponent.destruction:.2f}'
         e = discord.Embed(title='War Ended', timestamp=datetime.utcnow())
-        e.color = war_ended_colours[war.status]
+        e.colour = war_ended_colours[war.status]
         e.add_field(name='Our Clan', value=f'[{war.clan.name} - {war.clan.tag}]({war.clan.share_link})',
                     inline=False)
         e.add_field(name='Opponent Clan',
@@ -157,7 +157,7 @@ async def cwl_war_message(war, cwl_round):
     time = f'Ends in {human_timedelta(war.end_time.time, brief=True)}'
 
     e = discord.Embed(title='', timestamp=datetime.utcnow())
-    e.color = in_war_colours[war.status]
+    e.colour = in_war_colours[war.status]
     e.set_author(name=f'{war.clan.name}', url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name='War Against', value=f'{war.opponent.name} - {war.opponent.tag}\n\n'
                                           f'<:war:782890877000876073> `Battle Day          `\n'
@@ -200,7 +200,7 @@ async def cwl_end_message(war, cwl_round):
     war_clan_destruction = f'{war.clan.destruction:.2f}'
     war_oppo_destruction = f'{war.opponent.destruction:.2f}'
     e = discord.Embed(title='', timestamp=datetime.utcnow())
-    e.color = war_ended_colours[war.status]
+    e.colour = war_ended_colours[war.status]
     e.set_author(name=f'{war.clan.name}', url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name='War Ended Against', value=f'{war.opponent.name}({war.opponent.tag})\n\n'
                                                 f'<:members:782883609036062740> {size}\n'
