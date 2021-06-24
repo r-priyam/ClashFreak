@@ -98,10 +98,11 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         self._message = value
 
     async def set(self):
-        _type, _name = self.message.split(" ", maxsplit=1)
-        await self.bot.change_presence(activity=discord.Activity(name=_name, type=getattr(discord.ActivityType, _type,
-                                                                                          discord.ActivityType.playing)
-                                                                 ))
+        if self.message:
+            _type, _name = self.message.split(" ", maxsplit=1)
+            await self.bot.change_presence(activity=discord.Activity(name=_name,
+                                                                     type=getattr(discord.ActivityType, _type,
+                                                                                  discord.ActivityType.playing)))
 
     @commands.is_owner()
     @commands.command(name="botactivity")
