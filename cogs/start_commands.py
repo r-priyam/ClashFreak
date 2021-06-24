@@ -366,32 +366,24 @@ class SetupStart(commands.Cog):
 
         query = await ctx.db.fetch("SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1", clan_tag)
         to_update = """INSERT INTO clan_donation_board (guild_name, guild_id, channel_name, channel_id, message_id,
-                       clan_name, clan_tag, message_id_2) VALUES($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (clan_tag)
+                       clan_name, clan_tag) VALUES($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (clan_tag)
                        DO UPDATE SET guild_name = $1,
                                      guild_id = $2,
                                      channel_name = $3,
                                      channel_id = $4,
                                      message_id = $5,
                                      clan_name = $6,
-                                     clan_tag = $7,
-                                     message_id_2 = $8
+                                     clan_tag = $7
                     """
         if ctx.channel.id in [n[0] for n in query]:
             return await self.already_running_error(ctx, 1, clan, 'Clan donation board')
 
         clan_check = await clan_verification(self, ctx, clan)
         if clan_check is True:
-            if clan.member_count <= 30:
-                donation_message = await donation_board(self, clan)
-                msg_1 = await ctx.send(embed=donation_message[0])
-                await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
-                                     msg_1.id, clan.name, clan.tag, None)
-            else:
-                donation_message = await donation_board(self, clan)
-                msg_1 = await ctx.send(embed=donation_message[0])
-                msg_2 = await ctx.send(embed=donation_message[1])
-                await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name,
-                                     ctx.channel.id, msg_1.id, clan.name, clan.tag, msg_2.id)
+            donation_message = await donation_board(self, clan)
+            message = await ctx.send(embed=donation_message)
+            await ctx.db.execute(to_update, ctx.guild.name, ctx.guild.id, ctx.channel.name, ctx.channel.id,
+                                 message.id, clan.name, clan.tag)
             await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
             if clan.tag not in self.bot.donation_board_tags:
                 self.bot.donation_board_tags.append(clan.tag)

@@ -107,43 +107,23 @@ class BoardsSyncer(commands.Cog):
         if details.channel is None and details.clan is not None:
             await self.bot.db.execute(query, details.clan.tag)
             return
-        if details.clan and details.content:
-            if details.clan.member_count <= 30:
+
+        if details.clan and details.content is not None:
+            try:
+                message = await details.channel.fetch_message(details.message_id)
+                await message.edit(embed=details.content)
+            except(discord.Forbidden, discord.NotFound):
+                await self.bot.db.execute(query, details.clan.tag)
+                return
+
+            if details.message_two:
                 try:
-                    message = await details.channel.fetch_message(details.message_id)
-                    await message.edit(embed=details.content[0])
+                    message = await details.channel.fetch_message(details.message_two)
+                    await message.delete()
+                    query_delete = "UPDATE clan_donation_board SET message_id_2 = NULL WHERE clan_tag = $1"
+                    await self.bot.db.execute(query_delete, details.clan.tag)
                 except(discord.Forbidden, discord.NotFound):
-                    await self.bot.db.execute(query, details.clan.tag)
                     return
-                if details.message_two:
-                    try:
-                        message = await details.channel.fetch_message(details.message_two)
-                        await message.delete()
-                        query_delete = "UPDATE clan_donation_board SET message_id_2 = NULL WHERE clan_tag = $1"
-                        await self.bot.db.execute(query_delete, details.clan.tag)
-                    except(discord.Forbidden, discord.NotFound):
-                        await self.bot.db.execute(query, details.clan.tag)
-                        return
-            else:
-                if not details.message_two:
-                    try:
-                        message = await details.channel.fetch_message(details.message_id)
-                        await message.edit(embed=details.content[0])
-                        message_two = await details.channel.send(embed=details.content[1])
-                        query_message_two = "UPDATE clan_donation_board SET message_id_2 = $1 WHERE clan_tag = $2"
-                        await self.bot.db.execute(query_message_two, message_two.id, details.clan.tag)
-                    except(discord.Forbidden, discord.NotFound):
-                        await self.bot.db.execute(query, details.clan.tag)
-                        return
-                else:
-                    try:
-                        message = await details.channel.fetch_message(details.message_id)
-                        message_2 = await details.channel.fetch_message(details.message_two)
-                        await message.edit(embed=details.content[0])
-                        await message_2.edit(embed=details.content[1])
-                    except(discord.Forbidden, discord.NotFound):
-                        await self.bot.db.execute(query, details.clan.tag)
-                        return
 
     async def donation_board_update(self):
         if self.bot.maintenance:
