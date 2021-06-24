@@ -9,7 +9,7 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils import emojis
-from cogs.utils import player_helper
+from cogs.utils import player_helper, player_data
 from cogs.utils import time_danny
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.verification import clan_verification
@@ -491,10 +491,9 @@ class Tournament(commands.Cog):
 
     @staticmethod
     async def player_details(player, discord_details, registered_at):
-        league_best = await player_helper.league_emoji(player.best_trophies)
-        colour = await player_helper.player_embed_colour(player.town_hall)
+        league_best = player_data.league_emoji(player.best_trophies)
         clan_details = f"[{player.clan}]({player.clan.share_link})" if player.clan else 'Not In Clan'
-        embed = discord.Embed(colour=colour)
+        embed = discord.Embed()
         embed.description = f"**[{player.name} - {player.tag}]({player.share_link})**\n" \
                             f"<:xp:771745710739423242>**`{player.exp_level}`** {emojis.league[player.league.name]}**" \
                             f"`{player.trophies}`** :star:**`{player.war_stars}`**\n\n**Clan**\n**{clan_details}**\n" \
