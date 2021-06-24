@@ -21,9 +21,11 @@ class DataSyncer(commands.Cog):
                                    CronTrigger(day="22", hour='10', minute='30', second='00'))
         self.bot.scheduler.add_job(self.clear_clan_activity_data,
                                    CronTrigger(day="22", hour='05', minute='30', second='00'))
+        self.bot.scheduler.add_job(self.clear_clan_activity_data,
+                                   CronTrigger(day="28", hour='10', minute='15', second='00'))
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
-        await asyncio.sleep(1.3)
+        await asyncio.sleep(0.5)
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
         except discord.HTTPException:
@@ -49,6 +51,37 @@ class DataSyncer(commands.Cog):
             e.set_author(name=clan.name, icon_url=clan.badge.url)
             await self.safe_send_clan_games_board(clan_tag, channel_id, e)
         log.info('All new board have been implemented and database updated')
+
+    async def safe_send_clan_donation_board(self, clan_tag, channel_id, embed):
+        await asyncio.sleep(0.5)
+        try:
+            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+        except discord.HTTPException:
+            query = """UPDATE clan_donation_board SET channel_id = NULL WHERE channel_id = $1"""
+            await self.bot.db.execute(query, channel_id)
+            return
+        try:
+            message = await channel.send(embed=embed)
+            query = "UPDATE clan_donation_board SET message_id = $1, message_id_2 = NULL WHERE clan_tag = $2"
+            await self.bot.db.execute(query, message.id, clan_tag)
+        except discord.HTTPException:
+            query = """UPDATE clan_donation_board SET channel_id = NULL WHERE channel_id = $1"""
+            await self.bot.db.execute(query, channel_id)
+            return
+
+    async def donation_board_reset(self):
+        query = "SELECT clan_tag, channel_id from clan_donation_board WHERE channel_id IS NOT NULL"
+        fetch = await self.bot.db.fetch(query)
+        clan_details = {n["clan_tag"]: n["channel_id"] for n in fetch}
+        for clan_tag, channel_id in clan_details.items():
+            clan = await self.bot.coc_events_imp.get_clan(clan_tag)
+
+            embed_one = discord.Embed(colour=0x7289da)
+            embed_one.description = "Donation Board for the upcoming clash season data will be updated soon."
+            embed_one.set_author(name=clan.name, icon_url=clan.badge.url)
+            embed_one.set_footer(text='Page 1')
+            await self.safe_send_clan_donation_board(clan_tag, channel_id, embed_one)
+        log.info('All new clan donation boards have been implemented and database updated')
 
     async def reset_clan_games(self):
         query = """DELETE FROM clan_games_points WHERE clan_tag IS NOT NULL"""
