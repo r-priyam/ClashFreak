@@ -5,11 +5,18 @@ import logging
 import traceback
 
 import aiohttp
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import asyncpg
 import coc
 import discord
+from discord.ext import commands
 import pytz
 import sentry_sdk
+
+from bot_log import setup_logging
+from cogs.utils import context
+from cogs.utils.error_handler import discord_event_error, error_handler
+import config
 
 try:
     import uvloop
@@ -18,18 +25,6 @@ except ImportError:
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from discord.ext import commands
-from bot_log import setup_logging
-
-import config
-
-from cogs.utils.error_handler import error_handler, discord_event_error
-from cogs.utils import context
-
-description = """
-Hello! I am a Clash Of Clans Discord Bot.
-"""
 
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
 log = logging.getLogger(__name__)
