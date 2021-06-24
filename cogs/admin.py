@@ -262,6 +262,16 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
 
         await ctx.send('\n'.join(f'{status}: `{module}`' for status, module in statuses))
 
+    @_reload.command()
+    async def utility(self, ctx, utility: str):
+        try:
+            importlib.reload(sys.modules[utility])
+        except Exception as exc:
+            error = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+            await ctx.send(error)
+        else:
+            await ctx.send('\N{OK HAND SIGN}')
+
     @commands.command(pass_context=True, hidden=True, name="eval")
     @commands.is_owner()
     async def _eval(self, ctx, *, body: str):
