@@ -76,7 +76,6 @@ async def donation_board(self, clan):
         data = saved_donations.get(player.tag, {'don': 0, 'rec': 0})
         donation = player.donations + data['don']
         receive = player.received + data['rec']
-        print(donation, receive)
 
         total_data += f'{donation:<7}{receive:<7}{player.name}\n'
     e.description = f'```Don.   Rec.   In Game Name          \n{total_data}```'
