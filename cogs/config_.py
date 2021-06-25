@@ -11,10 +11,10 @@ from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils import emojis
 from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils import emojis
 from cogs.utils.timezones import timezones
 
 error_colour = 0xb61717
@@ -50,6 +50,46 @@ class Config(commands.Cog):
                           colour=0x1faaea,
                           timestamp=datetime.utcnow())
         await ctx.send(embed=e)
+
+    @checks.is_admin()
+    @commands.group(invoke_without_command=True)
+    async def profilerole(self, ctx):
+        e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}profilerole are:\n",
+                          description=f"• `{ctx.prefix}profilerole add Role `\n"
+                                      f"• `{ctx.prefix}profilerole remove   `\n\n"
+                                      f"Run **{ctx.prefix}help config** for more help.",
+                          colour=0x00afff)
+        await ctx.send(embed=e)
+
+    @checks.is_admin()
+    @profilerole.command()
+    async def add(self, ctx, role_id: discord.Role = None):
+        if not role_id:
+            raise commands.BadArgument("You haven't provided me any prefix to change. Please provide me the new prefix")
+
+        await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, profile_managing_role) VALUES ($1, $2) 
+                                    ON CONFLICT (guild_id) DO UPDATE SET profile_managing_role = 
+                                    excluded.profile_managing_role""", ctx.guild.id, role_id.id)
+
+        embed = discord.Embed(title='Success', description=f'Role: {role_id}(ID: {role_id.id}) can now Force Link and '
+                                                           f'Unlink Accounts/Clans of this server members.',
+                              colour=ctx.green)
+        await ctx.send(embed=embed)
+
+    @checks.is_admin()
+    @profilerole.command()
+    async def remove(self, ctx):
+
+        query = """UPDATE guilds_config SET profile_managing_role = NULL WHERE guild_id = $1 AND profile_managing_role 
+                   IS NOT NULL"""
+        result = await self.bot.db.execute(query, ctx.guild.id)
+        if result == 'UPDATE 0':
+            raise commands.BadArgument('There\'s no profile role setup for this server.')
+
+        embed = discord.Embed(title='Success', description=f'Successfully removed profile management role. Only Admins '
+                                                           f'can Force Link and Unlink Accounts/Clans now.',
+                              colour=ctx.green)
+        await ctx.send(embed=embed)
 
     @commands.command()
     @checks.is_admin()
@@ -117,7 +157,7 @@ class Config(commands.Cog):
         self.bot.disable.append(ctx.channel.id)
         e = discord.Embed(title="Success",
                           description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` "
-                          "command to enable this channel again.", colour=0x00ff00)
+                                      "command to enable this channel again.", colour=0x00ff00)
         await ctx.send(embed=e)
 
     @commands.command()
@@ -175,7 +215,7 @@ class Config(commands.Cog):
             if len(message.content) > 100:
                 e = discord.Embed(
                     description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the "
-                    "moment.\nPlease run the command again and make sure that it shouldn't cross 100. Thank you!",
+                                "moment.\nPlease run the command again and make sure that it shouldn't cross 100. Thank you!",
                     color=error_colour)
                 return await ctx.send(embed=e)
             else:
