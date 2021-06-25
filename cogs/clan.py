@@ -507,7 +507,7 @@ class Summary(commands.Cog):
         top_donaters = sorted(total_data, key=lambda x: x[0], reverse=True)[:10]
         top_receivers = sorted(total_data, key=lambda x: x[1], reverse=True)[:10]
 
-        embed = discord.Embed(title=f'Donation/Receive Summary Of All Clans Linked')
+        embed = discord.Embed(title='Donation/Receive Summary Of All Clans Linked')
         embed.description = f'Total Clans Linked: `{len(clans)}`\n' \
                             f'Season Started On: `{coc.utils.get_season_start().strftime("%d %b %Y")}`\n' \
                             f'Season Ends On: `{coc.utils.get_season_end().strftime("%d %b %Y")}`'
