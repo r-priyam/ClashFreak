@@ -109,6 +109,8 @@ class WarEvents(commands.Cog):
                     elif war.state == 'warEnded':
                         end_message = await war_message(war)
                         missed_message = await self.attacks_message(war)
+                        to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message =
+                                           TRUE WHERE clan_tag = $1"""
 
                         try:
                             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
@@ -118,18 +120,22 @@ class WarEvents(commands.Cog):
                             continue
 
                         if war.clan.tag in self.war_tags:
+                            self.war_tags.remove(war.clan.tag)
                             if clan_details[war.clan.tag].get('missed_message') is False:
                                 try:
                                     message = await channel.fetch_message(message_id)
                                     await message.edit(embed=end_message)
                                     await channel.send(embed=missed_message[0])
                                     await channel.send(embed=missed_message[1])
+                                    await self.bot.db.execute(to_update, war.clan.tag)
                                 except (discord.Forbidden, discord.NotFound, IndexError):
                                     continue
                             else:
+                                #  Not sure why this will happen but well ugh who knows...
                                 try:
                                     message = await channel.fetch_message(message_id)
                                     await message.edit(embed=end_message)
+                                    await self.bot.db.execute(to_update, war.clan.tag)
                                 except (discord.Forbidden, discord.NotFound, IndexError):
                                     continue
                         else:
@@ -137,13 +143,9 @@ class WarEvents(commands.Cog):
                                 await channel.send(embed=end_message)
                                 await channel.send(embed=missed_message[0])
                                 await channel.send(embed=missed_message[1])
+                                await self.bot.db.execute(to_update, war.clan.tag)
                             except (discord.Forbidden, discord.NotFound, IndexError):
                                 continue
-                        to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message =
-                                           TRUE WHERE clan_tag = $1"""
-                        await self.bot.db.execute(to_update, war.clan.tag)
-                        if war.clan.tag in self.war_tags:
-                            self.war_tags.remove(war.clan.tag)
                 else:
                     message = await war_message(war)
                     try:
