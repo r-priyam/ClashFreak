@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import itertools
 import logging
 import logging.handlers
@@ -6,6 +7,7 @@ import math
 
 import discord
 from google.cloud import logging as glogging
+import pytz
 
 import config
 
@@ -16,12 +18,12 @@ def setup_logging(bot):
     google_log_client = glogging.Client.from_service_account_json('clash_freak.json')
     google_log_client.setup_logging()
 
-    bot.message_log = google_log_client.logger('messages')
-    bot.command_log = google_log_client.logger('commands')
-    bot.guild_log = google_log_client.logger('guilds')
-    bot.clan_log = google_log_client.logger('clans')
-    bot.google_logger = google_log_client.logger('syncer')
-    bot.board_log = google_log_client.logger('boards')
+    # bot.message_log = google_log_client.logger('messages')
+    # bot.command_log = google_log_client.logger('commands')
+    # bot.guild_log = google_log_client.logger('guilds')
+    # bot.clan_log = google_log_client.logger('clans')
+    # bot.google_logger = google_log_client.logger('syncer')
+    # bot.board_log = google_log_client.logger('boards')
 
     logging.getLogger('discord').setLevel(logging.INFO)
     logging.getLogger('discord.http').setLevel(logging.WARNING)
@@ -33,9 +35,9 @@ def setup_logging(bot):
 
     log = logging.getLogger()
     log.setLevel(logging.INFO)
-    dt_fmt = '%d-%m-%Y %H:%M:%S'
+    dt_fmt = datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d-%m-%Y %H:%M:%S %Z')
     fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-    handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
+    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
     handler.setLevel(logging.INFO)
     handler.setFormatter(fmt)
     log.addHandler(handler)
