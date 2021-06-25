@@ -466,6 +466,58 @@ class Clan(commands.Cog):
         data = await super_troops_board(clan)
         await msg.edit(embed=data)
 
+    @commands.group(invoke_without_command=True)
+    @commands.cooldown(1, 600, commands.BucketType.user)
+    async def summary(self, ctx):
+        e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}summary are:\n",
+                          description=f"• `{ctx.prefix}summary donations `\n\n"
+                                      f"Run **{ctx.prefix}help clan** for more help.",
+                          colour=0x00afff)
+        await ctx.send(embed=e)
+
+    @summary.command()
+    async def donations(self, ctx):
+        query = """SELECT clan_tag FROM clan_ver_conf WHERE guild_id = $1"""
+        fetch = await ctx.db.fetch(query, ctx.guild.id)
+        if not fetch:
+            raise commands.BadArgument('No clan is linked to this server. Please run any setup command to link first.')
+
+        total_data = []
+        clans = []
+        async for clan in ctx.bot.coc.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
+            if clan.member_count == 0:
+                continue
+            clans.append(clan.name)
+            async for player in clan.get_detailed_members():
+                query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
+                           WHERE clan_tag = $1 GROUP BY player_tag"""
+                fetch = await ctx.db.fetch(query, clan.tag)
+                saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+                data = saved_donations.get(player.tag)
+                donation = data['don'] + player.donations if data is not None else player.donations
+                receive = data['rec'] + player.received if data is not None else player.received
+                total_data.append((donation, receive, player.name, clan.name))
+            await asyncio.sleep(0.01)
+
+        top_donaters = sorted(total_data, key=lambda x: x[0], reverse=True)[:10]
+        top_receivers = sorted(total_data, key=lambda x: x[1], reverse=True)[:10]
+
+        embed = discord.Embed(title=f'Donation/Receive Summary Of All Clans Linked')
+        embed.description = f'Total Clans Linked: `{len(clans)}`\n' \
+                            f'Season Started On: `{coc.utils.get_season_start().strftime("%d %b %Y")}`\n' \
+                            f'Season Ends On: `{coc.utils.get_season_end().strftime("%d %b %Y")}`'
+        if top_donaters:
+            data = ''
+            for idx, details in enumerate(top_donaters):
+                data += f'{emojis.green_numbers[idx + 1]} `{details[0]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n'
+            embed.add_field(name='Top Donaters', value=data, inline=False)
+        if top_receivers:
+            data = ''
+            for idx, details in enumerate(top_receivers):
+                data += f'{emojis.orange_numbers[idx + 1]} `{details[1]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n'
+            embed.add_field(name='Top Receivers', value=data, inline=False)
+        await ctx.send(embed=embed)
+
 
 def setup(bot):
     bot.add_cog(Clan(bot))
