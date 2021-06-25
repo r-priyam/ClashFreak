@@ -286,7 +286,7 @@ CREATE TABLE public.guilds_prefix (
 );
 
 
-ALTER TABLE public.guilds_prefix OWNER TO postgres;
+ALTER TABLE public.guilds_config OWNER TO postgres;
 
 --
 -- Name: last_online_data; Type: TABLE; Schema: public; Owner: postgres
@@ -439,7 +439,7 @@ ALTER TABLE ONLY public.disabled_channels
 -- Name: guilds_prefix guilds_prefix_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.guilds_prefix
+ALTER TABLE ONLY public.guilds_config
     ADD CONSTRAINT guilds_prefix_pkey PRIMARY KEY (guild_id);
 
 

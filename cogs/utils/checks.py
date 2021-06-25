@@ -86,7 +86,7 @@ def manage_profile():
 
         perms = await check_guild_permissions(ctx, {'administrator': True})
         if not perms:
-            query = """SELECT profile_managing_role FROM guilds_prefix WHERE guild_id = $1"""
+            query = """SELECT profile_managing_role FROM guilds_config WHERE guild_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.guild.id)
             if not fetch:
                 raise commands.MissingPermissions(["**Administrator**"])

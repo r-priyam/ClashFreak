@@ -196,7 +196,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                    "UPDATE clan_donation_board SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_trophies_board SET channel_id = NULL WHERE guild_id = $1",
                    "UPDATE clan_war_feed SET channel_id = NULL, update = False WHERE guild_id = $1",
-                   "UPDATE guilds_prefix SET guild_prefix = NULL WHERE guild_id = $1",
+                   "UPDATE guilds_config SET guild_prefix = NULL WHERE guild_id = $1",
                    "UPDATE clan_donation_logs SET toggle = False WHERE guild_id = $1",
                    "UPDATE clan_super_troops_board SET toggle = False WHERE guild_id = $1"
                    ]

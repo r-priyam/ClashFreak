@@ -42,7 +42,7 @@ class Config(commands.Cog):
             await ctx.send(ctx.error_helper.error_embed(description="Prefix length must be 10 or less than 10. Try to "
                                                                     "choose a shorter prefix please."))
             return
-        await self.bot.db.execute("""INSERT INTO guilds_prefix (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
+        await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
                                  (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
                                   ctx.guild.id, new_prefix)
         self.bot.prefixes[ctx.guild.id] = new_prefix
@@ -56,7 +56,7 @@ class Config(commands.Cog):
     async def resetprefix(self, ctx):
         try:
             del self.bot.prefixes[ctx.guild.id]
-            await self.bot.db.execute("UPDATE guilds_prefix SET guild_prefix = $1 WHERE guild_id = $2", None,
+            await self.bot.db.execute("UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2", None,
                                       ctx.guild.id)
             e = discord.Embed(description="The prefix for the bot has been changed to default `+`",
                               colour=0x1faaea, timestamp=datetime.utcnow())

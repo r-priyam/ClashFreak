@@ -236,7 +236,7 @@ class ClashFreak(commands.Bot):
             fetch = await bot.db.fetch(query)
             bot.disable = [n[0] for n in fetch]
 
-            query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
+            query = "SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix is not null "
             fetch = await bot.db.fetch(query)
             bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
 
