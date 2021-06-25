@@ -64,20 +64,22 @@ async def embed_update(clan, requirements):
 
 
 async def donation_board(self, clan):
-    data = ''
+    total_data = ''
     e = discord.Embed(timestamp=datetime.utcnow())
     players = await clan.get_detailed_members().flatten()
     for player in players:
         query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                     WHERE clan_tag = $1 GROUP BY player_tag"""
         fetch = await self.bot.db.fetch(query, clan.tag)
-        saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
-        data = saved_donations.get(player.tag)
-        donation = data['don'] + player.donations if data is not None else player.donations
-        receive = data['rec'] + player.received if data is not None else player.received
 
-        data += f'{donation:<7}{receive:<7}{player.name}\n'
-    e.description = f'```Don.   Rec.   In Game Name          \n{data}```'
+        saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+        data = saved_donations.get(player.tag, {'don': 0, 'rec': 0})
+        donation = player.donations + data['don']
+        receive = player.received + data['rec']
+        print(donation, receive)
+
+        total_data += f'{donation:<7}{receive:<7}{player.name}\n'
+    e.description = f'```Don.   Rec.   In Game Name          \n{total_data}```'
     e.colour = await clan_embed_colour(clan.level)
     e.set_author(name=f'{clan.name} - {clan.tag}', url=clan.share_link, icon_url=clan.badge.url)
     e.set_footer(text=f'[{datetime.utcnow().strftime("%B %Y")} Last Updated:', icon_url=url)
