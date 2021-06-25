@@ -266,17 +266,17 @@ class Clan(commands.Cog):
         clan = await self.user_clan(ctx, clan_tag, pos)
         await self.players_command(ctx, clan)
 
-    @staticmethod
-    async def donation_say(clan):
-        colour = await clan_embed_colour(clan.level)
-        data = ""
-        async for player in clan.get_detailed_members():
-            data += f'{player.donations:<7}{player.received:<7}{player.name:<16}\n'
+    # @staticmethod
+    # async def donation_say(clan):
+    #     colour = await clan_embed_colour(clan.level)
+    #     data = ""
+    #     async for player in clan.get_detailed_members():
+    #         data += f'{player.donations:<7}{player.received:<7}{player.name:<16}\n'
 
-        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
-        embed.description = f"```Don.   Rec.   Name\n{data}```"
-        embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-        return embed
+    #     embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    #     embed.description = f"```Don.   Rec.   Name\n{data}```"
+    #     embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+    #     return embed
 
     @staticmethod
     async def donation_ascending(clan):
@@ -307,28 +307,23 @@ class Clan(commands.Cog):
     async def donations_helper(self, ctx, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
-        data = await self.donation_say(clan)
+        data = await self.donation_descending(clan)
         await message.edit(embed=data)
-        reactions = ("<:ascending:831803197550100521>", "<:descending:831803230128308224>")
-        for emoji in reactions:
-            await message.add_reaction(emoji)
+        react = "<:ascending:831803197550100521>"
+        await message.add_reaction(react)
 
-        def check(reaction, user) -> bool:
-            if reaction.message.id == message.id and str(reaction) in reactions and user == ctx.author:
+        def check(r, u) -> bool:
+            if r.message.id == message.id and str(r) == react and u == ctx.author:
                 return True
             return False
 
         while True:
             try:
-                reaction = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
-                if str(reaction) == "<:ascending:831803197550100521>":
+                reaction, user = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
+                if str(reaction) == "<:ascending:831803197550100521>" and user == ctx.author:
                     await message.clear_reactions()
                     data_ascending = await self.donation_ascending(clan)
                     return await message.edit(embed=data_ascending)
-                elif str(reaction) == "<:descending:831803230128308224>":
-                    await message.clear_reactions()
-                    data_descending = await self.donation_descending(clan)
-                    return await message.edit(embed=data_descending)
             except asyncio.TimeoutError:
                 try:
                     await message.clear_reactions()
