@@ -510,13 +510,14 @@ class Clan(commands.Cog):
             data = ''
             for idx, details in enumerate(top_donaters):
                 data += f'{emojis.green_numbers[idx + 1]} `{details[0]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n'
-            embed.add_field(name='Top Donaters', value=data, inline=False)
+            embed.add_field(name='Top 10 Donations', value=data, inline=False)
         if top_receivers:
             data = ''
             for idx, details in enumerate(top_receivers):
                 data += f'{emojis.orange_numbers[idx + 1]} `{details[1]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n'
-            embed.add_field(name='Top Receivers', value=data, inline=False)
+            embed.add_field(name='Top 10 Receives', value=data, inline=False)
         await ctx.send(embed=embed)
+        total_data.clear()
 
 
 def setup(bot):

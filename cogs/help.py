@@ -156,6 +156,13 @@ class Help(commands.Cog):
                                       f"**`{ctx.prefix}add clan ClanTag`**\nLinks a clan to user\n\n"
                                       f"**`{ctx.prefix}remove base PlayerTag`**\nRemoves linked account from user\n\n"
                                       f"**`{ctx.prefix}remove clan ClanTag`**\nRemoves linked clan from user\n\n"
+                                      f"**`{ctx.prefix}forcelink base User PlayerTag`**\nForce links an account to "
+                                      f"user.\n\n"
+                                      f"**`{ctx.prefix}forcelink User ClanTag`**\nForce links a clan to user.\n\n"
+                                      f"**`{ctx.prefix}forceremove base User PlayerTag`**\nForce removes an account "
+                                      f"from the user.\n\n"
+                                      f"**`{ctx.prefix}forceremove clan User ClanTag`**\nForce removes a clan from "
+                                      f"the user.\n\n"
                                       f"**`{ctx.prefix}userinfo (optional member)`**\nGives a list of bases/clans "
                                       f"linked with user\n\n",
                           color=self.help_colour, timestamp=datetime.utcnow())
@@ -208,6 +215,8 @@ class Help(commands.Cog):
                                       f"clan\n\n"
                                       f"**`{ctx.prefix}super troops ClanTag`**\nGet a list of clan players with active "
                                       f"super troops\n\n"
+                                      f"**`{ctx.prefix}summary donations`**\nGet the overall top 10 donations/receives "
+                                      f"for all the clans linked in a server.\n\n"
                                       f"`ClanTag` is optional if you have linked a clan with bot. "
                                       f"Run `{ctx.prefix}help profile` for more info.\n\n",
                           color=self.help_colour, timestamp=datetime.utcnow())
@@ -249,12 +258,16 @@ class Help(commands.Cog):
     async def config(self, ctx):
         e = discord.Embed(title="Config Commands\n",
                           description=f"Documentation Link : [Click Here]({self.commands_link}#config)\n\n"
-                                      f"**`{ctx.prefix}prefix`**\nChange bot prefix for the Server\n\n"
-                                      f"**`{ctx.prefix}resetprefix`**\nReset prefix to default for a server\n\n"
-                                      f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"
                                       f"**`{ctx.prefix}link ClanTag`**\nLinks a Clan to the Channel\n\n"
                                       f"**`{ctx.prefix}unlink ClanTag`**\nUnlinks a ClanTag from the channel if "
                                       f"previously linked\n\n"
+                                      f"**`{ctx.prefix}profilerole add @Role`**\nGives permission to a role to force "
+                                      f"link clan/account to an user\n\n"
+                                      f"**`{ctx.prefix}profilerole remove`**\nDeletes the role permission if configured"
+                                      f" earlier.\n\n"
+                                      f"**`{ctx.prefix}prefix`**\nChange bot prefix for the Server\n\n"
+                                      f"**`{ctx.prefix}resetprefix`**\nReset prefix to default for a server\n\n"
+                                      f"**`{ctx.prefix}disable`**\nDisables bot command in channel\n\n"
                                       f"**`{ctx.prefix}enable`**\nEnables bot command in channel if disabled\n\n"
                                       f"**`{ctx.prefix}requirements`**\nUpdate clan requirement for clan embed\n\n"
                                       f"**`{ctx.prefix}timezone location`**\nSets your timezone, Helpful for "

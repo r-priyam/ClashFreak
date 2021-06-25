@@ -177,8 +177,8 @@ class ForceAdd(commands.Cog):
     @commands.group(invoke_without_command=True)
     async def forcelink(self, ctx):
         e = discord.Embed(title=f"Commands for {ctx.prefix}forcelink:\n",
-                          description=f"• `{ctx.prefix}forcelink base BaseTag `\n"
-                                      f"• `{ctx.prefix}forcelink clan ClanTag `\n\n"
+                          description=f"• `{ctx.prefix}forcelink base User BaseTag `\n"
+                                      f"• `{ctx.prefix}forcelink clan User ClanTag `\n\n"
                                       f"Run **{ctx.prefix}help profile** for more help.\n",
                           color=discord.Color.dark_theme())
         await ctx.send(embed=e)
@@ -267,8 +267,8 @@ class ForceRemove(commands.Cog):
     @commands.group(invoke_without_command=True)
     async def forceremove(self, ctx):
         e = discord.Embed(title=f"Commands for {ctx.prefix}forceremove:\n",
-                          description=f"• `{ctx.prefix}forceremove base BaseTag `\n"
-                                      f"• `{ctx.prefix}forceremove clan ClanTag `\n\n"
+                          description=f"• `{ctx.prefix}forceremove base User BaseTag `\n"
+                                      f"• `{ctx.prefix}forceremove clan User ClanTag `\n\n"
                                       f"Run **{ctx.prefix}help profile** for more help.\n",
                           color=discord.Color.dark_theme())
         await ctx.send(embed=e)
