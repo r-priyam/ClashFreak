@@ -70,10 +70,12 @@ async def donation_board(self, clan):
     for player in players:
         query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                     WHERE clan_tag = $1 GROUP BY player_tag"""
-        fetch = await self.bot.db.fetchrow(query, clan.tag)
+        fetch = await self.bot.db.fetch(query, clan.tag)
+        saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
+        data = saved_donations.get(player.tag)
+        donation = data['don'] + player.donations if data is not None else player.donations
+        receive = data['rec'] + player.received if data is not None else player.received
 
-        donation = fetch['don'] + player.donations if fetch is not None else player.donations
-        receive = fetch['rec'] + player.received if fetch is not None else player.received
         data += f'{donation:<7}{receive:<7}{player.name}\n'
     e.description = f'```Don.   Rec.   In Game Name          \n{data}```'
     e.colour = await clan_embed_colour(clan.level)
