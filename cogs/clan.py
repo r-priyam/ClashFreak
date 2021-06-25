@@ -3,8 +3,8 @@ from datetime import datetime
 from time import time
 
 import coc
-from coc import utils
 import discord
+from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
@@ -136,8 +136,8 @@ class Clan(commands.Cog):
         embed.set_thumbnail(url=clan.badge.small)
 
         try:
-            embed.description = f"{clan_compo_send}\n<:members:782927495241662504> "  \
-                                f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> "  \
+            embed.description = f"{clan_compo_send}\n<:members:782927495241662504> " \
+                                f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> " \
                                 f"**`[Average - {average:.2f}]`**"
             embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
         except KeyError:
@@ -466,6 +466,11 @@ class Clan(commands.Cog):
         data = await super_troops_board(clan)
         await msg.edit(embed=data)
 
+
+class Summary(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 600, commands.BucketType.user)
     async def summary(self, ctx):
@@ -522,3 +527,4 @@ class Clan(commands.Cog):
 
 def setup(bot):
     bot.add_cog(Clan(bot))
+    bot.add_cog(Summary(bot))
