@@ -129,7 +129,7 @@ class ClashFreak(commands.Bot):
                          strip_after_prefix=True, activity=discord.Game(name="+help"),
                          allowed_mentions=allowed_mentions, intents=intents)
 
-        self.version = "v2.2.5a"
+        self.version = "v3.0"
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
