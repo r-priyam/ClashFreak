@@ -3,5 +3,5 @@ __pycache__
 .idea
 config.py
 cogs/test.py
-clash_freak.log
+*.log
 venv
