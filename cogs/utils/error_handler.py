@@ -63,8 +63,11 @@ async def error_handler(ctx, error):
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
         if str(error):
-            return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
+            await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
+            ctx.command.reset_cooldown(ctx)
+            return
         else:
+            ctx.command.reset_cooldown(ctx)
             return
 
     if isinstance(error, commands.BotMissingPermissions):
