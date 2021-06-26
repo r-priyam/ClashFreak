@@ -90,6 +90,8 @@ class PlayerConverter(commands.Converter):
             except coc.GatewayError:
                 raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
                                            ' If this persists then report at support server.')
+        raise commands.BadArgument('I can not convert your argument. If this persists then please report at '
+                                   'support server!')
 
 
 class ClanConverter(commands.Converter):
@@ -172,3 +174,5 @@ class ClanConverter(commands.Converter):
             except coc.GatewayError:
                 raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
                                            ' If this persists then report at support server.')
+        raise commands.BadArgument('I can not convert your argument. If this persists then please report at '
+                                   'support server!')
