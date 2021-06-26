@@ -86,7 +86,7 @@ def player_troop_max(town_hall: int):
     elif town_hall == 3:
         levels = {'Barbarian': 2, 'Archer': 2, 'Giant': 1, 'Goblin': 2, 'Wall Breaker': 1}
     elif town_hall == 2:
-        levels = {'Barbarian': 1, 'Archer': 1, 'Giant': 1}
+        levels = {'Barbarian': 1, 'Archer': 1, 'Giant': 1, 'Goblin': 1}
     return levels
 
 
