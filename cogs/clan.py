@@ -60,7 +60,7 @@ class Clan(commands.Cog):
 
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def compo(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def compo(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         return await self.clan_composition(ctx, clan)
 
@@ -114,7 +114,7 @@ class Clan(commands.Cog):
     @commands.command(aliases=['c'])
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def clan(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def clan(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.clan_say(ctx, clan)
 
@@ -176,7 +176,7 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def players(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def players(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.players_command(ctx, clan)
 
@@ -249,7 +249,7 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def donations(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def donations(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.donations_helper(ctx, clan)
 
@@ -331,7 +331,7 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def heroes(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def heroes(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.heroes_command_say(ctx, clan)
 
@@ -355,13 +355,13 @@ class Clan(commands.Cog):
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def trophies(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def trophies(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.trophies_say(ctx, clan)
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def badge(self, ctx, clan_tag: converters.ClanConverter = None):
+    async def badge(self, ctx, clan_tag=None):
         clan = await converters.ClanConverter().convert(ctx, clan_tag)
         color = await clan_embed_colour(clan.level)
         embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
@@ -373,8 +373,8 @@ class Clan(commands.Cog):
         await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
 
     @super.command()
-    async def troops(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def troops(self, ctx, clan_tag=None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         data = await super_troops_board(clan)
@@ -418,16 +418,16 @@ class Summary(commands.Cog):
                 total_data.append((donation, receive, player.name, clan.name))
             await asyncio.sleep(0.01)
 
-        top_donaters = sorted(total_data, key=lambda x: x[0], reverse=True)[:10]
+        top_donor = sorted(total_data, key=lambda x: x[0], reverse=True)[:10]
         top_receivers = sorted(total_data, key=lambda x: x[1], reverse=True)[:10]
 
         embed = discord.Embed(title='Donation/Receive Summary Of All Clans Linked')
         embed.description = f'Total Clans Linked: `{len(clans)}`\n' \
                             f'Season Started On: `{coc.utils.get_season_start().strftime("%d %b %Y")}`\n' \
                             f'Season Ends On: `{coc.utils.get_season_end().strftime("%d %b %Y")}`'
-        if top_donaters:
+        if top_donor:
             data = ''
-            for idx, details in enumerate(top_donaters):
+            for idx, details in enumerate(top_donor):
                 data += f'{emojis.green_numbers[idx + 1]} `{details[0]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n'
             embed.add_field(name='Top 10 Donations', value=data, inline=False)
         if top_receivers:
