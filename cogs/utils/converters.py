@@ -11,7 +11,7 @@ user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
 
 class PlayerConverter(commands.Converter):
-    async def convert(self, ctx, argument):
+    async def convert(self, ctx, argument) -> coc.Player:
         if argument is None:
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
@@ -95,7 +95,7 @@ class PlayerConverter(commands.Converter):
 
 
 class ClanConverter(commands.Converter):
-    async def convert(self, ctx, argument):
+    async def convert(self, ctx, argument) -> coc.Clan:
         if argument is None:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
