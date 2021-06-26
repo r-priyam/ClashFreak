@@ -4,14 +4,11 @@ from time import time
 
 import coc
 import discord
-from coc import utils
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils import custom_error
-from cogs.utils import emojis
+from cogs.utils import emojis, converters
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.tasks_helper import super_troops_board
 
 
@@ -20,89 +17,6 @@ class Clan(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.reactions = ["<:backward:830474679411933216>", "<:forward:830474647463002162>"]
-
-    async def cog_command_error(self, ctx, exception):
-        error = getattr(exception, 'original', exception)
-
-        if isinstance(error, custom_error.DatabaseError):
-            embed = ctx.error_helper.error_embed(
-                description=f"No Clan is Linked to your profile or to this channel. To link one please do "
-                            f"`{ctx.prefix}add clan #ClanTag` for Profile and `{ctx.prefix}link #ClanTag` "
-                            f"for channel.\nTo look for an individual clan run "
-                            f"`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`")
-            await ctx.send(embed=embed)
-        elif isinstance(error, custom_error.WrongPositionError):
-            embed = ctx.error_helper.error_embed(
-                description=f"No clan is linked at the position you have provided to your profile. "
-                            f"Run `{ctx.prefix}userinfo` to check the position of linked clans. To link a new clan use "
-                            f"`{ctx.prefix}add clan #ClanTag`")
-            await ctx.send(embed=embed)
-        else:
-            await custom_error_handler(ctx, error)
-
-    @staticmethod
-    async def user_clan(ctx, clan_tag=None, position=None):
-        query = """SELECT tag FROM clans WHERE user_id = $1"""
-        fetch = await ctx.db.fetch(query, ctx.author.id)
-
-        query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
-        fetch_channel = await ctx.bot.db.fetch(query_channel, ctx.channel.id)
-        if clan_tag is position is None:
-            if not fetch_channel:
-                if not fetch:
-                    raise custom_error.DatabaseError()
-                clan_tag = [n[0] for n in fetch][0]
-            else:
-                clan_tag = [n[0] for n in fetch_channel][0]
-        elif clan_tag is not position is None:
-            if clan_tag.isdigit() and len(str(clan_tag)) < 3:
-                if int(clan_tag) == 0:
-                    raise custom_error.ZeroPositionError()
-                if not fetch:
-                    raise custom_error.DatabaseError()
-                try:
-                    clan_tag = [n[0] for n in fetch][int(clan_tag) - 1]
-                except IndexError:
-                    raise custom_error.WrongPositionError()
-            elif clan_tag.isdigit() and len(str(clan_tag)) > 13:
-                query = """SELECT tag FROM clans WHERE user_id = $1"""
-                fetch = await ctx.db.fetch(query, int(clan_tag))
-                if not fetch:
-                    raise custom_error.DetailsNotFoundError()
-                clan_tag = [n[0] for n in fetch][0]
-            elif clan_tag.startswith('<@') and clan_tag.endswith('>'):
-                query = """SELECT tag FROM clans WHERE user_id = $1"""
-                try:
-                    fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]))
-                except ValueError:
-                    raise custom_error.InvalidArgumentError()
-                if not fetch:
-                    raise custom_error.DetailsNotFoundError()
-                clan_tag = [n[0] for n in fetch][0]
-            elif clan_tag[0] == '-':
-                raise custom_error.NegativeError()
-            else:
-                clan_tag = coc.utils.correct_tag(clan_tag)
-                if not utils.is_valid_tag(clan_tag):
-                    raise custom_error.WrongTagError()
-        else:
-            query = """SELECT tag FROM clans WHERE user_id = $1"""
-            try:
-                fetch = await ctx.db.fetch(query, int(clan_tag[2:-1]) if clan_tag.startswith('<@') else int(clan_tag))
-            except ValueError:
-                raise custom_error.InvalidArgumentError()
-            if not fetch:
-                raise custom_error.DetailsNotFoundError()
-            try:
-                clan_tag = [n[0] for n in fetch][int(position) - 1]
-            except IndexError:
-                raise custom_error.DetailsNotFoundError()
-
-        try:
-            clan = await ctx.coc.get_clan(clan_tag)
-        except coc.NotFound:
-            raise custom_error.NotFoundError()
-        return clan
 
     @staticmethod
     def composition_format(town_hall: int, value: int) -> str:
@@ -146,8 +60,8 @@ class Clan(commands.Cog):
 
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def compo(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def compo(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         return await self.clan_composition(ctx, clan)
 
     async def clan_say(self, ctx, clan):
@@ -200,8 +114,8 @@ class Clan(commands.Cog):
     @commands.command(aliases=['c'])
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def clan(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def clan(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.clan_say(ctx, clan)
 
     async def players_command(self, ctx, clan):
@@ -262,8 +176,8 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def players(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def players(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.players_command(ctx, clan)
 
     # @staticmethod
@@ -335,8 +249,8 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def donations(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def donations(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.donations_helper(ctx, clan)
 
     async def heroes_command_say(self, ctx, clan):
@@ -417,8 +331,8 @@ class Clan(commands.Cog):
     @commands.command()
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def heroes(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def heroes(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.heroes_command_say(ctx, clan)
 
     async def trophies_say(self, ctx, clan):
@@ -441,14 +355,14 @@ class Clan(commands.Cog):
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def trophies(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def trophies(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         await self.trophies_say(ctx, clan)
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def badge(self, ctx, clan_tag=None, pos=None):
-        clan = await self.user_clan(ctx, clan_tag, pos)
+    async def badge(self, ctx, clan_tag: converters.ClanConverter = None):
+        clan = await converters.ClanConverter().convert(ctx, clan_tag)
         color = await clan_embed_colour(clan.level)
         embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
         embed.set_image(url=clan.badge.url)
@@ -507,7 +421,7 @@ class Summary(commands.Cog):
         top_donaters = sorted(total_data, key=lambda x: x[0], reverse=True)[:10]
         top_receivers = sorted(total_data, key=lambda x: x[1], reverse=True)[:10]
 
-        embed = discord.Embed(title=f'Donation/Receive Summary Of All Clans Linked')
+        embed = discord.Embed(title='Donation/Receive Summary Of All Clans Linked')
         embed.description = f'Total Clans Linked: `{len(clans)}`\n' \
                             f'Season Started On: `{coc.utils.get_season_start().strftime("%d %b %Y")}`\n' \
                             f'Season Ends On: `{coc.utils.get_season_end().strftime("%d %b %Y")}`'
