@@ -19,7 +19,17 @@ class PlayerConverter(commands.Converter):
                 raise commands.BadArgument(f'No account is linked to your profile. To link one please check '
                                            f'{ctx.prefix}help profile. To look for an individual player please run '
                                            f'`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`')
-            return await ctx.coc.get_player(fetch['tag'])
+            try:
+                return await ctx.coc.get_player(fetch['tag'])
+            except coc.NotFound:
+                raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
+                                           'now. If you think that it\'s a msistake then please contact the bot '
+                                           'owner at support server!')
+            except coc.Maintenance:
+                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
+            except coc.GatewayError:
+                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
+                                           ' If this persists then report at support server.')
 
         if negative_regex.match(argument):
             raise commands.BadArgument('Please provide the position in postivie number.')
@@ -32,6 +42,11 @@ class PlayerConverter(commands.Converter):
                 return await ctx.coc.get_player(argument)
             except coc.NotFound:
                 raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+            except coc.Maintenance:
+                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
+            except coc.GatewayError:
+                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
+                                           ' If this persists then report at support server.')
 
         if position_regex.match(argument):
             query = """SELECT tag FROM players WHERE user_id = $1"""
@@ -45,7 +60,14 @@ class PlayerConverter(commands.Converter):
             try:
                 return await ctx.coc.get_player(player_tag)
             except coc.NotFound:
-                raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+                raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
+                                           'now. If you think that it\'s a msistake then please contact the bot '
+                                           'owner at support server!')
+            except coc.Maintenance:
+                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
+            except coc.GatewayError:
+                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
+                                           ' If this persists then report at support server.')
 
         if user_regex.match(argument):
             try:
@@ -57,4 +79,14 @@ class PlayerConverter(commands.Converter):
             fetch = await ctx.db.fetchrow(query, member.id)
             if not fetch:
                 raise commands.BadArgument(f'No account is linked to {member.mention}.')
-            return await ctx.coc.get_player(fetch['tag'])
+            try:
+                return await ctx.coc.get_player(fetch['tag'])
+            except coc.NotFound:
+                raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
+                                           'now. If you think that it\'s a msistake then please contact the bot '
+                                           'owner at support server!')
+            except coc.Maintenance:
+                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
+            except coc.GatewayError:
+                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
+                                           ' If this persists then report at support server.')
