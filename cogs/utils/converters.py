@@ -10,6 +10,22 @@ tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
 user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
 
+class ClanConverter(commands.Converter):
+    async def convert(self, ctx, argument) -> coc.Clan:
+        if not coc.utils.is_valid_tag(argument):
+            raise commands.BadArgument('It appears that the clan tag is invalid. Check your clan tag please!')
+
+        try:
+            return await ctx.coc.get_clan(argument)
+        except coc.NotFound:
+            raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+        except coc.Maintenance:
+            raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
+        except coc.GatewayError:
+            raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime. '
+                                       'If this persists then report at support server.')
+
+
 class UserPlayerConverter(commands.Converter):
     async def convert(self, ctx, *argument) -> coc.Player:
         if len(argument) == 0:
