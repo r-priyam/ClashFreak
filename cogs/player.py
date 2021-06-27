@@ -62,12 +62,12 @@ class Player(commands.Cog):
     @checks.start_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx, *args):
-        player = await converters.PlayerConverter().convert(ctx, *args)
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
         await self.say_player(ctx, player)
 
     @commands.command(aliases=['t', 'units'])
     async def troops(self, ctx, *args):
-        player = await converters.PlayerConverter().convert(ctx, *args)
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
         data = await player_helper.player_troops(player)
@@ -75,7 +75,7 @@ class Player(commands.Cog):
 
     @commands.command(aliases=['u'])
     async def upgrades(self, ctx, *args):
-        player = await converters.PlayerConverter().convert(ctx, *args)
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
         data = await player_helper.player_troops_checker(player)

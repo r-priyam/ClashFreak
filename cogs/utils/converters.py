@@ -10,7 +10,7 @@ tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
 user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
 
-class PlayerConverter(commands.Converter):
+class UserPlayerConverter(commands.Converter):
     async def convert(self, ctx, *argument) -> coc.Player:
         if len(argument) == 0:
             query = """SELECT tag FROM players WHERE user_id = $1"""
@@ -104,7 +104,7 @@ class PlayerConverter(commands.Converter):
                                    f'• `{ctx.prefix}player DbPosition`\n')
 
 
-class ClanConverter(commands.Converter):
+class UserClanConverter(commands.Converter):
     async def convert(self, ctx, *argument) -> coc.Clan:
         if len(argument) == 0:
             query = """SELECT tag FROM clans WHERE user_id = $1"""

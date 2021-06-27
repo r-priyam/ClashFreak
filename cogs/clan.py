@@ -61,7 +61,7 @@ class Clan(commands.Cog):
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         return await self.clan_composition(ctx, clan)
 
     async def clan_say(self, ctx, clan):
@@ -115,7 +115,7 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.clan_say(ctx, clan)
 
     async def players_command(self, ctx, clan):
@@ -177,7 +177,7 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def players(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.players_command(ctx, clan)
 
     # @staticmethod
@@ -250,7 +250,7 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def donations(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.donations_helper(ctx, clan)
 
     async def heroes_command_say(self, ctx, clan):
@@ -332,7 +332,7 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def heroes(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.heroes_command_say(ctx, clan)
 
     async def trophies_say(self, ctx, clan):
@@ -356,13 +356,13 @@ class Clan(commands.Cog):
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def trophies(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.trophies_say(ctx, clan)
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def badge(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         color = await clan_embed_colour(clan.level)
         embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
         embed.set_image(url=clan.badge.url)
@@ -374,7 +374,7 @@ class Clan(commands.Cog):
 
     @super.command()
     async def troops(self, ctx, *args):
-        clan = await converters.ClanConverter().convert(ctx, *args)
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         data = await super_troops_board(clan)
