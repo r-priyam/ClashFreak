@@ -103,11 +103,8 @@ class WarEvents(commands.Cog):
 
                 if opponent_tag == war.opponent.tag:
                     if war.state == 'inWar':
-                        if war.clan.tag in self.war_tags:
-                            continue
                         query = """UPDATE clan_war_feed SET update = TRUE WHERE clan_tag = $1"""
                         await self.bot.db.execute(query, war.clan.tag)
-                        self.war_tags.append(war.clan.tag)
                     elif war.state == 'warEnded':
                         end_message = await war_message(war)
                         missed_message = await self.attacks_message(war)
@@ -121,33 +118,18 @@ class WarEvents(commands.Cog):
                             await self.bot.db.execute(query, war.clan.tag)
                             continue
                         if update is True:
-                            if war.clan.tag in self.war_tags:
-                                self.war_tags.remove(war.clan.tag)
-                                if clan_details[war.clan.tag].get('missed_message') is False:
-                                    try:
-                                        message = await channel.fetch_message(message_id)
-                                        await message.edit(embed=end_message)
-                                        await channel.send(embed=missed_message[0])
-                                        await channel.send(embed=missed_message[1])
-                                        await self.bot.db.execute(to_update, war.clan.tag)
-                                    except (discord.Forbidden, discord.NotFound, IndexError):
-                                        continue
-                                else:
-                                    #  Not sure why this will happen but well ugh who knows...
-                                    try:
-                                        message = await channel.fetch_message(message_id)
-                                        await message.edit(embed=end_message)
-                                        await self.bot.db.execute(to_update, war.clan.tag)
-                                    except (discord.Forbidden, discord.NotFound, IndexError):
-                                        continue
-                            else:
+                            if clan_details[war.clan.tag].get('missed_message') is False:
                                 try:
-                                    await channel.send(embed=end_message)
                                     await channel.send(embed=missed_message[0])
                                     await channel.send(embed=missed_message[1])
-                                    await self.bot.db.execute(to_update, war.clan.tag)
                                 except (discord.Forbidden, discord.NotFound, IndexError):
                                     continue
+                            try:
+                                message = await channel.fetch_message(message_id)
+                                await message.edit(embed=end_message)
+                                await self.bot.db.execute(to_update, war.clan.tag)
+                            except (discord.Forbidden, discord.NotFound, IndexError):
+                                continue
                 else:
                     message = await war_message(war)
                     try:
@@ -175,12 +157,14 @@ class WarEvents(commands.Cog):
 
                     if self.war_batch_data:
                         async with self.war_batch_lock:
-                            query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id, missed_message)
-                                    SELECT x.clan_tag, x.opponent_tag, x.update, x.message_id, x.missed_message FROM
-                                    jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT, update BOOLEAN,
-                                    message_id BIGINT, missed_message BOOLEAN) ON CONFLICT(clan_tag) DO UPDATE SET
-                                    opponent_tag = excluded.opponent_tag, update = excluded.update, message_id =
-                                    excluded.message_id, missed_message = excluded.missed_message"""
+                            query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id,
+                                       missed_message) SELECT x.clan_tag, x.opponent_tag, x.update, x.message_id, 
+                                       x.missed_message FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, 
+                                       opponent_tag TEXT, update BOOLEAN, message_id BIGINT, missed_message BOOLEAN) ON 
+                                       CONFLICT(clan_tag) DO UPDATE SET opponent_tag = excluded.opponent_tag, update = 
+                                       excluded.update, message_id = excluded.message_id, missed_message = 
+                                       excluded.missed_message
+                                    """
                             await self.bot.db.execute(query, self.war_batch_data)
                             self.war_batch_data.clear()
         log.info('Checked all clan wars at %s', datetime.datetime.utcnow())
