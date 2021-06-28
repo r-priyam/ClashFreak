@@ -289,7 +289,7 @@ class BoardsSyncer(commands.Cog):
                             Details(self.bot, channel_id=channel_id, message_id=message_id, content=message))
                     elif war.state == "warEnded":
                         message = await war_message(war)
-                        if missed is False:
+                        if missed is not True:
                             missed_message = await WarEvents.attacks_message(war)
                             await self.safe_edit_war_message(Details(self.bot, channel_id=channel_id,
                                                                      message_id=message_id, content=message,
