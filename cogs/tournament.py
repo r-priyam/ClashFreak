@@ -376,6 +376,11 @@ class Tournament(commands.Cog):
             return await ctx.send(embed=ctx.error_helper.error_embed(f'No Tournament with the ID: {tournament_id} is '
                                                                      f'initiated in this server'))
 
+        if player.town_hall < fetch['minimum_town_hall']:
+            await ctx.send(f'Your Town Hall level is low to register for the tournament. You must have minimum of '
+                           f'{fetch["minimum_town_hall"]} to register.')
+            return
+
         if ctx.guild.id == fetch['guild_id'] and ctx.channel.id == fetch['channel_id']:
             query_applications = """SELECT count(*) as total FROM tournament_registrations WHERE tournament_id = $1"""
             fetch_applications = await ctx.db.fetchrow(query_applications, tournament_id)
