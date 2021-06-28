@@ -9,7 +9,7 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils import emojis
-from cogs.utils import player_helper, player_data
+from cogs.utils import player_data
 from cogs.utils import time_danny
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.verification import clan_verification
@@ -145,8 +145,8 @@ class Tournament(commands.Cog):
         delta = (kwargs.get('end_time') - datetime.datetime.utcnow()).total_seconds()
 
         query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
-                   requirements, active, reporting_channel, applications, role_id, end_time) VALUES
-                   ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id;
+                   requirements, active, reporting_channel, applications, role_id, minimum_town_hall, end_time) VALUES
+                   ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id;
                 """
 
         row = await connection.fetchrow(query, *args, kwargs.get('end_time'))
@@ -298,9 +298,18 @@ class Tournament(commands.Cog):
             return
         role = await commands.RoleConverter().convert(ctx, role_details)
 
+        title = 'Question 8'
+        question = 'What is the minimum TownHall level to accept the applications? Ex: 12'
+        await self.embed_builder(ctx, title, question)
+        min_town_hall = await self.wait_helper(ctx)
+        if min_town_hall is None:
+            return
+        if min_town_hall not in range(3, 15):
+            return await ctx.send('Townhall level must be a number and should be in between of 3-14')
+
         unique_id = await self.create_tournament(clan.tag, tournament_name, datetime.datetime.utcnow(),
                                                  ctx.guild.id, apply_channel.id, ctx.author.id, requirements,
-                                                 True, feed_channel.id, int(applications), role.id,
+                                                 True, feed_channel.id, int(applications), role.id, min_town_hall,
                                                  end_time=converted_time.dt)
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
