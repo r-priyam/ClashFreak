@@ -304,12 +304,12 @@ class Tournament(commands.Cog):
         min_town_hall = await self.wait_helper(ctx)
         if min_town_hall is None:
             return
-        if min_town_hall not in range(3, 15):
+        if int(min_town_hall) not in range(3, 15):
             return await ctx.send('Townhall level must be a number and should be in between of 3-14')
 
         unique_id = await self.create_tournament(clan.tag, tournament_name, datetime.datetime.utcnow(),
                                                  ctx.guild.id, apply_channel.id, ctx.author.id, requirements,
-                                                 True, feed_channel.id, int(applications), role.id, min_town_hall,
+                                                 True, feed_channel.id, int(applications), role.id, int(min_town_hall),
                                                  end_time=converted_time.dt)
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
@@ -670,6 +670,38 @@ class Tournament(commands.Cog):
             await ctx.send(embed=embed)
         else:
             await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
+
+    # @tournament.command()
+    # async def editlevel(self, ctx, tournament_id: int = None):
+    #     if not tournament_id:
+    #         return await ctx.send(
+    #             "Please provide the Tournament id for the tournament which Townhall Level you would like to edit.")
+    #
+    #     query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
+    #                                LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
+    #                                tournaments.id = $1 GROUP BY tournaments.id;"""
+    #     fetch = await ctx.db.fetchrow(query, tournament_id)
+    #
+    #     if ctx.guild.id == fetch['guild_id']:
+    #         await ctx.send('Please send the minimum townhall level to edit for the tournament. You have 2 minutes to '
+    #                        'respond. Ex: 13')
+    #
+    #         def check(msg):
+    #             return msg.author == ctx.author and ctx.channel == msg.channel
+    #
+    #         try:
+    #             user_response = await self.bot.wait_for('message', check=check, timeout=120.0)
+    #         except asyncio.TimeoutError:
+    #             await ctx.send('You took too long, Please run the command again.')
+    #             return
+    #
+    #         if user_response.content not in range(3, 15):
+    #             return await ctx.send('Townhall level must be in between of 3-14.')
+    #
+    #         query = """UPDATE tournaments SET minimum_town_hall = $1 WHERE id = $1"""
+    #         await ctx.db.execute(query, tournament_id)
+    #     else:
+    #         await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
 
     @tournament.command()
     async def help(self, ctx):
