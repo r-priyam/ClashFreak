@@ -193,8 +193,8 @@ class StartCommands(commands.Cog):
             if ctx.channel.id == fetch['channel_id']:
                 return await self.already_running_error(ctx, 0, clan, 'Clan log')
 
-        query = """INSERT INTO clan_member_log (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT 
-                   (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, 
+        query = """INSERT INTO clan_member_log (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT
+                   (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
                    clan_tag = excluded.clan_tag
                 """
 
@@ -245,8 +245,8 @@ class StartCommands(commands.Cog):
             if ctx.channel.id == fetch['channel_id']:
                 return await self.already_running_error(ctx, 1, clan, 'Clan trophies board')
 
-        query = """INSERT INTO clan_trophies_board (guild_id, channel_id, clan_tag, message_id) VALUES ($1, $2, $3, $4) 
-                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, 
+        query = """INSERT INTO clan_trophies_board (guild_id, channel_id, clan_tag, message_id) VALUES ($1, $2, $3, $4)
+                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
                    clan_tag = excluded.clan_tag, message_id = excluded.message_id
                 """
 
@@ -279,8 +279,8 @@ class StartCommands(commands.Cog):
             if ctx.channel.id == fetch['channel_id']:
                 return await self.already_running_error(ctx, 1, clan, 'Clan donation board')
 
-        query = """INSERT INTO clan_donation_board (guild_id, channel_id, message_id, clan_tag) VALUES ($1, $2, $3, $4) 
-                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, 
+        query = """INSERT INTO clan_donation_board (guild_id, channel_id, message_id, clan_tag) VALUES ($1, $2, $3, $4)
+                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
                    message_id = excluded.message_id, clan_tag = excluded.clan_tag
                 """
 
@@ -314,7 +314,7 @@ class StartCommands(commands.Cog):
                             """
 
         query = """INSERT INTO clan_cg_board (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT (clan_tag)
-                   DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, clan_tag = 
+                   DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, clan_tag =
                    excluded.clan_tag
                 """
 
@@ -349,7 +349,7 @@ class StartCommands(commands.Cog):
                 return await self.already_running_error(ctx, 0, clan, 'Clan war feed')
 
         query = """INSERT INTO clan_war_feed (guild_id, channel_id, clan_name, clan_tag) VALUES ($1, $2, $3, $4)
-                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, 
+                   ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
                    clan_tag = excluded.clan_tag
                 """
 
