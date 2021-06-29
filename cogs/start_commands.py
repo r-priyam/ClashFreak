@@ -214,14 +214,14 @@ class StartCommands(commands.Cog):
         clan = await ClanConverter.convert(ctx, clan_tag)
         query = """SELECT guild_id, channel_id, message_id FROM clan_last_online_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
+        if fetch:
+            if ctx.channel.id == fetch['channel_id']:
+                return await self.already_running_error(ctx, 1, clan, 'Clan last online board')
 
         query = """INSERT INTO clan_last_online_board (guild_id, channel_id, clan_tag, message_id)
                    VALUES ($1, $2, $3, $4) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
                    channel_id = excluded.channel_id, clan_tag = excluded.clan_tag, message_id = excluded.message_id
                 """
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan last online board')
 
         clan_check = await clan_verification(self, ctx, clan)
         if clan_check is True:
@@ -288,7 +288,7 @@ class StartCommands(commands.Cog):
         if clan_check is True:
             donation_message = await donation_board(self, clan)
             message = await ctx.send(embed=donation_message)
-            await ctx.db.execute(query, ctx.guild.name, ctx.guild.id, ctx.channel.id, message.id, clan.tag)
+            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag)
             await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
             if clan.tag not in self.bot.donation_board_tags:
                 self.bot.donation_board_tags.append(clan.tag)
