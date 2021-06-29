@@ -17,16 +17,16 @@ class StartCommands(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    async def cog_command_error(self, ctx, error):
-        if isinstance(error, commands.BadArgument):
-            ctx.command.reset_cooldown(ctx)
-            await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
-        if isinstance(error, commands.MissingRequiredArgument):
-            ctx.command.reset_cooldown(ctx)
-            error_message = f'Clan Tag is a required argument that is missing. Correct way: `{ctx.prefix}' \
-                            f'{ctx.command.qualified_name} Clan Tag`\nExample: `{ctx.prefix}' \
-                            f'{ctx.command.qualified_name} #LU20GURY`'
-            await ctx.send(embed=ctx.error_helper.error_embed(error_message))
+    # async def cog_command_error(self, ctx, error):
+    #     if isinstance(error, commands.BadArgument):
+    #         ctx.command.reset_cooldown(ctx)
+    #         await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
+    #     if isinstance(error, commands.MissingRequiredArgument):
+    #         ctx.command.reset_cooldown(ctx)
+    #         error_message = f'Clan Tag is a required argument that is missing. Correct way: `{ctx.prefix}' \
+    #                         f'{ctx.command.qualified_name} Clan Tag`\nExample: `{ctx.prefix}' \
+    #                         f'{ctx.command.qualified_name} #LU20GURY`'
+    #         await ctx.send(embed=ctx.error_helper.error_embed(error_message))
 
     @staticmethod
     async def already_running_error(ctx, check: int, clan, detail):
@@ -348,7 +348,7 @@ class StartCommands(commands.Cog):
             if ctx.channel.id == fetch['channel_id']:
                 return await self.already_running_error(ctx, 0, clan, 'Clan war feed')
 
-        query = """INSERT INTO clan_war_feed (guild_id, channel_id, clan_name, clan_tag) VALUES ($1, $2, $3, $4)
+        query = """INSERT INTO clan_war_feed (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
                    clan_tag = excluded.clan_tag
                 """
