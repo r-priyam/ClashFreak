@@ -17,17 +17,6 @@ class StartCommands(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    # async def cog_command_error(self, ctx, error):
-    #     if isinstance(error, commands.BadArgument):
-    #         ctx.command.reset_cooldown(ctx)
-    #         await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
-    #     if isinstance(error, commands.MissingRequiredArgument):
-    #         ctx.command.reset_cooldown(ctx)
-    #         error_message = f'Clan Tag is a required argument that is missing. Correct way: `{ctx.prefix}' \
-    #                         f'{ctx.command.qualified_name} Clan Tag`\nExample: `{ctx.prefix}' \
-    #                         f'{ctx.command.qualified_name} #LU20GURY`'
-    #         await ctx.send(embed=ctx.error_helper.error_embed(error_message))
-
     @staticmethod
     async def already_running_error(ctx, check: int, clan, detail):
         if check == 1:
@@ -127,8 +116,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def embed(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def embed(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT guild_id, message_id, channel_id FROM clan_embed WHERE clan_tag = $1 AND toggle IS TRUE"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -185,8 +176,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def clanlog(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def clanlog(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -210,8 +203,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def lastonline(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def lastonline(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT guild_id, channel_id, message_id FROM clan_last_online_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -237,8 +232,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def trophies(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def trophies(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_trophies_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -263,7 +260,7 @@ class StartCommands(commands.Cog):
             embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
             embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
             message = await ctx.send(embed=embed)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan_tag, message.id)
+            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
             await self.start_message(ctx, clan, 'Clan Trophies Board', 'Per 30 Minutes')
         else:
             await ctx.send(embed=clan_check)
@@ -271,8 +268,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def donationboard(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def donationboard(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -298,8 +297,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def cgboard(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def cgboard(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_cg_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -340,8 +341,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def warfeed(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def warfeed(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_war_feed WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -363,8 +366,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def donation(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def donation(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1 AND toggle IS TRUE"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -381,7 +386,7 @@ class StartCommands(commands.Cog):
         if clan_check is True:
             await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, 'detailed')
             if clan.tag not in self.bot.clan_donation_tags:
-                self.bot.clan_donation_tags.append(clan_tag)
+                self.bot.clan_donation_tags.append(clan.tag)
             await self.start_message(ctx, clan, 'Clan Donation Logs', 'Maximum 3 Minutes')
         else:
             await ctx.send(embed=clan_check)
@@ -389,8 +394,10 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     @checks.start_required_perms()
-    async def boost(self, ctx, clan_tag):
-        clan = await ClanConverter.convert(ctx, clan_tag)
+    async def boost(self, ctx, clan: ClanConverter = None):
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
         query = """SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
@@ -400,8 +407,8 @@ class StartCommands(commands.Cog):
         query = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES
                    ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
                     channel_id = excluded.channel_id, clan_tag = excluded.clan_tag, message_id = excluded.message_id,
-                      toggle = TRUE
-                    """
+                    toggle = TRUE
+                """
 
         clan_check = await clan_verification(self, ctx, clan)
         if clan_check is True:
