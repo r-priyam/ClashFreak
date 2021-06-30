@@ -7,7 +7,7 @@ from cogs.utils.time_danny import human_timedelta
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 in_war_colours = {'losing': 0xbe3737, 'tied': 0xbe9e37, 'winning': 0x54ab3a}
-war_ended_colours = {'lost': 0xbe3737, 'tied': 0xbe9e37, 'won': 0x54ab3a}
+war_ended_colours = {'lost': 0xbe3737, 'tie': 0xbe9e37, 'won': 0x54ab3a}
 numbers_emojis = {'winning': green_numbers, 'losing': red_numbers, 'tied': yellow_numbers,
                   'won': green_numbers, 'lost': red_numbers, 'tie': yellow_numbers}
 
