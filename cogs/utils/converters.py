@@ -16,11 +16,7 @@ class ClanConverter(commands.Converter):
             clan = await ctx.coc.get_clan(clan_tag)
         except coc.NotFound:
             raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
-        except coc.Maintenance:
-            raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-        except coc.GatewayError:
-            raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime. '
-                                       'If this persists then report at support server.')
+
         if clan:
             return clan
 
@@ -40,11 +36,6 @@ class UserPlayerConverter(commands.Converter):
                 raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if negative_regex.match(argument[0]):
             raise commands.BadArgument('Please provide the position in positive number.')
@@ -57,11 +48,6 @@ class UserPlayerConverter(commands.Converter):
                 return await ctx.coc.get_player(argument[0])
             except coc.NotFound:
                 raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if position_regex.match(argument[0]):
             query = """SELECT tag FROM players WHERE user_id = $1"""
@@ -78,11 +64,6 @@ class UserPlayerConverter(commands.Converter):
                 raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if user_regex.match(argument[0]):
             try:
@@ -106,11 +87,6 @@ class UserPlayerConverter(commands.Converter):
                 raise commands.BadArgument('I found a player tag in my database but seems that player doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
                                    f'• `{ctx.prefix}player`\n'
@@ -134,11 +110,6 @@ class UserClanConverter(commands.Converter):
                 raise commands.BadArgument('I found a clan tag in my database but seems that clan doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if negative_regex.match(argument[0]):
             raise commands.BadArgument('Please provide the position in positive number.')
@@ -151,11 +122,6 @@ class UserClanConverter(commands.Converter):
                 return await ctx.coc.get_clan(argument[0])
             except coc.NotFound:
                 raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if position_regex.match(argument[0]):
             query = """SELECT tag FROM clans WHERE user_id = $1"""
@@ -172,11 +138,6 @@ class UserClanConverter(commands.Converter):
                 raise commands.BadArgument('I found a clan tag in my database but seems that clan doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
 
         if user_regex.match(argument[0]):
             try:
@@ -201,11 +162,7 @@ class UserClanConverter(commands.Converter):
                 raise commands.BadArgument('I found a clan tag in my database but seems that clan doesn\'t exist '
                                            'now. If you think that it\'s a mistake then please contact the bot '
                                            'owner at support server!')
-            except coc.Maintenance:
-                raise commands.BadArgument('Seems that clash API is under maintenance? Please try after it ends!')
-            except coc.GatewayError:
-                raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime.'
-                                           ' If this persists then report at support server.')
+
         raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
                                    f'• `{ctx.prefix}{ctx.command.qualified_name}            `\n'
                                    f'• `{ctx.prefix}{ctx.command.qualified_name} User       `\n'

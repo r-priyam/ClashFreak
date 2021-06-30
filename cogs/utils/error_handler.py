@@ -44,17 +44,20 @@ def readable_time(delta_seconds):
 # noinspection PyProtectedMember
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
-
     if hasattr(ctx.command, 'on_error'):
         return
+
     if ctx.cog:
         if ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None:
             return
+
     if isinstance(error, commands.CommandNotFound):
         return
+
     if isinstance(error, paginator.CannotPaginate):
         log.info('command raised checks failure: %s, author: %s', ctx.invoked_with, ctx.author.id)
         return await ctx.send(str(error))
+
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
         return await ctx.send(
@@ -62,34 +65,52 @@ async def error_handler(ctx, error):
                                      f"Run {ctx.prefix}permissions to check permissions")
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
+        ctx.command.reset_cooldown(ctx)
         if str(error):
-            await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
-            ctx.command.reset_cooldown(ctx)
-            return
+            return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
         else:
-            ctx.command.reset_cooldown(ctx)
             return
 
     if isinstance(error, commands.BotMissingPermissions):
+        ctx.command.reset_cooldown(ctx)
+        return await ctx.send(str(error))
+
+    if isinstance(error, commands.ExpectedClosingQuoteError):
         return await ctx.send(str(error))
 
     if isinstance(error, commands.CommandOnCooldown):
         if await ctx.bot.is_owner(ctx.author):
             return await ctx.reinvoke()
-        time = readable_time(error.retry_after)
-        log.info('command raised cool down error: %s', ctx.invoked_with)
-        return await ctx.send(f'You\'re on cool down. Try running command again in - {time}')
+        if error:
+            time = readable_time(error.retry_after)
+            log.info('command raised cool down error: %s', ctx.invoked_with)
+            return await ctx.send(f'You\'re on cool down. Try running command again in - {time}')
+
+    if isinstance(error, coc.PrivateWarLog):
+        return await ctx.send('It appears that clan has a private war log. To obtain the regular war data the war '
+                              'log should be public.')
+
+    if isinstance(error, coc.Maintenance):
+        return await ctx.send('Seems that COC API is under maintenance? Please try after it ends!')
+
+    if isinstance(error, coc.GatewayError):
+        return await ctx.send('Something went wrong with the API request. Please try again after sometime. '
+                              'If this persists then report at support server.')
+
     if isinstance(error, coc.HTTPException):
         log.info('coc api raised %s for command %s', error, ctx.invoked_with)
-        return await ctx.send(f"COC API returned {error.message}. "
-                              f"If this continues then please join the support server!")
-    elif isinstance(error, discord.errors.HTTPException):
-        return await ctx.send("Oh! looks like something is wrong. Feel free to report it on "
-                              "Support Server - https://discord.gg/VmK3hQmysq")
+        if error:
+            return await ctx.send(f'COC API returned {error.message}. If this continues then please join the support '
+                                  'server!')
+    ctx.command.reset_cooldown(ctx)
 
+    if isinstance(error, discord.errors.HTTPException):
+        return await ctx.send("Oh! looks like something is wrong. Please report it on Support Server - "
+                              "https://discord.gg/VmK3hQmysq")
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
-    else:
+
+    if error:
         e = discord.Embed(title='Command Error', colour=0xff3333)
         e.add_field(name='Name', value=ctx.command.qualified_name)
         e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
