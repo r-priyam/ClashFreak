@@ -1,18 +1,17 @@
 import asyncio
-import random
 from collections import Counter
 from datetime import datetime
+import random
 from typing import Union
 
 import coc
-import discord
-import pytz
 from coc import utils
+import discord
 from discord.ext import commands
+import pytz
 
 from cogs.utils import checks
 from cogs.utils import emojis
-from cogs.utils.error_handler import custom_error_handler
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.timezones import timezones
@@ -67,8 +66,8 @@ class Config(commands.Cog):
         if not role_id:
             raise commands.BadArgument("You haven't provided me any prefix to change. Please provide me the new prefix")
 
-        await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, profile_managing_role) VALUES ($1, $2) 
-                                    ON CONFLICT (guild_id) DO UPDATE SET profile_managing_role = 
+        await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, profile_managing_role) VALUES ($1, $2)
+                                    ON CONFLICT (guild_id) DO UPDATE SET profile_managing_role =
                                     excluded.profile_managing_role""", ctx.guild.id, role_id.id)
 
         embed = discord.Embed(title='Success', description=f'Role: {role_id}(ID: {role_id.id}) can now Force Link and '
@@ -80,14 +79,14 @@ class Config(commands.Cog):
     @profilerole.command()
     async def remove(self, ctx):
 
-        query = """UPDATE guilds_config SET profile_managing_role = NULL WHERE guild_id = $1 AND profile_managing_role 
+        query = """UPDATE guilds_config SET profile_managing_role = NULL WHERE guild_id = $1 AND profile_managing_role
                    IS NOT NULL"""
         result = await self.bot.db.execute(query, ctx.guild.id)
         if result == 'UPDATE 0':
             raise commands.BadArgument('There\'s no profile role setup for this server.')
 
-        embed = discord.Embed(title='Success', description=f'Successfully removed profile management role. Only Admins '
-                                                           f'can Force Link and Unlink Accounts/Clans now.',
+        embed = discord.Embed(title='Success', description='Successfully removed profile management role. Only Admins '
+                                                           'can Force Link and Unlink Accounts/Clans now.',
                               colour=ctx.green)
         await ctx.send(embed=embed)
 
@@ -215,7 +214,7 @@ class Config(commands.Cog):
             if len(message.content) > 100:
                 e = discord.Embed(
                     description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the "
-                                "moment.\nPlease run the command again and make sure that it shouldn't cross 100. Thank you!",
+                                "moment.\nPlease run the command again and make sure that it shouldn't cross 100!",
                     color=error_colour)
                 return await ctx.send(embed=e)
             else:
@@ -335,7 +334,10 @@ class Config(commands.Cog):
 
     @commands.command(aliases=['tz'])
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def timezone(self, ctx, time_zone: str):
+    async def timezone(self, ctx, time_zone: str = None):
+        if time_zone is None:
+            raise commands.BadArgument('Timezone/Country/Location is a required argument. Run the command with it!')
+
         result = timezones.get(time_zone.lower())
         if result:
             time = pytz.timezone(result)
@@ -351,14 +353,6 @@ class Config(commands.Cog):
             await ctx.send(embed=embed)
         else:
             await ctx.send("I can't find the location/timezone or country. Be more precise please..")
-
-    @timezone.error
-    async def zone_error(self, ctx, exception):
-        error = getattr(exception, 'original', exception)
-        if isinstance(error, commands.MissingRequiredArgument):
-            return await ctx.send("Timezone/Country/Location is a required argument..Re run the command again with it!")
-        else:
-            await custom_error_handler(ctx, exception)
 
 
 def setup(bot):
