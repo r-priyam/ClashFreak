@@ -10,12 +10,8 @@ tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
 user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
 
-class ClanConverter:
-    def __init__(self, clan):
-        self._clan = clan
-
-    @classmethod
-    async def convert(cls, ctx, clan_tag):
+class ClanConverter(commands.Converter):
+    async def convert(self, ctx, clan_tag) -> coc.Clan:
         try:
             clan = await ctx.coc.get_clan(clan_tag)
         except coc.NotFound:
@@ -25,11 +21,8 @@ class ClanConverter:
         except coc.GatewayError:
             raise commands.BadArgument('Something went wrong with the API request. Please try again after sometime. '
                                        'If this persists then report at support server.')
-        return clan
-
-    @property
-    def clan(self) -> coc.Clan:
-        return self._clan
+        if clan:
+            return clan
 
 
 class UserPlayerConverter(commands.Converter):
