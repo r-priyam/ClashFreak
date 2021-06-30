@@ -18,24 +18,20 @@ class StartCommands(commands.Cog):
         self.bot = bot
 
     @staticmethod
-    async def already_running_error(ctx, check: int, clan, detail):
+    async def already_running_error(ctx, check: int, clan: coc.Clan, detail: str) -> None:
+        embed = discord.Embed(colour=ctx.red)
+        embed.set_author(name=clan.name, icon_url=clan.badge.small)
         if check == 1:
-            embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"{detail} is already running in {ctx.channel.mention}. If you have deleted it by " \
-                                f"mistake then first stop it and then start it again. This message will be " \
-                                f"automatically deleted after 10 Seconds"
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed, delete_after=10.0)
+            embed.description = f"{detail} is already running in {ctx.channel.mention} for the clan " \
+                                f"**[{clan.name}]({clan.share_link})**. If you have deleted it by " \
+                                "mistake then first stop it and then start it again. This message will be " \
+                                "automatically deleted after 20 Seconds"
+            await ctx.send(embed=embed, delete_after=20.0)
         else:
-            embed = discord.Embed(colour=ctx.red, timestamp=datetime.utcnow())
-            embed.title = clan.name
-            embed.url = clan.share_link
-            embed.description = f"{detail} is already running in {ctx.channel.mention}. " \
-                                f"This message will be automatically deleted after 10 Seconds"
-            embed.set_thumbnail(url=clan.badge.small)
-            await ctx.send(embed=embed, delete_after=10.0)
+            embed.description = f"{detail} is already running in {ctx.channel.mention} for the clan " \
+                                f"**[{clan.name}]({clan.share_link})**. This message will be automatically " \
+                                "deleted after 20 Seconds"
+            await ctx.send(embed=embed, delete_after=20.0)
 
     @staticmethod
     async def start_message(ctx, clan, automation_type, update_time):
@@ -115,7 +111,6 @@ class StartCommands(commands.Cog):
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def embed(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -124,7 +119,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan embed')
+                return await self.already_running_error(ctx, 1, clan, 'Clan Promotional Embed')
 
         query = """INSERT INTO clan_embed (guild_id, channel_id, message_id, clan_tag, requirements, toggle) VALUES
                    ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
@@ -133,49 +128,48 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            def check(user):
-                return user.author.id == ctx.author.id and user.channel == ctx.channel
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
 
-            await ctx.send("Do you want to add any Requirements in your Clan embed message?\n"
-                           "Please only reply with `Yes/yes or No/no`. You have 2 minutes!")
+        def check(user):
+            return user.author.id == ctx.author.id and user.channel == ctx.channel
+
+        await ctx.send("Do you want to add any Requirements in your Clan embed message?\n"
+                       "Please only reply with `Yes/yes or No/no`. You have 2 minutes!")
+        try:
+            user_response = await self.bot.wait_for("message", check=check, timeout=120.0)
+        except asyncio.TimeoutError:
+            return await ctx.send("You took too long to answer! Please run the command again.")
+
+        if user_response.content.lower() == 'yes':
+            await ctx.send("What is your clan requirements? Please make sure that your clan requirements shouldn't "
+                           "exceed 100 characters. **You have 2 minutes to answer**")
             try:
-                user_response = await self.bot.wait_for("message", check=check, timeout=120.0)
+                requirements = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
-                return await ctx.send("You took too long to answer! Please run the command again.")
+                return await ctx.send("You took too long to provide ne your Clan Requirements! Please run the "
+                                      "command again.")
+            if len(requirements.content) > 100:
+                return await ctx.send(f"Your clan requirements total length is exceeding 100. It's "
+                                      f"{len(requirements.content)} at the moment.\nPlease run the command again "
+                                      f"and make sure that it shouldn't cross **100 length**.")
 
-            if user_response.content.lower() == 'yes':
-                await ctx.send("What is your clan requirements? Please make sure that your clan requirements shouldn't "
-                               "exceed 100 characters. **You have 2 minutes to answer**")
-                try:
-                    requirements = await self.bot.wait_for("message", check=check, timeout=120.0)
-                except asyncio.TimeoutError:
-                    return await ctx.send("You took too long to provide ne your Clan Requirements! Please run the "
-                                          "command again.")
-                if len(requirements.content) > 100:
-                    return await ctx.send(f"Your clan requirements total length is exceeding 100. It's "
-                                          f"{len(requirements.content)} at the moment.\nPlease run the command again "
-                                          f"and make sure that it shouldn't cross **100 length**.")
-                else:
-                    embed_message = await embed_update(clan, requirements.content)
-                    message = await ctx.send(embed=embed_message)
-                    await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag,
-                                         requirements.content, True)
-                    await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
-            elif user_response.content.lower() == 'no':
-                embed_message = await embed_update(clan, None)
-                message = await ctx.send(embed=embed_message)
-                await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag, None, True)
-                await self.start_message(ctx, clan, 'Clan Embed', 'Per 1 Hour')
-            else:
-                raise commands.BadArgument("I didn't expected this response..! Only reply with `Yes/yes or No/no`. "
-                                           "Please run the command again!")
+            embed_message = await embed_update(clan, requirements.content)
+            message = await ctx.send(embed=embed_message)
+            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag,
+                                 requirements.content, True)
+            await self.start_message(ctx, clan, 'Clan Promotional Embed', 'Per 1 Hour')
+        elif user_response.content.lower() == 'no':
+            embed_message = await embed_update(clan, None)
+            message = await ctx.send(embed=embed_message)
+            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag, None, True)
+            await self.start_message(ctx, clan, 'Clan Promotional Embed', 'Per 1 Hour')
         else:
-            await ctx.send(embed=clan_check)
+            raise commands.BadArgument("I didn't expected this response..! Only reply with `Yes/yes or No/no`. "
+                                       "Please run the command again!")
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def clanlog(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -184,7 +178,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan log')
+                return await self.already_running_error(ctx, 0, clan, 'Clan Member Logs')
 
         query = """INSERT INTO clan_member_log (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT
                    (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -192,17 +186,16 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            if clan.tag not in self.bot.clan_member_logs_tags:
-                self.bot.clan_member_logs_tags.append(clan.tag)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
-            await self.start_message(ctx, clan, 'Clan Member Logs', 'Maximum 3 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        if clan.tag not in self.bot.clan_member_logs_tags:
+            self.bot.clan_member_logs_tags.append(clan.tag)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
+        await self.start_message(ctx, clan, 'Clan Member Logs', 'Maximum 3 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def lastonline(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -211,7 +204,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan last online board')
+                return await self.already_running_error(ctx, 1, clan, 'Clan Last Online Board')
 
         query = """INSERT INTO clan_last_online_board (guild_id, channel_id, clan_tag, message_id)
                    VALUES ($1, $2, $3, $4) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
@@ -219,19 +212,18 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            data = await self.last_online_message(clan)
-            message = await ctx.send(embed=data)
-            if clan.tag not in self.bot.last_online_tags:
-                self.bot.last_online_tags.append(clan.tag)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
-            await self.start_message(ctx, clan, 'Clan Last Online Board', 'Per 30 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        data = await self.last_online_message(clan)
+        message = await ctx.send(embed=data)
+        if clan.tag not in self.bot.last_online_tags:
+            self.bot.last_online_tags.append(clan.tag)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
+        await self.start_message(ctx, clan, 'Clan Last Online Board', 'Per 30 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -240,7 +232,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan trophies board')
+                return await self.already_running_error(ctx, 1, clan, 'Clan Trophies Board')
 
         query = """INSERT INTO clan_trophies_board (guild_id, channel_id, clan_tag, message_id) VALUES ($1, $2, $3, $4)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -248,26 +240,25 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            e = ""
-            i = 00
-            colour = await clan_embed_colour(clan.level)
-            async for player in clan.get_detailed_members():
-                i += 0o1
-                e += f'{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n'
-            embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
-                                  timestamp=datetime.utcnow())
-            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
-            message = await ctx.send(embed=embed)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
-            await self.start_message(ctx, clan, 'Clan Trophies Board', 'Per 30 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        e = ""
+        i = 00
+        colour = await clan_embed_colour(clan.level)
+        async for player in clan.get_detailed_members():
+            i += 0o1
+            e += f'{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n'
+        embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
+                              timestamp=datetime.utcnow())
+        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+        embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+        message = await ctx.send(embed=embed)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
+        await self.start_message(ctx, clan, 'Clan Trophies Board', 'Per 30 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def donationboard(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -284,19 +275,18 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            donation_message = await donation_board(self, clan)
-            message = await ctx.send(embed=donation_message)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag)
-            await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
-            if clan.tag not in self.bot.donation_board_tags:
-                self.bot.donation_board_tags.append(clan.tag)
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        donation_message = await donation_board(self, clan)
+        message = await ctx.send(embed=donation_message)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag)
+        await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
+        if clan.tag not in self.bot.donation_board_tags:
+            self.bot.donation_board_tags.append(clan.tag)
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def cgboard(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -305,7 +295,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan games board')
+                return await self.already_running_error(ctx, 0, clan, 'Clan Games Board')
 
         query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
                               SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM
@@ -320,27 +310,26 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            to_insert = []
-            async for player in clan.get_detailed_members():
-                to_insert.append({'player_name': player.name,
-                                  'player_tag': player.tag,
-                                  'cg_points': player.get_achievement("Games Champion").value,
-                                  'clan_name': player.clan.name,
-                                  'clan_tag': player.clan.tag
-                                  })
-                await asyncio.sleep(0.01)
-            await ctx.db.execute(query_clan_games, to_insert)
-            if clan.tag not in self.bot.clan_games_tags:
-                self.bot.clan_games_tags.append(clan.tag)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
-            await self.start_message(ctx, clan, 'Clan Games Board', 'Per 30 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        to_insert = []
+        async for player in clan.get_detailed_members():
+            to_insert.append({'player_name': player.name,
+                              'player_tag': player.tag,
+                              'cg_points': player.get_achievement("Games Champion").value,
+                              'clan_name': player.clan.name,
+                              'clan_tag': player.clan.tag
+                              })
+            await asyncio.sleep(0.01)
+        await ctx.db.execute(query_clan_games, to_insert)
+        if clan.tag not in self.bot.clan_games_tags:
+            self.bot.clan_games_tags.append(clan.tag)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
+        await self.start_message(ctx, clan, 'Clan Games Board', 'Per 30 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def warfeed(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -349,7 +338,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan war feed')
+                return await self.already_running_error(ctx, 0, clan, 'Clan War Feed')
 
         query = """INSERT INTO clan_war_feed (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -357,15 +346,14 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
-            await self.start_message(ctx, clan, "Clan War Feed", 'Per 30 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
+        await self.start_message(ctx, clan, "Clan War Feed", 'Per 30 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def donation(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -374,7 +362,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan donation log')
+                return await self.already_running_error(ctx, 0, clan, 'Clan Donation Logs')
 
         query = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, detailed) VALUES
                    ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
@@ -383,17 +371,16 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, 'detailed')
-            if clan.tag not in self.bot.clan_donation_tags:
-                self.bot.clan_donation_tags.append(clan.tag)
-            await self.start_message(ctx, clan, 'Clan Donation Logs', 'Maximum 3 Minutes')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, True, 'donation', clan.tag, 'detailed')
+        if clan.tag not in self.bot.clan_donation_tags:
+            self.bot.clan_donation_tags.append(clan.tag)
+        await self.start_message(ctx, clan, 'Clan Donation Logs', 'Maximum 3 Minutes')
 
     @start.command()
     @checks.manage_guild()
-    @checks.start_required_perms()
     async def boost(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
@@ -402,7 +389,7 @@ class StartCommands(commands.Cog):
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if fetch:
             if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops board')
+                return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops Board')
 
         query = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES
                    ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
@@ -411,13 +398,13 @@ class StartCommands(commands.Cog):
                 """
 
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            data = await super_troops_board(clan)
-            message = await ctx.send(embed=data)
-            await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id, True)
-            await self.start_message(ctx, clan, 'Clan Super Troops Board', 'Per 2 Hours')
-        else:
-            await ctx.send(embed=clan_check)
+        if clan_check is not True:
+            return await ctx.send(embed=clan_check)
+
+        data = await super_troops_board(clan)
+        message = await ctx.send(embed=data)
+        await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id, True)
+        await self.start_message(ctx, clan, 'Clan Super Troops Board', 'Per 2 Hours')
 
 
 def setup(bot):
