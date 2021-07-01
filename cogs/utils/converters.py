@@ -338,7 +338,7 @@ class ClanWarLeagueHelper:
     @property
     async def opponent_composition(self) -> str:
         composition, opponent_composition = {}, ''
-        for member in sorted(self.war.clan.members, key=lambda player: player.town_hall, reverse=True):
+        for member in sorted(self.war.opponent.members, key=lambda player: player.town_hall, reverse=True):
             if member.town_hall not in composition:
                 composition[member.town_hall] = 0
             composition[member.town_hall] += 1
