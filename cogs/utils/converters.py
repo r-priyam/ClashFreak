@@ -320,7 +320,7 @@ class ClanWarLeagueHelper:
         return (await self.opponent_tags).index(self.opponent_tag) + 1
 
     @property
-    async def clan_composition(self) -> str:
+    def clan_composition(self) -> str:
         composition, clan_composition = {}, ''
         for member in sorted(self.war.clan.members, key=lambda player: player.town_hall, reverse=True):
             if member.town_hall not in composition:
@@ -336,7 +336,7 @@ class ClanWarLeagueHelper:
         return clan_composition
 
     @property
-    async def opponent_composition(self) -> str:
+    def opponent_composition(self) -> str:
         composition, opponent_composition = {}, ''
         for member in sorted(self.war.opponent.members, key=lambda player: player.town_hall, reverse=True):
             if member.town_hall not in composition:
