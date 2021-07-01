@@ -19,6 +19,7 @@ class ClanConverter(commands.Converter):
 
         if clan:
             return clan
+        raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
 
 
 class UserPlayerConverter(commands.Converter):
