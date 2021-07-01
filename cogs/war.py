@@ -57,7 +57,7 @@ class War(commands.Cog):
         if war.state == "preparation":
             e = discord.Embed(colour=0xE67E22)
             e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-            e.add_field(name="Preparation Day Against:",
+            e.add_field(name="Preparation Day Against",
                         value=f"[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})")
             time = human_timedelta(war.start_time.time, brief=True, accuracy=2)
             e.add_field(name="War State",

@@ -320,6 +320,26 @@ class ClanWarLeagueHelper:
         return (await self.opponent_tags).index(self.opponent_tag) + 1
 
     @property
+    def clan_numbers(self):
+        clan_numbers = {'winning': emojis.green_numbers, 'losing': emojis.red_numbers, 'tied': emojis.yellow_numbers,
+                        'won': emojis.green_numbers, 'lost': emojis.red_numbers, 'tie': emojis.yellow_numbers,
+                        'preparation': emojis.orange_numbers}
+        return clan_numbers[self.war.status]
+
+    @property
+    def opponent_numbers(self):
+        opponent_numbers = {'winning': emojis.red_numbers, 'losing': emojis.green_numbers,
+                            'tied': emojis.yellow_numbers, 'won': emojis.red_numbers, 'lost': emojis.green_numbers,
+                            'tie': emojis.yellow_numbers, 'preparation': emojis.orange_numbers}
+        return opponent_numbers[self.war.status]
+
+    @property
+    def versus(self) -> str:
+        text = f'{self.clan_numbers[self.war.team_size]} <:vs:860110595788898305> ' \
+               f'{self.opponent_numbers[self.war.team_size]}'
+        return text
+
+    @property
     def clan_composition(self) -> str:
         composition, clan_composition = {}, ''
         for member in sorted(self.war.clan.members, key=lambda player: player.town_hall, reverse=True):
@@ -329,7 +349,7 @@ class ClanWarLeagueHelper:
         line_break = 0
         for town_hall, count in composition.items():
             line_break += 1
-            clan_composition += f"{emojis.town_hall_emojis[town_hall]} {emojis.blue_numbers[count]} "
+            clan_composition += f"{emojis.town_hall_emojis[town_hall]} {self.clan_numbers[count]} "
             if line_break == 5:
                 line_break = 0
                 clan_composition += '\n'
@@ -345,11 +365,17 @@ class ClanWarLeagueHelper:
         line_break = 0
         for town_hall, count in composition.items():
             line_break += 1
-            opponent_composition += f"{emojis.town_hall_emojis[town_hall]} {emojis.red_numbers[count]} "
+            opponent_composition += f"{emojis.town_hall_emojis[town_hall]} {self.opponent_numbers[count]} "
             if line_break == 5:
                 line_break = 0
                 opponent_composition += '\n'
         return opponent_composition
+
+    @property
+    async def footer_text(self) -> str:
+        text = {'winning': 'Winning War', 'won': 'Won War', 'tied': 'War Tied', 'tie': 'War Tied',
+                'losing': 'Losing War', 'lost': 'War Lost'}
+        return f'{text[self.war.status]} Round #{await self.round_number}'
 
 
 class ClanWarLeagueWar(commands.Converter):
