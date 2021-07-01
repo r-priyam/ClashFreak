@@ -1,6 +1,7 @@
 import re
 
 import coc
+from cogs.utils import emojis
 from discord.ext import commands
 
 negative_regex = re.compile(r"^-")
@@ -317,6 +318,38 @@ class ClanWarLeagueHelper:
         if len(await self.opponent_tags) == 1:
             return 1
         return (await self.opponent_tags).index(self.opponent_tag) + 1
+
+    @property
+    async def clan_composition(self) -> str:
+        composition, clan_composition = {}, ''
+        for member in sorted(self.war.clan.members, key=lambda player: player.town_hall, reverse=True):
+            if member.town_hall not in composition:
+                composition[member.town_hall] = 0
+            composition[member.town_hall] += 1
+        line_break = 0
+        for town_hall, count in composition.items():
+            line_break += 1
+            clan_composition += f"{emojis.town_hall_emojis[town_hall]} {emojis.blue_numbers[count]} "
+            if line_break == 5:
+                line_break = 0
+                clan_composition += '\n'
+        return clan_composition
+
+    @property
+    async def opponent_composition(self) -> str:
+        composition, opponent_composition = {}, ''
+        for member in sorted(self.war.clan.members, key=lambda player: player.town_hall, reverse=True):
+            if member.town_hall not in composition:
+                composition[member.town_hall] = 0
+            composition[member.town_hall] += 1
+        line_break = 0
+        for town_hall, count in composition.items():
+            line_break += 1
+            opponent_composition += f"{emojis.town_hall_emojis[town_hall]} {emojis.red_numbers[count]} "
+            if line_break == 5:
+                line_break = 0
+                opponent_composition += '\n'
+        return opponent_composition
 
 
 class ClanWarLeagueWar(commands.Converter):
