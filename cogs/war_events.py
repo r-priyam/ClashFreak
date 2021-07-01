@@ -48,36 +48,30 @@ class WarEvents(commands.Cog):
 
     @staticmethod
     async def attacks_message(war):
-        numbers = ""
-        if war.status == 'lost':
-            numbers = emojis.red_numbers
-        elif war.status == 'tie':
-            numbers = emojis.yellow_numbers
-        elif war.status == 'won':
-            numbers = emojis.green_numbers
+        numbers = {'won': emojis.green_numbers, 'lost': emojis.red_numbers, 'tie': emojis.yellow_numbers}
         war_attacks = []
         one_attack = ""
         two_attack = ""
-        for a in war.attacks:
-            war_attacks.append(a.attacker_tag)
+        for attack in war.attacks:
+            war_attacks.append(attack.attacker_tag)
         for member in war.clan.members:
             summary = war_attacks.count(member.tag)
             if summary == 1:
-                one_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+                one_attack += f'{numbers[war.status][member.map_position]:<3}{member.name:<17}\n'
             else:
                 if summary == 2:
                     continue
-                two_attack += f'{numbers[member.map_position]:<3}{member.name:<17}\n'
+                two_attack += f'{numbers[war.status][member.map_position]:<3}{member.name:<17}\n'
 
         embeds = []
         if len(one_attack) > 5:
             one_embed = discord.Embed(
-                description=f"**War Ended Against**\n{war.opponent.name}\n\nOne attack missed -\n\n{one_attack}")
+                description=f"**War Ended Against**\n{war.opponent.name}\n\nOne attack missed -\n{one_attack}")
             one_embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
             embeds.append(one_embed)
         if len(two_attack) > 5:
             two_embed = discord.Embed(
-                description=f"Two attacks missed -\n\n{two_attack}")
+                description=f"Two attacks missed -\n{two_attack}")
             embeds.append(two_embed)
         return embeds
 
@@ -86,7 +80,7 @@ class WarEvents(commands.Cog):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
             return
-        query = """SELECT clan_tag, opponent_tag, channel_id, message_id, missed_message, update FROM clan_war_feed 
+        query = """SELECT clan_tag, opponent_tag, channel_id, message_id, missed_message, update FROM clan_war_feed
                    WHERE channel_id IS NOT NULL AND cwl IS NULL"""
         fetch = await self.bot.db.fetch(query)
         clan_details = {n['clan_tag']: {'opponent': n['opponent_tag'], 'channel': n['channel_id'],
@@ -152,7 +146,7 @@ class WarEvents(commands.Cog):
                             self.war_batch_data.append({'clan_tag': war.clan.tag,
                                                         'opponent_tag': war.opponent.tag,
                                                         'update': True if war.state == 'inWar' else False,
-                                                        'message_id': message.id,
+                                                        'message_id': message.id if message else None,
                                                         'missed_message': False if war.state in ('preparation', 'inWar')
                                                         else True})
                         await asyncio.sleep(0.01)
@@ -160,12 +154,12 @@ class WarEvents(commands.Cog):
                         if self.war_batch_data:
                             async with self.war_batch_lock:
                                 query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id,
-                                           missed_message) SELECT x.clan_tag, x.opponent_tag, x.update, x.message_id, 
-                                           x.missed_message FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, 
-                                           opponent_tag TEXT, update BOOLEAN, message_id BIGINT, missed_message BOOLEAN) ON 
-                                           CONFLICT(clan_tag) DO UPDATE SET opponent_tag = excluded.opponent_tag, update = 
-                                           excluded.update, message_id = excluded.message_id, missed_message = 
-                                           excluded.missed_message
+                                           missed_message) SELECT x.clan_tag, x.opponent_tag, x.update, x.message_id,
+                                           x.missed_message FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                                           opponent_tag TEXT, update BOOLEAN, message_id BIGINT, missed_message
+                                           BOOLEAN) ON CONFLICT(clan_tag) DO UPDATE SET opponent_tag =
+                                           excluded.opponent_tag, update = excluded.update, message_id =
+                                           excluded.message_id, missed_message = excluded.missed_message
                                         """
                                 await self.bot.db.execute(query, self.war_batch_data)
                                 self.war_batch_data.clear()
