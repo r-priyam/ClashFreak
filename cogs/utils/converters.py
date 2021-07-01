@@ -192,7 +192,7 @@ class UserWarConverter(commands.Converter):
                 raise commands.BadArgument('Looks like clan is currently not in a war.')
             if war.is_cwl:
                 raise commands.BadArgument('It appears that clan is currently in Clan War League. '
-                                           f'Please check {ctx.prefix}help cwl for it.')
+                                           f'Please check `{ctx.prefix}help cwl` for it.')
             if war:
                 if war.state == 'notInWar':
                     raise commands.BadArgument('Looks like clan is currently not in a war.')
@@ -214,7 +214,7 @@ class UserWarConverter(commands.Converter):
                 raise commands.BadArgument('Looks like clan is currently not in a war.')
             if war.is_cwl:
                 raise commands.BadArgument('It appears that clan is currently in Clan War League. '
-                                           f'Please check {ctx.prefix}help cwl for it.')
+                                           f'Please check `{ctx.prefix}help cwl` for it.')
             if war:
                 if war.state == 'notInWar':
                     raise commands.BadArgument('Looks like clan is currently not in a war.')
@@ -240,7 +240,7 @@ class UserWarConverter(commands.Converter):
                 raise commands.BadArgument('Looks like clan is currently not in a war.')
             if war.is_cwl:
                 raise commands.BadArgument('It appears that clan is currently in Clan War League. '
-                                           f'Please check {ctx.prefix}help cwl for it.')
+                                           f'Please check `{ctx.prefix}help cwl` for it.')
             if war:
                 if war.state == 'notInWar':
                     raise commands.BadArgument('Looks like clan is currently not in a war.')
@@ -274,7 +274,7 @@ class UserWarConverter(commands.Converter):
                 raise commands.BadArgument('Looks like clan is currently not in a war.')
             if war.is_cwl:
                 raise commands.BadArgument('It appears that clan is currently in Clan War League. '
-                                           f'Please check {ctx.prefix}help cwl for it.')
+                                           f'Please check `{ctx.prefix}help cwl` for it.')
             if war:
                 if war.state == 'notInWar':
                     raise commands.BadArgument('Looks like clan is currently not in a war.')
