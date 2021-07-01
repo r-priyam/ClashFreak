@@ -15,18 +15,6 @@ class War(commands.Cog):
     async def clan_war(self, ctx, war):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         msg = await ctx.send(embed=embed)
-        if not war:
-            embed = ctx.error_helper.error_embed(
-                description="Is clan doing CWL? Please check CWL commands for it")
-            return await msg.edit(embed=embed)
-        elif war.is_cwl:
-            embed = ctx.error_helper.error_embed(
-                description="Is clan doing CWL? Please check CWL commands for it")
-            return await msg.edit(embed=embed)
-        elif war.state == "notInWar":
-            embed = ctx.error_helper.error_embed(
-                description="Looks like Clan is currently Not In War")
-            return await msg.edit(embed=embed)
 
         war_clan_composition, war_opponent_composition = {}, {}
         war_clan_composition_send, war_opponent_composition_send = '', ''
