@@ -80,7 +80,7 @@ bot_token = config.bot_token
 database = config.postgres_uri
 
 coc_client = coc.login(config.coc_email, config.def_password, key_names=config.coc_client_name,
-                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=50)
+                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler)
 
 coc_last_online = coc.login(config.last_online_email, config.def_password, client=coc.EventsClient,
                             key_names=config.coc_last_online_name,
