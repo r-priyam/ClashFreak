@@ -131,7 +131,7 @@ class UserFriendlyTime(commands.Converter):
             remaining = self.default
 
         if self.converter is not None:
-            self.arg = await self.converter.convert(ctx, remaining)
+            self.arg = await self.converter.convert(ctx, remaining)  # type: ignore
         else:
             self.arg = remaining
         return self
@@ -214,7 +214,7 @@ class UserFriendlyTime(commands.Converter):
             elif len(argument) == end:
                 remaining = argument[:begin].strip()
 
-            return await result.check_constraints(ctx, now, remaining)
+            return await result.check_constraints(ctx, now, remaining)  # type: ignore
         except:
             import traceback
             traceback.print_exc()

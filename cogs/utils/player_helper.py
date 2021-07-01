@@ -70,6 +70,8 @@ class PlayerTroops:
             formatted_message = f'` {level}/{max_level} `'
         if level >= 10 <= max_level:
             formatted_message = f'`{level}/{max_level}`'
+        if level == max_level:
+            return f'**{formatted_message}**'
         return formatted_message
 
     @staticmethod
