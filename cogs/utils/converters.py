@@ -173,7 +173,7 @@ class UserClanConverter(commands.Converter):
 
 
 class UserWarConverter(commands.Converter):
-    async def convert(self, ctx, *argument) -> coc.WarClan:
+    async def convert(self, ctx, *argument) -> coc.wars.ClanWar:
         if len(argument) == 0:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
@@ -279,6 +279,130 @@ class UserWarConverter(commands.Converter):
                 if war.state == 'notInWar':
                     raise commands.BadArgument('Looks like clan is currently not in a war.')
                 return war
+
+        raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
+                                   f'• `{ctx.prefix}{ctx.command.qualified_name}            `\n'
+                                   f'• `{ctx.prefix}{ctx.command.qualified_name} User       `\n'
+                                   f'• `{ctx.prefix}{ctx.command.qualified_name} ClanTag    `\n'
+                                   f'• `{ctx.prefix}{ctx.command.qualified_name} DbPosition `\n'
+                                   f'**DbPosition must be in between of 1 to 100**')
+
+
+class ClanWarLeagueHelper:
+    def __init__(self, ctx, war) -> None:
+        self.ctx = ctx
+        self.war = war
+
+    @classmethod
+    def cwl_data(cls, ctx, war):
+        return cls(ctx, war)
+
+    @property
+    def opponent_tag(self) -> str:
+        return self.war.opponent.tag
+
+    @property
+    def war_tags(self) -> list:
+        return [tags for war_tags in self.war.league_group.rounds for tags in war_tags]
+
+    @property
+    async def opponent_tags(self) -> list:
+        opponent_tags = []
+        async for war in self.ctx.coc.get_league_wars(war_tags=self.war_tags, clan_tag=self.war.clan.tag):
+            opponent_tags.append(war.opponent.tag)
+        return opponent_tags
+
+    @property
+    async def round_number(self) -> int:
+        if len(await self.opponent_tags) == 1:
+            return 1
+        return (await self.opponent_tags).index(self.opponent_tag) + 1
+
+
+class ClanWarLeagueWar(commands.Converter):
+    async def convert(self, ctx, clan_tag) -> coc.wars.ClanWar:
+        try:
+            war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_war)
+        except coc.NotFound:
+            raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+
+        if war is None:
+            war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+            if not war.is_cwl:
+                raise commands.BadArgument('Clan is currently not in CWL.')
+            if war is not None:
+                return war
+            raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
+                                       'command after sometime.')
+        if war.state == 'notInWar':
+            raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
+                                       'command after sometime.')
+
+        if not war.is_cwl:
+            raise commands.BadArgument('Clan is currently not in CWL.')
+        if war:
+            cwl_details = ClanWarLeagueHelper.cwl_data(ctx, war)
+            if cwl_details.round_number == 6 and war.state == 'warEnded':
+                war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+                return war
+            return war
+        raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
+                                   'command after sometime.')
+
+
+class UserClanWarLeagueConverter(commands.Converter):
+    async def convert(self, ctx, *argument):
+        if len(argument) == 0:
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetchrow(query, ctx.author.id)
+            if not fetch:
+                raise commands.BadArgument(f'No clan is linked to your profile. To link one please check '
+                                           f'{ctx.prefix}help profile. To look for an individual clan please run '
+                                           f'`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`')
+            war = await ClanWarLeagueWar().convert(ctx, fetch['tag'])
+            return war
+
+        if negative_regex.match(argument[0]):
+            raise commands.BadArgument('Please provide the position in positive number.')
+
+        if len(argument) == 1 and zero_regex.match(argument[0]):
+            raise commands.BadArgument(f'Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.')
+
+        if tag_validator.match(argument[0].upper()):
+            war = await ClanWarLeagueWar().convert(ctx, argument[0])
+            return war
+
+        if position_regex.match(argument[0]):
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            try:
+                clan_tag = [n[0] for n in fetch][int(argument[0]) - 1]
+            except IndexError:
+                raise commands.BadArgument(f'No clan is linked at position {argument} in your profile. '
+                                           f'Run {ctx.prefix}userinfo to check the clans position.')
+
+            war = await ClanWarLeagueWar().convert(ctx, clan_tag)
+            return war
+
+        if user_regex.match(argument[0]):
+            try:
+                member = await commands.MemberConverter().convert(ctx, argument[0])
+            except commands.errors.MemberNotFound:
+                raise commands.BadArgument(f'I can\'t find any member for the {argument[0]} in this server.')
+
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetch(query, member.id)
+            if not fetch:
+                raise commands.BadArgument(f'No clan is linked to {member.mention}.')
+
+            try:
+                clan_tag = [n[0] for n in fetch][int(argument[1]) - 1]
+            except IndexError:
+                raise commands.BadArgument(f'No clan is linked at position {argument[0]} in user profile. '
+                                           f'Run `{ctx.prefix}userinfo user` to check the clans position.')
+
+            war = await ClanWarLeagueWar().convert(ctx, clan_tag)
+            return war
 
         raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
                                    f'• `{ctx.prefix}{ctx.command.qualified_name}            `\n'
