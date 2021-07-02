@@ -290,13 +290,16 @@ class UserWarConverter(commands.Converter):
 
 
 class ClanWarLeagueHelper:
-    def __init__(self, ctx, war) -> None:
+    def __init__(self, ctx, war, war_tags=None) -> None:
         self.ctx = ctx
         self.war = war
+        self._war_tags = war_tags
 
     @classmethod
-    def cwl_data(cls, ctx, war):
-        return cls(ctx, war)
+    def cwl_data(cls, ctx, war, war_tags: list = None):
+        if not war_tags:
+            return cls(ctx, war)
+        return cls(ctx, war, war_tags)
 
     @property
     def opponent_tag(self) -> str:
@@ -304,10 +307,23 @@ class ClanWarLeagueHelper:
 
     @property
     def war_tags(self) -> list:
-        return [tags for war_tags in self.war.league_group.rounds for tags in war_tags]
+        tags = []
+        try:
+            tags.extend(tags for war_tags in self.war.league_group.rounds for tags in war_tags)
+        except AttributeError:
+            if self._war_tags:
+                tags.extend(self._war_tags)
+        return tags
 
     @property
-    async def opponent_tags(self) -> list:
+    async def league_wars(self) -> list:
+        wars = []
+        async for war in self.ctx.coc.get_league_wars(war_tags=self.war_tags, clan_tag=self.war.clan.tag):
+            wars.append(war)
+        return wars
+
+    @property
+    async def _opponent_tags(self) -> list:
         opponent_tags = []
         async for war in self.ctx.coc.get_league_wars(war_tags=self.war_tags, clan_tag=self.war.clan.tag):
             opponent_tags.append(war.opponent.tag)
@@ -315,23 +331,29 @@ class ClanWarLeagueHelper:
 
     @property
     async def round_number(self) -> int:
-        if len(await self.opponent_tags) == 1:
+        if len(await self._opponent_tags) == 1:
             return 1
-        return (await self.opponent_tags).index(self.opponent_tag) + 1
+        return (await self._opponent_tags).index(self.opponent_tag) + 1
 
     @property
     def clan_numbers(self):
         clan_numbers = {'winning': emojis.green_numbers, 'losing': emojis.red_numbers, 'tied': emojis.yellow_numbers,
                         'won': emojis.green_numbers, 'lost': emojis.red_numbers, 'tie': emojis.yellow_numbers,
                         'preparation': emojis.orange_numbers}
-        return clan_numbers[self.war.status]
+        return clan_numbers.get(self.war.status, emojis.orange_numbers)
 
     @property
     def opponent_numbers(self):
         opponent_numbers = {'winning': emojis.red_numbers, 'losing': emojis.green_numbers,
                             'tied': emojis.yellow_numbers, 'won': emojis.red_numbers, 'lost': emojis.green_numbers,
-                            'tie': emojis.yellow_numbers, 'preparation': emojis.orange_numbers}
-        return opponent_numbers[self.war.status]
+                            'tie': emojis.yellow_numbers}
+        return opponent_numbers.get(self.war.status, emojis.orange_numbers)
+
+    @property
+    def embed_colour(self):
+        colours = {'winning': 0x2ECC71, 'losing': 0xE74C3C, 'tied': 0xF4D03F,
+                   'won': 0x2ECC71, 'lost': 0xE74C3C, 'tie': 0xF1C40F}
+        return colours.get(self.war.status, 0xE67E22)
 
     @property
     def versus(self) -> str:
@@ -375,7 +397,7 @@ class ClanWarLeagueHelper:
     async def footer_text(self) -> str:
         text = {'winning': 'Winning War', 'won': 'Won War', 'tied': 'War Tied', 'tie': 'War Tied',
                 'losing': 'Losing War', 'lost': 'War Lost'}
-        return f'{text[self.war.status]} Round #{await self.round_number}'
+        return f'{text.get(self.war.status, "")} Round #{await self.round_number}'
 
 
 class ClanWarLeagueWar(commands.Converter):
@@ -401,7 +423,7 @@ class ClanWarLeagueWar(commands.Converter):
             raise commands.BadArgument('Clan is currently not in CWL.')
         if war:
             cwl_details = ClanWarLeagueHelper.cwl_data(ctx, war)
-            if cwl_details.round_number == 6 and war.state == 'warEnded':
+            if await cwl_details.round_number == 6 and war.state == 'warEnded':
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 return war
             return war
