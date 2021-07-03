@@ -1,8 +1,10 @@
 import re
 
 import coc
-from cogs.utils import emojis
+import discord
 from discord.ext import commands
+
+from cogs.utils import emojis
 
 negative_regex = re.compile(r"^-")
 zero_regex = re.compile(r"^0")
@@ -360,6 +362,20 @@ class ClanWarLeagueHelper:
         text = f'{self.clan_numbers[self.war.team_size]} <:vs:860110595788898305> ' \
                f'{self.opponent_numbers[self.war.team_size]}'
         return text
+
+    @property
+    def home_players(self) -> str:
+        players = ''
+        for index, member in enumerate(self.war.clan.members):
+            players += f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
+        return players
+
+    @property
+    def opponent_players(self) -> str:
+        players = ''
+        for index, member in enumerate(self.war.opponent.members):
+            players += f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
+        return players
 
     @property
     def clan_composition(self) -> str:
