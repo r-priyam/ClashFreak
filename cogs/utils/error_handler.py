@@ -8,9 +8,8 @@ import coc
 import discord
 from discord.ext import commands
 
-import config
-from cogs.utils import custom_error
 from cogs.utils import paginator
+import config
 
 log = logging.getLogger()
 
@@ -164,70 +163,3 @@ async def discord_event_error(bot, event_method, *args, **kwargs):
         await bot.error_webhook.send(embed=e)
     except:
         pass
-
-
-async def custom_error_handler(ctx, exception):
-    error = getattr(exception, 'original', exception)
-
-    if isinstance(error, custom_error.ZeroPositionError):
-        embed = ctx.error_helper.error_embed(
-            description=f"Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, custom_error.NegativeError):
-        embed = ctx.error_helper.error_embed(
-            description=f"I don't take negative input. Run {ctx.prefix}help db for more help.")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, custom_error.NotFoundError):
-        if ctx.cog.qualified_name == 'Player':
-            value = 'Player'
-        else:
-            value = 'Clan'
-        embed = ctx.error_helper.error_embed(
-            description=f"{value} for the provided tag doesn't exist. Please check your tag!")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, commands.CommandOnCooldown):
-        if await ctx.bot.is_owner(ctx.author):
-            return await ctx.reinvoke()
-        time = readable_time(error.retry_after)
-        return await ctx.send(f"**You are on cool down. Retry after: {time}**")
-    elif isinstance(error, coc.Maintenance):
-        embed = ctx.error_helper.error_embed(
-            description="Clash of Clans API is currently under Maintenance. Please wait until then :)")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, commands.BotMissingPermissions):
-        return await ctx.send(str(error))
-    elif isinstance(error, custom_error.InvalidArgumentError):
-        embed = ctx.error_helper.error_embed(description="Looks like an invalid argument!")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, custom_error.DetailsNotFoundError):
-        embed = ctx.error_helper.error_embed(description="Can't find any Tag linked for the user in my database..")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, custom_error.WrongTagError):
-        embed = ctx.error_helper.error_embed(
-            description="You didn't give me a proper tag, Please check your tag!")
-        return await ctx.send(embed=embed)
-    elif isinstance(error, commands.CheckFailure):
-        return await ctx.send(str(error))
-    else:
-        await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                       "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
-
-        e = discord.Embed(title='Command Error', colour=0xff3333)
-        e.add_field(name='Name', value=ctx.command.qualified_name)
-        e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
-
-        fmt = f'Channel: {ctx.channel} (ID: {ctx.channel.id})'
-        if ctx.guild:
-            fmt = f'{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})'
-
-        e.add_field(name='Location', value=fmt, inline=False)
-        e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-
-        exc = ''.join(
-            traceback.format_exception(type(error), error, error.__traceback__, chain=False))
-        e.description = f'```py\n{exc}\n```'
-
-        e.timestamp = datetime.datetime.utcnow()
-        if not config.live:
-            return await ctx.send(embed=e)
-        await ctx.bot.error_webhook.send(embed=e)
