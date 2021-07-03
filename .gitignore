@@ -4,4 +4,5 @@ __pycache__
 config.py
 cogs/test.py
 *.log
+cwl_excel_files
 venv
