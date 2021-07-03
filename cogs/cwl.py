@@ -250,12 +250,11 @@ class ClanWarLeague(commands.Cog):
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         embeds = []
         for _league_war in await data.league_wars:
-            for _league_war in await data.league_wars:
-                data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
-                round_details = await cwl_war(ctx, _league_war, data_for_war)
-                embeds.append(round_details)
-            pagination = RoundsPage(ctx, entries=embeds)
-            await pagination.paginate()
+            data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
+            round_details = await cwl_war(ctx, _league_war, data_for_war)
+            embeds.append(round_details)
+        pagination = RoundsPage(ctx, entries=embeds)
+        await pagination.paginate()
 
     @cwl.command()
     @commands.cooldown(3, 15, commands.BucketType.user)
