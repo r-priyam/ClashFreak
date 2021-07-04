@@ -8,6 +8,8 @@ from cogs.utils import checks, converters, player_helper
 
 # noinspection PyBroadException
 class Player(commands.Cog):
+    """All the commands related to a player"""
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -62,11 +64,52 @@ class Player(commands.Cog):
     @checks.start_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def player(self, ctx, *args):
+        """Tells you about the player, player clan and player troops.
+        React on bot reactions to get the player clan and troops information respectively.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked an account).`
+        <:02:813758669677658182>`Player Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}player`
+        <:02:813801187992141824>`{prefix}player #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}player Nick_`
+        <:04:813801188809375764>`{prefix}player @Nick_#8044`
+        <:05:813801189417156638>`{prefix}player 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         player = await converters.UserPlayerConverter().convert(ctx, *args)
         await self.say_player(ctx, player)
 
     @commands.command(aliases=['t', 'units'])
     async def troops(self, ctx, *args):
+        """Tells you about the player all laboratory items and heroes.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked an account).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}troops`
+        <:02:813801187992141824>`{prefix}troops #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}troops Nick_`
+        <:04:813801188809375764>`{prefix}troops @Nick_#8044`
+        <:05:813801189417156638>`{prefix}troops 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         player = await converters.UserPlayerConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
@@ -75,6 +118,26 @@ class Player(commands.Cog):
 
     @commands.command(aliases=['u'])
     async def upgrades(self, ctx, *args):
+        """Tells you about the upgradable laboratory items and heroes.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked an account).`
+        <:02:813758669677658182>`Player Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}upgrades`
+        <:02:813801187992141824>`{prefix}upgrades #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}upgrades Nick_`
+        <:04:813801188809375764>`{prefix}upgrades @Nick_#8044`
+        <:05:813801189417156638>`{prefix}upgrades 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         player = await converters.UserPlayerConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
