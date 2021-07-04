@@ -9,6 +9,8 @@ from cogs.utils.time_danny import human_timedelta
 
 # noinspection PyBroadException
 class War(commands.Cog):
+    """All commands related to war"""
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -99,6 +101,26 @@ class War(commands.Cog):
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def war(self, ctx, *args):
+        """Gives you the clan current war information with the basic statistics.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}war`
+        <:02:813801187992141824>`{prefix}war #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}war Nick_`
+        <:04:813801188809375764>`{prefix}war @Nick_#8044`
+        <:05:813801189417156638>`{prefix}war 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserWarConverter().convert(ctx, *args)
         await self.clan_war(ctx, war)
 
@@ -162,6 +184,26 @@ class War(commands.Cog):
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def remaining(self, ctx, *args):
+        """Gives you the list of remaining attack(s) for the current war of a clan.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}remaining`
+        <:02:813801187992141824>`{prefix}remaining #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}remaining Nick_`
+        <:04:813801188809375764>`{prefix}remaining @Nick_#8044`
+        <:05:813801189417156638>`{prefix}remaining 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserWarConverter().convert(ctx, *args)
         await self.remaining_attack(ctx, war)
 
@@ -239,6 +281,26 @@ class War(commands.Cog):
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def attacks(self, ctx, *args):
+        """Gives you the clan current war attack(s) information.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}attacks`
+        <:02:813801187992141824>`{prefix}attacks #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}attacks Nick_`
+        <:04:813801188809375764>`{prefix}attacks @Nick_#8044`
+        <:05:813801189417156638>`{prefix}attacks 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserWarConverter().convert(ctx, *args)
         await self.war_attack_say(ctx, war)
 
