@@ -1,70 +1,101 @@
-import asyncio
-from collections import Counter
-from datetime import datetime
-import random
-from typing import Union
+import datetime
 
-import coc
-from coc import utils
 import discord
 from discord.ext import commands
 import pytz
 
 from cogs.utils import checks
-from cogs.utils import emojis
-from cogs.utils.paginator import EmbedPages
-from cogs.utils.time_danny import human_timedelta
+from cogs.utils.converters import ClanConverter
 from cogs.utils.timezones import timezones
-
-error_colour = 0xb61717
-fetch_data = 0x33ccff
 
 
 class Config(commands.Cog):
+    """All commands related to bot configuration"""
+
     def __init__(self, bot):
         self.bot = bot
 
     @commands.command()
     @checks.is_admin()
     async def prefix(self, ctx, new_prefix=None):
+        """Changes the bot default prefix for the server.
+
+        **Argument**
+        <:don:822863655267074068>`New Prefix` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}prefix !`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
+
         if not new_prefix:
-            await ctx.send(embed=discord.Embed(
-                description="You haven't provided me any Prefix to change. Please provide me the new Prefix"))
-            ctx.command.reset_cooldown(ctx)
-            return
+            raise commands.BadArgument('You haven\'t provided me any Prefix to change. Run the command with it.')
 
         if new_prefix == ctx.prefix:
-            await ctx.send(
-                ctx.error_helper.error_embed(description=f"Bot prefix for this guild is already {ctx.prefix}"))
-            return
+            raise commands.BadArgument('Bot prefix for this guild is already {ctx.prefix}')
+
         if len(new_prefix) > 10:
-            await ctx.send(ctx.error_helper.error_embed(description="Prefix length must be 10 or less than 10. Try to "
-                                                                    "choose a shorter prefix please."))
-            return
-        await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
+            raise commands.BadArgument('Prefix length must be 10 or less than 10. Try to choose a shorter prefix!')
+
+        await ctx.db.execute("""INSERT INTO guilds_config (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
                                  (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
-                                  ctx.guild.id, new_prefix)
+                             ctx.guild.id, new_prefix)
         self.bot.prefixes[ctx.guild.id] = new_prefix
         e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
-                          colour=0x1faaea,
-                          timestamp=datetime.utcnow())
+                          colour=ctx.green)
         await ctx.send(embed=e)
+
+    @commands.command()
+    @checks.is_admin()
+    async def resetprefix(self, ctx):
+        """Changes the custom prefix for server and reverts to default.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}resetprefix`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
+
+        try:
+            del self.bot.prefixes[ctx.guild.id]
+            await self.bot.db.execute("UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2", None,
+                                      ctx.guild.id)
+            e = discord.Embed(description="The prefix for the bot has been changed to default `+`",
+                              colour=ctx.green)
+            await ctx.send(embed=e)
+        except KeyError:
+            raise commands.BadArgument('Prefix for this guild is already set to default')
 
     @checks.is_admin()
     @commands.group(invoke_without_command=True)
     async def profilerole(self, ctx):
         e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}profilerole are:\n",
                           description=f"• `{ctx.prefix}profilerole add Role `\n"
-                                      f"• `{ctx.prefix}profilerole remove   `\n\n"
-                                      f"Run **{ctx.prefix}help config** for more help.",
+                                      f"• `{ctx.prefix}profilerole remove   `",
                           colour=0x00afff)
+        e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
         await ctx.send(embed=e)
 
     @checks.is_admin()
     @profilerole.command()
     async def add(self, ctx, role_id: discord.Role = None):
+        """Gives a role the power to use the bot forcelink and forceremove commands.
+
+        **Argument**
+        <:don:822863655267074068>`Role` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}profilerole add @role`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
+
         if not role_id:
-            raise commands.BadArgument("You haven't provided me any prefix to change. Please provide me the new prefix")
+            raise commands.BadArgument("You haven't provided any role to assign for profile management")
 
         await self.bot.db.execute("""INSERT INTO guilds_config (guild_id, profile_managing_role) VALUES ($1, $2)
                                     ON CONFLICT (guild_id) DO UPDATE SET profile_managing_role =
@@ -78,6 +109,14 @@ class Config(commands.Cog):
     @checks.is_admin()
     @profilerole.command()
     async def remove(self, ctx):
+        """Removes the role from the Permissions list of using forcelink/forceremove command if configured previously.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}profilerole remove`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
 
         query = """UPDATE guilds_config SET profile_managing_role = NULL WHERE guild_id = $1 AND profile_managing_role
                    IS NOT NULL"""
@@ -92,78 +131,19 @@ class Config(commands.Cog):
 
     @commands.command()
     @checks.is_admin()
-    async def resetprefix(self, ctx):
-        try:
-            del self.bot.prefixes[ctx.guild.id]
-            await self.bot.db.execute("UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2", None,
-                                      ctx.guild.id)
-            e = discord.Embed(description="The prefix for the bot has been changed to default `+`",
-                              colour=0x1faaea, timestamp=datetime.utcnow())
-            await ctx.send(embed=e)
-        except KeyError:
-            await ctx.send(ctx.error_helper.error_embed(description='Prefix for this guild is already set to default'))
-
-    @commands.command(aliases=['userinfo'])
-    async def ui(self, ctx, target: Union[discord.Member, discord.User] = None):
-        target = target or ctx.author
-        query_player = await self.bot.db.fetch("SELECT tag from players where user_id = $1", target.id)
-        query_clan = await self.bot.db.fetch("SELECT tag from clans where user_id = $1", target.id)
-        player_tag = [n[0] for n in query_player]
-        clan_tag = [o[0] for o in query_clan]
-        total_accounts = ""
-        total_clan = ""
-
-        for idx, a in enumerate(player_tag):
-            player = await self.bot.coc.get_player(a)
-            total_accounts += f'`{idx + 1} {player.name:<16} {player.tag:<12}`\n'
-
-        for idx, b in enumerate(clan_tag):
-            clan = await self.bot.coc.get_clan(b)
-            total_clan += f'`{idx + 1} {clan.name:<16} {clan.tag:<12}`\n'
-
-        url = ""
-        if target.avatar:
-            url = target.avatar_url
-
-        if not query_clan and not query_player:
-            e = discord.Embed(description="No Clan or Base linked...try adding one first?", colour=0x007acc)
-            await ctx.send(embed=e)
-        elif not query_player:
-            e = discord.Embed(colour=0x007acc)
-            e.add_field(name='Clans Linked', value=total_clan, inline=False)
-            e.set_author(name=target.name, icon_url=url)
-            e.set_footer(text='No Account linked..try adding some?')
-            await ctx.send(embed=e)
-        elif not query_clan:
-            e = discord.Embed(colour=0x007acc)
-            e.add_field(name='Accounts Linked', value=total_accounts, inline=False)
-            e.set_author(name=target.name, icon_url=url)
-            e.set_footer(text='No Clan linked..try adding some?')
-            await ctx.send(embed=e)
-        else:
-            e = discord.Embed(colour=0x007acc)
-            e.add_field(name='Accounts Linked', value=total_accounts, inline=False)
-            e.add_field(name='Clans Linked', value=total_clan, inline=False)
-            e.set_author(name=target.name, icon_url=url)
-            await ctx.send(embed=e)
-
-    @commands.command()
-    @checks.is_admin()
-    async def disable(self, ctx):
-        await self.bot.db.execute(
-            """INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
-            ctx.guild.id, ctx.author.id, ctx.channel.id)
-        self.bot.disable.append(ctx.channel.id)
-        e = discord.Embed(title="Success",
-                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` "
-                                      "command to enable this channel again.", colour=0x00ff00)
-        await ctx.send(embed=e)
-
-    @commands.command()
-    @checks.is_admin()
     async def enable(self, ctx):
+        """Enables the bot commands in a channel if disabled previously.
+        This command will only work in that channel where commands was disabled.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}enable`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
+
         try:
-            await self.bot.db.execute("""DELETE FROM disabled_channels where channel_id = $1""", ctx.channel.id)
+            await ctx.db.execute("""DELETE FROM disabled_channels where channel_id = $1""", ctx.channel.id)
             self.bot.disable.remove(ctx.channel.id)
             e = discord.Embed(title="Success", description='Channel activated successfully!', color=0x00ff00)
             await ctx.send(embed=e)
@@ -173,186 +153,164 @@ class Config(commands.Cog):
                             "Do make sure that it's disabled first before enabling!"))
 
     @commands.command()
+    @checks.is_admin()
+    async def disable(self, ctx):
+        """Disables bot command in that channel where command was ran.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}enable`
+
+        **Required Permission**
+        <:rec:783289641515089951>Administrator
+        """
+
+        await ctx.db.execute("""INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
+                             ctx.guild.id, ctx.author.id, ctx.channel.id)
+        self.bot.disable.append(ctx.channel.id)
+        e = discord.Embed(title="Success",
+                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` "
+                                      "command to enable this channel again.", colour=0x00ff00)
+        await ctx.send(embed=e)
+
+    @commands.command()
     @checks.manage_guild()
-    async def requirements(self, ctx, clan_tag=None):
-        clan_tag = coc.utils.correct_tag(clan_tag)
-        if not clan_tag:
-            embed = discord.Embed(
-                description="Please provide me the Clan Tag to update Clan requirements for!",
-                colour=0xb61717)
-            await ctx.send(embed=embed)
-            return
-        if not utils.is_valid_tag(clan_tag):
-            embed = discord.Embed(
-                description="You didn't give me a proper tag! Please check your tag!",
-                colour=0xb61717)
-            await ctx.send(embed=embed)
-            return
-        try:
-            clan = await self.bot.coc.get_clan(clan_tag)
-        except coc.NotFound:
-            embed = discord.Embed(
-                description="Clan Not Found! Please check your tag!",
-                colour=0xb61717)
-            await ctx.send(embed=embed)
-            return
-        query = await self.bot.db.fetch("SELECT clan_tag FROM clan_embed WHERE guild_id=$1", ctx.guild.id)
-        if clan_tag in [n[0] for n in query]:
-            def check(abc):
-                return abc.author.id == ctx.author.id and abc.channel == ctx.channel
+    async def requirements(self, ctx, clan: ClanConverter = None, *, requirements: str = None):
+        """Changes the clan requirements for `Clan Promotional Embed` if enabled in the server.
 
-            e = discord.Embed(
-                description="What is your clan new requirements? Please make sure that your clan requirements "
-                            "shouldn't exceed 100 Characters.",
-                color=fetch_data)
-            await ctx.send(embed=e)
-            try:
-                message = await self.bot.wait_for("message", check=check, timeout=120.0)
-            except asyncio.TimeoutError:
-                e = discord.Embed(description="You took too long! Please run the command again", color=error_colour)
-                return await ctx.send(embed=e)
-            if len(message.content) > 100:
-                e = discord.Embed(
-                    description=f"Your requirements char length is exceeding 100. It's {len(message.content)} at the "
-                                "moment.\nPlease run the command again and make sure that it shouldn't cross 100!",
-                    color=error_colour)
-                return await ctx.send(embed=e)
-            else:
-                query_update = "UPDATE clan_embed SET requirements = $1 WHERE clan_tag = $2"
-                await self.bot.db.execute(query_update, message.content, clan.tag)
-                await ctx.send(embed=discord.Embed(
-                    description="Clan Requirements updated. Changes will reflect in Clan Embed in the next sync!",
-                    color=fetch_data))
-                return
-        else:
-            await ctx.send(embed=discord.Embed(
-                description=f"I can't find any clan embed with {clan_tag} in this server. Please check your tag!",
-                color=error_colour))
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+        <:don:822863655267074068>`Requirements` - **Required**
 
-    @commands.command(aliases=['si'])
-    async def serverinfo(self, ctx):
-        if not ctx.guild.chunked:
-            async with ctx.typing():
-                await ctx.guild.chunk(cache=True)
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}requirements #2RUYVJVU New requirements goes here`
 
-        query = """SELECT clan_ver_conf.guild_id, clan_ver_conf.clan_tag, clan_embed.channel_id AS clan_embed,
-        clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS
-        war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board,
-        clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM
-        clan_ver_conf LEFT JOIN clan_embed on clan_ver_conf.clan_tag = clan_embed.clan_tag LEFT JOIN clan_member_log
-        on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag =
-        clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN
-        clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board
-        on clan_ver_conf.clan_tag = clan_donation_board.clan_tag LEFT JOIN clan_super_troops_board on
-        clan_ver_conf.clan_tag = clan_super_troops_board.clan_tag LEFT JOIN clan_donation_logs on
-        clan_ver_conf.clan_tag = clan_donation_logs.clan_tag WHERE clan_ver_conf.guild_id = $1"""
-        fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
+        **Required Permission**
+        <:rec:783289641515089951>Manage Server
+        """
 
-        data = {n["clan_tag"]: {'clan_embed': n['clan_embed'], 'member_logs': n['member_log'],
-                                'donation_logs': n['donation_logs'], 'clan_war_feed': n['war_feed'],
-                                'donations_board': n['donation_board'], 'last_online_board': n['last_online'],
-                                'clan_games_board': n['clan_games'], 'super_troops_board': n['super_troops']} for n in
-                fetch}
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
-        total_embeds = []
-        everyone = ctx.guild.default_role
-        everyone_perms = everyone.permissions.value
-        secret = Counter()
-        totals = Counter()
-        for channel in ctx.guild.channels:
-            allow, deny = channel.overwrites_for(everyone).pair()
-            perms = discord.Permissions((everyone_perms & ~deny.value) | allow.value)
-            channel_type = type(channel)
-            totals[channel_type] += 1
-            if not perms.read_messages:
-                secret[channel_type] += 1
-            elif isinstance(channel, discord.VoiceChannel) and (not perms.connect or not perms.speak):
-                secret[channel_type] += 1
+        if requirements is None:
+            raise commands.BadArgument(f'You haven\'t provided any requirements for the clan: {clan.tag}')
 
-        e = discord.Embed(timestamp=datetime.utcnow(), colour=discord.Colour.greyple())
-        e.title = f'Info For {ctx.guild.name}'
-        e.description = f'**Owner**\n<:crown:783289641133801472>{ctx.guild.owner}\n**Guild id**\n{ctx.guild.id}'
-        if ctx.guild.icon:
-            e.set_thumbnail(url=ctx.guild.icon_url)
-        channel_info = []
-        key_to_emoji = {
-            discord.TextChannel: '<:text_channel:836689730451669012>',
-            discord.VoiceChannel: '<:voice_channel:836694639150628914>',
-        }
-        for key, total in totals.items():
-            secrets = secret[key]
-            try:
-                emoji = key_to_emoji[key]
-            except KeyError:
-                continue
+        query = """SELECT * FROM clan_embed WHERE clan_tag = $1 AND guild_id = $2 AND toggle IS TRUE"""
+        fetch = await ctx.db.fetchrow(query, clan.tag, ctx.guild.id)
 
-            if secrets:
-                channel_info.append(f'{emoji} {total} ({secrets} locked)')
-            else:
-                channel_info.append(f'{emoji} {total}')
-        e.add_field(name='Channels Stats', value='\n'.join(channel_info), inline=False)
-        e.add_field(name='Clash Freak Joined', value=human_timedelta(ctx.me.joined_at), inline=False)
-        e.add_field(name='Total Clans Linked', value=str(len(data.values())), inline=False)
-        total_embeds.append(e)
+        if not fetch:
+            raise commands.BadArgument(f'I can\'t find any clan embed running in this server for clan: {clan.name}')
 
-        if not data:
-            embed = ctx.error_helper.error_embed(description=f'No Clan is linked to this server. Run '
-                                                             f'`{ctx.prefix}help setup` for more help!')
-            total_embeds.append(embed)
-        else:
-            for clan_tag, info in data.items():
-                clan = await self.bot.coc_events.get_clan(clan_tag)
-                clan_type = ""
-                if clan.type == "inviteOnly":
-                    clan_type = "Invite Only"
-                elif clan.type == "open":
-                    clan_type = "Open"
-                elif clan.type == "closed":
-                    clan_type = "Closed"
-                embed = discord.Embed()
-                embed.title = clan.name
-                embed.url = clan.share_link
-                embed.set_thumbnail(url=clan.badge.url)
-                embed.colour = random.choice([0x3399ff, 0x66ffcc, 0x99ccff, 0x00066cc, 0xffff99, 0x0099cc, 0x6666ff])
-                embed.timestamp = datetime.utcnow()
+        if len(requirements) > 100:
+            raise commands.BadArgument(f'Your requirement is exceeding the 100 character limit. It is '
+                                       f'{len(requirements)} at the moment. Please run the command again and make sure '
+                                       f'that it shouldn\'t cross 100')
 
-                data_total = ""
-                for automation, channel_id in info.items():
-                    if channel_id is None:
-                        value = '<:red:770283275246632981>'
-                    else:
-                        value = f"<#{channel_id}> <:green:770283297422835722>"
-                    data_total += f"{automation.replace('_', ' ').title()}: {value}\n"
-                embed.description = f"**Leader**\n<:crown:783289641133801472>" \
-                                    f"{clan.get_member_by(role=coc.Role.leader)}\n**Clan Type**\n" \
-                                    f"{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n" \
-                                    f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} " \
-                                    f"<:bbt:783285680750723092>{clan.versus_points}\n\n**Automations**\n{data_total}"
-                total_embeds.append(embed)
-        p = EmbedPages(ctx, entries=total_embeds, per_page=1)
-        await p.paginate()
+        query_update = """UPDATE clan_embed SET requirements = $1 WHERE clan_tag = $2"""
+        await ctx.db.execute(query_update, requirements, clan.tag)
+        await ctx.send(embed=discord.Embed(description="Clan Requirements updated. Changes will reflect in Clan Embed"
+                                                       " in the next sync!",
+                                           color=ctx.green))
 
     @commands.command(aliases=['tz'])
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def timezone(self, ctx, time_zone: str = None):
+        """Sets user time zone in the bot.
+
+        **Argument**
+        <:don:822863655267074068>`TimeZone` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}timezone Delhi`
+        """
+
         if time_zone is None:
             raise commands.BadArgument('Timezone/Country/Location is a required argument. Run the command with it!')
 
         result = timezones.get(time_zone.lower())
-        if result:
-            time = pytz.timezone(result)
-            query = """INSERT INTO users_config (user_id, time_zone) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE
-                       SET time_zone = $2"""
-            await ctx.db.execute(query, ctx.author.id, result)
-            embed = discord.Embed(colour=0x53dda4)
-            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
-            embed.description = "Timezone updated!."
-            embed.add_field(name="Timezone", value=datetime.now(time).strftime("%Z"), inline=False)
-            embed.add_field(name="UTC Offset", value=datetime.now(time).strftime("%z"), inline=False)
-            embed.add_field(name="Current Time", value=datetime.now(time).strftime("%c"), inline=False)
-            await ctx.send(embed=embed)
-        else:
-            await ctx.send("I can't find the location/timezone or country. Be more precise please..")
+        if result is None:
+            raise commands.BadArgument('I can\'t find the location/timezone or country. Be more precise please..')
+
+        time = pytz.timezone(result)
+        query = """INSERT INTO users_config (user_id, time_zone) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE
+                               SET time_zone = $2"""
+        await ctx.db.execute(query, ctx.author.id, result)
+        embed = discord.Embed(colour=0x53dda4)
+        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
+        embed.description = "Timezone updated!."
+        embed.add_field(name="Timezone", value=datetime.datetime.now(time).strftime("%Z"), inline=False)
+        embed.add_field(name="UTC Offset", value=datetime.datetime.now(time).strftime("%z"), inline=False)
+        embed.add_field(name="Current Time", value=datetime.datetime.now(time).strftime("%c"), inline=False)
+        await ctx.send(embed=embed)
+
+    @commands.command()
+    @checks.manage_guild()
+    @commands.cooldown(3, 10, commands.BucketType.user)
+    async def link(self, ctx, clan: ClanConverter, channel: discord.TextChannel = None):
+        """Links a clan in the channel.
+        **This will overwrites the user 1st clan linked to profile**
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}link #2RUYVJVU`
+
+        **Required Permission**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
+        channel = channel or ctx.channel
+        query = """INSERT INTO channel_link (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT
+                  (channel_id) DO UPDATE set clan_tag = $3"""
+
+        fetch = await ctx.db.fetch("SELECT clan_tag FROM channel_link WHERE channel_id = $1", channel.id)
+        if fetch:
+            raise commands.BadArgument('You can only link one clan per channel')
+
+        await ctx.db.execute(query, ctx.guild.id, channel.id, clan.tag)
+        embed = discord.Embed(colour=ctx.green)
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"Successfully Linked {clan.name} to {channel.mention}"
+        embed.set_thumbnail(url=clan.badge.small)
+        await ctx.send(embed=embed)
+
+    @commands.command()
+    @checks.manage_guild()
+    @commands.cooldown(3, 10, commands.BucketType.user)
+    async def unlink(self, ctx, clan: ClanConverter, channel: discord.TextChannel = None):
+        """Unlinks a clan from the channel where command was ran.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}unlink #2RUYVJVU`
+
+        **Required Permission**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
+        channel = channel or ctx.channel
+        query = """SELECT clan_tag FROM channel_link WHERE clan_tag = $1 AND channel_id = $2"""
+        fetch = await ctx.db.fetch(query, clan.tag, channel.id)
+        if not fetch:
+            raise commands.BadArgument(f"I can't find {clan.name} ({clan.tag}) linked to {channel.mention}.")
+
+        query = """DELETE FROM channel_link WHERE channel_id = $1"""
+        await ctx.db.execute(query, channel.id)
+        embed = discord.Embed(colour=ctx.green)
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"Successfully Removed {clan.name} from {channel.mention}"
+        embed.set_thumbnail(url=clan.badge.small)
+        await ctx.send(embed=embed)
 
 
 def setup(bot):
