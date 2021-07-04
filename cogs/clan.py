@@ -14,6 +14,9 @@ from cogs.utils.tasks_helper import super_troops_board
 
 # noinspection SpellCheckingInspection,PyBroadException
 class Clan(commands.Cog):
+    """All the commands related to clan.
+    """
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -29,6 +32,26 @@ class Clan(commands.Cog):
     @commands.command(aliases=["co", "composition"])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, *args):
+        """Gives the clan current Town Hall roster in the embed format with the average count.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}compo`
+        <:02:813801187992141824>`{prefix}compo #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}compo Nick_`
+        <:04:813801188809375764>`{prefix}compo @Nick_#8044`
+        <:05:813801189417156638>`{prefix}compo 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
@@ -111,6 +134,26 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def clan(self, ctx, *args):
+        """Tells you the clan general information including the clan composition(roster).
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}clan`
+        <:02:813801187992141824>`{prefix}clan #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}clan Nick_`
+        <:04:813801188809375764>`{prefix}clan @Nick_#8044`
+        <:05:813801189417156638>`{prefix}clan 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         await self.clan_say(ctx, clan)
 
@@ -118,6 +161,26 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def players(self, ctx, *args):
+        """Gives you a embed list of clan members with their league badge, town hall and tag.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}players`
+        <:02:813801187992141824>`{prefix}players #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}players Nick_`
+        <:04:813801188809375764>`{prefix}players @Nick_#8044`
+        <:05:813801189417156638>`{prefix}players 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
@@ -160,6 +223,27 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def donations(self, ctx, *args):
+        """Tells you about the clan members donations/receives.
+        By default it comes in descending order. React on the bot emoji reaction to get it in ascending order.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}donations`
+        <:02:813801187992141824>`{prefix}donations #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}donations Nick_`
+        <:04:813801188809375764>`{prefix}donations @Nick_#8044`
+        <:05:813801189417156638>`{prefix}donations 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         message = await ctx.send(embed=embed)
@@ -192,6 +276,26 @@ class Clan(commands.Cog):
     @checks.bot_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def heroes(self, ctx, *args):
+        """Tells you about the heroes levels of clan members.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}heroes`
+        <:02:813801187992141824>`{prefix}heroes #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}heroes Nick_`
+        <:04:813801188809375764>`{prefix}heroes @Nick_#8044`
+        <:05:813801189417156638>`{prefix}heroes 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
@@ -217,6 +321,26 @@ class Clan(commands.Cog):
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def trophies(self, ctx, *args):
+        """Tells you about the clan members current trophies with attack/defence wins.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}trophies`
+        <:02:813801187992141824>`{prefix}trophies #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}trophies Nick_`
+        <:04:813801188809375764>`{prefix}trophies @Nick_#8044`
+        <:05:813801189417156638>`{prefix}trophies 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
@@ -237,6 +361,26 @@ class Clan(commands.Cog):
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def badge(self, ctx, *args):
+        """Gives the clan badge in the high quality image format.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}badge`
+        <:02:813801187992141824>`{prefix}badge #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}badge Nick_`
+        <:04:813801188809375764>`{prefix}badge @Nick_#8044`
+        <:05:813801189417156638>`{prefix}badge 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         color = await clan_embed_colour(clan.level)
         embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
@@ -249,6 +393,26 @@ class Clan(commands.Cog):
 
     @super.command()
     async def troops(self, ctx, *args):
+        """Tells you about the active super troops of clan members.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}super troops`
+        <:02:813801187992141824>`{prefix}super troops #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}super troops Nick_`
+        <:04:813801188809375764>`{prefix}super troops @Nick_#8044`
+        <:05:813801189417156638>`{prefix}super troops 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         clan = await converters.UserClanConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
@@ -271,6 +435,18 @@ class Summary(commands.Cog):
 
     @summary.command()
     async def donations(self, ctx):
+        """Gives the top 10 donator/receiver for all the clans linked
+        in a server.
+
+        **Arguments**
+        :red_envelope: **No required argument.**
+
+        **Example**
+        :small_blue_diamond: `{prefix}summary donations`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         query = """SELECT clan_tag FROM clan_ver_conf WHERE guild_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if not fetch:
