@@ -321,7 +321,7 @@ class StartCommands(commands.Cog):
         <:don:822863655267074068>`Clan Tag` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}start cgboard #2RUYVJVU `
+        <:bluearrow:783289640945713192>`{prefix}start donationboard #2RUYVJVU `
 
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
