@@ -104,14 +104,32 @@ class StartCommands(commands.Cog):
                                       f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
                                       f"• `{ctx.prefix}start donation #CLANTAG        `\n"
                                       f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
-                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `\n\n"
-                                      f"Run **{ctx.prefix}help setup** for more help.",
+                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `\n",
                           colour=0x00afff)
+        e.set_footer(f'Use {ctx.prefix}help command for more help.')
         await ctx.send(embed=e)
 
     @start.command()
     @checks.manage_guild()
     async def embed(self, ctx, clan: ClanConverter = None):
+        """Starts the live updating clan promotional embed in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per hour`
+        <:02:813839266630467604>`Shows all the basic information related to a clan`
+        <:03:813839266554970142>`Can change clan requirements anytime`
+        <:04:813839266861416448>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start embed #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -171,6 +189,21 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def clanlog(self, ctx, clan: ClanConverter = None):
+        """Starts the clan member logs in the channel where command was ran.
+
+        **Key Feature**
+        <:01:813839265876148224>`Get basic info of a member when they leave/join`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start clanlog #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -197,6 +230,22 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def lastonline(self, ctx, clan: ClanConverter = None):
+        """Starts the live updating clan promotional embed in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per 30 minutes`
+        <:02:813839266630467604>`Shows all the estimated last online of a member`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start lastonline #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -260,6 +309,24 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def donationboard(self, ctx, clan: ClanConverter = None):
+        """Starts the clan donation board in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per hour`
+        <:02:813839266630467604>`Donation/Receive won't reset if a player leave and join clan`
+        <:03:813839266554970142>`Get new board per season`
+        <:04:813839266861416448>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start cgboard #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -288,6 +355,23 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def cgboard(self, ctx, clan: ClanConverter = None):
+        """Starts the clan games board in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per 30 minutes`
+        <:02:813839266630467604>`Shows the 98% accurate clan games points`
+        <:03:813839266554970142>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start cgboard #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -331,6 +415,24 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def warfeed(self, ctx, clan: ClanConverter = None):
+        """Starts the clan war feed in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per 30 minutes`
+        <:02:813839266630467604>`Shows the war stats with clans rosters`
+        <:03:813839266554970142>`Get missed attacks list when war ends`
+        <:04:813839266861416448>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start warfeed #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -355,6 +457,21 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def donation(self, ctx, clan: ClanConverter = None):
+        """Starts the clan donation logs in the channel where command was ran.
+
+        **Key Feature**
+        <:01:813839265876148224>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start donation #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -382,6 +499,23 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def boost(self, ctx, clan: ClanConverter = None):
+        """Starts the clan super troops board in the channel where command was ran.
+
+        **Key Features**
+        <:01:813839265876148224>`Updates per 2 hours`
+        <:02:813839266630467604>`Shows the active super troops of clan members`
+        <:03:813839266554970142>`No maximum limit for a server`
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}start boost #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
