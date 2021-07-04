@@ -224,7 +224,7 @@ class Clan(commands.Cog):
     @commands.cooldown(3, 10, commands.BucketType.user)
     async def donations(self, ctx, *args):
         """Tells you about the clan members donations/receives.
-        By default it comes in descending order. React on the bot emoji reaction to get it in ascending order.
+        React on the bot emoji reaction to get it in ascending order.
 
         **Arguments**
         <:01:813758721908932619>`No argument (If you have linked a clan).`
