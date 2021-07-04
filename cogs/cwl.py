@@ -17,6 +17,8 @@ from cogs.utils.paginator import RoundsPage
 
 
 class ClanWarLeague(commands.Cog):
+    """All commands relater to clan war league"""
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -24,34 +26,43 @@ class ClanWarLeague(commands.Cog):
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def cwl(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title="Commands available for cwl\n",
-                              description=f"**Type**\n"
-                                          f"• `{ctx.prefix}cwl war ClanTag     `\n"
-                                          f"• `{ctx.prefix}cwl squad ClanTag   `\n"
-                                          f"• `{ctx.prefix}cwl stars ClanTag   `\n"
-                                          f"• `{ctx.prefix}cwl ranks ClanTag   `\n"
-                                          f"• `{ctx.prefix}cwl roster ClanTag  `\n"
-                                          f"• `{ctx.prefix}cwl rounds ClanTag  `\n"
-                                          f"• `{ctx.prefix}cwl players ClanTag `\n"
-                                          f"• `{ctx.prefix}cwl export ClanTag  `\n"
-                                          f"• `{ctx.prefix}cwl attacks ClanTag `\n\n"
-                                          f"Please run **{ctx.prefix}help cwl** for more help.\n"
-                                          f"**If you have linked any clan to bot then you can also use Number "
-                                          "Shortcuts.**\n"
-                                          f"Run **{ctx.prefix}help db** for detailed help.",
+            e = discord.Embed(title="Commands available for cwl are:",
+                              description=f"• `{ctx.prefix}cwl war     `\n"
+                                          f"• `{ctx.prefix}cwl squad   `\n"
+                                          f"• `{ctx.prefix}cwl stars   `\n"
+                                          f"• `{ctx.prefix}cwl ranks   `\n"
+                                          f"• `{ctx.prefix}cwl roster  `\n"
+                                          f"• `{ctx.prefix}cwl rounds  `\n"
+                                          f"• `{ctx.prefix}cwl players `\n"
+                                          f"• `{ctx.prefix}cwl export  `\n"
+                                          f"• `{ctx.prefix}cwl attacks `\n",
                               color=0x1faaea)
-            e.set_footer(text=self.bot.user.name, icon_url=self.bot.user.avatar_url)
+            e.set_footer(f'Use {ctx.prefix}help command for more help.')
             await ctx.send(embed=e)
-
-    @cwl.before_invoke
-    async def before_activity(self, ctx):
-        try:
-            await ctx.trigger_typing()
-        except:
-            return
 
     @cwl.command()
     async def squad(self, ctx, *args):
+        """Tells you the master roster of players in the current league.
+        These players were selected while searching for the league war.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl squad`
+        <:02:813801187992141824>`{prefix}cwl squad #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl squad Nick_`
+        <:04:813801188809375764>`{prefix}cwl squad @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl squad 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
@@ -105,6 +116,25 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def war(self, ctx, *args):
+        """Tells you about the current league war with some basic stats and clan rosters.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl war`
+        <:02:813801187992141824>`{prefix}cwl war #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl war Nick_`
+        <:04:813801188809375764>`{prefix}cwl war @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl war 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         message = await ctx.send(embed=embed)
@@ -168,6 +198,27 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def attacks(self, ctx, *args):
+        """Tells you about the attacks by a clan in all the rounds.
+        This fetches all the available rounds so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl attacks`
+        <:02:813801187992141824>`{prefix}cwl attacks #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl attacks Nick_`
+        <:04:813801188809375764>`{prefix}cwl attacks @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl attacks 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         embeds = []
@@ -235,6 +286,27 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def stars(self, ctx, *args):
+        """Get a list of total stars by clan member in the current league.
+        This fetches all the league rounds so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl stars`
+        <:02:813801187992141824>`{prefix}cwl stars #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl stars Nick_`
+        <:04:813801188809375764>`{prefix}cwl stars @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl stars 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         group, clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
         await self.cwl_total_stars(ctx, group, clan)
 
@@ -276,6 +348,27 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def ranks(self, ctx, *args):
+        """Get all the clans rank in the current league group.
+        This fetches all the league wars so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl ranks`
+        <:02:813801187992141824>`{prefix}cwl ranks #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl ranks Nick_`
+        <:04:813801188809375764>`{prefix}cwl ranks @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl ranks 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         group, clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
         await self.cwl_clans_ranking(ctx, group)
 
@@ -298,6 +391,26 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def roster(self, ctx, *args):
+        """Tells you the roster(composition) of all the clans in league group.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl roster`
+        <:02:813801187992141824>`{prefix}cwl roster #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl roster Nick_`
+        <:04:813801188809375764>`{prefix}cwl roster @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl roster 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
         msg = await ctx.send(embed=embed)
@@ -326,6 +439,26 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def players(self, ctx, *args):
+        """Tells you about the players selected for all the available rounds of clan and opponent.
+        This fetches all the league rounds so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl players`
+        <:02:813801187992141824>`{prefix}cwl players #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl players Nick_`
+        <:04:813801188809375764>`{prefix}cwl players @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl players 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         embeds = []
@@ -338,6 +471,27 @@ class ClanWarLeague(commands.Cog):
 
     @cwl.command()
     async def rounds(self, ctx, *args):
+        """Tells you about all the available wars in the league.
+        This fetches all the league wars for a clan so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl rounds`
+        <:02:813801187992141824>`{prefix}cwl rounds #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl rounds Nick_`
+        <:04:813801188809375764>`{prefix}cwl rounds @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl rounds 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         embeds = []
@@ -349,8 +503,29 @@ class ClanWarLeague(commands.Cog):
         await pagination.paginate()
 
     @cwl.command()
-    @commands.cooldown(3, 15, commands.BucketType.user)
+    @commands.cooldown(3, 300, commands.BucketType.user)
     async def export(self, ctx, *args):
+        """Export all the players performace in the Excel spreadsheet for the clan in league.
+        This fetches all the league wars and then writes it in excel sheet so it's a bit slow process.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}cwl export`
+        <:02:813801187992141824>`{prefix}cwl export #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}cwl export Nick_`
+        <:04:813801188809375764>`{prefix}cwl export @Nick_#8044`
+        <:05:813801189417156638>`{prefix}cwl export 2`
+
+        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        """
+
         group, default_clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
         message = await ctx.send(
             embed=discord.Embed(description="Generating Excel Data <a:loading:784651381419409408>"))
@@ -473,6 +648,13 @@ class ClanWarLeague(commands.Cog):
         embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"
         embed.set_thumbnail(url=default_clan.badge.url)
         await message.edit(embed=embed)
+
+    @cwl.before_invoke
+    async def before_activity(self, ctx):
+        try:
+            await ctx.trigger_typing()
+        except:
+            return
 
 
 def setup(bot):
