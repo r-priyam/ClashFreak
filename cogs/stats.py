@@ -53,7 +53,7 @@ def object_at(addr):
 
 
 # noinspection PyProtectedMember,PyBroadException
-class Stats(commands.Cog):
+class Stats(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
         self.process = psutil.Process()
