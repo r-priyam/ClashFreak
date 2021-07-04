@@ -72,11 +72,15 @@ class ClanTagConverter(commands.Converter):
         if len(args) == 0:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
-            if not fetch:
-                raise commands.BadArgument(f'No clan is linked to your profile. To link one please check '
-                                           f'{ctx.prefix}help profile. To look for an individual clan please run '
-                                           f'`{ctx.prefix}{ctx.command.qualified_name} #ClanTag`')
-            return fetch['tag']
+            query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
+            fetch_channel = await ctx.bot.db.fetchrow(query_channel, ctx.channel.id)
+            if not fetch_channel:
+                if not fetch:
+                    raise commands.BadArgument(f'No clan is linked to your profile or to this channel. To link one '
+                                               f'please check {ctx.prefix}help profile or {ctx.prefix}config. '
+                                               f'To look for an individual clan please run `{ctx.prefix}'
+                                               f'{ctx.command.qualified_name} #ClanTag`')
+            return fetch['tag'] if fetch_channel is None else fetch_channel['clan_tag']
 
         if negative_regex.match(args[0]):
             raise commands.BadArgument('Please provide the position in positive number.')
