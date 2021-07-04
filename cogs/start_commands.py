@@ -14,6 +14,8 @@ from cogs.utils.verification import clan_verification
 
 
 class StartCommands(commands.Cog):
+    """All commands related to start the automations"""
+
     def __init__(self, bot):
         self.bot = bot
 

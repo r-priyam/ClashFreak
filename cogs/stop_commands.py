@@ -6,6 +6,8 @@ from cogs.utils.converters import ClanConverter
 
 
 class StopCommands(commands.Cog):
+    """All commands related to stop the automations"""
+
     def __init__(self, bot):
         self.bot = bot
 
