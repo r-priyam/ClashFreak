@@ -106,9 +106,9 @@ class StartCommands(commands.Cog):
                                       f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
                                       f"• `{ctx.prefix}start donation #CLANTAG        `\n"
                                       f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
-                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `\n",
+                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `",
                           colour=0x00afff)
-        e.set_footer(f'Use {ctx.prefix}help command for more help.')
+        e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
         await ctx.send(embed=e)
 
     @start.command()

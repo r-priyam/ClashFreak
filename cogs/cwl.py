@@ -35,9 +35,9 @@ class ClanWarLeague(commands.Cog):
                                           f"• `{ctx.prefix}cwl rounds  `\n"
                                           f"• `{ctx.prefix}cwl players `\n"
                                           f"• `{ctx.prefix}cwl export  `\n"
-                                          f"• `{ctx.prefix}cwl attacks `\n",
+                                          f"• `{ctx.prefix}cwl attacks `",
                               color=0x1faaea)
-            e.set_footer(f'Use {ctx.prefix}help command for more help.')
+            e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
             await ctx.send(embed=e)
 
     @cwl.command()
