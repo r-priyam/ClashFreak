@@ -20,9 +20,9 @@ class StopCommands(commands.Cog):
                           f"• `{ctx.prefix}stop warfeed #CLANTAG          `\n"
                           f"• `{ctx.prefix}stop donation #CLANTAG         `\n"
                           f"• `{ctx.prefix}stop lastonline #CLANTAG       `\n"
-                          f"• `{ctx.prefix}stop donationboard #CLANTAG    `\n\n"
-                          f"Run **{ctx.prefix}help setup** for more help.",
+                          f"• `{ctx.prefix}stop donationboard #CLANTAG    `\n",
                           colour=0x00afff)
+        e.set_footer(f'Use {ctx.prefix}help command for more help.')
         await ctx.send(embed=e)
 
     @staticmethod
@@ -42,6 +42,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def clanlog(self, ctx, clan: ClanConverter = None):
+        """Stops the clan member logs in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop clanlog #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -63,6 +75,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def lastonline(self, ctx, clan: ClanConverter = None):
+        """Stops the last online board in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop lastonline #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -83,6 +107,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def cgboard(self, ctx, clan: ClanConverter):
+        """Stops the clan games board in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop cgboard #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -105,6 +141,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def embed(self, ctx, clan: ClanConverter = None):
+        """Stops the clan promotional embed in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop embed #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -124,6 +172,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def donationboard(self, ctx, clan: ClanConverter = None):
+        """Stops the donation board in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop donationboard #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -164,6 +224,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def warfeed(self, ctx, clan: ClanConverter = None):
+        """Stops the war feed in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop war feed #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -183,6 +255,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def donation(self, ctx, clan: ClanConverter = None):
+        """Stops the donation logs in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop lastonline #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
@@ -204,6 +288,18 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def boost(self, ctx, clan: ClanConverter = None):
+        """Stops the super troops board in the server if enabled.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}stop boost #2RUYVJVU `
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if clan is None:
             raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
 
