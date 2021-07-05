@@ -76,9 +76,14 @@ class MyHelp(commands.HelpCommand):
         await self.context.send("This is help group")
 
     async def send_cog_help(self, cog):
-        if cog.qualified_name not in ('Setup', 'Start', 'Stop', 'Clan', 'Player', 'War', 'Cwl', 'Profile', 'Activity',
+        if cog.qualified_name not in ('Setup', 'Clan', 'Player', 'War', 'Cwl', 'Profile', 'Activity',
                                       'Tournament', 'Config', 'Misc'):
             raise commands.BadArgument('No help found for the provided category.')
+        if cog.qualified_name == 'Setup':
+            cogs = [self.context.bot.get_cog('Start'), self.context.bot.get_cog('Stop')]
+            for cog in cogs:
+                embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
+                await self.context.send(embed=embed.format_page)
 
         embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
         await self.context.send(embed=embed.format_page)
