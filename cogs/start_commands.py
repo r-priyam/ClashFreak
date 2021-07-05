@@ -13,8 +13,33 @@ from cogs.utils.time_danny import human_timedelta
 from cogs.utils.verification import clan_verification
 
 
-class StartCommands(commands.Cog):
-    """All commands related to start the automations"""
+class StartCommands(commands.Cog, name='Start'):
+    """All commands related to start the automations
+
+    **`{prefix}start embed ClanTag`**
+    Starts the live updating clan promotional embed in the channel where command was ran
+
+    **`{prefix}start clanlog ClanTag`**
+    Starts the clan member logs in the channel where command was ran
+
+    **`{prefix}start cgboard ClanTag`**
+    Starts the clan games board in the channel where command was ran
+
+    **`{prefix}start warfeed ClanTag`**
+    Starts the clan war feed in the channel where command was ran
+
+    **`{prefix}start donation ClanTag`**
+    Starts the clan donation logs in the channel where command was ran
+
+    **`{prefix}start boost ClanTag`**
+    Starts the clan super troops board in the channel where command was ran
+
+    **`{prefix}start lastonline ClanTag`**
+    Starts the clan estimated last online board in the channel where command was ran
+
+    **`{prefix}start donationboard ClanTag`**
+    Starts the clan donation board in the channel where command was ran
+    """
 
     def __init__(self, bot):
         self.bot = bot
@@ -97,19 +122,7 @@ class StartCommands(commands.Cog):
     @commands.group(invoke_without_command=True)
     @commands.cooldown(3, 20, commands.BucketType.user)
     async def start(self, ctx):
-        e = discord.Embed(title=f"Commands Available for {ctx.prefix}start are:",
-                          description=f"**Type**\n"
-                                      f"• `{ctx.prefix}start embed #CLANTAG           `\n"
-                                      f"• `{ctx.prefix}start boost #CLANTAG           `\n"
-                                      f"• `{ctx.prefix}start clanlog #CLANTAG         `\n"
-                                      f"• `{ctx.prefix}start cgboard #CLANTAG         `\n"
-                                      f"• `{ctx.prefix}start warfeed #CLANTAG         `\n"
-                                      f"• `{ctx.prefix}start donation #CLANTAG        `\n"
-                                      f"• `{ctx.prefix}start lastonline #CLANTAG      `\n"
-                                      f"• `{ctx.prefix}start donationboard #CLANTAG   `",
-                          colour=0x00afff)
-        e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
-        await ctx.send(embed=e)
+        await ctx.send_help('Start')
 
     @start.command()
     @checks.manage_guild()
@@ -232,7 +245,7 @@ class StartCommands(commands.Cog):
     @start.command()
     @checks.manage_guild()
     async def lastonline(self, ctx, clan: ClanConverter = None):
-        """Starts the live updating clan promotional embed in the channel where command was ran.
+        """Starts the clan estimated last online board in the channel where command was ran.
 
         **Key Features**
         <:01:813839265876148224>`Updates per 30 minutes`

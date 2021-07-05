@@ -5,27 +5,40 @@ from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
 
 
-class StopCommands(commands.Cog):
-    """All commands related to stop the automations"""
+class StopCommands(commands.Cog, name='Stop'):
+    """All commands related to stop the automations
+
+    **`{ctx.prefix}stop embed ClanTag`**
+    Stops the clan promotional embed in the server if enabled for the clan
+
+    **`{ctx.prefix}stop clanlog ClanTag`**
+    Stops the clan member logs in the server if enabled for the clan
+
+    **`{ctx.prefix}stop cgboard ClanTag`**
+    Stops the clan games board in the server if enabled for the clan
+
+    **`{ctx.prefix}stop warfeed ClanTag`**
+    Stops the war feed in the server if enabled for the clan
+
+    **`{ctx.prefix}stop donation ClanTag`**
+    Stops the donation logs in the server if enabled for the clan
+
+    **`{ctx.prefix}stop boost ClanTag`**
+    Stops the super troops board in the server if enabled for the clan
+
+    **`{ctx.prefix}stop lastonline ClanTag`**
+    Stops the last online board in the server if enabled for the clan
+
+    **`{ctx.prefix}stop donationboard ClanTag`**
+    Stops the donation board in the server if enabled for the clan
+    """
 
     def __init__(self, bot):
         self.bot = bot
 
     @commands.group(invoke_without_command=True)
     async def stop(self, ctx):
-        e = discord.Embed(title=f"Commands Available for {ctx.prefix}stop are:",
-                          description=f"**Type**\n"
-                          f"• `{ctx.prefix}stop embed #CLANTAG            `\n"
-                          f"• `{ctx.prefix}stop boost #CLANTAG            `\n"
-                          f"• `{ctx.prefix}stop clanlog #CLANTAG          `\n"
-                          f"• `{ctx.prefix}stop cgboard #CLANTAG          `\n"
-                          f"• `{ctx.prefix}stop warfeed #CLANTAG          `\n"
-                          f"• `{ctx.prefix}stop donation #CLANTAG         `\n"
-                          f"• `{ctx.prefix}stop lastonline #CLANTAG       `\n"
-                          f"• `{ctx.prefix}stop donationboard #CLANTAG    `",
-                          colour=0x00afff)
-        e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
-        await ctx.send(embed=e)
+        await ctx.send_help('Stop')
 
     @staticmethod
     async def success_embed(ctx, clan, detail, channel):
@@ -44,7 +57,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def clanlog(self, ctx, clan: ClanConverter = None):
-        """Stops the clan member logs in the server if enabled.
+        """Stops the clan member logs in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -77,7 +90,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def lastonline(self, ctx, clan: ClanConverter = None):
-        """Stops the last online board in the server if enabled.
+        """Stops the last online board in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -109,7 +122,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def cgboard(self, ctx, clan: ClanConverter):
-        """Stops the clan games board in the server if enabled.
+        """Stops the clan games board in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -143,7 +156,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def embed(self, ctx, clan: ClanConverter = None):
-        """Stops the clan promotional embed in the server if enabled.
+        """Stops the clan promotional embed in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -174,7 +187,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def donationboard(self, ctx, clan: ClanConverter = None):
-        """Stops the donation board in the server if enabled.
+        """Stops the donation board in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -226,7 +239,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def warfeed(self, ctx, clan: ClanConverter = None):
-        """Stops the war feed in the server if enabled.
+        """Stops the war feed in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -257,7 +270,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def donation(self, ctx, clan: ClanConverter = None):
-        """Stops the donation logs in the server if enabled.
+        """Stops the donation logs in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
@@ -290,7 +303,7 @@ class StopCommands(commands.Cog):
     @stop.command()
     @checks.manage_guild()
     async def boost(self, ctx, clan: ClanConverter = None):
-        """Stops the super troops board in the server if enabled.
+        """Stops the super troops board in the server if enabled for the clan.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**

@@ -13,7 +13,29 @@ from cogs.utils.time_danny import human_timedelta
 
 
 class Misc(commands.Cog):
-    """All miscellaneous commands for bot"""
+    """All miscellaneous commands for bot
+
+    **`{prefix}about`**
+    Information about the bot
+
+    **`{prefix}invite`**
+    Gives the bot invite link. Feel free to share around :)
+
+    **`{prefix}kick PlayerTag`**
+    Add a note for a player with a reason why kicked!
+
+    **`{prefix}kick check PlayerTag`**
+    Checks if there's any past kick note(s) for a player
+
+    **`{prefix}permissions`**
+    Lists bot permissions for the channel
+
+    **`{prefix}serverinfo`**
+    Gives the basic server information with the basic information of clans linked to server in pagination format
+
+    **`{prefix}userinfo`**
+    Gives the list of all accounts and clans linked with an user
+    """
 
     def __init__(self, bot):
         self.bot = bot
@@ -81,7 +103,7 @@ class Misc(commands.Cog):
 
     @commands.command()
     async def permissions(self, ctx, channel: discord.TextChannel = None):
-        """Lists bot required permissions for the channel
+        """Lists bot permissions for the channel
 
         **Argument**
         <:don:822863655267074068>`Channel` - **Optional**

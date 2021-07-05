@@ -8,7 +8,19 @@ from cogs.utils import checks, converters, player_helper
 
 # noinspection PyBroadException
 class Player(commands.Cog):
-    """All the commands related to a player"""
+    #  All the classes in this cog, their commands are mentioned over here as
+    #  i am not intrested in overridding the default help very much.
+    """All the commands related to a player
+
+    **`{prefix}player`**
+    Tells you about the player, player clan and player troops
+
+    **`{prefix}troops`**
+    Tells you about the player all laboratory items and heroes
+
+    **`{prefix}upgrades`**
+    Tells you about the upgradable laboratory items and heroes
+    """
 
     def __init__(self, bot):
         self.bot = bot

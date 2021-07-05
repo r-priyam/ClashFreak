@@ -14,7 +14,33 @@ from cogs.utils.tasks_helper import super_troops_board
 
 # noinspection SpellCheckingInspection,PyBroadException
 class Clan(commands.Cog):
-    """All the commands related to clan.
+    #  All the classes in this cog, their commands are mentioned over here as
+    #  i am not intrested in overridding the default help very much.
+    """All the commands related to a clan.
+
+    **`{prefix}badge`**
+    Gives the clan badge in the high quality image format
+
+    **`{prefix}clan`**
+    Tells you the clan general information including the clan composition(roster)
+
+    **`{prefix}compo`**
+    Gives the clan current Town Hall roster in the embed format with the average count
+
+    **`{prefix}donations`**
+    Tells you about the clan members donations/receives
+
+    **`{prefix}heroes`**
+    Tells you about the heroes levels of clan members
+
+    **`{prefix}players`**
+    Gives you a embed list of clan members with their league badge, town hall and tag
+
+    **`{prefix}trophies`**
+    Tells you about the clan members current trophies with attack/defence wins
+
+    **`{prefix}super troops`**
+    Get a list of clan players with active super troops
     """
 
     def __init__(self, bot):
@@ -389,7 +415,7 @@ class Clan(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     async def super(self, ctx):
-        await ctx.send(f"The correct way to run this command is **{ctx.prefix}super troops ClanTag**")
+        await ctx.send_help('super troops')
 
     @super.command()
     async def troops(self, ctx, *args):

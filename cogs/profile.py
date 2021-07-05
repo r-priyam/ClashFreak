@@ -10,7 +10,36 @@ from discord.ext import commands
 from cogs.utils import checks
 
 
-class Add(commands.Cog):
+class Add(commands.Cog, name='Profile'):
+    #  All the classes in this cog, their commands are mentioned over here as
+    #  i am not intrested in overridding the default help very much.
+    """All commands related to user profile
+
+    **`{prefix}add base PlayerTag`**
+    Links an account to user
+
+    **`{prefix}add clan ClanTag`**
+    Links a clan to user
+
+    **`{prefix}forcelink base User PlayerTag`**
+    Force links an account to user
+
+    **`{prefix}forcelink User ClanTag`**
+    Force links a clan to user
+
+    **`{prefix}forceremove base User PlayerTag`**
+    Force removes an account from the user
+
+    **`{prefix}forceremove clan User ClanTag`**
+    Force removes a clan from the user
+
+    **`{prefix}remove base PlayerTag`**
+    Removes linked account from user
+
+    **`{prefix}remove clan ClanTag`**
+    Removes linked clan from user
+    """
+
     def __init__(self, bot):
         self.bot = bot
 

@@ -10,7 +10,38 @@ from cogs.utils.timezones import timezones
 
 
 class Config(commands.Cog):
-    """All commands related to bot configuration"""
+    """All commands related to bot configuration
+
+    **`{prefix}disable`**
+    Disables bot command in that channel where command was ran
+
+    **`{prefix}enable`**
+    Enables the bot commands in a channel if disabled previously
+
+    **`{prefix}link ClanTag`**
+    Links a Clan to the Channel
+
+    **`{prefix}prefix NewPrefix`**
+    Changes the bot default prefix for the server
+
+    **`{prefix}profilerole add @Role`**
+    Gives a role the power to use the bot forcelink and forceremove commands.
+
+    **`{prefix}profilerole remove`**
+    Removes the role from the Permissions list of using forcelink/forceremove command if configured previously
+
+    **`{prefix}resetprefix`**
+    Changes the custom prefix for server and reverts to default
+
+    **`{prefix}requirements ClanTag Requirements`**
+    Changes the clan requirements for `Clan Promotional Embed` if enabled in the server
+
+    **`{prefix}timezone location`**
+    Sets user time zone in the bot
+
+    **`{prefix}unlink ClanTag`**
+    Unlinks a clan from the channel where command was ran.
+    """
 
     def __init__(self, bot):
         self.bot = bot

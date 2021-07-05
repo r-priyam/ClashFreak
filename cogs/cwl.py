@@ -16,8 +16,38 @@ from cogs.utils.emojis import town_hall_emojis
 from cogs.utils.paginator import RoundsPage
 
 
-class ClanWarLeague(commands.Cog):
-    """All commands relater to clan war league"""
+class ClanWarLeague(commands.Cog, name='Cwl'):
+    #  All the classes in this cog, their commands are mentioned over here as
+    #  i am not intrested in overridding the default help very much.
+    """All commands relater to clan war league
+
+    **`{prefix}cwl attacks`**
+    Tells you about the attacks by a clan in all the rounds
+
+    **`{prefix}cwl export`**
+    Export all the players performace in the Excel spreadsheet for the clan in league
+
+    **`{prefix}cwl players`**
+    Tells you about the players selected for all the available rounds of clan and opponent
+
+    **`{prefix}cwl ranks`**
+    Get all the clans rank in the current league group
+
+    **`{prefix}cwl roster`**
+    Tells you the roster(composition) of all the clans in league group
+
+    **`{prefix}cwl rounds`**
+    Tells you about all the available wars in the league
+
+    **`{prefix}cwl squad`**
+    Tells you the master roster of players in the current league
+
+    **`{prefix}cwl stars`**
+    Get a list of total stars by clan member in the current league
+
+    **`{prefix}cwl war`**
+    Tells you about the current league war with some basic stats and clan rosters
+    """
 
     def __init__(self, bot):
         self.bot = bot
@@ -26,19 +56,7 @@ class ClanWarLeague(commands.Cog):
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def cwl(self, ctx):
         if ctx.invoked_subcommand is None:
-            e = discord.Embed(title="Commands available for cwl are:",
-                              description=f"• `{ctx.prefix}cwl war     `\n"
-                                          f"• `{ctx.prefix}cwl squad   `\n"
-                                          f"• `{ctx.prefix}cwl stars   `\n"
-                                          f"• `{ctx.prefix}cwl ranks   `\n"
-                                          f"• `{ctx.prefix}cwl roster  `\n"
-                                          f"• `{ctx.prefix}cwl rounds  `\n"
-                                          f"• `{ctx.prefix}cwl players `\n"
-                                          f"• `{ctx.prefix}cwl export  `\n"
-                                          f"• `{ctx.prefix}cwl attacks `",
-                              color=0x1faaea)
-            e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
-            await ctx.send(embed=e)
+            await ctx.send_help('Cwl')
 
     @cwl.command()
     async def squad(self, ctx, *args):
@@ -113,7 +131,6 @@ class ClanWarLeague(commands.Cog):
         e.set_footer(text=await data.footer_text)
         return e
 
-
     @cwl.command()
     async def war(self, ctx, *args):
         """Tells you about the current league war with some basic stats and clan rosters.
@@ -180,8 +197,9 @@ class ClanWarLeague(commands.Cog):
         e = discord.Embed(colour=data.embed_colour)
         e.set_author(name=war.clan.name, url=war.clan.share_link, icon_url=war.clan.badge.url)
         war_details = f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})\n\n' \
-                    f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: {time}'
-        e.add_field(name="War Against" if war.state == 'inWar' else 'War Ended Against', value=war_details, inline=False)
+                      f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: {time}'
+        e.add_field(name="War Against" if war.state == 'inWar' else 'War Ended Against', value=war_details,
+                    inline=False)
         e.set_footer(text=await data.footer_text)
         if len(attacks_remaining) == 0:
             e.add_field(name="<:green:770283297422835722>Attack Completed",

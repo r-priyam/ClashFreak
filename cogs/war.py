@@ -9,7 +9,19 @@ from cogs.utils.time_danny import human_timedelta
 
 # noinspection PyBroadException
 class War(commands.Cog):
-    """All commands related to war"""
+    #  All the classes in this cog, their commands are mentioned over here as
+    #  i am not intrested in overridding the default help very much.
+    """All commands related to a war
+
+    **`{prefix}attacks`**
+    Gives you the clan current war attack(s) information
+
+    **`{prefix}remaining`**
+    Gives you the list of remaining attack(s) for the current war of a clan
+
+    **`{prefix}war`**
+    Gives you the clan current war information with the basic statistics
+    """
 
     def __init__(self, bot):
         self.bot = bot
