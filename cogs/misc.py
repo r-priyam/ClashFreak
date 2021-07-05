@@ -73,7 +73,7 @@ class MyHelp(commands.HelpCommand):
         await self.context.send(embed=embed)
 
     async def send_group_help(self, group):
-        await self.context.send("This is help group")
+        pass
 
     async def send_cog_help(self, cog):
         if cog.qualified_name not in ('Setup', 'Clan', 'Player', 'War', 'Cwl', 'Profile', 'Activity',
