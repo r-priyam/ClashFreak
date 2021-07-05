@@ -32,7 +32,6 @@ initial_extensions = ['cogs.activity',
                       'cogs.admin',
                       'cogs.background_management',
                       'cogs.boards_syncer',
-                      'cogs.channel_links',
                       'cogs.bot_events',
                       'cogs.clan',
                       'cogs.config_',
@@ -40,7 +39,6 @@ initial_extensions = ['cogs.activity',
                       # 'cogs.cwl_war_events',
                       'cogs.data_syncer',
                       'cogs.games',
-                      'cogs.help',
                       'cogs.last_online',
                       'cogs.misc',
                       'cogs.player',
@@ -124,10 +122,9 @@ def _prefix_callable(bot, msg):
 class ClashFreak(commands.Bot):
     def __init__(self):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
-        super().__init__(command_prefix=_prefix_callable, case_insensitive=True, help_command=None,
-                         cached_messages=False, chunk_guilds_at_startup=False, heartbeat_timeout=150.0,
-                         strip_after_prefix=True, activity=discord.Game(name="+help"),
-                         allowed_mentions=allowed_mentions, intents=intents)
+        super().__init__(command_prefix=_prefix_callable, case_insensitive=True, cached_messages=False,
+                         chunk_guilds_at_startup=False, heartbeat_timeout=150.0, strip_after_prefix=True,
+                         activity=discord.Game(name="+help"), allowed_mentions=allowed_mentions, intents=intents)
 
         self.version = "v3.0"
         self.client_id = config.client_id
