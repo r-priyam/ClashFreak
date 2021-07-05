@@ -48,13 +48,16 @@ class MyHelp(commands.HelpCommand):
             'help': 'Shows help about the bot, a command, or a category'
         })
 
+    async def send(self, **kwargs):
+        await self.get_destination().send(**kwargs)
+
     async def send_bot_help(self, mapping):
         e = discord.Embed(description=help_message, colour=0x2874a6)
         e.set_author(name='Clash Freak Help Commands', url='https://www.clashfreak.games',
                      icon_url=self.context.bot.user.avatar_url)
         e.set_thumbnail(url=self.context.bot.user.avatar_url)
         e.set_footer(text=f'Use "{self.clean_prefix}help Category" for more info on a category')
-        await self.context.send(embed=e)
+        await self.send(embed=e)
 
     async def send_command_help(self, command):
         embed = discord.Embed(colour=0x2874a6)
@@ -70,10 +73,30 @@ class MyHelp(commands.HelpCommand):
                 embed.description = command.help.format(prefix=self.clean_prefix) or 'No help found...'
         except AttributeError:
             return
-        await self.context.send(embed=embed)
+        await self.send(embed=embed)
 
     async def send_group_help(self, group):
-        pass
+        subcommands = group.commands
+        if len(subcommands) == 0:
+            return await self.send_command_help(group)
+
+        entries = await self.filter_commands(subcommands, sort=True)
+        if len(entries) == 0:
+            return await self.send_command_help(group)
+
+        embed = discord.Embed(colour=0x2874a6)
+        embed.title = f'{self.clean_prefix}{group.qualified_name} commands'
+        embed.set_footer(text=f'Use "{self.clean_prefix}help command" for more info on a command.')
+        if group.help:
+            embed.description = group.help
+        for command in entries:
+            if command.full_parent_name:
+                name = self.clean_prefix + command.full_parent_name + " " + command.name
+            else:
+                name = self.clean_prefix + command.name
+
+            embed.add_field(name=name, value=command.short_doc or 'No help given...', inline=False)
+        await self.send(embed=embed)
 
     async def send_cog_help(self, cog):
         if cog.qualified_name not in ('Setup', 'Clan', 'Player', 'War', 'Cwl', 'Profile', 'Activity',
@@ -86,7 +109,7 @@ class MyHelp(commands.HelpCommand):
                 await self.context.send(embed=embed.format_page)
 
         embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
-        await self.context.send(embed=embed.format_page)
+        await self.send(embed=embed.format_page)
 
 
 class Misc(commands.Cog):
