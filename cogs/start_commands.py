@@ -13,6 +13,12 @@ from cogs.utils.time_danny import human_timedelta
 from cogs.utils.verification import clan_verification
 
 
+class Setup(commands.Cog):
+    #  this is a fake cog to send the start and stop commands at once in help.
+    def __init__(self, bot):
+        self.bot = bot
+
+
 class StartCommands(commands.Cog, name='Start'):
     """All commands related to start the automations
 
@@ -558,3 +564,4 @@ class StartCommands(commands.Cog, name='Start'):
 
 def setup(bot):
     bot.add_cog(StartCommands(bot))
+    bot.add_cog(Setup(bot))
