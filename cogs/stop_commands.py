@@ -38,6 +38,7 @@ class StopCommands(commands.Cog, name='Stop'):
 
     @commands.group()
     async def stop(self, ctx):
+        """All commands related to stop the automations"""
         if ctx.invoked_subcommand is None:
             await ctx.send_help('Stop')
 
@@ -218,7 +219,7 @@ class StopCommands(commands.Cog, name='Stop'):
         if clan.tag in self.bot.donation_board_tags:
             self.bot.donation_board_tags.remove(clan.tag)
 
-    @stop.command()
+    @stop.command(hidden=True)
     @checks.manage_guild()
     async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:

@@ -19,7 +19,7 @@ from cogs.utils.paginator import RoundsPage
 class ClanWarLeague(commands.Cog, name='Cwl'):
     #  All the classes in this cog, their commands are mentioned over here as
     #  i am not intrested in overridding the default help very much.
-    """All commands relater to clan war league
+    """All commands related to clan war league
 
     **`{prefix}cwl attacks`**
     Tells you about the attacks by a clan in all the rounds
@@ -55,6 +55,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
     @commands.group()
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def cwl(self, ctx):
+        """All commands related to clan war league"""
+
         if ctx.invoked_subcommand is None:
             await ctx.send_help('Cwl')
 

@@ -415,6 +415,8 @@ class Clan(commands.Cog):
 
     @commands.group()
     async def super(self, ctx):
+        """Tells you about the active super troops of clan members."""
+
         if ctx.invoked_subcommand is None:
             await ctx.send_help('super troops')
 
@@ -454,6 +456,8 @@ class Summary(commands.Cog):
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 300, commands.BucketType.user)
     async def summary(self, ctx):
+        """All commands related to summary"""
+
         e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}summary are:\n",
                           description=f"• `{ctx.prefix}summary donations `\n\n"
                                       f"Run **{ctx.prefix}help clan** for more help.",

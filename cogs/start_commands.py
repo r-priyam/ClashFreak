@@ -128,6 +128,8 @@ class StartCommands(commands.Cog, name='Start'):
     @commands.group()
     @commands.cooldown(3, 20, commands.BucketType.user)
     async def start(self, ctx):
+        """All commands related to start the automations"""
+
         if ctx.invoked_subcommand is None:
             await ctx.send_help('Start')
 
@@ -293,7 +295,7 @@ class StartCommands(commands.Cog, name='Start'):
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
         await self.start_message(ctx, clan, 'Clan Last Online Board', 'Per 30 Minutes')
 
-    @start.command()
+    @start.command(hidden=True)
     @checks.manage_guild()
     async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:

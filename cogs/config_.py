@@ -103,6 +103,8 @@ class Config(commands.Cog):
     @checks.is_admin()
     @commands.group(invoke_without_command=True)
     async def profilerole(self, ctx):
+        """All commands related to giving a certain role the specific permission"""
+
         e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}profilerole are:\n",
                           description=f"• `{ctx.prefix}profilerole add Role `\n"
                                       f"• `{ctx.prefix}profilerole remove   `",
