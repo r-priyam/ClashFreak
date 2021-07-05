@@ -282,22 +282,23 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                 except KeyError:
                     players_att[member.tag] = count + 1
 
-        sorted_tuples = sorted(players.items(), key=lambda item: item[1], reverse=True)
-        sorted_dict = {k: v for k, v in sorted_tuples}
-        player_name = ""
-        for idx, (i, j) in enumerate(sorted_dict.items()):
-            for k, l in players_dest.items():
-                for m, n in players_att.items():
-                    for o, p in players_star.items():
-                        if k == i and k == m and m == o:
-                            player = await self.bot.coc.get_player(i)
-                            player_name += f'{idx + 1:<3}{j:<5}{l:<4}{p:}/{n:<3}{player.name:<16}\n'
+        final_data = []
+        for player_tag, stars_count in players.items():
+            player = await self.bot.coc.get_player(player_tag)
+            final_data.append((stars_count, players_dest.get(player_tag, 0),
+                               players_star.get(player_tag, 0), players_att.get(player_tag, 0), player.name))
+
+        final_data.sort(key=lambda star: (star[1], star[2]), reverse=True)
+        player_stats = ""
+        for index, (player_data) in enumerate(final_data):
+            player_stats += f'{index + 1:<3}{player_data[0]:<5}{player_data[1]:<4}{player_data[2]}/' \
+                            f'{player_data[3]:<3}{player_data[4]:<16}\n'
         colour_clan = await clan_embed_colour(clan.level)
-        if not player_name:
+        if not player_stats:
             e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=colour_clan)
         else:
             e = discord.Embed(
-                description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_name}```",
+                description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_stats}```",
                 timestamp=datetime.utcnow(), colour=colour_clan)
         e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
         await message.edit(embed=e)
