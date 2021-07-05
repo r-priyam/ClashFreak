@@ -125,10 +125,11 @@ class StartCommands(commands.Cog, name='Start'):
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         return embed
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     @commands.cooldown(3, 20, commands.BucketType.user)
     async def start(self, ctx):
-        await ctx.send_help('Start')
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('Start')
 
     @start.command()
     @checks.manage_guild()

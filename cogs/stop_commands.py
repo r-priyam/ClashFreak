@@ -36,9 +36,10 @@ class StopCommands(commands.Cog, name='Stop'):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def stop(self, ctx):
-        await ctx.send_help('Stop')
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('Stop')
 
     @staticmethod
     async def success_embed(ctx, clan, detail, channel):
