@@ -8,28 +8,28 @@ from cogs.utils.converters import ClanConverter
 class StopCommands(commands.Cog, name='Stop'):
     """All commands related to stop the automations
 
-    **`{ctx.prefix}stop embed ClanTag`**
+    **`{prefix}stop embed ClanTag`**
     Stops the clan promotional embed in the server if enabled for the clan
 
-    **`{ctx.prefix}stop clanlog ClanTag`**
+    **`{prefix}stop clanlog ClanTag`**
     Stops the clan member logs in the server if enabled for the clan
 
-    **`{ctx.prefix}stop cgboard ClanTag`**
+    **`{prefix}stop cgboard ClanTag`**
     Stops the clan games board in the server if enabled for the clan
 
-    **`{ctx.prefix}stop warfeed ClanTag`**
+    **`{prefix}stop warfeed ClanTag`**
     Stops the war feed in the server if enabled for the clan
 
-    **`{ctx.prefix}stop donation ClanTag`**
+    **`{prefix}stop donation ClanTag`**
     Stops the donation logs in the server if enabled for the clan
 
-    **`{ctx.prefix}stop boost ClanTag`**
+    **`{prefix}stop boost ClanTag`**
     Stops the super troops board in the server if enabled for the clan
 
-    **`{ctx.prefix}stop lastonline ClanTag`**
+    **`{prefix}stop lastonline ClanTag`**
     Stops the last online board in the server if enabled for the clan
 
-    **`{ctx.prefix}stop donationboard ClanTag`**
+    **`{prefix}stop donationboard ClanTag`**
     Stops the donation board in the server if enabled for the clan
     """
 
