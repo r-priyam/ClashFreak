@@ -12,6 +12,78 @@ from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
 
 
+help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+help Setup`\n
+**[Clan/Player Activity](https://www.clashfreak.games/commands#activity)** : `+help Activity`\n
+**[Profile](https://www.clashfreak.games/commands#profile)** : `+help Profile`\n
+**[Player](https://www.clashfreak.games/commands#player)** : `+help Player`\n
+**[Clan](https://www.clashfreak.games/commands#clan)** : `+help Clan`\n
+**[War](https://www.clashfreak.games/commands#war)** : `+help War`\n
+**[Clan War League](https://www.clashfreak.games/commands#cwl)** : `+help Cwl`\n
+**[Tournament](https://www.clashfreak.games/commands#tournament)** : `+help Tournament`\n
+**[Config](https://www.clashfreak.games/commands#config)** : `+help Config`\n
+**[Misc](https://www.clashfreak.games/commands#misc)** : `+help Misc`\n
+**[Support Server](https://discord.gg/VmK3hQmysq)** | **[Support Bot Development](https://www.patreon.com/clashfreak)**
+"""
+
+
+class GroupHelpPageSource:
+    def __init__(self, group, *, prefix):
+        self.group = group
+        self.prefix = prefix
+        self.title = f'{self.group.qualified_name} Commands'
+        self.description = self.group.description
+
+    @property
+    def format_page(self):
+        embed = discord.Embed(title=self.title, description=self.description.format(prefix=self.prefix),
+                              colour=0x2874a6)
+        embed.set_footer(text=f'Use "{self.prefix}help command" for more info on a command.')
+        return embed
+
+
+class MyHelp(commands.HelpCommand):
+    def __init__(self):
+        super().__init__(command_attrs={
+            'cooldown': commands.Cooldown(1, 3.0, commands.BucketType.member),
+            'help': 'Shows help about the bot, a command, or a category'
+        })
+
+    async def send_bot_help(self, mapping):
+        e = discord.Embed(description=help_message, colour=0x2874a6)
+        e.set_author(name='Clash Freak Help Commands', url='https://www.clashfreak.games',
+                     icon_url=self.context.bot.user.avatar_url)
+        e.set_thumbnail(url=self.context.bot.user.avatar_url)
+        e.set_footer(text=f'Use "{self.clean_prefix}help Category" for more info on a category')
+        await self.context.send(embed=e)
+
+    async def send_command_help(self, command):
+        embed = discord.Embed(colour=0x2874a6)
+        if command.full_parent_name:
+            embed.title = self.clean_prefix + command.full_parent_name + " " + command.name
+        else:
+            embed.title = self.clean_prefix + command.name
+
+        try:
+            if command.description:
+                embed.description = f'{command.description}\n\n{command.help.format(prefix=self.clean_prefix)}'
+            else:
+                embed.description = command.help.format(prefix=self.clean_prefix) or 'No help found...'
+        except AttributeError:
+            return
+        await self.context.send(embed=embed)
+
+    async def send_group_help(self, group):
+        await self.context.send("This is help group")
+
+    async def send_cog_help(self, cog):
+        if cog.qualified_name not in ('Setup', 'Start', 'Stop', 'Clan', 'Player', 'War', 'Cwl', 'Profile', 'Activity',
+                                      'Tournament', 'Config', 'Misc'):
+            raise commands.BadArgument('No help found for the provided category.')
+
+        embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
+        await self.context.send(embed=embed.format_page)
+
+
 class Misc(commands.Cog):
     """All miscellaneous commands for bot
 
@@ -40,6 +112,9 @@ class Misc(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.invite = self.invite_link
+        self._original_help_command = bot.help_command
+        bot.help_command = MyHelp()
+        bot.help_command.cog = self
 
     @property
     def invite_link(self):
