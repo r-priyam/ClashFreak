@@ -287,21 +287,21 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         final_data = []
         for player_tag, stars_count in players.items():
             player = await self.bot.coc.get_player(player_tag)
-            final_data.append((stars_count, players_dest.get(player_tag, 0),
+            final_data.append((emojis.town_hall_emojis[player.town_hall], stars_count, players_dest.get(player_tag, 0),
                                players_star.get(player_tag, 0), players_att.get(player_tag, 0), player.name))
 
         final_data.sort(key=lambda star: (star[1], star[2]), reverse=True)
         player_stats = ""
         for index, (player_data) in enumerate(final_data):
-            player_stats += f'{index + 1:<3}{player_data[0]:<5}{player_data[1]:<4}{player_data[2]}/' \
-                            f'{player_data[3]:<3}{player_data[4]:<16}\n'
-        colour_clan = await clan_embed_colour(clan.level)
+            player_stats += f'{player_data[0]}`{index + 1:<3}{player_data[1]:<5}{player_data[2]:<4}{player_data[3]}/' \
+                            f'{player_data[4]:<3}{player_data[5]:<16}`\n'
+
         if not player_stats:
-            e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=colour_clan)
+            e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=0x1f8b4c)
         else:
             e = discord.Embed(
-                description=f"CWL Players Leaderboard\n```#  Stars  % Att.     IGN         \n{player_stats}```",
-                timestamp=datetime.utcnow(), colour=colour_clan)
+                description=f"**CWL Players Leaderboard**\n<:h:862269426354749511>`#  Stars  % Att.     IGN         `\n"
+                            f"{player_stats}", colour=discord.colour.blue)
         e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
         await message.edit(embed=e)
 
