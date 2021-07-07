@@ -46,7 +46,6 @@ initial_extensions = ['cogs.activity',
                       'cogs.start_commands',
                       'cogs.stats',
                       'cogs.stop_commands',
-                      'cogs.test',
                       'cogs.war',
                       'cogs.war_events',
                       'cogs.tournament']
