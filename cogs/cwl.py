@@ -297,11 +297,10 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                             f'{player_data[4]:<3}{player_data[5]:<16}`\n'
 
         if not player_stats:
-            e = discord.Embed(description="No one attacked yet", timestamp=datetime.utcnow(), colour=0x1f8b4c)
+            e = discord.Embed(description="No one attacked yet")
         else:
-            e = discord.Embed(
-                description=f"**CWL Players Leaderboard**\n<:h:862269426354749511>`#  Stars  % Att.     IGN         `\n"
-                            f"{player_stats}", colour=discord.colour.blue)
+            e = discord.Embed(description=f"**CWL Players Leaderboard**\n<:h:862269426354749511>`#  Stars  % Att.     "
+                                          f"IGN         `\n{player_stats}", colour=0x1f8b4c)
         e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
         await message.edit(embed=e)
 
