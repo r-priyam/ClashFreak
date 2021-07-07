@@ -309,7 +309,7 @@ class MessagePaginator(Pages):
 
 class CWLPages:
     #  This is just a re implementation of the Pages above ^ to help me with CWL rounds pagination.
-    def __init__(self, ctx, *, entries, per_page=1, show_entry_count=True) -> None:
+    def __init__(self, ctx, *, entries, per_page=1, show_entry_count=True, war_status) -> None:
         self.bot = ctx.bot
         self.entries = entries
         self.message = ctx.message
@@ -332,6 +332,7 @@ class CWLPages:
             ('6️⃣', self.sixth_page),
             ('7️⃣', self.seventh_page),
         ]
+        self.war_status = war_status
 
         if ctx.guild is not None:
             self.permissions = self.channel.permissions_for(ctx.guild.me)
@@ -453,7 +454,8 @@ class CWLPages:
         pass
 
     async def paginate(self):
-        first_page = self.show_page(len(self.entries) - 1, first=True)
+        page_number = len(self.entries) - 1 if self.war_status is False else len(self.entries)
+        first_page = self.show_page(page_number, first=True)
         if not self.paginating:
             await first_page
         else:
