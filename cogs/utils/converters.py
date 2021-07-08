@@ -39,7 +39,7 @@ class PlayerTagConverter(commands.Converter):
                 player_tag = [n[0] for n in fetch][int(args[0]) - 1]
             except IndexError:
                 raise commands.BadArgument(f'No account is linked at position {args[0]} in your profile. '
-                                           f'Run {ctx.prefix}userinfo to check the accounts position.')
+                                           f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
             return player_tag
 
         if user_regex.match(args[0]):
@@ -57,7 +57,7 @@ class PlayerTagConverter(commands.Converter):
                 player_tag = [n[0] for n in fetch][int(args[1]) - 1]
             except IndexError:
                 raise commands.BadArgument(f'No account is linked at position {args[0]} in user profile. '
-                                           f'Run `{ctx.prefix}userinfo user` to check the accounts position.')
+                                           f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
             return player_tag
 
         raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
@@ -98,7 +98,7 @@ class ClanTagConverter(commands.Converter):
                 clan_tag = [n[0] for n in fetch][int(args[0]) - 1]
             except IndexError:
                 raise commands.BadArgument(f'No clan is linked at position {args[0]} in your profile. '
-                                           f'Run {ctx.prefix}userinfo to check the clans position.')
+                                           f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
 
             return clan_tag
 
@@ -117,7 +117,7 @@ class ClanTagConverter(commands.Converter):
                 clan_tag = [n[0] for n in fetch][int(args[1]) - 1]
             except IndexError:
                 raise commands.BadArgument(f'No clan is linked at position {args[0]} in user profile. '
-                                           f'Run `{ctx.prefix}userinfo user` to check the clans position.')
+                                           f'Run `{ctx.prefix}userinfo user` to check the linked clans position.')
 
             return clan_tag
 
