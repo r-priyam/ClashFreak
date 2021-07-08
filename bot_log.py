@@ -1,5 +1,4 @@
 import asyncio
-import datetime
 import itertools
 import logging
 import logging.handlers
@@ -7,7 +6,6 @@ import math
 
 import discord
 from google.cloud import logging as glogging
-import pytz
 
 import config
 
@@ -35,7 +33,7 @@ def setup_logging(bot):
 
     log = logging.getLogger()
     log.setLevel(logging.INFO)
-    dt_fmt = datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d-%m-%Y %H:%M:%S %Z')
+    dt_fmt = '%H:%M:%S'
     fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
     handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
     handler.setLevel(logging.INFO)
