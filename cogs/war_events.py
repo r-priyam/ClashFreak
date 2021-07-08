@@ -25,8 +25,10 @@ class WarEvents(commands.Cog):
         self.war_tags = []
         self.war_batch_lock = asyncio.Lock(loop=bot.loop)
 
-        self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00'))
-        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30'))
+        self.bot.scheduler.add_job(self.delete_cwl_data, CronTrigger(day='01', hour='10', minute='00',
+                                                                     timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(self.load_cwl_checker, CronTrigger(day='01', hour='13', minute='30',
+                                                                      timezone=self.bot.time_zone))
         self.tasks = [self.check_clan_war]
 
     @property

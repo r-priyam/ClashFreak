@@ -38,7 +38,8 @@ class LastOnline(commands.Cog):
         self.insert_leave_data.start()
         self.insert_activity_donation.start()
         self.insert_activity_tracker_data.start()
-        self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00'))
+        self.bot.scheduler.add_job(self.check_last_online, CronTrigger(hour='18', minute='45', second='00',
+                                                                       timezone=self.bot.time_zone))
 
         self.insert_activity.add_exception_type(asyncpg.PostgresConnectionError)
         self.insert_join_data.add_exception_type(asyncpg.PostgresConnectionError)

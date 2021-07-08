@@ -26,7 +26,8 @@ class CwlWarEvents(commands.Cog):
         self.update_cwl_war_message.start()
         self.update_cwl_end_message.start()
         self.bot.scheduler.add_job(self.cwl_last_war_update,
-                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30'))
+                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30',
+                                               timezone=self.bot.time_zone))
 
     def cog_unload(self):
         self.check_cwl_war.stop()

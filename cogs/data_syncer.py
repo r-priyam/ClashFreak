@@ -14,15 +14,20 @@ class DataSyncer(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.bot.scheduler.add_job(self.reset_clan_games,
-                                   CronTrigger(day="22", hour='11', minute='00', second='00'))
+                                   CronTrigger(day="22", hour='11', minute='00', second='00',
+                                               timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.reset_clan_games_data,
-                                   CronTrigger(day="22", hour='11', minute='30', second='00'))
+                                   CronTrigger(day="22", hour='11', minute='30', second='00',
+                                               timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.clan_games_new_board,
-                                   CronTrigger(day="22", hour='10', minute='30', second='00'))
+                                   CronTrigger(day="22", hour='10', minute='30', second='00',
+                                               timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.clear_clan_activity_data,
-                                   CronTrigger(day="22", hour='05', minute='30', second='00'))
+                                   CronTrigger(day="22", hour='05', minute='30', second='00',
+                                               timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.donation_board_reset,
-                                   CronTrigger(day="28", hour='06', minute='45', second='00'))
+                                   CronTrigger(day="28", hour='06', minute='45', second='00',
+                                               timezone=self.bot.time_zone))
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
         await asyncio.sleep(0.5)

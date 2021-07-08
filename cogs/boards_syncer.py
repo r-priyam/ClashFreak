@@ -43,13 +43,18 @@ class BoardsSyncer(commands.Cog):
         self.bot = bot
         bot.clan_games = False
         self.check_clan_games_time.start()
-        self.bot.scheduler.add_job(self.clan_embed_update, CronTrigger(minute='59'))
-        self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute='59'))
-        self.bot.scheduler.add_job(self.last_online_board_update, CronTrigger(minute='59, 30'))
-        self.bot.scheduler.add_job(self.clan_games_board_update, CronTrigger(minute='59, 30'))
-        self.bot.scheduler.add_job(self.war_message_update, CronTrigger(minute='59, 30'))
+        self.bot.scheduler.add_job(self.clan_embed_update, CronTrigger(minute='59', timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute='59',
+                                                                           timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(self.last_online_board_update, CronTrigger(minute='59, 30',
+                                                                              timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(self.clan_games_board_update, CronTrigger(minute='59, 30',
+                                                                             timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(self.war_message_update, CronTrigger(minute='59, 30',
+                                                                        timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.super_troops_board_update,
-                                   CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23'))
+                                   CronTrigger(hour='1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23'),
+                                   timezone=self.bot.time_zone)
 
     def cog_unload(self):
         scheduler_tasks = [self.clan_embed_update, self.donation_board_update, self.last_online_board_update,
