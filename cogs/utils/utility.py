@@ -11,7 +11,6 @@ class EmbedUtil:
     @staticmethod
     def error_embed(description):
         embed = discord.Embed(title='Error', description=description, color=0xff3333)
-        embed.timestamp = datetime.datetime.utcnow()
         return embed
 
     @staticmethod
