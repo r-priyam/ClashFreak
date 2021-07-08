@@ -248,9 +248,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             wars += 1
             attack = await self.cwl_attacks(ctx, _league_war, data.war_tags)
             embeds.append(attack)
-            if wars == 6:
-                if war.state == 'warEnded':
-                    last_war = True
+            if wars == 6 and _league_war.state == 'warEnded':
+                last_war = True
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
@@ -495,9 +494,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
             members_details = await self.war_players(war, data_for_war)
             embeds.append(members_details)
-            if wars == 6:
-                if war.state == 'warEnded':
-                    last_war = True
+            if wars == 6 and _league_war.state == 'warEnded':
+                last_war = True
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
@@ -534,9 +532,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
             round_details = await self.cwl_war(_league_war, data_for_war)
             embeds.append(round_details)
-            if wars == 6:
-                if war.state == 'warEnded':
-                    last_war = True
+            if wars == 6 and _league_war.state == 'warEnded':
+                last_war = True
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
