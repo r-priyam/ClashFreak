@@ -19,7 +19,7 @@ class PlayerTagConverter(commands.Converter):
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
             if not fetch:
                 raise commands.BadArgument(f'No account is linked to your profile. To link one please check '
-                                           f'{ctx.prefix}help profile. To look for an individual player please run '
+                                           f'`{ctx.prefix}help add base`. To look for an individual player please run '
                                            f'`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`')
             return fetch['tag']
 
@@ -27,7 +27,7 @@ class PlayerTagConverter(commands.Converter):
             raise commands.BadArgument('Please provide the position in positive number.')
 
         if len(args) == 1 and zero_regex.match(args[0]):
-            raise commands.BadArgument(f'Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.')
+            raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
 
         if tag_validator.match(args[0].upper()):
             return args[0]
@@ -60,11 +60,8 @@ class PlayerTagConverter(commands.Converter):
                                            f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
             return player_tag
 
-        raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
-                                   f'• `{ctx.prefix}player`\n'
-                                   f'• `{ctx.prefix}player User`\n'
-                                   f'• `{ctx.prefix}player PlayerTag`\n'
-                                   f'• `{ctx.prefix}player DbPosition`\n')
+        raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
+                                   f'{ctx.command.qualified_name}` to see how to use this command.')
 
 
 class ClanTagConverter(commands.Converter):
@@ -77,7 +74,7 @@ class ClanTagConverter(commands.Converter):
             if not fetch_channel:
                 if not fetch:
                     raise commands.BadArgument(f'No clan is linked to your profile or to this channel. To link one '
-                                               f'please check {ctx.prefix}help profile or {ctx.prefix}config. '
+                                               f'please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`.'
                                                f'To look for an individual clan please run `{ctx.prefix}'
                                                f'{ctx.command.qualified_name} #ClanTag`')
             return fetch['tag'] if fetch_channel is None else fetch_channel['clan_tag']
@@ -86,7 +83,7 @@ class ClanTagConverter(commands.Converter):
             raise commands.BadArgument('Please provide the position in positive number.')
 
         if len(args) == 1 and zero_regex.match(args[0]):
-            raise commands.BadArgument(f'Positions start from 1 not from 0. Run {ctx.prefix}help db for more help.')
+            raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
 
         if tag_validator.match(args[0].upper()):
             return args[0]
@@ -117,16 +114,12 @@ class ClanTagConverter(commands.Converter):
                 clan_tag = [n[0] for n in fetch][int(args[1]) - 1]
             except IndexError:
                 raise commands.BadArgument(f'No clan is linked at position {args[0]} in user profile. '
-                                           f'Run `{ctx.prefix}userinfo user` to check the linked clans position.')
+                                           f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
 
             return clan_tag
 
-        raise commands.BadArgument('Seems like a wrong argument? Please check your argument. Expected:\n'
-                                   f'• `{ctx.prefix}{ctx.command.qualified_name}            `\n'
-                                   f'• `{ctx.prefix}{ctx.command.qualified_name} User       `\n'
-                                   f'• `{ctx.prefix}{ctx.command.qualified_name} ClanTag    `\n'
-                                   f'• `{ctx.prefix}{ctx.command.qualified_name} DbPosition `\n'
-                                   f'**DbPosition must be in between of 1 to 100**')
+        raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
+                                   f'{ctx.command.qualified_name}` to see how to use this command.')
 
 
 class UserPlayerConverter(commands.Converter):
