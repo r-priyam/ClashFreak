@@ -13,6 +13,15 @@ log = logging.getLogger(__name__)
 
 
 class Activity(commands.Cog):
+    """All commands related to activity graphs.
+
+    **`{prefix}activity bar`**
+    Get a bar graph showing the approximate activity recorded for a clan/member.
+
+    **`{prefix}activity line`**
+    Get a line graph showing the approximate activity recorded for a clan/member.
+    """
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -26,6 +35,30 @@ class Activity(commands.Cog):
 
     @activity.command()
     async def bar(self, ctx, *args):
+        """Get a bar graph showing the approximate activity recorded for a clan/member.
+        **Note**
+        <:rec:783289641515089951>Clash API doesn't provide the online data. All the data reflected in graph is manually
+        recorded by the bot by tracking some activities of players.
+        <:rec:783289641515089951>To get the good results clan last online board should be enabled.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Player Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}activity bar`
+        <:02:813801187992141824>`{prefix}activity bar #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}activity bar Nick_`
+        <:04:813801188809375764>`{prefix}activity bar @Nick_#8044`
+        <:05:813801189417156638>`{prefix}activity bar 2`
+
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
+        """
+
         graph_data = await ActivityBarConverter().convert(ctx, *args)
         x_axis, y_axis, data, time_zone = graph_data
 
@@ -60,6 +93,31 @@ class Activity(commands.Cog):
 
     @activity.command()
     async def line(self, ctx, *args):
+        """Get a line graph showing the approximate activity recorded for a clan/member.
+        **Note**
+        <:rec:783289641515089951>Clash API doesn't provide the online data. All the data reflected in graph is manually
+        recorded by the bot by tracking some activities of players.
+        <:rec:783289641515089951>To get the good results clan last online board should be enabled.
+
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Player Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}activity line`
+        <:02:813801187992141824>`{prefix}activity line #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}activity line Nick_`
+        <:04:813801188809375764>`{prefix}activity line @Nick_#8044`
+        <:05:813801189417156638>`{prefix}activity line 2`
+
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
+        """
+
         graph_data = await ActivityLineConverter().convert(ctx, *args)
         x_axis, y_axis, data, time_zone = graph_data
         fig, ax = plt.subplots(figsize=(10, 6), tight_layout=True)
