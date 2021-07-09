@@ -453,16 +453,13 @@ class Summary(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     @commands.cooldown(1, 300, commands.BucketType.user)
     async def summary(self, ctx):
         """All commands related to summary"""
 
-        e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}summary are:\n",
-                          description=f"• `{ctx.prefix}summary donations `\n\n"
-                                      f"Run **{ctx.prefix}help clan** for more help.",
-                          colour=0x00afff)
-        await ctx.send(embed=e)
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('summary')
 
     @summary.command()
     async def donations(self, ctx):
