@@ -78,12 +78,14 @@ async def donation_board(self, clan, toggle_type):
         donation = player.donations + data['don']
         receive = player.received + data['rec']
         details.append((donation, receive, player.name))
+
     if toggle_type == 0:
         details = details
     elif toggle_type == 1:
         details.sort(key=lambda don: don[0], reverse=False)
     else:
         details.sort(key=lambda don: don[0], reverse=True)
+
     for data in details:
         total_data += f'{data[0]:<7}{data[1]:<7}{data[2]}\n'
 

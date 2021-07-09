@@ -256,7 +256,7 @@ class Config(commands.Cog):
 
     @checks.manage_guild()
     @edit.command()
-    async def donationboard(self, ctx, clan: ClanConverter = None, toggle_type=None):
+    async def donationboard(self, ctx, clan: ClanConverter = None, toggle_type: int = None):
         """Edits the view of Clan Donation Board. By default it's view is as same as it appears in game.
 
         **Argument**
@@ -269,9 +269,9 @@ class Config(commands.Cog):
         `2`: Descending board, i.e highest donation on top and lowest in bottom.
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}edit donationboard 0`
-        <:bluearrow:783289640945713192>`{prefix}edit donationboard 1`
-        <:bluearrow:783289640945713192>`{prefix}edit donationboard 2`
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard #2RUYVJVU 0`
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard #2RUYVJVU 1`
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard #2RUYVJVU 2`
 
         **Required Permission**
         <:rec:783289641515089951>Manage Server
@@ -281,11 +281,11 @@ class Config(commands.Cog):
 
         if toggle_type is None:
             raise commands.BadArgument('Toggle type is a required argument which is missing. Run the command with it. '
-                                       f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
+                                       f'Check `{ctx.prefix}help {ctx.command.qualified_name}` for the help.')
 
-        if not toggle_type.isdigit() or toggle_type not in (0, 1, 2):
+        if toggle_type not in (0, 1, 2):
             raise commands.BadArgument('Toggle type must be in between of `0-2` '
-                                       f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
+                                       f'Check `{ctx.prefix}help {ctx.command.qualified_name}` for the help.')
 
         query = """SELECT guild_id FROM clan_donation_board WHERE guild_id = $1 AND clan_tag = $2  AND channel_id IS
                    NOT NULL """
@@ -296,7 +296,7 @@ class Config(commands.Cog):
                                        f'{clan.name}')
 
         query = """UPDATE clan_donation_board SET type = $1 WHERE clan_tag = $2"""
-        await ctx.db.execute(query, clan.tag)
+        await ctx.db.execute(query, toggle_type, clan.tag)
         await ctx.send(embed=discord.Embed(description="Donation board type updated. Changes will reflect in Clan "
                                            "Donation Board in the next sync!", color=ctx.green))
 

@@ -136,7 +136,7 @@ class BoardsSyncer(commands.Cog):
             try:
                 await self.safe_edit_donation_board(Details(self.bot, clan=clan,
                                                             channel_id=data[clan.tag].get('channel'),
-                                                            message_id=data[clan.tag].get('message_one'),
+                                                            message_id=data[clan.tag].get('message'),
                                                             type=data[clan.tag].get('type'),
                                                             content=message_update))
             except KeyError:
