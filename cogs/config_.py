@@ -1,4 +1,3 @@
-from curses.ascii import isdigit
 import datetime
 
 import discord
@@ -284,7 +283,7 @@ class Config(commands.Cog):
             raise commands.BadArgument('Toggle type is a required argument which is missing. Run the command with it. '
                                        f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
 
-        if toggle_type is not isdigit() or toggle_type not in (0, 1, 2):
+        if not toggle_type.isdigit() or toggle_type not in (0, 1, 2):
             raise commands.BadArgument('Toggle type must be in between of `0-2` '
                                        f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
 
