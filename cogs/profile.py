@@ -3,11 +3,38 @@ import datetime
 
 import asyncpg
 import coc
-from coc import utils
 import discord
 from discord.ext import commands
 
 from cogs.utils import checks
+from cogs.utils.converters import ClanConverter, PlayerConverter
+
+database_message = """Unlike all the other Clash Bots <@!761457566169300992> comes with a feature to run the commands without providing the Player/Clan tags always if you have linked multiple Accounts/Clans with bot. You don't have to enter the tags always.  # noqa: E501
+
+You can simply use the User Friendly database feature of the bot just by mentioning the number of your accounts/clans linked position.
+
+__For Example__:
+A user has 7 Player Accounts and 3 clans linked in <@!761457566169300992> database. So to get the information of 5th account he/she can simply run:
+`{prefix}player 5`
+To get the information of 2nd clan he/she can simply run:
+`{prefix}clan 2`
+
+**Question.** I am getting an error saying 'No clan/player is linked at the position .. in your profile'?
+Answer: Please run `{prefix}userinfo` to check the positions of your linked Accounts/Clans and then run the command accordingly.
+
+**Note**
+<:rec:783289641515089951>This database feature applies on all the **Player, Clan, War & CWL Commands**
+<:rec:783289641515089951>Position number shouldn't be grater than 100 for now.
+
+**Facing any difficulty?**
+Feel free to disturb me at [Support Server](https://discord.gg/VmK3hQmysq)
+
+**Want to help me with hosting costs?**
+[Support Bot Development](https://www.patreon.com/clashfreak) Yes, Everything of bot is free but in last hosting the bot isn't free. A small contribution of yours will keep me motivated to keep adding the features in bot.
+
+**Liked the bot?**
+Feel free to share it with your mates. Run `{prefix}invite` to get the invite link.
+"""
 
 
 class Add(commands.Cog, name='Profile'):
@@ -43,30 +70,34 @@ class Add(commands.Cog, name='Profile'):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def add(self, ctx):
-        e = discord.Embed(title=f"Commands for {ctx.prefix}add:\n",
-                          description=f"• `{ctx.prefix}add base BaseTag `\n"
-                                      f"• `{ctx.prefix}add clan ClanTag `\n\n"
-                                      f"Run **{ctx.prefix}help profile** for more help.\n",
-                          color=discord.Color.dark_theme())
-        await ctx.send(embed=e)
+        """All commands related to linking an account or clan in bot database for the user"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('add')
 
     @add.command()
-    async def base(self, ctx, player_tag=None):
-        if not player_tag:
-            raise commands.BadArgument("You have not provided me the Base Tag to Link into your Profile.")
+    async def base(self, ctx, player: PlayerConverter):
+        """Links a Player account/base in the bot database for the easy use around while running any player commands.
 
-        if not utils.is_valid_tag(player_tag):
-            raise commands.BadArgument("You didn't give me a proper tag! Please check your tag!")
+        **Argument**
+        <:don:822863655267074068>`Player Tag` - **Required**
 
-        try:
-            player = await ctx.coc.get_player(player_tag)
-        except coc.NotFound:
-            raise commands.BadArgument("Player Not Found! Please check your tag!")
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}add base #2RUYVJVU`
+
+        **Note**
+        <:rec:783289641515089951>No limit on linking the number of bases. You can link as much as you want.
+        <:rec:783289641515089951>User friendly database setup for the easy fetch of linked account details.
+        Run `{prefix}help database` for more help.
+        """
+
+        if not player:
+            raise commands.BadArgument("You have not provided me the Base Tag to link into your profile.")
 
         query = "SELECT user_id FROM players WHERE tag = $1 AND user_id = $2"
-        fetch = await ctx.db.fetchrow(query, player_tag, ctx.author.id)
+        fetch = await ctx.db.fetchrow(query, player.tag, ctx.author.id)
 
         if not fetch:
             def check(event):
@@ -88,39 +119,45 @@ class Add(commands.Cog, name='Profile'):
             try:
                 m = await self.bot.wait_for("message", check=check, timeout=120.0)
             except asyncio.TimeoutError:
-                return await ctx.send("Time ran out, please run the command again!")
+                return await ctx.send("Time ran out, Please run the command again!")
 
-            verify = await ctx.coc.verify_player_token(player_tag, m.content.strip())
+            verify = await ctx.coc.verify_player_token(player.tag, m.content.strip())
             if not verify:
                 raise commands.BadArgument("Verification failed! Please cross check your account API token!")
 
             await ctx.db.execute("INSERT INTO players (guild_id, user_id, tag, player_name)"
-                                 "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, player_tag, player.name)
+                                 "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, player.tag, player.name)
             embed = discord.Embed(description=f"Successfully Linked **{player.name}** to your account!",
-                                  colour=0x2ca405)
+                                  colour=ctx.green)
             embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
             await ctx.send(embed=embed)
         else:
             if ctx.author.id in [n for n in fetch]:
-                raise commands.BadArgument(f"Player Tag - {player_tag} is already linked to your profile.")
-            raise commands.BadArgument(f"Player Tag: {player_tag} is already linked to an user. Double check your tag, "
+                raise commands.BadArgument(f"Player Tag - {player.tag} is already linked to your profile.")
+            raise commands.BadArgument(f"Player Tag: {player.tag} is already linked to an user. Double check your tag, "
                                        "If you think that it's a mistake then contact the bot owner at support server.")
 
     @add.command()
-    async def clan(self, ctx, clan_tag=None):
-        if not clan_tag:
-            raise commands.BadArgument("You have not provided me the Clan Tag to Link into your Profile.")
+    async def clan(self, ctx, clan: ClanConverter):
+        """Links a Clan in the bot database for the easy use around while running any clan, war, cwl commands.
 
-        if not utils.is_valid_tag(clan_tag):
-            raise commands.BadArgument("You didn't give me a proper tag! Please check your tag!")
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}add clan #2RUYVJVU`
+
+        **Note**
+        <:rec:783289641515089951>No limit on linking the number of clans. You can link as much as you want.
+        <:rec:783289641515089951>User friendly database setup for the easy fetch of linked account details.
+        Run `{prefix}help database` for more help.
+        """
+
+        if not clan:
+            raise commands.BadArgument("You have not provided me the Clan Tag to link into your profile.")
 
         query = "SELECT tag FROM clans WHERE user_id = $1 AND tag = $2"
-        fetch = await ctx.db.fetch(query, ctx.author.id, coc.utils.correct_tag(clan_tag))
-
-        try:
-            clan = await ctx.coc.get_clan(clan_tag)
-        except coc.NotFound:
-            raise commands.BadArgument('Clan not found, please check your tag!')
+        fetch = await ctx.db.fetch(query, ctx.author.id, coc.utils.correct_tag(clan.tag))
 
         if fetch:
             raise commands.BadArgument(f'**{clan.name}({clan.tag})** is already linked to your profile.')
@@ -132,37 +169,40 @@ class Add(commands.Cog, name='Profile'):
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
         await ctx.send(embed=embed)
 
+    @commands.command(help=database_message, hidden=True)
+    async def database(self, ctx):
+        await ctx.send_help('database')
+
 
 class Remove(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def remove(self, ctx):
-        e = discord.Embed(title=f"Commands Available for {ctx.prefix}remove:\n",
-                          description=f"• `{ctx.prefix}remove base #BaseTag  `\n"
-                                      f"• `{ctx.prefix}remove clan #ClanTag  `\n\n"
-                                      f"Run **{ctx.prefix}help profile** for more help.\n",
-                          color=discord.Color.dark_theme())
-        await ctx.send(embed=e)
+        """All commands related to unlinking an account or clan from the bot for the user"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('remove')
 
     @remove.command()
-    async def base(self, ctx, player_tag=None):
-        if not player_tag:
-            return await ctx.send("You haven't provided me the Player Tag to remove from your profile!")
+    async def base(self, ctx, player: PlayerConverter):
+        """UnLinks an account from the bot database.
 
-        if not utils.is_valid_tag(player_tag):
-            raise commands.BadArgument('You didn\'t gave me a proper tag! Please check your tag!')
+        **Argument**
+        <:don:822863655267074068>`Player Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}remove base #2RUYVJVU`
+        """
+
+        if not player:
+            raise commands.BadArgument("You haven't provided me the Player Tag to remove from your profile!")
 
         query = "SELECT user_id, tag FROM players WHERE user_id = $1"
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
             raise commands.BadArgument("No Account is linked to your profile!")
-
-        try:
-            player = await self.bot.coc.get_player(player_tag)
-        except coc.NotFound:
-            raise commands.BadArgument('Player not found, please check your tag!')
 
         if player.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{player.name}({player.tag})** isn\'t linked to your profile.')
@@ -173,22 +213,23 @@ class Remove(commands.Cog):
         await ctx.send(embed=embed)
 
     @remove.command()
-    async def clan(self, ctx, clan_tag=None):
-        if not clan_tag:
-            return await ctx.send("You haven't provided me the Clan Tag to remove from your Profile!")
+    async def clan(self, ctx, clan: ClanConverter):
+        """UnLinks a clan from the bot database.
 
-        if not utils.is_valid_tag(clan_tag):
-            raise commands.BadArgument('You didn\'t gave me a proper tag! Please check your tag!')
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}remove clan #2RUYVJVU`
+        """
+
+        if not clan:
+            raise commands.BadArgument("You haven't provided me the Clan Tag to remove from your profile!")
 
         query = "SELECT user_id, tag FROM clans WHERE user_id = $1"
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
             raise commands.BadArgument("No Clan is linked to your profile!")
-
-        try:
-            clan = await self.bot.coc.get_clan(clan_tag)
-        except coc.NotFound:
-            raise commands.BadArgument('Clan not found, please check your tag!')
 
         if clan.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{clan.name}({clan.tag})** isn\'t linked to your profile.')
@@ -203,18 +244,35 @@ class ForceAdd(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def forcelink(self, ctx):
-        e = discord.Embed(title=f"Commands for {ctx.prefix}forcelink:\n",
-                          description=f"• `{ctx.prefix}forcelink base User BaseTag `\n"
-                                      f"• `{ctx.prefix}forcelink clan User ClanTag `\n\n"
-                                      f"Run **{ctx.prefix}help profile** for more help.\n",
-                          color=discord.Color.dark_theme())
-        await ctx.send(embed=e)
+        """All commands related to linking an account or clan forcefully to an user"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('forcelink')
 
     @checks.manage_profile()
     @forcelink.command()
     async def base(self, ctx, *args):
+        """Links an Account/Base in the bot database forcefully.
+
+        **Argument**
+        <:don:822863655267074068>`Player Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}forcelink base #2RUYVJVU`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Administrator
+        <:rec:783289641515089951>You can also Configure a role which can bypass the check for `forceremove`.
+        Run`{prefix}help profilerole add` for detailed help.
+
+        **Note**
+        <:rec:783289641515089951>No limit on linking the number of accounts. You can link as much as you want.
+        <:rec:783289641515089951>User friendly database setup for the easy fetch of linked account details.
+        Run `{prefix}help database` for more help.
+        """
+
         if len(args) != 2:
             raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
                                        f'{ctx.prefix}forcelink base @user PlayerTag**')
@@ -252,6 +310,25 @@ class ForceAdd(commands.Cog):
     @checks.manage_profile()
     @forcelink.command()
     async def clan(self, ctx, *args):
+        """Links a Clan in the bot database forcefully.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}forcelink clan #2RUYVJVU`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Administrator
+        <:rec:783289641515089951>You can also Configure a role which can bypass the check for `forceremove`.
+        Run`{prefix}help profilerole add` for detailed help.
+
+        **Note**
+        <:rec:783289641515089951>No limit on linking the number of clans. You can link as much as you want.
+        <:rec:783289641515089951>User friendly database setup for the easy fetch of linked account details.
+        Run `{prefix}help database` for more help.
+        """
+
         if len(args) != 2:
             raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
                                        f'{ctx.prefix}forcelink clan @user ClanTag**')
@@ -293,18 +370,30 @@ class ForceRemove(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def forceremove(self, ctx):
-        e = discord.Embed(title=f"Commands for {ctx.prefix}forceremove:\n",
-                          description=f"• `{ctx.prefix}forceremove base User BaseTag `\n"
-                                      f"• `{ctx.prefix}forceremove clan User ClanTag `\n\n"
-                                      f"Run **{ctx.prefix}help profile** for more help.\n",
-                          color=discord.Color.dark_theme())
-        await ctx.send(embed=e)
+        """All commands related to unlinking an account or clan forcefully from an user"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('add')
 
     @checks.manage_profile()
     @forceremove.command()
     async def base(self, ctx, *args):
+        """UnLinks an account from the bot database forcefully.
+
+        **Argument**
+        <:don:822863655267074068>`Player Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}forceremove base #2RUYVJVU`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Administrator
+        <:rec:783289641515089951>You can also Configure a role which can bypass the check for `forceremove`.
+        Run`{prefix}help profilerole add` for detailed help.
+        """
+
         if len(args) != 2:
             raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
                                        f'{ctx.prefix}forceremove base @user PlayerTag**')
@@ -344,6 +433,20 @@ class ForceRemove(commands.Cog):
     @checks.manage_profile()
     @forceremove.command()
     async def clan(self, ctx, *args):
+        """UnLinks a clan from the bot database forcefully.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}forceremove clan #2RUYVJVU`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Administrator
+        <:rec:783289641515089951>You can also Configure a role which can bypass the check for `forceremove`.
+        Run`{prefix}help profilerole add` for detailed help.
+        """
+
         if len(args) != 2:
             raise commands.BadArgument('You have not provided the arguments in correct format. **Correct format is: '
                                        f'{ctx.prefix}forceremove clan @user ClanTag**')
