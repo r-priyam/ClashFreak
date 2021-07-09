@@ -145,6 +145,30 @@ class UserClanConverter(commands.Converter):
             return clan
 
 
+class UserActivityConverter(commands.Converter):
+    async def convert(self, ctx, *args):
+        tag = await ClanTagConverter().convert(ctx, *args)
+        try:
+            clan = await ctx.coc.get_clan(tag)
+        except coc.NotFound:
+            clan = None
+
+        try:
+            player = await ctx.coc.get_player(tag)
+        except coc.NotFound:
+            player = None
+
+        if clan:
+            if clan.member_count == 0:
+                if player:
+                    return player
+            return clan
+
+        if player:
+            return player
+        raise commands.BadArgument('I can\'t find any Clan or Player with the provided tag. Please check your tag.')
+
+
 class ClanConverter(commands.Converter):
     async def convert(self, ctx, clan_tag) -> coc.Clan:
         try:
