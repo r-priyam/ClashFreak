@@ -29,9 +29,6 @@ class PlayerTagConverter(commands.Converter):
         if len(args) == 1 and zero_regex.match(args[0]):
             raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
 
-        if tag_validator.match(args[0].upper()):
-            return args[0]
-
         if position_regex.match(args[0]):
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetch(query, ctx.author.id)
@@ -41,6 +38,9 @@ class PlayerTagConverter(commands.Converter):
                 raise commands.BadArgument(f'No account is linked at position {args[0]} in your profile. '
                                            f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
             return player_tag
+
+        if tag_validator.match(args[0].upper()):
+            return args[0]
 
         if user_regex.match(args[0]):
             try:
@@ -85,9 +85,6 @@ class ClanTagConverter(commands.Converter):
         if len(args) == 1 and zero_regex.match(args[0]):
             raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
 
-        if tag_validator.match(args[0].upper()):
-            return args[0]
-
         if position_regex.match(args[0]):
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetch(query, ctx.author.id)
@@ -96,8 +93,10 @@ class ClanTagConverter(commands.Converter):
             except IndexError:
                 raise commands.BadArgument(f'No clan is linked at position {args[0]} in your profile. '
                                            f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
-
             return clan_tag
+
+        if tag_validator.match(args[0].upper()):
+            return args[0]
 
         if user_regex.match(args[0]):
             try:
