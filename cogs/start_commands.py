@@ -369,7 +369,7 @@ class StartCommands(commands.Cog, name='Start'):
         if clan_check is not True:
             return await ctx.send(embed=clan_check)
 
-        donation_message = await donation_board(self, clan)
+        donation_message = await donation_board(self, clan, 0)
         message = await ctx.send(embed=donation_message)
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, message.id, clan.tag)
         await self.start_message(ctx, clan, 'Clan Donation Board', 'Per 1 Hour')
