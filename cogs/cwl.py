@@ -7,13 +7,13 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 from cogs.utils import emojis
-from cogs.utils.time_danny import human_timedelta
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.converters import (ClanWarLeagueHelper,
-                                   UserClanWarLeagueConverter,
+from cogs.utils.converters import (UserClanWarLeagueConverter,
                                    UserClanWarLeagueGroupConverter)
 from cogs.utils.emojis import town_hall_emojis
+from cogs.utils.helper_classes import ClanWarLeagueHelper
 from cogs.utils.paginator import RoundsPage
+from cogs.utils.time_danny import human_timedelta
 
 
 class ClanWarLeague(commands.Cog, name='Cwl'):

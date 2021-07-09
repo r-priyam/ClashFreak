@@ -4,7 +4,7 @@ import asyncio
 
 import discord
 from discord.ext import commands
-from cogs.utils.utility import EmbedUtil
+from cogs.utils.helper_classes import EmbedHelper
 
 
 class _ContextDBAcquire:
@@ -36,7 +36,7 @@ class Context(commands.Context):
         self._db = None
         self.green = 0x4c9a48
         self.red = 0xff3333
-        self.error_helper = EmbedUtil(self.bot)
+        self.error_helper = EmbedHelper(self.bot)
 
     async def entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
