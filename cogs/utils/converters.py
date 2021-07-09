@@ -1,6 +1,7 @@
 import re
 
 import coc
+import pytz
 from cogs.utils.helper_classes import ClanWarLeagueHelper
 from discord.ext import commands
 
@@ -167,6 +168,109 @@ class UserActivityConverter(commands.Converter):
         if player:
             return player
         raise commands.BadArgument('I can\'t find any Clan or Player with the provided tag. Please check your tag.')
+
+
+class ActivityBarConverter(commands.Converter):
+    @staticmethod
+    def change_time_to_offset(time_zone, times, change_type) -> list:
+        if time_zone is not None:
+            new_timezone = pytz.timezone(time_zone)
+        else:
+            new_timezone = pytz.timezone("UTC")
+        if change_type == 'clan':
+            timestamp_format = "%I:%M%p"
+        else:
+            timestamp_format = "%d %b"
+        result = []
+        for current_timestamp in times:
+            result.append(current_timestamp.astimezone(new_timezone).strftime(timestamp_format))
+        return result
+
+    async def convert(self, ctx, *args):
+        data = await UserActivityConverter().convert(ctx, *args)
+        if isinstance(data, coc.Clan):
+            query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec
+                       FROM clan_activity_tracker WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS'
+                       GROUP BY 1
+                    """
+            query_date = """SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL
+                            '24 HOURS', now(), '1 hour'::interval) dd
+                         """
+        elif isinstance(data, coc.Player):
+            query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM
+                       clan_activity_tracker WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS'
+                       GROUP BY 1
+                    """
+            query_date = """SELECT date_trunc('day', dd)::timestamptz FROM generate_series (now() - INTERVAL '30 DAYS',
+                            now(), '1 day'::interval) dd
+                         """
+
+        fetch = await ctx.db.fetch(query, data.tag)
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
+
+        date_chain = await ctx.db.fetch(query_date)
+
+        value = []
+        for date in [n[0] for n in date_chain]:
+            value.append(activity_data.get(date, 0))
+
+        if isinstance(data, coc.Clan):
+            x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain], 'clan')
+        else:
+            x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain], 'player')
+        y = value
+        return x, y, data, fetch_user['time_zone']
+
+
+class ActivityLineConverter(commands.Converter):
+    @staticmethod
+    def change_time_to_offset(time_zone, times) -> list:
+        if time_zone is not None:
+            new_timezone = pytz.timezone(time_zone)
+        else:
+            new_timezone = pytz.timezone("UTC")
+        result = []
+        for current_timestamp in times:
+            result.append(current_timestamp.astimezone(new_timezone))
+        return result
+
+    async def convert(self, ctx, *args):
+        data = await UserActivityConverter().convert(ctx, *args)
+        if isinstance(data, coc.Clan):
+            query = """SELECT DATE_TRUNC('hour', recorded_at)::timestamptz, COUNT(DISTINCT player_tag) AS activity_rec
+                       FROM clan_activity_tracker WHERE clan_tag = $1 AND recorded_at >= now() - INTERVAL '24 HOURS'
+                       GROUP BY 1
+                    """
+            query_date = """SELECT date_trunc('hour', dd)::timestamptz FROM generate_series ( now() - INTERVAL
+                            '24 HOURS', now(), '1 hour'::interval) dd
+                         """
+        elif isinstance(data, coc.Player):
+            query = """SELECT DATE_TRUNC('day', recorded_at)::timestamptz, COUNT(player_tag) AS activity_rec FROM
+                       clan_activity_tracker WHERE player_tag = $1 AND recorded_at >= now() - INTERVAL '30 DAYS'
+                       GROUP BY 1
+                    """
+            query_date = """SELECT date_trunc('day', dd)::timestamptz FROM generate_series (now() - INTERVAL '30 DAYS',
+                            now(), '1 day'::interval) dd
+                         """
+
+        fetch = await ctx.db.fetch(query, data.tag)
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
+
+        date_chain = await ctx.db.fetch(query_date)
+
+        value = []
+        for date in [n[0] for n in date_chain]:
+            value.append(activity_data.get(date, 0))
+
+        x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain])
+        y = value
+        return x, y, data, fetch_user['time_zone']
 
 
 class ClanConverter(commands.Converter):
