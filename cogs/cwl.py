@@ -80,7 +80,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl squad @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl squad 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
@@ -152,7 +152,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl war @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl war 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
@@ -236,7 +236,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl attacks @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl attacks 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
@@ -329,7 +329,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl stars @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl stars 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         group, clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
@@ -391,7 +391,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl ranks @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl ranks 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         group, clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
@@ -433,7 +433,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl roster @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl roster 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
@@ -482,7 +482,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl players @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl players 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
@@ -519,7 +519,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl rounds @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl rounds 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
@@ -558,7 +558,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         <:04:813801188809375764>`{prefix}cwl export @Nick_#8044`
         <:05:813801189417156638>`{prefix}cwl export 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         group, default_clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)

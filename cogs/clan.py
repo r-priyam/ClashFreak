@@ -75,7 +75,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}compo @Nick_#8044`
         <:05:813801189417156638>`{prefix}compo 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -177,7 +177,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}clan @Nick_#8044`
         <:05:813801189417156638>`{prefix}clan 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -204,7 +204,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}players @Nick_#8044`
         <:05:813801189417156638>`{prefix}players 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -267,7 +267,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}donations @Nick_#8044`
         <:05:813801189417156638>`{prefix}donations 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -319,7 +319,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}heroes @Nick_#8044`
         <:05:813801189417156638>`{prefix}heroes 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -364,7 +364,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}trophies @Nick_#8044`
         <:05:813801189417156638>`{prefix}trophies 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -404,7 +404,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}badge @Nick_#8044`
         <:05:813801189417156638>`{prefix}badge 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -439,7 +439,7 @@ class Clan(commands.Cog):
         <:04:813801188809375764>`{prefix}super troops @Nick_#8044`
         <:05:813801189417156638>`{prefix}super troops 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
@@ -475,7 +475,7 @@ class Summary(commands.Cog):
         **Example**
         :small_blue_diamond: `{prefix}summary donations`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         query = """SELECT clan_tag FROM clan_ver_conf WHERE guild_id = $1"""

@@ -130,7 +130,7 @@ class War(commands.Cog):
         <:04:813801188809375764>`{prefix}war @Nick_#8044`
         <:05:813801189417156638>`{prefix}war 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserWarConverter().convert(ctx, *args)
@@ -213,7 +213,7 @@ class War(commands.Cog):
         <:04:813801188809375764>`{prefix}remaining @Nick_#8044`
         <:05:813801189417156638>`{prefix}remaining 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserWarConverter().convert(ctx, *args)
@@ -310,7 +310,7 @@ class War(commands.Cog):
         <:04:813801188809375764>`{prefix}attacks @Nick_#8044`
         <:05:813801189417156638>`{prefix}attacks 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         war = await UserWarConverter().convert(ctx, *args)

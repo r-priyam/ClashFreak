@@ -94,7 +94,7 @@ class Player(commands.Cog):
         <:04:813801188809375764>`{prefix}player @Nick_#8044`
         <:05:813801189417156638>`{prefix}player 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         player = await converters.UserPlayerConverter().convert(ctx, *args)
@@ -119,7 +119,7 @@ class Player(commands.Cog):
         <:04:813801188809375764>`{prefix}troops @Nick_#8044`
         <:05:813801189417156638>`{prefix}troops 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         player = await converters.UserPlayerConverter().convert(ctx, *args)
@@ -147,7 +147,7 @@ class Player(commands.Cog):
         <:04:813801188809375764>`{prefix}upgrades @Nick_#8044`
         <:05:813801189417156638>`{prefix}upgrades 2`
 
-        **Wondering what's `Database Position`? Run `{prefix}help database` for the help.**
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
         player = await converters.UserPlayerConverter().convert(ctx, *args)
