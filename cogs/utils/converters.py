@@ -284,6 +284,18 @@ class ClanConverter(commands.Converter):
         raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
 
 
+class PlayerConverter(commands.Converter):
+    async def convert(self, ctx, player_tag) -> coc.Clan:
+        try:
+            player = await ctx.coc.get_player(player_tag)
+        except coc.NotFound:
+            raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+
+        if player:
+            return player
+        raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+
+
 class ClanWarLeagueWar(commands.Converter):
     async def convert(self, ctx, clan_tag) -> coc.wars.ClanWar:
         try:
