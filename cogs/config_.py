@@ -1,3 +1,4 @@
+from curses.ascii import isdigit
 import datetime
 
 import discord
@@ -33,8 +34,11 @@ class Config(commands.Cog):
     **`{prefix}resetprefix`**
     Changes the custom prefix for server and reverts to default
 
-    **`{prefix}requirements ClanTag Requirements`**
+    **`{prefix}edit requirements ClanTag Requirements`**
     Changes the clan requirements for `Clan Promotional Embed` if enabled in the server
+
+    **`{prefix}edit donationboard ClanTag Type`**
+    Edits the view of Clan Donation Board. By default it's view is as same as it appears in game if enabled
 
     **`{prefix}timezone location`**
     Sets user time zone in the bot
@@ -205,17 +209,24 @@ class Config(commands.Cog):
                                       "command to enable this channel again.", colour=0x00ff00)
         await ctx.send(embed=e)
 
-    @commands.command()
+    @commands.group()
+    async def edit(self, ctx):
+        """All commands related to edit the basic config of some automations"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('edit')
+
     @checks.manage_guild()
+    @edit.command()
     async def requirements(self, ctx, clan: ClanConverter = None, *, requirements: str = None):
-        """Changes the clan requirements for `Clan Promotional Embed` if enabled in the server.
+        """Edits the clan requirements for `Clan Promotional Embed` if enabled in the server.
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
         <:don:822863655267074068>`Requirements` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}requirements #2RUYVJVU New requirements goes here`
+        <:bluearrow:783289640945713192>`{prefix}edit requirements #2RUYVJVU New requirements goes here`
 
         **Required Permission**
         <:rec:783289641515089951>Manage Server
@@ -243,6 +254,52 @@ class Config(commands.Cog):
         await ctx.send(embed=discord.Embed(description="Clan Requirements updated. Changes will reflect in Clan Embed"
                                                        " in the next sync!",
                                            color=ctx.green))
+
+    @checks.manage_guild()
+    @edit.command()
+    async def donationboard(self, ctx, clan: ClanConverter = None, toggle_type=None):
+        """Edits the view of Clan Donation Board. By default it's view is as same as it appears in game.
+
+        **Argument**
+        <:don:822863655267074068>`Clan Tag` - **Required**
+        <:don:822863655267074068>`Type` - **Required**
+
+        **Types**
+        `0`: Default board, i.e as same as it appears in game.
+        `1`: Ascending board, i.e lowest donation on top and highest in bottom.
+        `2`: Descending board, i.e highest donation on top and lowest in bottom.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard 0`
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard 1`
+        <:bluearrow:783289640945713192>`{prefix}edit donationboard 2`
+
+        **Required Permission**
+        <:rec:783289641515089951>Manage Server
+        """
+        if clan is None:
+            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+
+        if toggle_type is None:
+            raise commands.BadArgument('Toggle type is a required argument which is missing. Run the command with it. '
+                                       f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
+
+        if toggle_type is not isdigit() or toggle_type not in (0, 1, 2):
+            raise commands.BadArgument('Toggle type must be in between of `0-2` '
+                                       f'Check `{ctx.prefix} {ctx.command.qualified_name}` for the help.')
+
+        query = """SELECT guild_id FROM clan_donation_board WHERE guild_id = $1 AND clan_tag = $2  AND channel_id IS
+                   NOT NULL """
+        fetch = await ctx.db.fetchrow(query, ctx.guild.id, clan.tag)
+
+        if not fetch:
+            raise commands.BadArgument(f'I can\'t find any clan donation board running in this server for clan: '
+                                       f'{clan.name}')
+
+        query = """UPDATE clan_donation_board SET type = $1 WHERE clan_tag = $2"""
+        await ctx.db.execute(query, clan.tag)
+        await ctx.send(embed=discord.Embed(description="Donation board type updated. Changes will reflect in Clan "
+                                           "Donation Board in the next sync!", color=ctx.green))
 
     @commands.command(aliases=['tz'])
     @commands.cooldown(3, 10, commands.BucketType.user)

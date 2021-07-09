@@ -20,7 +20,7 @@ DEFAULT_SLEEP = 1.0
 
 
 class Details:
-    __slots__ = ('bot', 'clan', 'clan_tag', 'channel_id', 'message_id', 'message_two', 'content', 'missed_message')
+    __slots__ = ('bot', 'clan', 'clan_tag', 'channel_id', 'message_id', 'type', 'content', 'missed_message')
 
     def __init__(self, bot, **kwargs) -> None:
         self.bot = bot
@@ -29,7 +29,7 @@ class Details:
         self.clan_tag = data('clan_tag')
         self.channel_id = data('channel_id')
         self.message_id = data('message_id')
-        self.message_two = data('message_two')
+        self.type = data('type')
         self.content = data('content')
         self.missed_message = data('missed_message')
 
@@ -121,32 +121,23 @@ class BoardsSyncer(commands.Cog):
                 await self.bot.db.execute(query, details.clan.tag)
                 return
 
-            if details.message_two:
-                try:
-                    message = await details.channel.fetch_message(details.message_two)
-                    await message.delete()
-                    query_delete = "UPDATE clan_donation_board SET message_id_2 = NULL WHERE clan_tag = $1"
-                    await self.bot.db.execute(query_delete, details.clan.tag)
-                except(discord.Forbidden, discord.NotFound):
-                    return
-
     async def donation_board_update(self):
         if self.bot.maintenance:
             return
 
-        query = """SELECT clan_tag, channel_id, message_id, message_id_2 FROM clan_donation_board WHERE
+        query = """SELECT clan_tag, channel_id, message_id, type FROM clan_donation_board WHERE
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
 
-        data = {n['clan_tag']: {'channel': n['channel_id'], 'message_one': n['message_id'],
-                                'message_two': n['message_id_2']} for n in fetch}
+        data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
+                                'type': n['type']} for n in fetch}
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
-            message_update = await donation_board(self, clan)
+            message_update = await donation_board(self, clan, data[clan.tag].get('type'))
             try:
                 await self.safe_edit_donation_board(Details(self.bot, clan=clan,
                                                             channel_id=data[clan.tag].get('channel'),
                                                             message_id=data[clan.tag].get('message_one'),
-                                                            message_two=data[clan.tag].get('message_two'),
+                                                            type=data[clan.tag].get('type'),
                                                             content=message_update))
             except KeyError:
                 continue

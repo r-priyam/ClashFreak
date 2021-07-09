@@ -63,8 +63,9 @@ async def embed_update(clan, requirements):
     return embed
 
 
-async def donation_board(self, clan):
+async def donation_board(self, clan, toggle_type):
     total_data = ''
+    details = []
     e = discord.Embed(timestamp=datetime.utcnow())
     players = await clan.get_detailed_members().flatten()
     for player in players:
@@ -76,8 +77,16 @@ async def donation_board(self, clan):
         data = saved_donations.get(player.tag, {'don': 0, 'rec': 0})
         donation = player.donations + data['don']
         receive = player.received + data['rec']
+        details.append((donation, receive, player.name))
+    if toggle_type == 0:
+        details = details
+    elif toggle_type == 1:
+        details.sort(key=lambda don: don[0], reverse=False)
+    else:
+        details.sort(key=lambda don: don[0], reverse=True)
+    for data in details:
+        total_data += f'{data[0]:<7}{data[1]:<7}{data[2]}\n'
 
-        total_data += f'{donation:<7}{receive:<7}{player.name}\n'
     e.description = f'```Don.   Rec.   In Game Name          \n{total_data}```'
     e.colour = await clan_embed_colour(clan.level)
     e.set_author(name=f'{clan.name} - {clan.tag}', url=clan.share_link, icon_url=clan.badge.url)
