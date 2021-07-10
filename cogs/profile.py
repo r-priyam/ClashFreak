@@ -258,9 +258,10 @@ class ForceAdd(commands.Cog):
 
         **Argument**
         <:don:822863655267074068>`Player Tag` - **Required**
+        <:don:822863655267074068>`User` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}forcelink base #2RUYVJVU`
+        <:bluearrow:783289640945713192>`{prefix}forcelink base @user #2RUYVJVU`
 
         **Required Permissions**
         <:rec:783289641515089951>Administrator
@@ -314,9 +315,10 @@ class ForceAdd(commands.Cog):
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
+        <:don:822863655267074068>`User` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}forcelink clan #2RUYVJVU`
+        <:bluearrow:783289640945713192>`{prefix}forcelink clan @user #2RUYVJVU`
 
         **Required Permissions**
         <:rec:783289641515089951>Administrator
@@ -384,9 +386,10 @@ class ForceRemove(commands.Cog):
 
         **Argument**
         <:don:822863655267074068>`Player Tag` - **Required**
+        <:don:822863655267074068>`User` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}forceremove base #2RUYVJVU`
+        <:bluearrow:783289640945713192>`{prefix}forceremove base @user #2RUYVJVU`
 
         **Required Permissions**
         <:rec:783289641515089951>Administrator
@@ -437,9 +440,10 @@ class ForceRemove(commands.Cog):
 
         **Argument**
         <:don:822863655267074068>`Clan Tag` - **Required**
+        <:don:822863655267074068>`User` - **Required**
 
         **Example**
-        <:bluearrow:783289640945713192>`{prefix}forceremove clan #2RUYVJVU`
+        <:bluearrow:783289640945713192>`{prefix}forceremove clan @user #2RUYVJVU`
 
         **Required Permissions**
         <:rec:783289641515089951>Administrator
