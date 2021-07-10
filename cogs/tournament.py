@@ -125,7 +125,7 @@ class Tournament(commands.Cog):
     **`{prefix}tournamentedit role`**
     Edits the managing role for the tournament
 
-    **`{prefix}tournamentedit requirements**
+    **`{prefix}tournamentedit requirements`**
     Edits the requirements of the tournament
     """
     def __init__(self, bot):

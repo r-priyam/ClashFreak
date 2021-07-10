@@ -216,12 +216,16 @@ class ActivityBarConverter(commands.Converter):
         for date in [n[0] for n in date_chain]:
             value.append(activity_data.get(date, 0))
 
+        try:
+            zone = fetch_user['time_zone']
+        except TypeError:
+            zone = None
         if isinstance(data, coc.Clan):
-            x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain], 'clan')
+            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], 'clan')
         else:
-            x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain], 'player')
+            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], 'player')
         y = value
-        return x, y, data, fetch_user['time_zone']
+        return x, y, data, zone
 
 
 class ActivityLineConverter(commands.Converter):
@@ -267,9 +271,13 @@ class ActivityLineConverter(commands.Converter):
         for date in [n[0] for n in date_chain]:
             value.append(activity_data.get(date, 0))
 
-        x = self.change_time_to_offset(fetch_user['time_zone'], [n[0] for n in date_chain])
+        try:
+            zone = fetch_user['time_zone']
+        except TypeError:
+            zone = None
+        x = self.change_time_to_offset(zone, [n[0] for n in date_chain])
         y = value
-        return x, y, data, fetch_user['time_zone']
+        return x, y, data, zone
 
 
 class ClanConverter(commands.Converter):
