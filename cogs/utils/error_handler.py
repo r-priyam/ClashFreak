@@ -70,6 +70,11 @@ async def error_handler(ctx, error):
         else:
             return
 
+    if isinstance(error, commands.MissingRequiredArgument):
+        log.info('command missing required argument: %s, author: %s', ctx.invoked_with, ctx.author.id)
+        return await ctx.send(f'Doesn\'t looks like a correct argument. '
+                              f'Please see how to use the command with `+help {ctx.command.qualified_name}`')
+
     if isinstance(error, commands.BotMissingPermissions):
         ctx.command.reset_cooldown(ctx)
         return await ctx.send(str(error))
@@ -88,6 +93,9 @@ async def error_handler(ctx, error):
     if isinstance(error, coc.PrivateWarLog):
         return await ctx.send('It appears that clan has a private war log. To obtain the regular war data the war '
                               'log should be public.')
+
+    if isinstance(error, coc.InvalidArgument):
+        return await ctx.send('Seems like an invalid tag. Please check your tag!')
 
     if isinstance(error, coc.Maintenance):
         return await ctx.send('Seems that COC API is under maintenance? Please try after it ends!')
