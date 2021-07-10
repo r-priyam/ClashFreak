@@ -9,6 +9,23 @@ from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 
 
+WELCOME_MESSAGE = """
+Hello there 👋! I am Clash Freak, Developer by: Nick_.
+Thanks for giving me a small place in your Server 😃
+• My prefix is `+`. To change the prefix please check `+help prefix`
+• Help Command is: `+help`. Each category and command has the detailed help command.
+• Example: `+help Setup`, It will give the help for the Bot automations.
+
+**Other Info:**
+**Bot service is totally Free and Unlimited**
+• Confused? Stuck? [Support Server](https://discord.gg/VmK3hQmysq).
+• Not everything in this world comes for free, So does Hosting Clash Freak isn't free either.
+If you want to help me with the hosting cost:
+[Support Clash Freak On Patreon](https://www.patreon.com/clashfreak) Starting with $1 only 😊.
+• Feel free to share the bot with your friends if you like it! [Bot Invite]({invite})
+"""
+
+
 class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
@@ -160,17 +177,7 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         channel = self.bot.get_channel(845912737744945162)
         await channel.send(f"<:server_joined:845913989279645696> Joined Server: {guild.name}({guild.id}).\n"
                            f"Now connected to {len(self.bot.guilds)}.")
-        e = discord.Embed(
-            description=f"Hello there 👋! I am Clash Freak, Thanks for giving me a small place in your Server 😃\n"
-                        f"• My prefix is `+` You can change the prefix with `+prefix`\n"
-                        f"• Help Command is `+help`\n"
-                        f"• Example: `+help setup`.\n"
-                        f"Other Info:\n"
-                        f"**Bot service is totally Free and Unlimited**\n"
-                        f"• [Support Server](https://discord.gg/VmK3hQmysq).\n"
-                        f"• **[Support Us On Patreon](https://www.patreon.com/clashfreak)**\n"
-                        f"• Feel free to share the bot with your friends! [Bot Invite]({self.bot.invite})",
-            colour=0x1faaea)
+        e = discord.Embed(description=WELCOME_MESSAGE, colour=0x1faaea)
         if guild.system_channel:
             try:
                 await guild.system_channel.send(embed=e)
