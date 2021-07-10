@@ -107,6 +107,7 @@ class MyHelp(commands.HelpCommand):
             for cog in cogs:
                 embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
                 await self.context.send(embed=embed.format_page)
+            return
 
         embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
         await self.send(embed=embed.format_page)
