@@ -3,14 +3,11 @@ import datetime
 import logging
 
 import asyncpg
-import coc
 import discord
 from discord.ext import commands
 
-from cogs.utils import checks
-from cogs.utils import emojis
-from cogs.utils import player_data
-from cogs.utils import time_danny
+from cogs.utils import checks, emojis, player_data, time_danny
+from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.verification import clan_verification
 
@@ -84,6 +81,53 @@ Do you have cool ideas that can be implemented in tournaments? Feel free to cont
 
 # noinspection DuplicatedCode,PyBroadException
 class Tournament(commands.Cog):
+    """All commands related to the Tournament Management.
+
+    **`{prefix}tournament create Name`**
+    Starts the process of creating a new tournament
+
+    **`{prefix}tournament register ID PlayerTag`**
+    Registers a player for the tournament for the give ID
+
+    **`{prefix}tournament deregister ID PlayerTag`**
+    De-Registers a player from the tournament
+
+    **`{prefix}tournament applications ID`**
+    Get the applications for the tournament in pagination format
+
+    **`{prefix}tournament cancel ID`**
+    Cancels the tournament
+
+    **`{prefix}tournament active`**
+    Get the details of the active tournaments in the server
+
+    **`{prefix}tournament stats`**
+    Get the statistic of all the tournaments in the server
+
+    **`{prefix}tournament info ID`**
+    Get information about the tournament
+
+    **`{prefix}tournamentedit townhall`**
+    Edits the minimum required townhall level for the tournament
+
+    **`{prefix}tournamentedit endtime`**
+    Edits the end time of the tournament
+
+    **`{prefix}tournamentedit feedchannel`**
+    Edits the feed channel for the tournament
+
+    **`{prefix}tournamentedit registrationchannel`**
+    Edits the registration channel for the tournament
+
+    **`{prefix}tournamentedit application`**
+    Edits the maximum number of applications for the tournament
+
+    **`{prefix}tournamentedit role`**
+    Edits the managing role for the tournament
+
+    **`{prefix}tournamentedit requirements**
+    Edits the requirements of the tournament
+    """
     def __init__(self, bot):
         self.bot = bot
         self._have_data = asyncio.Event(loop=bot.loop)
@@ -160,26 +204,12 @@ class Tournament(commands.Cog):
 
         return row[0]
 
-    @commands.group(invoke_without_command=True)
+    @commands.group()
     async def tournament(self, ctx):
-        embed = discord.Embed(title='Commands Available for Tournament')
-        embed.add_field(name='Tournament Start/Stop',
-                        value=f"`{ctx.prefix}tournament create Tournament Name `\n"
-                              f"`{ctx.prefix}tournament cancel Tournament ID   `\n",
-                        inline=False)
-        embed.add_field(name='Tournament Register/UnRegister',
-                        value=f"`{ctx.prefix}tournament register ID PlayerTag  `\n"
-                              f"`{ctx.prefix}tournament unregister ID PlayerTag`",
-                        inline=False)
-        embed.add_field(name='Tournament Misc',
-                        value=f"`{ctx.prefix}tournament info ID         `\n"
-                              f"`{ctx.prefix}tournament applications ID `\n"
-                              f"`{ctx.prefix}tournament stats           `\n"
-                              f"`{ctx.prefix}tournament active          `\n"
-                              f"`{ctx.prefix}tournament help            `\n"
-                              f"Need Help? **[Join Bot Support Server](https://discord.gg/VmK3hQmysq)**",
-                        inline=False)
-        await ctx.send(embed=embed)
+        """All commands related to the Tournament and it's information"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('tournament')
 
     async def wait_helper(self, ctx):
         def check(msg):
@@ -192,50 +222,61 @@ class Tournament(commands.Cog):
             return
         return message_wait.content
 
-    async def embed_builder(self, ctx, title, question):
-        embed = discord.Embed(color=0x5dade2, timestamp=datetime.datetime.utcnow())
+    @staticmethod
+    async def embed_builder(ctx, title, question):
+        embed = discord.Embed(color=0x5dade2)
         embed.title = str(title)
         embed.description = str(question)
-        embed.set_footer(text='You Have 2 Minutes To Answer', icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text='You Have 2 Minutes To Answer')
         await ctx.send(embed=embed)
 
     @tournament.command()
     @checks.manage_guild()
     @commands.cooldown(3, 120, commands.BucketType.user)
     async def create(self, ctx, *, tournament_name=None):
+        """Starts the process of creating a new Tournament.
+        **It will ask 8 questions regarding the tournament. Answer them carefully with patience.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament Name` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament create Tournament Name`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
         if tournament_name is None:
-            return await ctx.send(f'**Please provide Tournament Name with command. Correct way is - '
-                                  f'{ctx.prefix}tournament create Tournament Name**')
+            raise commands.BadArgument(f'Tournament name is the required argument which is missing. See `{ctx.prefix}'
+                                       'help tournament create` for the help.')
 
         query = """SELECT count(*) FROM tournaments WHERE guild_id = $1 AND active IS TRUE"""
-        fetch = await ctx.db.fetch(query, ctx.guild.id)
-        if len([n[0] for n in fetch]) == 4:
-            return await ctx.send(
-                embed=ctx.error_helper.error_embed('Only 4 Active tournaments is allowed per server.\n'
-                                                   'If you want to start extra please disable one of '
-                                                   'them.'))
+        fetch = await ctx.db.fetchrow(query, ctx.guild.id)
+        if fetch['count'] == 4:
+            raise commands.BadArgument('Only 4 Active tournaments is allowed per server. If you want to start extra '
+                                       'please disable any one of them.')
 
-        embed = discord.Embed(title='Important FAQ\'s',
-                              description="**Process will start in next 10 seconds.**\n\n1. When asked about the End "
-                                          "Time you have to provide the time in Short Format. Ex: 1 day = 1d, 10hours "
-                                          "= 10h, 7 days = 7d or 1week.\n2. When asked about a channel type `#` in chat"
-                                          " and mention the channel or send the exact name of a channel.\n3. When asked"
-                                          " about a role tag the role itself or send the exact name of a role",
-                              color=0xff8566)
+        faq = """Process will start in the next 10 seconds.
+                • When asked about the **End Time** you have to provide the time in short format.
+                **Example:** 1 day = 1d, 10 hours = 10, 7 days = 7d or 1 week.
+                • When asked about the channel just type `#` in the chat and then `mention the channel` or you can also
+                send the `exact name` of the channel.
+                • When asked about a role just type the `exact role name` or `mention` the role itself.
+
+                Got any question? Confused? Feel free to contact us at [Support Server](https://discord.gg/VmK3hQmysq)
+              """
+        embed = discord.Embed(title='Important FAQ\'s', description=faq, color=0xff8566)
         await ctx.send(embed=embed)
         await asyncio.sleep(10)
 
         title = 'Question 1'
-        question = 'Please send the Clan Tag for which you would like to start the Tournament'
+        question = 'Please send the Clan Tag for which you would like to start the tournament'
         await self.embed_builder(ctx, title, question)
         clan_tag = await self.wait_helper(ctx)
         if clan_tag is None:
             return
-        try:
-            clan = await ctx.coc.get_clan(clan_tag)
-        except (coc.NotFound, coc.InvalidArgument):
-            return await ctx.send(embed=ctx.error_helper.error_embed('No Clan Exist with the provided Clan Tag, '
-                                                                     'Please check your Tag and run command again'))
+        clan = await ClanConverter().convert(ctx, clan_tag)
         clan_check = await clan_verification(self, ctx, clan)
         if clan_check is True:
             pass
@@ -243,7 +284,7 @@ class Tournament(commands.Cog):
             return await ctx.send(embed=clan_check)
 
         title = 'Question 2'
-        question = 'Please provide the requirements for the Tournament!'
+        question = 'Please provide the requirements for the tournament!'
         await self.embed_builder(ctx, title, question)
         requirements = await self.wait_helper(ctx)
         if requirements is None:
@@ -258,22 +299,22 @@ class Tournament(commands.Cog):
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
         delta = (converted_time.dt - datetime.datetime.utcnow()).total_seconds()
         if delta <= 1750:
-            return await ctx.send('End time must be greater than 30 minutes')
+            raise commands.BadArgument('End time must be greater than 30 minutes')
 
         title = 'Question 4'
-        question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be an Integer' \
-                   ', Ex: 10, 20 etc**\n'
+        question = 'What\'s the maximum number of applications for the Tournament? **NOTE: Answer must be a digit. ' \
+                   'Ex: 10, 20 etc**\n'
         await self.embed_builder(ctx, title, question)
         applications = await self.wait_helper(ctx)
         if applications is None:
             return
-        else:
-            if not str(applications).isdigit():
-                return await ctx.send('Applications max number should be in Digit, Please run the command again..')
+
+        if not str(applications).isdigit():
+            raise commands.BadArgument('Applications max number should be in digit, Please run the command again..')
 
         title = 'Question 5'
-        question = 'Please provide the exact Channel Name or Tag the Channel itself to post the details when someone ' \
-                   'will register for the Tournament.'
+        question = 'Please provide the exact channel name or tag the channel itself to post the details when someone ' \
+                   'will register for the tournament.'
         await self.embed_builder(ctx, title, question)
         feed = await self.wait_helper(ctx)
         if feed is None:
@@ -281,8 +322,8 @@ class Tournament(commands.Cog):
         feed_channel = await commands.TextChannelConverter().convert(ctx, feed)
 
         title = 'Question 6'
-        question = 'Please provide the exact Channel Name or Tag the Channel itself where i will accept the ' \
-                   'Applications for the Tournament.'
+        question = 'Please provide the exact channel name or tag the Channel itself where i will accept the ' \
+                   'applications for the tournament.'
         await self.embed_builder(ctx, title, question)
         apply = await self.wait_helper(ctx)
         if apply is None:
@@ -290,22 +331,27 @@ class Tournament(commands.Cog):
         apply_channel = await commands.TextChannelConverter().convert(ctx, apply)
 
         title = 'Question 7'
-        question = 'Please provide the Exact Role Name or Tag Role Itself which will have the **Admin** powers for ' \
-                   'the Tournament'
+        question = 'Please provide the exact role name or tag role itself which will have the **Admin** powers for ' \
+                   'the tournament'
         await self.embed_builder(ctx, title, question)
         role_details = await self.wait_helper(ctx)
         if role_details is None:
             return
         role = await commands.RoleConverter().convert(ctx, role_details)
 
-        title = 'Question 8'
-        question = 'What is the minimum TownHall level to accept the applications? Ex: 12'
+        title = 'Question 8 (Optional)'
+        question = 'What is the minimum TownHall level to accept the applications? Ex: 12\nIf you don\'t want to ' \
+                   'keep any minimum TownHall then just answer `pass`.'
         await self.embed_builder(ctx, title, question)
         min_town_hall = await self.wait_helper(ctx)
-        if min_town_hall is None:
-            return
+
+        if not min_town_hall.isdigit():
+            if str(min_town_hall.lower()) != 'pass':
+                raise commands.BadArgument('Expected `pass` or TownHall Level as answer.')
+            min_town_hall = 3
+
         if int(min_town_hall) not in range(3, 15):
-            return await ctx.send('Townhall level must be a number and should be in between of 3-14')
+            raise commands.BadArgument('Townhall level must be a number and should be in between of 3-14')
 
         unique_id = await self.create_tournament(clan.tag, tournament_name, datetime.datetime.utcnow(),
                                                  ctx.guild.id, apply_channel.id, ctx.author.id, requirements,
@@ -316,24 +362,11 @@ class Tournament(commands.Cog):
         e.description = f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n" \
                         f"Requirements: {requirements}\nRegistration End Time: In " \
                         f"{time_danny.human_timedelta(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n" \
-                        f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}"
+                        f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}\n" \
+                        f"Minimum Town Hall required: {min_town_hall}"
         if ctx.guild.icon:
             e.set_thumbnail(url=ctx.guild.icon_url)
         await ctx.send(f'**Tournament Unique ID: {unique_id}**', embed=e)
-
-    @staticmethod
-    def verification_embed():
-        e = discord.Embed(title="Account Verification",
-                          description="Please send me your COC account API token.\n"
-                                      "To get your account API token follow the steps mentioned below:\n"
-                                      "1. Open the Account which you are trying to link with the bot.\n"
-                                      "2. **Go to Account settings and click on More Settings**\n"
-                                      "3. Scroll to the **Bottom** of More Settings and click on **Show** to get API "
-                                      "Token.\n4. Click on **Copy** and paste it here in this channel.\n"
-                                      "**You have 5 minutes to complete this!**", colour=0x95a5a6)
-        e.set_image(
-            url="https://cdn.discordapp.com/attachments/761283707398258728/806937632365871134/imgonline-com-ua-twotoone-mlk95OBKpw3NOtIn.jpg")
-        return e
 
     async def register_player(self, ctx, tournament, player):
         query = """INSERT INTO tournament_registrations (tournament_id, player_tag, registration_time, user_id)
@@ -349,159 +382,133 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def register(self, ctx, tournament_id=None, player_tag=None):
-        if tournament_id is player_tag is None:
-            return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
-                                  f'{ctx.prefix}tournament register TournamentID PlayerTag**')
-        elif tournament_id.isdigit():
-            tournament_id = int(tournament_id)
-        else:
-            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
-                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
-        try:
-            player_tag = coc.utils.correct_tag(player_tag)
+    async def register(self, ctx, *args):
+        """Registers a player for the tournament for the give ID.
 
-            if not coc.utils.is_valid_tag(player_tag):
-                return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
-        except:
-            return await ctx.send(embed=ctx.error_helper.error_embed('Please provide the Player Tag with the command'))
-        try:
-            player = await ctx.coc.get_player(player_tag)
-        except coc.NotFound:
-            return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Player Tag` - **Required**
 
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament register 10 #2RUYVJVU`
+        It will register the player with the tag `#2RUYVJVU` for the `tournament id: 10`.
+
+        **Required Permissions**
+        <:rec:783289641515089951>Player account must be linked to the user profile.
+        If not linked then must have a Tournament Managing role to register that player.
+        """
+
+        if len(args) == 0 or len(args) > 2:
+            raise commands.BadArgument('Doesn\'t looks like a valid argument. Check {ctx.prefix}`help tournament '
+                                       'register` to see how to use this command.')
+
+        if not args[0].isdigit():
+            raise commands.BadArgument('Tournament ID must be a digit.')
+
+        player = await PlayerConverter().convert(ctx, args[1])
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
-        fetch = await ctx.db.fetchrow(query, tournament_id, ctx.guild.id)
+        fetch = await ctx.db.fetchrow(query, int(args[0]), ctx.guild.id)
         if not fetch:
-            return await ctx.send(embed=ctx.error_helper.error_embed(f'No Tournament with the ID: {tournament_id} is '
-                                                                     f'initiated in this server'))
+            raise commands.BadArgument('I can\'t find any tournament with the ID: {args[0]} in this server.')
 
         if player.town_hall < fetch['minimum_town_hall']:
-            await ctx.send(f'Your Town Hall level is low to register for the tournament. You must have minimum of '
-                           f'{fetch["minimum_town_hall"]} to register.')
+            raise commands.BadArgument(f'Your Town Hall level is low to register for the tournament. You must have '
+                                       f'minimum of {fetch["minimum_town_hall"]} to register.')
+
+        if ctx.channel.id != fetch['channel_id']:
+            raise commands.BadArgument('You are running this command in wrong channel. Registration can only be done '
+                                       f'in <#{fetch["channel_id"]}>')
+        query_applications = """SELECT count(*) as total FROM tournament_registrations WHERE tournament_id = $1"""
+        fetch_applications = await ctx.db.fetchrow(query_applications, int(args[0]))
+        if fetch_applications['total'] == fetch['applications']:
+            raise commands.BadArgument('Maximum number of player has already registered for this tournament.')
+
+        query_duplicate = """SELECT player_tag FROM tournament_registrations WHERE player_tag = $1 AND
+                                tournament_id = $2"""
+        fetch_duplicate = await ctx.db.fetchrow(query_duplicate, player.tag, int(args[0]))
+        if fetch_duplicate:
+            raise commands.BadArgument(f'Player {player.name} ({player.tag}) is already registered for the '
+                                       f'{fetch["tournament_name"]}')
+
+        if not ctx.guild.chunked:
+            await ctx.guild.chunk(cache=True)
+
+        role_check = discord.utils.get(ctx.author.roles, id=fetch['role_id'])
+        if role_check is not None:
+            await self.register_player(ctx, fetch, player)
             return
-
-        if ctx.guild.id == fetch['guild_id'] and ctx.channel.id == fetch['channel_id']:
-            query_applications = """SELECT count(*) as total FROM tournament_registrations WHERE tournament_id = $1"""
-            fetch_applications = await ctx.db.fetchrow(query_applications, tournament_id)
-            if fetch_applications['total'] == fetch['applications']:
-                return await ctx.send(embed=ctx.error_helper.error_embed('Maximum number of player has already '
-                                                                         'registered for this tournament.'))
-
-            query_duplicate = """SELECT player_tag FROM tournament_registrations WHERE player_tag = $1 AND
-                                 tournament_id = $2"""
-            fetch_duplicate = await ctx.db.fetchrow(query_duplicate, player.tag, tournament_id)
-            if not fetch_duplicate:
-                def check(event):
-                    return event.author.id == ctx.author.id and event.channel == ctx.channel
-
-                if not ctx.guild.chunked:
-                    await ctx.guild.chunk(cache=True)
-                role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
-                for member in role.members:
-                    if member.id == ctx.author.id:
-                        await self.register_player(ctx, fetch, player)
-                        return
-
-                query_player = """SELECT tag FROM players WHERE user_id = $1"""
-                fetch_player = await ctx.db.fetch(query_player, ctx.author.id)
-                if not fetch_player:
-                    await ctx.send(embed=self.verification_embed())
-                    try:
-                        api_token = await self.bot.wait_for("message", check=check, timeout=600.0)
-                    except asyncio.TimeoutError:
-                        return await ctx.send("Time ran out, please run the command again!")
-                    verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
-                    if verify:
-                        return await self.register_player(ctx, fetch, player)
-                    await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
-                                                                      'API Token.'))
-                    return
-                else:
-                    if player.tag in [n[0] for n in fetch_player]:
-                        return await self.register_player(ctx, fetch, player)
-                    await ctx.send(embed=self.verification_embed())
-                    try:
-                        api_token = await self.bot.wait_for("message", check=check, timeout=600.0)
-                    except asyncio.TimeoutError:
-                        return await ctx.send("Time ran out, please run the command again!")
-                    verify = await ctx.coc.verify_player_token(player.tag, api_token.content.strip())
-                    if verify:
-                        return await self.register_player(ctx, fetch, player)
-                    await ctx.send(embed=ctx.error_helper.error_embed('Verification Failed, Please provide the correct '
-                                                                      'API Token.'))
-                    return
-            await ctx.send(embed=ctx.error_helper.error_embed(f'Provided player tag is already Enrolled for the '
-                                                              f'{fetch["tournament_name"]}'))
-        elif ctx.guild.id == fetch['guild_id'] and ctx.channel.id != fetch['channel_id']:
-            await ctx.send(f"You are running this command in wrong channel. Registration can only be done in "
-                           f"<#{fetch['channel_id']}>")
+        query_player = """SELECT tag FROM players WHERE user_id = $1 and tag = $2"""
+        fetch_player = await ctx.db.fetch(query_player, ctx.author.id, player.tag)
+        if not fetch_player:
+            raise commands.BadArgument(f'{player.name} ({player.tag}) is not linked with the bot for your discord '
+                                       'account. Please link first and then try registering again. Check '
+                                       f'`{ctx.prefix}help add base` for the help.')
+        await self.register_player(ctx, fetch, player)
 
     @tournament.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def unregister(self, ctx, tournament_id=None, player_tag=None):
-        if tournament_id is player_tag is None:
-            return await ctx.send(f'**Please provide both the arguments with command. Correct way is - '
-                                  f'{ctx.prefix}tournament unregister TournamentID PlayerTag**')
-        elif tournament_id.isdigit():
-            tournament_id = int(tournament_id)
-        else:
-            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
-                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
+    async def deregister(self, ctx, *args):
+        """De-Registers a player from the tournament.
 
-        try:
-            player_tag = coc.utils.correct_tag(player_tag)
-            if not coc.utils.is_valid_tag(player_tag):
-                return await ctx.send('Seems that Player Tag is not correct, Cross check your tag')
-        except:
-            return await ctx.send(embed=ctx.error_helper.error_embed('Please provide the Player Tag with the command'))
-        try:
-            player = await ctx.coc.get_player(player_tag)
-        except coc.NotFound:
-            return await ctx.send("Can't find any Player with the provided tag, Cross check your tag")
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Player Tag` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament deregister 10 #2RUYVJVU`
+        It will deregister the player with the tag `#2RUYVJVU` for the `tournament id: 10`.
+
+        **Required Permissions**
+        <:rec:783289641515089951>Can only be run by that user who has registered for the account.
+        If not then must have a Tournament Managing role to register that player.
+        """
+
+        if len(args) == 0 or len(args) > 2:
+            raise commands.BadArgument('Doesn\'t looks like a valid argument. Check {ctx.prefix}`help tournament '
+                                       'register` to see how to use this command.')
+
+        if not args[0].isdigit():
+            raise commands.BadArgument('Tournament ID must be a digit.')
+
+        player = await PlayerConverter().convert(ctx, args[1])
 
         query = """SELECT tournament_registrations.*, tournaments.active, tournaments.guild_id, tournaments.id,
                    tournaments.tournament_name, tournaments.end_time, tournaments.reporting_channel, tournaments.role_id
                    FROM tournament_registrations LEFT JOIN tournaments ON tournament_registrations.tournament_id =
                    tournaments.id WHERE tournament_registrations.tournament_id = $1 AND
-                   tournament_registrations.player_tag = $2;
+                   tournament_registrations.player_tag = $2 AND guild_id = $3 AND active IS TRUE;
                 """
-        fetch = await ctx.db.fetchrow(query, tournament_id, player.tag)
-        if fetch:
-            if ctx.author.id == fetch['user_id'] and ctx.guild.id == fetch['guild_id'] and fetch['active'] is True:
-                query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
-                await ctx.db.execute(query, player.tag)
-                embed = discord.Embed(title='Success',
-                                      description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
-                                                  f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
-                                                  f'ID: {ctx.author.id}',
-                                      color=ctx.green)
-                await ctx.send(embed=embed)
-                self.bot.dispatch('unregistered_player', ctx, fetch, player)
-            else:
-                if not ctx.guild.chunked:
-                    await ctx.guild.chunk(cache=True)
-                role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
-                for member in role.members:
-                    if member.id == ctx.author.id:
-                        query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
-                        await ctx.db.execute(query, player.tag)
-                        embed = discord.Embed(title='Success',
-                                              description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
-                                                          f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
-                                                          f'ID: {ctx.author.id}',
-                                              color=ctx.green)
-                        await ctx.send(embed=embed)
-                        self.bot.dispatch('unregistered_player', ctx, fetch, player)
-                        return
-                embed = ctx.error_helper.error_embed(
-                    f"The one who registered can only unregister or Only members having"
-                    f" {role.mention} can!")
-                await ctx.send(embed=embed)
-        else:
-            embed = ctx.error_helper.error_embed(f"{player_tag} is currently not registered for the Tournament ID: "
-                                                 f"{tournament_id}")
+        fetch = await ctx.db.fetchrow(query, int(args[0]), player.tag, ctx.guild.id)
+        if not fetch:
+            raise commands.BadArgument(f"{player.tag} is currently not registered for the Tournament ID: {args[0]}")
+
+        if ctx.author.id == fetch['user_id']:
+            query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
+            await ctx.db.execute(query, player.tag)
+            embed = discord.Embed(title='Success',
+                                  description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
+                                              f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
+                                              f'ID: {ctx.author.id}', color=ctx.green)
             await ctx.send(embed=embed)
+            self.bot.dispatch('unregistered_player', ctx, fetch, player)
+            return
+        if not ctx.guild.chunked:
+            await ctx.guild.chunk(cache=True)
+
+        role_check = discord.utils.get(ctx.author.roles, id=fetch['role_id'])
+        if role_check is None:
+            raise commands.BadArgument(f"The one who registered can only deregister or only members having"
+                                       f" <@&{fetch['role_id']}> can!")
+
+        query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
+        await ctx.db.execute(query, player.tag)
+        embed = discord.Embed(title='Success',
+                              description=f'Removed Player From Tournament Name: {fetch["tournament_name"]}\n'
+                                          f'Player Name: {player.name}\nPlayer Tag: {player.tag}\nDiscord User '
+                                          f'ID: {ctx.author.id}', color=ctx.green)
+        await ctx.send(embed=embed)
+        self.bot.dispatch('unregistered_player', ctx, fetch, player)
+        return
 
     @staticmethod
     async def player_details(player, discord_details, registered_at):
@@ -511,10 +518,10 @@ class Tournament(commands.Cog):
         embed.description = f"**[{player.name} - {player.tag}]({player.share_link})**\n" \
                             f"<:xp:771745710739423242>**`{player.exp_level}`** {emojis.league[player.league.name]}**" \
                             f"`{player.trophies}`** :star:**`{player.war_stars}`**\n\n**Clan**\n**{clan_details}**\n" \
-                            f"**Position**\n{emojis.position[str(player.role)]}`{str(player.role)}`\n**Best Trophies**" \
-                            f"\n{league_best} `{player.best_trophies}`\n**Received/Donated**\n`[{player.received}/" \
-                            f"{player.donations}]`\n**Attack Wins / Defense Wins**\n`[{player.attack_wins} / " \
-                            f"{player.defense_wins}]`"
+                            f"**Position**\n{emojis.position[str(player.role)]}`{str(player.role)}`\n" \
+                            f"**Best Trophies**\n{league_best} `{player.best_trophies}`\n**Received/Donated**\n" \
+                            f"`[{player.received}/{player.donations}]`\n**Attack Wins / Defense Wins**\n`" \
+                            f"[{player.attack_wins}/{player.defense_wins}]`"
         embed.add_field(name='Registration Details',
                         value=f"Discord Details: <@{discord_details}>(ID: {discord_details})\n"
                               f"Registration Time: {time_danny.human_timedelta(registered_at)}")
@@ -523,86 +530,102 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     async def applications(self, ctx, tournament_id=None):
-        if tournament_id is None:
-            return await ctx.send(f'**Please provide Tournament ID with command. Correct way is - '
-                                  f'{ctx.prefix}tournament applications Tournament ID**')
-        elif tournament_id.isdigit():
-            tournament_id = int(tournament_id)
-        else:
-            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
-                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
+        """Get the applications for the tournament in pagination format.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament applications 10`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Must have a Tournament Managing Role.
+        """
+
+        if not tournament_id:
+            raise commands.BadArgument("Please provide the tournament id with the command which you want to cancel.")
+
+        if not tournament_id.isdigit():
+            raise commands.BadArgument('Tournament ID must be a digit.')
+
+        if not ctx.guild.chunked:
+            await ctx.guild.chunk(cache=True)
 
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
                    LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
-                   tournaments.id = $1 GROUP BY tournaments.id;"""
-        fetch = await ctx.db.fetchrow(query, tournament_id)
+                   tournaments.id = $1 AND guild_id = $2 GROUP BY tournaments.id;"""
+        fetch = await ctx.db.fetchrow(query, int(tournament_id), ctx.guild.id)
         if not fetch:
-            return
-        elif fetch['guild_id'] == ctx.guild.id:
-            if not ctx.guild.chunked:
-                await ctx.guild.chunk(cache=True)
-            role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
-            for member in role.members:
-                if member.id == ctx.author.id:
-                    query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
-                    fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
-                    details_embed = []
-                    clan = await ctx.coc.get_clan(fetch["clan_tag"])
-                    embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
-                                          timestamp=datetime.datetime.utcnow())
-                    embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
-                                        f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
-                                        f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
-                                        f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
-                                        f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
-                                        f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
-                                        f"<@&{fetch['role_id']}>"
-                    details_embed.append(embed)
+            raise commands.BadArgument(f'I can\'t find an active tournament in this server for the ID: {tournament_id}')
 
-                    player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
-                                         [n[3] for n in fetch_players])
-                    for player_tag, registered_at, user_id in player_details:
-                        player = await ctx.coc.get_player(player_tag)
-                        data = await self.player_details(player, user_id, registered_at)
-                        details_embed.append(data)
-                    pages = EmbedPages(ctx, entries=details_embed, per_page=1)
-                    await pages.paginate()
-                    return
-            embed = ctx.error_helper.error_embed(f"Only members having {role.mention} role can view the tournament "
-                                                 f"applications")
-            await ctx.send(embed=embed)
+        role_check = discord.utils.get(ctx.author.roles, id=fetch['role_id'])
+        if role_check is None:
+            raise commands.BadArgument(f"Only members having <@&{fetch['role_id']}> can cancel the tournament.")
+
+        query_players = """SELECT * FROM tournament_registrations WHERE tournament_id = $1"""
+        fetch_players = await ctx.db.fetch(query_players, int(fetch['id']))
+        if not fetch_players:
+            raise commands.BadArgument(f'No one has registered yet for the `Tournament ID: {tournament_id}`')
+
+        details_embed = []
+        clan = await ctx.coc.get_clan(fetch["clan_tag"])
+        embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
+                              timestamp=datetime.datetime.utcnow())
+        embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                            f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                            f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
+                            f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
+                            f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
+                            f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: <@&{fetch['role_id']}>"
+        details_embed.append(embed)
+
+        player_details = zip([n[1] for n in fetch_players], [n[2] for n in fetch_players],
+                             [n[3] for n in fetch_players])
+        for player_tag, registered_at, user_id in player_details:
+            player = await ctx.coc.get_player(player_tag)
+            data = await self.player_details(player, user_id, registered_at)
+            details_embed.append(data)
+            pages = EmbedPages(ctx, entries=details_embed, per_page=1)
+            await pages.paginate()
 
     @tournament.command()
     async def cancel(self, ctx, tournament_id=None):
+        """Cancels the Tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament cancel 10`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Must have a Tournament Managing Role.
+        """
+
         if not tournament_id:
-            return await ctx.send("Please provide the tournament id with the command which you want to cancel.")
-        elif tournament_id.isdigit():
-            tournament_id = int(tournament_id)
-        else:
-            return await ctx.send('Expected integer type Tournament ID, Provide me the correct Tournament ID please!\n'
-                                  f'Run {ctx.prefix}tournament active to get a list of ongoing tournaments with ID.')
+            raise commands.BadArgument("Please provide the tournament id with the command which you want to cancel.")
+
+        if not tournament_id.isdigit():
+            raise commands.BadArgument('Tournament ID must be a digit.')
+
         if not ctx.guild.chunked:
             await ctx.guild.chunk(cache=True)
 
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
-        fetch = await ctx.db.fetchrow(query, tournament_id, ctx.guild.id)
+        fetch = await ctx.db.fetchrow(query, int(tournament_id), ctx.guild.id)
         if not fetch:
-            embed = ctx.error_helper.error_embed(f"I can't find any tournament running in this server for the "
-                                                 f"{tournament_id}")
-            return await ctx.send(embed=embed)
+            raise commands.BadArgument(f"I can't find any tournament running in this server for the {tournament_id}")
 
         if not ctx.guild.chunked:
             await ctx.guild.chunk(cache=True)
-        role = await commands.RoleConverter().convert(ctx, str(fetch['role_id']))
-        for member in role.members:
-            if member.id == ctx.author.id:
-                query = """UPDATE tournaments SET active = FALSE WHERE id = $1"""
-                await ctx.db.execute(query, tournament_id)
-                embed = discord.Embed(title='Success', description=f"Successfully cancelled {tournament_id}.",
-                                      color=ctx.green, timestamp=datetime.datetime.utcnow())
-                await ctx.send(embed=embed)
-                return
-        embed = ctx.error_helper.error_embed(f"Only members having {role.mention} can cancel the tournament.")
+        role_check = discord.utils.get(ctx.author.roles, id=fetch['role_id'])
+        if role_check is None:
+            raise commands.BadArgument(f"Only members having <@&{fetch['role_id']}> can cancel the tournament.")
+
+        query = """UPDATE tournaments SET active = FALSE WHERE id = $1"""
+        await ctx.db.execute(query, int(tournament_id))
+        embed = discord.Embed(title='Success', description=f"Successfully cancelled `Tournament Id: {tournament_id}`",
+                              color=ctx.green, timestamp=datetime.datetime.utcnow())
         await ctx.send(embed=embed)
 
     @staticmethod
@@ -615,16 +638,21 @@ class Tournament(commands.Cog):
                             f"<#{data['reporting_channel']}>\nMaximum Applications: {data['applications']}\n" \
                             f"Started: {time_danny.human_timedelta(data['start_time'])}" \
                             f"\nEnded/Ends In: {time_danny.human_timedelta(data['end_time'])}\nRole Managing: " \
-                            f"<@&{data['role_id']}>"
+                            f"<@&{data['role_id']}>\nMinimum Town Hall Level: {data['minimum_town_hall']}"
         return embed
 
     @tournament.command()
     async def active(self, ctx):
+        """Get the details of the active tournaments in the server.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament active`
+        """
+
         query = """SELECT * FROM tournaments WHERE guild_id = $1 AND active IS TRUE ORDER BY end_time"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if not fetch:
-            embed = ctx.error_helper.error_embed("Can't find any active tournament in this server.")
-            return await ctx.send(embed=embed)
+            raise commands.BadArgument("Can't find any active tournament in this server.")
         pages = []
         for data in fetch:
             page_data = await self.tournament_embed_helper(ctx, data)
@@ -634,11 +662,16 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     async def stats(self, ctx):
+        """Get the statistic of all the tournaments in the server.
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament stats`
+        """
+
         query = """SELECT * FROM tournaments WHERE guild_id = $1"""
         fetch = await ctx.db.fetch(query, ctx.guild.id)
         if not fetch:
-            embed = ctx.error_helper.error_embed("Can't find any tournament in this server.")
-            return await ctx.send(embed=embed)
+            raise commands.BadArgument("Can't find any tournament in this server.")
         pages = []
         for data in fetch:
             page_data = await self.tournament_embed_helper(ctx, data)
@@ -647,65 +680,42 @@ class Tournament(commands.Cog):
         await pages.paginate()
 
     @tournament.command()
-    async def info(self, ctx, tournament_id: int = None):
+    async def info(self, ctx, tournament_id=None):
+        """Get information about the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournament info 10`
+        """
+
         if not tournament_id:
-            return await ctx.send(
-                "Please provide the Tournament id for the tournament which info you would like to see")
+            raise commands.BadArgument('Please provide the Tournament id for the tournament which info you would like '
+                                       'to see')
+        if not tournament_id.isdigit():
+            raise commands.BadArgument('Tournament ID must be a digit.')
+
         query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
-                           LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
-                           tournaments.id = $1 GROUP BY tournaments.id;"""
-        fetch = await ctx.db.fetchrow(query, tournament_id)
+                   LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
+                   tournaments.id = $1 GROUP BY tournaments.id;"""
+        fetch = await ctx.db.fetchrow(query, int(tournament_id))
 
-        if ctx.guild.id == fetch['guild_id']:
-            clan = await ctx.coc.get_clan(fetch["clan_tag"])
-            embed = discord.Embed(title=f'{fetch["tournament_name"]}(ID: {fetch["id"]})', color=ctx.author.color,
-                                  timestamp=datetime.datetime.utcnow())
-            embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
-                                f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
-                                f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n" \
-                                f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n" \
-                                f"Started: {time_danny.human_timedelta(fetch['start_time'])}" \
-                                f"\nEnds In: {time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: " \
-                                f"<@&{fetch['role_id']}>"
-            await ctx.send(embed=embed)
-        else:
-            await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
+        if not fetch:
+            raise commands.BadArgument(f'I can\'t find any tournament for this server with the `ID: {tournament_id}`')
 
-    # @tournament.command()
-    # async def editlevel(self, ctx, tournament_id: int = None):
-    #     if not tournament_id:
-    #         return await ctx.send(
-    #             "Please provide the Tournament id for the tournament which Townhall Level you would like to edit.")
-    #
-    #     query = """SELECT tournaments.*, COUNT(tournament_registrations.tournament_id) AS total FROM tournaments
-    #                                LEFT JOIN tournament_registrations ON tournaments.id = tournament_registrations.tournament_id WHERE
-    #                                tournaments.id = $1 GROUP BY tournaments.id;"""
-    #     fetch = await ctx.db.fetchrow(query, tournament_id)
-    #
-    #     if ctx.guild.id == fetch['guild_id']:
-    #         await ctx.send('Please send the minimum townhall level to edit for the tournament. You have 2 minutes to '
-    #                        'respond. Ex: 13')
-    #
-    #         def check(msg):
-    #             return msg.author == ctx.author and ctx.channel == msg.channel
-    #
-    #         try:
-    #             user_response = await self.bot.wait_for('message', check=check, timeout=120.0)
-    #         except asyncio.TimeoutError:
-    #             await ctx.send('You took too long, Please run the command again.')
-    #             return
-    #
-    #         if user_response.content not in range(3, 15):
-    #             return await ctx.send('Townhall level must be in between of 3-14.')
-    #
-    #         query = """UPDATE tournaments SET minimum_town_hall = $1 WHERE id = $1"""
-    #         await ctx.db.execute(query, tournament_id)
-    #     else:
-    #         await ctx.send(f'I can\'t find any tournament for this server with the ID {tournament_id}')
-
-    @tournament.command()
-    async def help(self, ctx):
-        embed = discord.Embed(title='Tournament Help', description=TOURNAMENT_HELP, color=ctx.author.color)
+        clan = await ctx.coc.get_clan(fetch["clan_tag"])
+        embed = discord.Embed(title=f'{fetch["tournament_name"]}(ID: {fetch["id"]})', color=ctx.author.color,
+                              timestamp=datetime.datetime.utcnow())
+        embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
+                            f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: " \
+                            f"<#{fetch['reporting_channel']}>\n" \
+                            f"Maximum Applications: {fetch['applications']}\nPlayers Registered: " \
+                            f"{0 if fetch['total'] is None else fetch['total']}\nStarted: " \
+                            f"{time_danny.human_timedelta(fetch['start_time'])}\nEnds In: " \
+                            f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing:" \
+                            f"<@&{fetch['role_id']}>\n" \
+                            f"Minimum Town Hall Level: {fetch['minimum_town_hall']}"
         await ctx.send(embed=embed)
 
     async def tournament_events(self, ctx, embed, player, tournament):
@@ -732,7 +742,7 @@ class Tournament(commands.Cog):
 
     @commands.Cog.listener()
     async def on_registered_player(self, ctx, tournament, player):
-        embed = discord.Embed(color=0x4c9a48, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(color=ctx.green, timestamp=datetime.datetime.utcnow())
         embed.title = f'{player.name}({player.tag})'
         embed.url = player.share_link
         embed.description = 'Player Registration'
@@ -754,12 +764,184 @@ class Tournament(commands.Cog):
             return
         try:
             embed = discord.Embed(title='Registration Time Ended',
-                                  description=f'Registration for {timer.name}(ID: {timer.id})has Ended. No Application '
-                                              f'will be Accepted Now.',
-                                  color=0x33ccff)
+                                  description=f'Registration for {timer.name}(ID: {timer.id})has ended. No application '
+                                              f'will be accepted now.', color=0x33ccff)
             await channel.send(f'Hello <@&{timer.role}>', embed=embed)
         except discord.HTTPException:
             return
+
+    @commands.group()
+    async def tournamentedit(self, ctx):
+        """All commands related to editing the active tournament configuration"""
+
+        if ctx.invoked_subcommand is None:
+            await ctx.send_help('tournamentedit')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def townhall(self, ctx, tournament: TournamentConverter, town_hall):
+        """Edits the minimum required townhall level for the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`TownHall Level` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit townhall 10 13`
+        It will change the minimum required townhall level for the tournament of `ID: 10` and changes it to `13`.
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+        check, tournament_id = tournament
+        if check is True:
+            if not town_hall.isdigit():
+                raise commands.BadArgument('Townhall level must be a digit.')
+
+            if 3 > town_hall > 14:
+                raise commands.BadArgument('Townhall level must be in between of 3-14')
+
+            query = """UPDATE tournaments SET minimum_town_hall = $1 WHERE id = $2"""
+            await ctx.db.execute(query, town_hall, tournament_id)
+            await ctx.send(f'Successfully edited minimum required townhall for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def endtime(self, ctx, tournament: TournamentConverter, *,
+                      time: time_danny.UserFriendlyTime(commands.clean_content)):
+        """Edits the end time of the tournament.
+        **It will edit the time from the current time.** Do this only when you know what you are doing.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Time` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit endtime 10 1 week`
+        It will change the end time of the tournament of `ID: 10` and changes it to end after `1 week from now`.
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            query = """UPDATE tournaments SET end_time = $1 WHERE id = $2"""
+            await ctx.db.execute(query, time.dt, tournament_id)
+            await ctx.send(f'Successfully edited the end time for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def feedchannel(self, ctx, tournament: TournamentConverter, channel: discord.TextChannel):
+        """Edits the feed channel for the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Channel` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit feedchannel 10 #channel`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            query = """UPDATE tournaments SET reporting_channel = $1 WHERE id = $2"""
+            await ctx.db.execute(query, channel.id, tournament_id)
+            await ctx.send(f'Successfully edited the feed channel for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def registrationchannel(self, ctx, tournament: TournamentConverter, channel: discord.TextChannel):
+        """Edits the registration channel for the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Channel` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit registrationchannel 10 #channel`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            query = """UPDATE tournaments SET channel_id = $1 WHERE id = $2"""
+            await ctx.db.execute(query, channel.id, tournament_id)
+            await ctx.send(f'Successfully edited the registration channel for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def application(self, ctx, tournament: TournamentConverter, applications):
+        """Edits the maximum number of applications for the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Applications` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit applications 10 20`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            if not applications.isdigit():
+                raise commands.BadArgument('Applications number must be a digit.')
+
+            query = """UPDATE tournaments SET applications = $1 WHERE id = $2"""
+            await ctx.db.execute(query, applications, tournament_id)
+            await ctx.send(f'Successfully edited the maximum applications for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def role(self, ctx, tournament: TournamentConverter, role: discord.Role):
+        """Edits the managing role for the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Role` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit role 10 @role`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            query = """UPDATE tournaments SET role_id = $1 WHERE id = $2"""
+            await ctx.db.execute(query, role.id, tournament_id)
+            await ctx.send(f'Successfully edited the managing role for the `Tournament ID: {tournament_id}`')
+
+    @tournamentedit.command()
+    @checks.manage_guild()
+    async def requirements(self, ctx, tournament: TournamentConverter, *, requirements):
+        """Edits the requirements of the tournament.
+
+        **Arguments**
+        <:don:822863655267074068>`Tournament ID` - **Required**
+        <:don:822863655267074068>`Requirements` - **Required**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}tournamentedit requirements 10 My new requirements are..`
+
+        **Required Permissions**
+        <:rec:783289641515089951>Manage Server
+        """
+
+        check, tournament_id = tournament
+        if check is True:
+            query = """UPDATE tournaments SET requirements = $1 WHERE id = $2"""
+            await ctx.db.execute(query, requirements, tournament_id)
+            await ctx.send(f'Successfully edited the requirements for the `Tournament ID: {tournament_id}`')
 
 
 def setup(bot):

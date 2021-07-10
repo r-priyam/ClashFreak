@@ -378,13 +378,16 @@ class UserClanWarLeagueGroupConverter(commands.Converter):
 
 
 class TournamentConverter(commands.Converter):
-    async def convert(self, ctx, argument: int):
+    async def convert(self, ctx, argument):
+        if not argument.isdigit():
+            raise commands.BadArgument(f'Looks like an invalid argument. Please check how to use command by running '
+                                       f'`{ctx.prefix}help {ctx.command.qualified_name}`')
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
-        fetch = await ctx.db.fetch(query, argument, ctx.guild.id)
+        fetch = await ctx.db.fetch(query, int(argument), ctx.guild.id)
         if not fetch:
             raise commands.BadArgument(f"I can't find any tournament running in this server for the `ID: {argument}`")
 
         if fetch:
-            return True, argument
+            return True, int(argument)
         raise commands.BadArgument(f'Looks like an invalid argument. Please check how to use command by running '
-                                   f'{ctx.prefix}help {ctx.command.qualified_name}')
+                                   f'`{ctx.prefix}help {ctx.command.qualified_name}`')
