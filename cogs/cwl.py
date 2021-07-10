@@ -675,8 +675,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                     cell.fill = PatternFill(start_color='ffffff', end_color='ffffff', fill_type="solid")
                     cell.border = thin_border
 
-        wb.save(f"cwl_excel_files/{default_clan.name}.xlsx")
-        await ctx.send(file=discord.File(f"cwl_excel_files/{default_clan.name}.xlsx"))
+        wb.save(f"{default_clan.name}.xlsx")
+        await ctx.send(file=discord.File(f"{default_clan.name}.xlsx"))
         embed = discord.Embed()
         embed.title = default_clan.name
         embed.url = default_clan.share_link
