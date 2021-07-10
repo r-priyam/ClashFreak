@@ -7,7 +7,7 @@ from discord.ext import commands
 
 negative_regex = re.compile(r"^-")
 zero_regex = re.compile(r"^0")
-position_regex = re.compile(r"^[1-9][0-9]?$|^100$")
+position_regex = re.compile(r"\b(0*(?:[1-9][0-9]?|100))\b")
 tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
 user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
@@ -54,9 +54,14 @@ class PlayerTagConverter(commands.Converter):
                 raise commands.BadArgument(f'No account is linked to {member.mention}.')
 
             try:
-                player_tag = [n[0] for n in fetch][int(args[1]) - 1]
+                position = int(args[1])
             except IndexError:
-                raise commands.BadArgument(f'No account is linked at position {args[0]} in user profile. '
+                position = 1
+
+            try:
+                player_tag = [n[0] for n in fetch][position - 1]
+            except IndexError:
+                raise commands.BadArgument(f'No account is linked at position {position} in user profile. '
                                            f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
             return player_tag
 
@@ -110,9 +115,14 @@ class ClanTagConverter(commands.Converter):
                 raise commands.BadArgument(f'No clan is linked to {member.mention}.')
 
             try:
-                clan_tag = [n[0] for n in fetch][int(args[1]) - 1]
+                position = int(args[1])
             except IndexError:
-                raise commands.BadArgument(f'No clan is linked at position {args[0]} in user profile. '
+                position = 1
+
+            try:
+                clan_tag = [n[0] for n in fetch][position - 1]
+            except IndexError:
+                raise commands.BadArgument(f'No clan is linked at position {position} in user profile. '
                                            f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
 
             return clan_tag
