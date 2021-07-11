@@ -356,7 +356,7 @@ class ClashFreak(commands.Bot):
     handler.setFormatter(fmt)
     global_log.addHandler(handler)
 
-    if config.live is False:
+    if config.live is True:
         handler = WebhookHandler(config.log_url)
         global_log.addHandler(handler)
 
