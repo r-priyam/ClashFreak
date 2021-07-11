@@ -224,12 +224,14 @@ class Clan(commands.Cog):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         data = ""
+        total_donations = 0
+        total_receives = 0
         for player in sorted(players, key=lambda p: p.donations, reverse=False):
-            total_donations = 0
-            total_receives = 0
+            total_donations += player.donations
+            total_receives += player.received
             data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
 
-        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=colour)
         embed.description = f"```Don.   Rec.   Name\n{data}```"
         embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         embed.set_footer(text=f'Total Donations: {total_donations} | Total Receives: {total_receives}')
