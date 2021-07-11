@@ -1,16 +1,19 @@
 import asyncio
+import datetime as dt
 import logging
+import time
 from datetime import datetime
 
 import coc
 import discord
+import humanize
 import pytz
 from apscheduler.triggers.cron import CronTrigger
-from discord.ext import commands
-from discord.ext import tasks
+from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.tasks_helper import embed_update, donation_board, super_troops_board
+from cogs.utils.tasks_helper import (donation_board, embed_update,
+                                     super_troops_board)
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_message
 from cogs.war_events import WarEvents
@@ -74,7 +77,6 @@ class BoardsSyncer(commands.Cog):
                 self.bot.clan_games = False
 
     async def safe_update_embed(self, details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"
 
         if details.channel is None:
@@ -98,15 +100,18 @@ class BoardsSyncer(commands.Cog):
                                       'requirements': n['requirements']} for n in fetch}
 
         if embed_data:
+            log.warn(f'Starting clan embed update for {len(fetch)} clans')
+            start = time.perf_counter()
             async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
                 message = await embed_update(clan, embed_data[clan.tag].get('requirements'))
                 await self.safe_update_embed(Details(bot=self.bot, clan_tag=clan.tag,
                                                      channel_id=embed_data[clan.tag].get('channel'),
                                                      message_id=embed_data[clan.tag].get('message'),
                                                      content=message))
+            ms = (time.perf_counter() - start)*1000
+            log.warn(f'Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_donation_board(self, details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"
 
         if details.channel is None and details.clan is not None:
@@ -131,6 +136,8 @@ class BoardsSyncer(commands.Cog):
 
         data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
                                 'type': n['type']} for n in fetch}
+        log.warn(f'Starting clan donation board update for {len(fetch)} clans')
+        start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await donation_board(self, clan, data[clan.tag].get('type'))
             try:
@@ -141,6 +148,8 @@ class BoardsSyncer(commands.Cog):
                                                             content=message_update))
             except KeyError:
                 continue
+        ms = (time.perf_counter() - start)*1000
+        log.warn(f'Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_last_online_board(self, details: Details) -> None:
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -165,6 +174,8 @@ class BoardsSyncer(commands.Cog):
         fetch = await self.bot.db.fetch(query)
 
         data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
+        log.warn(f'Starting last online board update for {len(fetch)} clans')
+        start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             colour = await clan_embed_colour(clan.level)
             query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated
@@ -189,6 +200,8 @@ class BoardsSyncer(commands.Cog):
                                                                content=embed))
             except KeyError:
                 continue
+        ms = (time.perf_counter() - start)*1000
+        log.warn(f'Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_clan_games_board(self, details: Details) -> None:
         await asyncio.sleep(DEFAULT_SLEEP)
@@ -214,6 +227,8 @@ class BoardsSyncer(commands.Cog):
             fetch = await self.bot.db.fetch(query)
 
             data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
+            log.warn(f'Starting games board update for {len(fetch)} clans')
+            start = time.perf_counter()
             async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
                 query = """SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points
                         DESC"""
@@ -241,6 +256,8 @@ class BoardsSyncer(commands.Cog):
                                                                   content=embed))
                 except KeyError:
                     continue
+            ms = (time.perf_counter() - start)*1000
+            log.warn(f'Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     @staticmethod
     async def safe_edit_war_message(details: Details) -> None:
@@ -320,6 +337,8 @@ class BoardsSyncer(commands.Cog):
         fetch = await self.bot.db.fetch(query)
 
         data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
+        log.warn(f'Starting super troops board update for {len(fetch)} clans')
+        start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await super_troops_board(clan)
             try:
@@ -329,6 +348,8 @@ class BoardsSyncer(commands.Cog):
                                                                 content=message_update))
             except KeyError:
                 continue
+        ms = (time.perf_counter() - start)*1000
+        log.warn(f'Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
 
 def setup(bot):
