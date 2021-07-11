@@ -5,18 +5,18 @@ import logging
 import traceback
 
 import aiohttp
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import asyncpg
 import coc
 import discord
-from discord.ext import commands
 import pytz
 import sentry_sdk
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from discord.ext import commands
 
-from bot_log import setup_logging
+import config
+from bot_logging.logging import WebhookHandler
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-import config
 
 try:
     import uvloop
@@ -24,7 +24,6 @@ except ImportError:
     pass
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
-
 
 sentry_sdk.init(
     config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt]
@@ -281,7 +280,7 @@ class ClashFreak(commands.Bot):
     @classmethod
     async def setup(cls):
         bot = cls()
-        setup_logging(bot)
+        # setup_logging(bot)
         bot.error_webhook = discord.Webhook.partial(
             id=config.error_hook_id,
             token=config.error_hook_token,
@@ -330,17 +329,38 @@ class ClashFreak(commands.Bot):
                 "SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE"
             )
             bot.clan_donation_tags = [n[0] for n in query]
-
             for extension in initial_extensions:
                 try:
                     bot.load_extension(extension)
-                    log.info(f"Loaded {extension}")
                 except Exception as error:
                     print(error)
                     traceback.print_exc()
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
+
+    logging.getLogger('discord').setLevel(logging.INFO)
+    logging.getLogger('discord.http').setLevel(logging.WARNING)
+    logging.getLogger('discord.state').setLevel(logging.WARNING)
+    logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
+    logging.getLogger('coc').setLevel(logging.INFO)
+    logging.getLogger('coc.events').setLevel(logging.INFO)
+    logging.getLogger('coc.http').setLevel(logging.INFO)
+
+    global_log = logging.getLogger()
+    global_log.setLevel(logging.INFO)
+    dt_fmt = '%d-%m-%Y %H:%M:%S'
+    fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
+    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(fmt)
+    global_log.addHandler(handler)
+
+    if config.live is False:
+        handler = WebhookHandler(config.log_url)
+        global_log.addHandler(handler)
+
+    # global_log.addHandler(logging.StreamHandler()) Remove comment and it will posts the logs in your console too
 
 
 if __name__ == "__main__":
