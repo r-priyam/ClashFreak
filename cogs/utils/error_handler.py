@@ -5,39 +5,13 @@ import textwrap
 import traceback
 
 import coc
+import config
 import discord
+import humanize
+from cogs.utils import paginator
 from discord.ext import commands
 
-from cogs.utils import paginator
-import config
-
 log = logging.getLogger()
-
-
-def readable_time(delta_seconds):
-    if delta_seconds < 0:
-        ago = True
-        delta_seconds = - delta_seconds
-    else:
-        ago = False
-
-    hours, remainder = divmod(int(delta_seconds), 3600)
-    minutes, seconds = divmod(remainder, 60)
-    days, hours = divmod(hours, 24)
-
-    if days == 1:
-        fmt = '{d}d {h}h {m}m'
-    elif hours:
-        fmt = '{h}h {m}m'
-    elif minutes:
-        fmt = '{m}m {s}s'
-    else:
-        fmt = '{s}s'
-
-    fmt = fmt.format(d=days, h=hours, m=minutes, s=seconds)
-    if ago:
-        return f'{fmt} ago'
-    return fmt
 
 
 # noinspection PyProtectedMember
@@ -86,9 +60,10 @@ async def error_handler(ctx, error):
         if await ctx.bot.is_owner(ctx.author):
             return await ctx.reinvoke()
         if error:
-            time = readable_time(error.retry_after)
-            log.info('command raised cool down error: %s', ctx.invoked_with)
-            return await ctx.send(f'You\'re on cool down. Try running command again in - {time}')
+            time = humanize.naturaldelta(datetime.timedelta(seconds=error.retry_after))
+            log.warn('command raised cool down error: %s author: %s id: %s', ctx.invoked_with, ctx.author,
+                     ctx.author.id)
+            return await ctx.send(f'You\'re on cool down. Try running command again in: {time}')
 
     if isinstance(error, coc.PrivateWarLog):
         return await ctx.send('It appears that clan has a private war log. To obtain the regular war data the war '
@@ -134,7 +109,7 @@ async def error_handler(ctx, error):
         log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id,
                       exc_info=error)
 
-        if len(exc) > 2000:
+        if len(exc) > 4000:
             fp = io.BytesIO(exc.encode('utf-8'))
             e.description = "Traceback was too long."
             return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
