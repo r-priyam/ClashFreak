@@ -676,7 +676,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                     cell.border = thin_border
         ws.insert_rows(1, amount=2)
         ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
-        ws['A1'].value = f'{datetime.now().strftime("%B %Y")} CWL Export'
+        ws['A1'].value = f'{default_clan.name} {datetime.now().strftime("%B %Y")} CWL Export'
         ws['A1'].font = Font(size=25, bold=True, underline='single', color=colours)
         ws['A1'].alignment = Alignment(horizontal='center')
 
