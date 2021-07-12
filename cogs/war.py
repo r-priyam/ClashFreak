@@ -154,11 +154,10 @@ class War(commands.Cog):
             summary = war_attacks.count(member.tag)
             if summary == 1:
                 one_attack += f'`{member.map_position:<3}{member.name:<17}`\n'
+            elif summary == 2:
+                continue
             else:
-                if summary == 2:
-                    continue
-                else:
-                    two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
+                two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
         if war.state == 'inWar':
             if war.clan.attacks_used == 0:
                 text = '**War just started and No one attacked yet!**'
@@ -239,10 +238,16 @@ class War(commands.Cog):
                   f'**Attacks Used:** `{war.clan.attacks_used}` | `{war.opponent.attacks_used}`\n' \
                   f'**{status_message[war.status]}**'
 
-        data = []
         attacks = {}
-        for attack in war.clan.attacks:
-            data.append((attack.attacker.name, attack.attacker_tag, attack.stars, attack.destruction))
+        data = [
+            (
+                attack.attacker.name,
+                attack.attacker_tag,
+                attack.stars,
+                attack.destruction,
+            )
+            for attack in war.clan.attacks
+        ]
 
         for name, tag, stars, percentage in data:
             if tag in attacks:
@@ -261,22 +266,14 @@ class War(commands.Cog):
         for member in war.clan.members:
             values = attacks.get(member.tag)
 
-            if values:
-                if values['first_attack'] is not None:
-                    _attack_one = f"{values['first_attack']} | {values['first_destruction']}"
-                else:
-                    _attack_one = 'x | xxxx '
+            if values and values['first_attack'] is not None:
+                _attack_one = f"{values['first_attack']} | {values['first_destruction']}"
             else:
                 _attack_one = 'x | xxxx '
-
-            if values:
-                if values['second_attack'] is not None:
-                    _attack_two = f"{values['second_attack']} | {values['second_destruction']}"
-                else:
-                    _attack_two = 'x | xxxx '
+            if values and values['second_attack'] is not None:
+                _attack_two = f"{values['second_attack']} | {values['second_destruction']}"
             else:
                 _attack_two = 'x | xxxx '
-
             if len(lines.splitlines()) >= max_lines:
                 war_data.append(lines)
                 lines = ''

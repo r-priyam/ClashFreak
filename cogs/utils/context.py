@@ -193,7 +193,7 @@ class Context(commands.Context):
 
     @property
     def db(self):
-        return self._db if self._db else self.pool
+        return self._db or self.pool
 
     async def _acquire(self, timeout):
         if self._db is None:

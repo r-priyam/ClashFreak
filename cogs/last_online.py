@@ -73,52 +73,52 @@ class LastOnline(commands.Cog):
         self.bot.coc_last_online.remove_events(*event_listeners)
 
     async def bulk_insert_leave_data(self):
-        query = """UPDATE last_online_data SET clan_tag = NULL
+        if self.leave_batch_data:
+            query = """UPDATE last_online_data SET clan_tag = NULL
                            FROM (SELECT x.player_tag FROM jsonb_to_recordset($1::jsonb)
                            AS x (player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag
                         """
 
-        if self.leave_batch_data:
             await self.bot.db.execute(query, self.leave_batch_data)
             self.leave_batch_data.clear()
 
     async def bulk_insert_join_data(self):
-        query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag) SELECT x.clan_tag, x.player_name,
+        if self.join_batch_data:
+            query = """INSERT INTO last_online_data (clan_tag, player_name, player_tag) SELECT x.clan_tag, x.player_name,
                    x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_name TEXT, player_tag
                    TEXT) ON CONFLICT (player_tag) DO UPDATE SET clan_tag = excluded.clan_tag, player_name =
                    excluded.player_name
                 """
 
-        if self.join_batch_data:
             await self.bot.db.execute(query, self.join_batch_data)
             self.join_batch_data.clear()
 
     async def bulk_insert_activity_tracker_data(self):
-        query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at) SELECT x.clan_tag,
+        if self.activity_tracker_batch_data:
+            query = """INSERT INTO clan_activity_tracker (clan_tag, player_tag, recorded_at) SELECT x.clan_tag,
                    x.player_tag, x.recorded_at FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, player_tag TEXT,
                    recorded_at TIMESTAMP)"""
 
-        if self.activity_tracker_batch_data:
             await self.bot.db.execute(query, self.activity_tracker_batch_data)
             self.activity_tracker_batch_data.clear()
 
     async def bulk_insert_activity_data(self):
-        query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated FROM (SELECT
+        if self.update_batch_data:
+            query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated FROM (SELECT
                    x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x (clan_tag TEXT,
                    last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE last_online_data.player_tag = x.player_tag"""
 
-        if self.update_batch_data:
             await self.bot.db.execute(query, self.update_batch_data)
             self.update_batch_data.clear()
 
     async def bulk_insert_activity_donation(self):
-        query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated
+        if self.donation_batch_data:
+            query = """UPDATE last_online_data SET clan_tag = x.clan_tag, last_updated = x.last_updated
                    FROM (SELECT x.clan_tag, x.last_updated, x.player_tag FROM jsonb_to_recordset($1::jsonb)
                    AS x (clan_tag TEXT, last_updated TIMESTAMP, player_tag TEXT)) AS x WHERE
                    last_online_data.player_tag = x.player_tag
                 """
 
-        if self.donation_batch_data:
             await self.bot.db.execute(query, self.donation_batch_data)
             self.donation_batch_data.clear()
 
@@ -228,9 +228,7 @@ class LastOnline(commands.Cog):
 
     @coc.ClanEvents.member_donations()
     async def on_clan_member_donation(self, old_member, new_member):
-        if new_member.donations == 0:
-            pass
-        else:
+        if new_member.donations != 0:
             async with self.donation_batch_lock:
                 log.debug(f'Received event for {old_member.name}')
                 self.donation_batch_data.append({'clan_tag': new_member.clan.tag,

@@ -51,7 +51,6 @@ class Player(commands.Cog):
                                               description="Player isn't in a Clan!",
                                               colour=ctx.red)
                         await msg.edit(embed=embed)
-                        await msg.remove_reaction(reaction, user)
                     else:
                         clan = await self.bot.coc.get_clan(player.clan.tag)
                         embed = discord.Embed(
@@ -61,7 +60,7 @@ class Player(commands.Cog):
                         await msg.edit(embed=embed)
                         a = await player_helper.player_clan_detail(clan)
                         await msg.edit(embed=a)
-                        await msg.remove_reaction(reaction, user)
+                    await msg.remove_reaction(reaction, user)
                 elif str(reaction) == '<:10:768856818361171968>':
                     break
             except asyncio.TimeoutError:

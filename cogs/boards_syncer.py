@@ -215,41 +215,42 @@ class BoardsSyncer(commands.Cog):
             return
 
     async def clan_games_board_update(self):
-        if self.bot.clan_games:
-            if self.bot.maintenance:
-                return
+        if not self.bot.clan_games:
+            return
 
-            query = 'SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL'
-            fetch = await self.bot.db.fetch(query)
+        if self.bot.maintenance:
+            return
 
-            data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
-            log.warn(f'Starting games board update for {len(fetch)} clans')
-            start = time.perf_counter()
-            async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
-                query = """SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points
+        query = 'SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL'
+        fetch = await self.bot.db.fetch(query)
+
+        data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
+        log.warn(f'Starting games board update for {len(fetch)} clans')
+        start = time.perf_counter()
+        async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
+            query = """SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points
                         DESC"""
-                data_to_fetch = await self.bot.db.fetch(query, clan.tag)
-                games_data = [(n['player_name'], n['new_points']) for n in data_to_fetch]
+            data_to_fetch = await self.bot.db.fetch(query, clan.tag)
+            games_data = [(n['player_name'], n['new_points']) for n in data_to_fetch]
 
-                final_points = ''
-                point = 0
-                for idx, details in enumerate(games_data):
-                    details = list(details)
-                    if details[1] > 4000:
-                        details[1] = 4000
-                    final_points += f'{idx + 1:<3}{details[1]:>5}  {details[0]}\n'
-                    point += details[1]
-                embed = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
-                embed.set_author(name=clan.name, icon_url=clan.badge.url)
-                embed.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
-                                    f'```# Points  In Game Name\n{final_points}```'
-                embed.set_footer(text=f'Total Points - {point}')
-                await self.safe_edit_clan_games_board(Details(self.bot, clan_tag=clan.tag,
-                                                              channel_id=data[clan.tag].get('channel'),
-                                                              message_id=data[clan.tag].get('message'),
-                                                              content=embed))
-            ms = (time.perf_counter() - start) * 1000
-            log.warn(f'Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
+            final_points = ''
+            point = 0
+            for idx, details in enumerate(games_data):
+                details = list(details)
+                details[1] = min(details[1], 4000)
+                final_points += f'{idx + 1:<3}{details[1]:>5}  {details[0]}\n'
+                point += details[1]
+            embed = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
+            embed.set_author(name=clan.name, icon_url=clan.badge.url)
+            embed.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
+                                f'```# Points  In Game Name\n{final_points}```'
+            embed.set_footer(text=f'Total Points - {point}')
+            await self.safe_edit_clan_games_board(Details(self.bot, clan_tag=clan.tag,
+                                                          channel_id=data[clan.tag].get('channel'),
+                                                          message_id=data[clan.tag].get('message'),
+                                                          content=embed))
+        ms = (time.perf_counter() - start) * 1000
+        log.warn(f'Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     @staticmethod
     async def safe_edit_war_message(details: Details) -> None:

@@ -177,23 +177,24 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
 
         time = f'{"Ends in" if war.state == "inWar" else "Ended"} {human_timedelta(war.end_time.time, brief=True)}'
         stars = {3: '⭐⭐⭐', 2: '⭐⭐', 1: '⭐', 0: '🔴'}
-        war_attacks = []
-        attacks_done = ''
-        attackers_tag = []
-        attacks_remaining = ''
-        for attack in war.clan.members:
-            war_attacks.append(attack.tag)
-        for tag in war.clan.attacks:
-            attackers_tag.append(tag.attacker_tag)
+        attackers_tag = [tag.attacker_tag for tag in war.clan.attacks]
+        attacks_remaining = ''.join(
+            f'{attacker.map_position:<3}{attacker.town_hall:<3}{attacker.name:<16}\n'
+            for attacker in sorted(
+                war.clan.members, key=lambda b: b.map_position, reverse=False
+            )
+            if attacker.tag not in attackers_tag
+        )
 
-        for attacker in sorted(war.clan.members, key=lambda b: b.map_position, reverse=False):
-            if attacker.tag in attackers_tag:
-                continue
-            attacks_remaining += f'{attacker.map_position:<3}{attacker.town_hall:<3}{attacker.name:<16}\n'
-
-        for attacker in sorted(war.clan.attacks, key=lambda b: b.attacker.map_position, reverse=False):
-            attacks_done += f'{attacker.attacker.map_position:<3}{attacker.attacker.town_hall:<3}' \
-                            f'{attacker.attacker.name:<16}{attacker.destruction:<4}{stars[attacker.stars]}\n'
+        attacks_done = ''.join(
+            f'{attacker.attacker.map_position:<3}{attacker.attacker.town_hall:<3}'
+            f'{attacker.attacker.name:<16}{attacker.destruction:<4}{stars[attacker.stars]}\n'
+            for attacker in sorted(
+                war.clan.attacks,
+                key=lambda b: b.attacker.map_position,
+                reverse=False,
+            )
+        )
 
         attacks_remaining_text = 'Attack Remaining' if war.state == 'inWar' else 'Attack Missed'
         e = discord.Embed(colour=data.embed_colour)
@@ -282,8 +283,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                     except KeyError:
                         players_star[x.attacker_tag] = count + 1
 
+            count = 0
             for member in war.clan.members:
-                count = 0
                 try:
                     players_att[member.tag] += count + 1
                 except KeyError:
@@ -296,10 +297,11 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                                players_star.get(player_tag, 0), players_att.get(player_tag, 0), player.name))
 
         final_data.sort(key=lambda star: (star[1], star[2]), reverse=True)
-        player_stats = ''
-        for index, (player_data) in enumerate(final_data):
-            player_stats += f'{player_data[0]}`{index + 1:<3}{player_data[1]:<5}{player_data[2]:<4}{player_data[3]}/' \
-                            f'{player_data[4]:<3}{player_data[5]:<16}`\n'
+        player_stats = ''.join(
+            f'{player_data[0]}`{index + 1:<3}{player_data[1]:<5}{player_data[2]:<4}{player_data[3]}/'
+            f'{player_data[4]:<3}{player_data[5]:<16}`\n'
+            for index, (player_data) in enumerate(final_data)
+        )
 
         if not player_stats:
             e = discord.Embed(description='No one attacked yet')
@@ -340,12 +342,10 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
         import math
-        clan_tags = []
         total_destruction = {}
         clan_stars = {}
         final_data = []
-        for clan in group.clans:
-            clan_tags.append(clan.tag)
+        clan_tags = [clan.tag for clan in group.clans]
         for clan_tag in clan_tags:
             async for war in group.get_wars_for_clan(clan_tag):
                 bonus_stars = 10 if war.status == 'won' else 0
@@ -363,9 +363,11 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             clan = await ctx.coc.get_clan(tag)
             final_data.append([clan.name, tag, clan_stars.get(tag, 0), total_destruction.get(tag, 0)])
         final_data.sort(key=lambda star: (star[2], star[3]), reverse=True)
-        data_to_send = ''
-        for index, data in enumerate(final_data):
-            data_to_send += f'{index + 1}. {data[2]:<4} {data[3]:<6} {data[1]:<10} {data[0]}\n'
+        data_to_send = ''.join(
+            f'{index + 1}. {data[2]:<4} {data[3]:<6} {data[1]:<10} {data[0]}\n'
+            for index, data in enumerate(final_data)
+        )
+
         embed = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Clan Rankings',
                               description=f'```#  🌟    🔥    Clan Tag   Clan Name\n{data_to_send}```',
                               color=ctx.green, timestamp=datetime.utcnow())
@@ -442,9 +444,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         fields = []
         e = discord.Embed(title=f'{datetime.now().strftime("%B")} Season CWL Roster')
-        clan_position = 0
-        for clan in war.league_group.clans:
-            clan_position += 1
+        for clan_position, clan in enumerate(war.league_group.clans, start=1):
             data = self.composition_helper(clan)
             fields.append((f'{clan_position}. {clan.name} ({clan.tag})', data, False))
         for name, value, inline in fields:
@@ -566,7 +566,6 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             embed=discord.Embed(description='Generating Excel Data <a:loading:784651381419409408>'))
         data = {}
         opponent_tags = []
-        final_data = []
         stars = {}
         total_destruction = {}
         defense_percentage = {}
@@ -586,7 +585,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             opponent_tags.append(war.opponent.tag)
 
         async for war in group.get_wars_for_clan(default_clan.tag):
-            for i in range(0, len(group.rounds)):
+            for i in range(len(group.rounds)):
                 for member in war.clan.members:
                     if war.opponent.tag == opponent_tags[i]:
                         war_attacks = helper[i + 1]
@@ -606,8 +605,8 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                     except KeyError:
                         total_destruction[member.tag] = x.destruction
 
+            count = 0
             for member in war.clan.members:
-                count = 0
                 try:
                     player_attacks[member.tag] += count + 1
                 except KeyError:
@@ -629,10 +628,20 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                     except KeyError:
                         defense_percentage[member.tag] = defense.destruction
 
-        for x, y in data.items():
-            final_data.append([y['name'], x, y['town_hall'], *[helper[i].get(x, 'x') for i in helper], stars.get(x, 0),
-                               total_destruction.get(x, 0), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
-                               defense_percentage.get(x, 'x')])
+        final_data = [
+            [
+                y['name'],
+                x,
+                y['town_hall'],
+                *[helper[i].get(x, 'x') for i in helper],
+                stars.get(x, 0),
+                total_destruction.get(x, 0),
+                player_attacks.get(x, 'x'),
+                defence_take.get(x, 'x'),
+                defense_percentage.get(x, 'x'),
+            ]
+            for x, y in data.items()
+        ]
 
         final_data.sort(key=lambda star: (star[10], star[11]), reverse=True)
 
@@ -662,18 +671,15 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'),
                              bottom=Side(style='thin'))
 
-        row_count = 0
         colours = random.choice(['CD6155', 'EC7063', 'AF7AC5', '5DADE2', '48C9B0', 'EB984E'])
-        for rows in ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15):
-            row_count += 1
-            if row_count % 2 != 0:
-                for cell in rows:
+        for row_count, rows in enumerate(ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15),
+                                         start=1):
+            for cell in rows:
+                if row_count % 2 != 0:
                     cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type='lightDown')
-                    cell.border = thin_border
-            else:
-                for cell in rows:
+                else:
                     cell.fill = PatternFill(start_color='ffffff', end_color='ffffff', fill_type='solid')
-                    cell.border = thin_border
+                cell.border = thin_border
         ws.insert_rows(1, amount=2)
         ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
         ws['A1'].value = f'{default_clan.name} {datetime.now().strftime("%B %Y")} CWL Export'

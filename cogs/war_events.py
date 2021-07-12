@@ -51,18 +51,16 @@ class WarEvents(commands.Cog):
     @staticmethod
     async def attacks_message(war):
         numbers = {'won': emojis.green_numbers, 'lost': emojis.red_numbers, 'tie': emojis.yellow_numbers}
-        war_attacks = []
         one_attack = ''
         two_attack = ''
-        for attack in war.attacks:
-            war_attacks.append(attack.attacker_tag)
+        war_attacks = [attack.attacker_tag for attack in war.attacks]
         for member in war.clan.members:
             summary = war_attacks.count(member.tag)
             if summary == 1:
                 one_attack += f'{numbers[war.status][member.map_position]:<3}{member.name:<17}\n'
+            elif summary == 2:
+                continue
             else:
-                if summary == 2:
-                    continue
                 two_attack += f'{numbers[war.status][member.map_position]:<3}{member.name:<17}\n'
 
         embeds = []
@@ -145,15 +143,18 @@ class WarEvents(commands.Cog):
                             query = 'UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1'
                             log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                             await self.bot.db.execute(query, war.clan.tag)
-                            pass
-
                         async with self.war_batch_lock:
-                            self.war_batch_data.append({'clan_tag': war.clan.tag,
-                                                        'opponent_tag': war.opponent.tag,
-                                                        'update': True if war.state == 'inWar' else False,
-                                                        'message_id': message.id if message else None,
-                                                        'missed_message': False if war.state in ('preparation', 'inWar')
-                                                        else True})
+                            self.war_batch_data.append(
+                                {
+                                    'clan_tag': war.clan.tag,
+                                    'opponent_tag': war.opponent.tag,
+                                    'update': war.state == 'inWar',
+                                    'message_id': message.id if message else None,
+                                    'missed_message': war.state
+                                    not in ('preparation', 'inWar'),
+                                }
+                            )
+
                         await asyncio.sleep(0.01)
 
                         if self.war_batch_data:

@@ -60,12 +60,12 @@ class StartCommands(commands.Cog, name='Start'):
                                 f'**[{clan.name}]({clan.share_link})**. If you have deleted it by ' \
                                 'mistake then first stop it and then start it again. This message will be ' \
                                 'automatically deleted after 20 Seconds'
-            await ctx.send(embed=embed, delete_after=20.0)
         else:
             embed.description = f'{detail} is already running in {ctx.channel.mention} for the clan ' \
                                 f'**[{clan.name}]({clan.share_link})**. This message will be automatically ' \
                                 'deleted after 20 Seconds'
-            await ctx.send(embed=embed, delete_after=20.0)
+
+        await ctx.send(embed=embed, delete_after=20.0)
 
     @staticmethod
     async def start_message(ctx, clan, automation_type, update_time):
@@ -81,12 +81,11 @@ class StartCommands(commands.Cog, name='Start'):
             embed.add_field(name='**Note**',
                             value="*You can delete this confirmation message\nbut please don't delete the **Board "
                                   'Message**.*')
-        if automation_type == 'Clan War Feed':
-            if clan.public_war_log is False:
-                embed.add_field(name='Important Note',
-                                value="Clan War Log is Private. **Normal War Updates won't be posted**.\n"
-                                      'CWL War Updates will be posted when it will start.',
-                                inline=False)
+        if automation_type == 'Clan War Feed' and clan.public_war_log is False:
+            embed.add_field(name='Important Note',
+                            value="Clan War Log is Private. **Normal War Updates won't be posted**.\n"
+                                  'CWL War Updates will be posted when it will start.',
+                            inline=False)
 
         embed.set_thumbnail(url=clan.badge.small)
         await ctx.send(embed=embed)
@@ -234,9 +233,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan Member Logs')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 0, clan, 'Clan Member Logs')
 
         query = """INSERT INTO clan_member_log (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT
                    (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -276,9 +274,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT guild_id, channel_id, message_id FROM clan_last_online_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan Last Online Board')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 1, clan, 'Clan Last Online Board')
 
         query = """INSERT INTO clan_last_online_board (guild_id, channel_id, clan_tag, message_id)
                    VALUES ($1, $2, $3, $4) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,
@@ -304,9 +301,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_trophies_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan Trophies Board')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 1, clan, 'Clan Trophies Board')
 
         query = """INSERT INTO clan_trophies_board (guild_id, channel_id, clan_tag, message_id) VALUES ($1, $2, $3, $4)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -318,10 +314,8 @@ class StartCommands(commands.Cog, name='Start'):
             return await ctx.send(embed=clan_check)
 
         e = ''
-        i = 00
         colour = await clan_embed_colour(clan.level)
-        async for player in clan.get_detailed_members():
-            i += 0o1
+        async for i, player in enumerate(clan.get_detailed_members(), start=1):
             e += f'{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n'
         embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
                               timestamp=datetime.utcnow())
@@ -357,9 +351,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_donation_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan donation board')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 1, clan, 'Clan donation board')
 
         query = """INSERT INTO clan_donation_board (guild_id, channel_id, message_id, clan_tag) VALUES ($1, $2, $3, $4)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -402,9 +395,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_cg_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan Games Board')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 0, clan, 'Clan Games Board')
 
         query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
                               SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM
@@ -463,9 +455,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_war_feed WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan War Feed')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 0, clan, 'Clan War Feed')
 
         query = """INSERT INTO clan_war_feed (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3)
                    ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id,
@@ -502,9 +493,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_donation_logs WHERE clan_tag = $1 AND toggle IS TRUE"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 0, clan, 'Clan Donation Logs')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 0, clan, 'Clan Donation Logs')
 
         query = """INSERT INTO clan_donation_logs (guild_id, channel_id, toggle, type, clan_tag, detailed) VALUES
                    ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = $1,
@@ -546,9 +536,8 @@ class StartCommands(commands.Cog, name='Start'):
 
         query = """SELECT channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle IS TRUE"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
-        if fetch:
-            if ctx.channel.id == fetch['channel_id']:
-                return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops Board')
+        if fetch and ctx.channel.id == fetch['channel_id']:
+            return await self.already_running_error(ctx, 1, clan, 'Clan Super Troops Board')
 
         query = """INSERT INTO clan_super_troops_board (guild_id, channel_id, clan_tag, message_id, toggle) VALUES
                    ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag) DO UPDATE SET guild_id = excluded.guild_id,

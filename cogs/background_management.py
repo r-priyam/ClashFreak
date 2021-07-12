@@ -119,14 +119,12 @@ class BackgroundManagement(commands.Cog):
             query = await self.bot.db.fetch(
                 'SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1', x)
             e = ''
-            i = 00
             colour = await clan_embed_colour(clan.level)
-            async for player in clan.get_detailed_members():
-                i += 0o1
+            async for i, player in enumerate(clan.get_detailed_members(), start=1):
                 name = player.name
                 attack_win = player.attack_wins
                 defense_win = player.defense_wins
-                e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
+                e += f'{i + 1:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
             embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
                                   timestamp=datetime.utcnow())
             embed.set_author(name=f'{clan.name} - {clan.tag}', icon_url=clan.badge.url)
@@ -153,8 +151,6 @@ class BackgroundManagement(commands.Cog):
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
         home_heroes_levels = ''
-        home_hero = ['Barbarian King', 'Archer Queen', 'Grand Warden', 'Royal Champion']
-
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await self.bot.db.fetch(query, clan.tag)
         if None in [n[0] for n in fetch]:
@@ -164,6 +160,8 @@ class BackgroundManagement(commands.Cog):
         if player.heroes:
             line_break = 0
             max_level = home_hero_max(player.town_hall)
+            home_hero = ['Barbarian King', 'Archer Queen', 'Grand Warden', 'Royal Champion']
+
             for hero in player.heroes:
                 if hero.name in home_hero:
                     line_break += 1
@@ -330,11 +328,11 @@ class BackgroundManagement(commands.Cog):
             })
 
     async def insert_donation_data_data(self):
-        query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag,
+        if self.donation_data_batch:
+            query = """INSERT INTO donation_records (clan_tag, player_tag, donations, receives) SELECT x.clan_tag,
                    x.player_tag, x.donations, x.receives FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
                    player_tag TEXT, donations BIGINT, receives BIGINT)"""
 
-        if self.donation_data_batch:
             await self.bot.db.execute(query, self.donation_data_batch)
             self.donation_data_batch.clear()
 

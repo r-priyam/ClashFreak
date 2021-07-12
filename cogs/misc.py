@@ -197,10 +197,8 @@ class Misc(commands.Cog):
                 if x == y:
                     not_allowed += f'<a:a_cross:811552265823060009>**`{y}`**\n'
 
-        if len(not_allowed) == 0:
-            e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
-        else:
-            e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
+        e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
+        if len(not_allowed) != 0:
             e.add_field(name='Not Allowed Permissions', value=f'{not_allowed}', inline=False)
         await ctx.send(embed=e)
 
@@ -484,25 +482,23 @@ class Misc(commands.Cog):
 
         if not query_clan and not query_player:
             e = discord.Embed(description='No Clan or Base linked...try adding one first?', colour=0x007acc)
-            await ctx.send(embed=e)
         elif not query_player:
             e = discord.Embed(colour=0x007acc)
             e.add_field(name='Clans Linked', value=total_clan, inline=False)
             e.set_author(name=target.name, icon_url=url)
             e.set_footer(text='No Account linked..try adding some?')
-            await ctx.send(embed=e)
         elif not query_clan:
             e = discord.Embed(colour=0x007acc)
             e.add_field(name='Accounts Linked', value=total_accounts, inline=False)
             e.set_author(name=target.name, icon_url=url)
             e.set_footer(text='No Clan linked..try adding some?')
-            await ctx.send(embed=e)
         else:
             e = discord.Embed(colour=0x007acc)
             e.add_field(name='Accounts Linked', value=total_accounts, inline=False)
             e.add_field(name='Clans Linked', value=total_clan, inline=False)
             e.set_author(name=target.name, icon_url=url)
-            await ctx.send(embed=e)
+
+        await ctx.send(embed=e)
 
 
 def setup(bot):

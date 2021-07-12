@@ -52,15 +52,20 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @discord.utils.cached_property
     def webhook(self):
         wh_id, wh_token = config.stat_webhook
-        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
-        return hook
+        return discord.Webhook.partial(
+            id=wh_id,
+            token=wh_token,
+            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+        )
 
     @discord.utils.cached_property
     def maintenance_webhook(self):
         wh_id, wh_token = config.maintenance_webhook
-        maintenance_webhook = discord.Webhook.partial(id=wh_id, token=wh_token,
-                                                      adapter=discord.AsyncWebhookAdapter(self.bot.session))
-        return maintenance_webhook
+        return discord.Webhook.partial(
+            id=wh_id,
+            token=wh_token,
+            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+        )
 
     @tasks.loop(minutes=30)
     async def stats(self):
@@ -221,14 +226,14 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
     @discord.utils.cached_property
     def verification_webhook(self):
         wh_id, wh_token = config.verification_webhook
-        hook = discord.Webhook.partial(id=wh_id, token=wh_token, adapter=discord.AsyncWebhookAdapter(self.bot.session))
-        return hook
+        return discord.Webhook.partial(
+            id=wh_id,
+            token=wh_token,
+            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+        )
 
     async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
-        clan_labels = ''
-        for x in raw_labels:
-            clan_labels += f'{labels[x]} {x}\n'
-
+        clan_labels = ''.join(f'{labels[x]} {x}\n' for x in raw_labels)
         e.timestamp = datetime.utcnow()
         e.add_field(name='Guild Name', value=ctx.guild.name)
         e.add_field(name='Guild ID', value=ctx.guild.id)

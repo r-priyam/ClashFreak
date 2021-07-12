@@ -51,8 +51,7 @@ class Clan(commands.Cog):
                          12: emojis.sky_blue_numbers, 13: emojis.blue_numbers, 14: emojis.light_green_emojis}
 
         emoji = emojis_config.get(town_hall, emojis.peach_numbers)
-        composition_message = f'{emojis.town_hall_emojis[town_hall]} {emoji[value]}'
-        return composition_message
+        return f'{emojis.town_hall_emojis[town_hall]} {emoji[value]}'
 
     @commands.command(aliases=['co', 'composition'])
     @commands.cooldown(2, 5, commands.BucketType.user)

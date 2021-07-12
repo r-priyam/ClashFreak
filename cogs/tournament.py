@@ -279,9 +279,7 @@ class Tournament(commands.Cog):
             return
         clan = await ClanConverter().convert(ctx, clan_tag)
         clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is True:
-            pass
-        else:
+        if clan_check is not True:
             return await ctx.send(embed=clan_check)
 
         title = 'Question 2'

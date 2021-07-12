@@ -58,20 +58,19 @@ class ClanGames(commands.Cog):
             'channel_id IS NOT NULL')
         if None in [n[0] for n in cg_board]:
             return
-        else:
-            clan_details = {n['clan_tag']: n['channel_id'] for n in cg_board}
-            for x, y in clan_details.items():
-                clan = await self.bot.coc_events_imp.get_clan(x)
-                e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
-                                              f'Data will be  updated soon!', colour=0x7289da)
-                e.set_author(name=clan.name, icon_url=clan.badge.url)
-                try:
-                    await asyncio.sleep(0.5)
-                    m = await self.bot.get_channel(y).send(embed=e)
-                    await self.bot.db.execute('UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2', m.id, x)
-                except (AttributeError, discord.Forbidden, discord.NotFound):
-                    query = 'UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1'
-                    await self.bot.db.execute(query, x)
+        clan_details = {n['clan_tag']: n['channel_id'] for n in cg_board}
+        for x, y in clan_details.items():
+            clan = await self.bot.coc_events_imp.get_clan(x)
+            e = discord.Embed(description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
+                                          f'Data will be  updated soon!', colour=0x7289da)
+            e.set_author(name=clan.name, icon_url=clan.badge.url)
+            try:
+                await asyncio.sleep(0.5)
+                m = await self.bot.get_channel(y).send(embed=e)
+                await self.bot.db.execute('UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2', m.id, x)
+            except (AttributeError, discord.Forbidden, discord.NotFound):
+                query = 'UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1'
+                await self.bot.db.execute(query, x)
 
     async def clan_games_insert(self):
         query_player_tags = """SELECT player_tag FROM clan_games_points WHERE clan_tag IS NOT NULL"""
@@ -93,13 +92,6 @@ class ClanGames(commands.Cog):
                           TEXT, cg_point BIGINT, player_tag TEXT)) AS x WHERE
                           clan_games_points.player_tag = x.player_tag"""
 
-        query_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
-                          SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
-                          FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT, player_tag TEXT, cg_point BIGINT,
-                          month TEXT, new_points INT, clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE
-                          SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, new_points =
-                          excluded.cg_point - clan_games_points.cg_point"""
-
         start = time.perf_counter()
         log.info(f'Starting loop for player clan games updates. {len(player_tags)} players to update!')
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
@@ -115,7 +107,7 @@ class ClanGames(commands.Cog):
         self.games_batch_data_update.clear()
         log.info(f'Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms')
 
-        if len(player_tags_insert) > 0:
+        if player_tags_insert:
             start = time.perf_counter()
             log.info(f'Starting loop to insert player clan games. {len(player_tags)} players to update!')
             async for player in self.bot.coc_events_imp.get_players(player_tags_insert, update_cache=False):
@@ -130,6 +122,13 @@ class ClanGames(commands.Cog):
                     'clan_tag': player.clan.tag if player.clan else None
                 })
                 await asyncio.sleep(0.01)
+            query_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
+                          SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
+                          FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT, player_tag TEXT, cg_point BIGINT,
+                          month TEXT, new_points INT, clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE
+                          SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, new_points =
+                          excluded.cg_point - clan_games_points.cg_point"""
+
             await self.bot.db.execute(query_insert, self.games_batch_data_insert)
             self.games_batch_data_insert.clear()
             log.info(f'Loop to insert player clan games finished. Took {(time.perf_counter() - start) * 1000}ms')
@@ -162,14 +161,13 @@ class ClanGames(commands.Cog):
                 except:
                     pass
 
-        else:
-            if [n[1] for n in query][0] == 0:
-                try:
-                    to_update = 'UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3'
-                    await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
-                    log.info(f'Updated clan name and tag for player tag {member.tag} because CG point is 0')
-                except:
-                    pass
+        elif [n[1] for n in query][0] == 0:
+            try:
+                to_update = 'UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3'
+                await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
+                log.info(f'Updated clan name and tag for player tag {member.tag} because CG point is 0')
+            except:
+                pass
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
