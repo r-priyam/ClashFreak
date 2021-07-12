@@ -29,9 +29,9 @@ def bot_required_perms():  # Required permissions by bot to run commands. IMPORT
         perms = await check_bot_guild_permissions(ctx, {'external_emojis': True, 'manage_messages': True,
                                                         'embed_links': True, 'add_reactions': True})
         if not perms:
-            message = "some permissions to process this command. Please double check my permissions in this " \
-                      "channel. Permissions to check -\n1. Manage Messages\n2. Use External Emojis\n3. Add " \
-                      "Reactions\n4. Embed Links\nI Need These"
+            message = 'some permissions to process this command. Please double check my permissions in this ' \
+                      'channel. Permissions to check -\n1. Manage Messages\n2. Use External Emojis\n3. Add ' \
+                      'Reactions\n4. Embed Links\nI Need These'
             raise commands.BotMissingPermissions([message])
         return True
 
@@ -42,8 +42,8 @@ def start_required_perms():  # Required permissions to run start commands. IMPOR
     async def pred(ctx):
         perms = await check_bot_guild_permissions(ctx, {'manage_messages': True, 'embed_links': True})
         if not perms:
-            message = "some permissions to process this command. Please double check my permissions in this" \
-                      " channel. Permissions to check -\n1. Manage Messages\n2. Embed Links\nI Need These"
+            message = 'some permissions to process this command. Please double check my permissions in this' \
+                      ' channel. Permissions to check -\n1. Manage Messages\n2. Embed Links\nI Need These'
             raise commands.BotMissingPermissions([message])
         return True
 
@@ -58,7 +58,7 @@ def manage_guild():  # Required permissions to run some command
 
         perms = await check_guild_permissions(ctx, {'manage_guild': True})
         if not perms:
-            raise commands.MissingPermissions(["**Manage Server**"])
+            raise commands.MissingPermissions(['**Manage Server**'])
         return True
 
     return commands.check(pred)
@@ -72,7 +72,7 @@ def is_admin():
 
         perms = await check_guild_permissions(ctx, {'administrator': True})
         if not perms:
-            raise commands.MissingPermissions(["**Administrator**"])
+            raise commands.MissingPermissions(['**Administrator**'])
         return True
 
     return commands.check(pred)
@@ -89,11 +89,11 @@ def manage_profile():
             query = """SELECT profile_managing_role FROM guilds_config WHERE guild_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.guild.id)
             if not fetch:
-                raise commands.MissingPermissions(["**Administrator**"])
+                raise commands.MissingPermissions(['**Administrator**'])
 
             if any(r.id == fetch['profile_managing_role'] for r in ctx.author.roles):
                 return True
-            raise commands.MissingPermissions(["**Administrator**"])
+            raise commands.MissingPermissions(['**Administrator**'])
         return True
 
     return commands.check(pred)

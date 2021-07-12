@@ -94,47 +94,47 @@ class Add(commands.Cog, name='Profile'):
         """
 
         if not player:
-            raise commands.BadArgument("You have not provided me the Base Tag to link into your profile.")
+            raise commands.BadArgument('You have not provided me the Base Tag to link into your profile.')
 
-        query = "SELECT user_id FROM players WHERE tag = $1 AND user_id = $2"
+        query = 'SELECT user_id FROM players WHERE tag = $1 AND user_id = $2'
         fetch = await ctx.db.fetchrow(query, player.tag, ctx.author.id)
 
         if not fetch:
             def check(event):
                 return event.author.id == ctx.author.id and event.channel == ctx.channel
 
-            e = discord.Embed(title="Account Verification",
-                              description="Please send me your COC account API token.\n"
-                                          "To get your account API token follow the steps mentioned below:\n"
-                                          "1. Open the Account which you are trying to link with the bot.\n"
-                                          "2. **Go to Account settings and click on More Settings**\n"
-                                          "3. Scroll to the **Bottom** of More Settings and click on **Show** to get "
-                                          "API Token.\n"
-                                          "4. Click on **Copy** and paste it here in this channel.\n"
-                                          "**You have 2 minutes to complete this!**", colour=discord.Color.dark_theme())
-            image = discord.File('images/token.jpg', filename="image.jpg")
-            e.set_image(url="attachment://image.jpg")
+            e = discord.Embed(title='Account Verification',
+                              description='Please send me your COC account API token.\n'
+                                          'To get your account API token follow the steps mentioned below:\n'
+                                          '1. Open the Account which you are trying to link with the bot.\n'
+                                          '2. **Go to Account settings and click on More Settings**\n'
+                                          '3. Scroll to the **Bottom** of More Settings and click on **Show** to get '
+                                          'API Token.\n'
+                                          '4. Click on **Copy** and paste it here in this channel.\n'
+                                          '**You have 2 minutes to complete this!**', colour=discord.Color.dark_theme())
+            image = discord.File('images/token.jpg', filename='image.jpg')
+            e.set_image(url='attachment://image.jpg')
             await ctx.send(file=image, embed=e)
 
             try:
-                m = await self.bot.wait_for("message", check=check, timeout=120.0)
+                m = await self.bot.wait_for('message', check=check, timeout=120.0)
             except asyncio.TimeoutError:
-                return await ctx.send("Time ran out, Please run the command again!")
+                return await ctx.send('Time ran out, Please run the command again!')
 
             verify = await ctx.coc.verify_player_token(player.tag, m.content.strip())
             if not verify:
-                raise commands.BadArgument("Verification failed! Please cross check your account API token!")
+                raise commands.BadArgument('Verification failed! Please cross check your account API token!')
 
-            await ctx.db.execute("INSERT INTO players (guild_id, user_id, tag, player_name)"
-                                 "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, player.tag, player.name)
-            embed = discord.Embed(description=f"Successfully Linked **{player.name}** to your account!",
+            await ctx.db.execute('INSERT INTO players (guild_id, user_id, tag, player_name)'
+                                 'VALUES($1, $2, $3, $4)', ctx.guild.id, ctx.author.id, player.tag, player.name)
+            embed = discord.Embed(description=f'Successfully Linked **{player.name}** to your account!',
                                   colour=ctx.green)
             embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
             await ctx.send(embed=embed)
         else:
             if ctx.author.id in [n for n in fetch]:
-                raise commands.BadArgument(f"Player Tag - {player.tag} is already linked to your profile.")
-            raise commands.BadArgument(f"Player Tag: {player.tag} is already linked to an user. Double check your tag, "
+                raise commands.BadArgument(f'Player Tag - {player.tag} is already linked to your profile.')
+            raise commands.BadArgument(f'Player Tag: {player.tag} is already linked to an user. Double check your tag, '
                                        "If you think that it's a mistake then contact the bot owner at support server.")
 
     @add.command()
@@ -154,17 +154,17 @@ class Add(commands.Cog, name='Profile'):
         """
 
         if not clan:
-            raise commands.BadArgument("You have not provided me the Clan Tag to link into your profile.")
+            raise commands.BadArgument('You have not provided me the Clan Tag to link into your profile.')
 
-        query = "SELECT tag FROM clans WHERE user_id = $1 AND tag = $2"
+        query = 'SELECT tag FROM clans WHERE user_id = $1 AND tag = $2'
         fetch = await ctx.db.fetch(query, ctx.author.id, coc.utils.correct_tag(clan.tag))
 
         if fetch:
             raise commands.BadArgument(f'**{clan.name}({clan.tag})** is already linked to your profile.')
 
-        await self.bot.db.execute("INSERT INTO clans (guild_id, user_id, tag, clan_name)"
-                                  "VALUES($1, $2, $3, $4)", ctx.guild.id, ctx.author.id, clan.tag, clan.name)
-        embed = discord.Embed(description=f"Successfully Linked **{clan.name}({clan.tag})** to your account",
+        await self.bot.db.execute('INSERT INTO clans (guild_id, user_id, tag, clan_name)'
+                                  'VALUES($1, $2, $3, $4)', ctx.guild.id, ctx.author.id, clan.tag, clan.name)
+        embed = discord.Embed(description=f'Successfully Linked **{clan.name}({clan.tag})** to your account',
                               colour=ctx.green)
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
         await ctx.send(embed=embed)
@@ -199,16 +199,16 @@ class Remove(commands.Cog):
         if not player:
             raise commands.BadArgument("You haven't provided me the Player Tag to remove from your profile!")
 
-        query = "SELECT user_id, tag FROM players WHERE user_id = $1"
+        query = 'SELECT user_id, tag FROM players WHERE user_id = $1'
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
-            raise commands.BadArgument("No Account is linked to your profile!")
+            raise commands.BadArgument('No Account is linked to your profile!')
 
         if player.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{player.name}({player.tag})** isn\'t linked to your profile.')
 
-        await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player.tag, ctx.author.id)
-        embed = discord.Embed(description=f"Successfully Removed **{player.name}({player.tag})**", colour=ctx.green)
+        await self.bot.db.execute('DELETE FROM players where tag = $1 AND user_id = $2', player.tag, ctx.author.id)
+        embed = discord.Embed(description=f'Successfully Removed **{player.name}({player.tag})**', colour=ctx.green)
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
         await ctx.send(embed=embed)
 
@@ -226,16 +226,16 @@ class Remove(commands.Cog):
         if not clan:
             raise commands.BadArgument("You haven't provided me the Clan Tag to remove from your profile!")
 
-        query = "SELECT user_id, tag FROM clans WHERE user_id = $1"
+        query = 'SELECT user_id, tag FROM clans WHERE user_id = $1'
         fetch = await ctx.db.fetch(query, ctx.author.id)
         if not fetch:
-            raise commands.BadArgument("No Clan is linked to your profile!")
+            raise commands.BadArgument('No Clan is linked to your profile!')
 
         if clan.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{clan.name}({clan.tag})** isn\'t linked to your profile.')
 
-        await self.bot.db.execute("DELETE FROM clans where tag = $1 AND user_id = $2", clan.tag, ctx.author.id)
-        embed = discord.Embed(description=f"Successfully Removed **{clan.name}({clan.tag})**", colour=ctx.green)
+        await self.bot.db.execute('DELETE FROM clans where tag = $1 AND user_id = $2', clan.tag, ctx.author.id)
+        embed = discord.Embed(description=f'Successfully Removed **{clan.name}({clan.tag})**', colour=ctx.green)
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
         await ctx.send(embed=embed)
 
@@ -351,7 +351,7 @@ class ForceAdd(commands.Cog):
         except coc.NotFound:
             raise commands.BadArgument('I can\'t find any clan for the provided tag')
 
-        query = "SELECT tag FROM clans WHERE user_id = $1 AND tag = $2"
+        query = 'SELECT tag FROM clans WHERE user_id = $1 AND tag = $2'
         fetch = await ctx.db.fetch(query, user.id, clan.tag)
 
         if fetch:
@@ -417,15 +417,15 @@ class ForceRemove(commands.Cog):
         except coc.NotFound:
             raise commands.BadArgument('I can\'t find any player for the provided tag')
 
-        query = "SELECT user_id, tag FROM players WHERE user_id = $1"
+        query = 'SELECT user_id, tag FROM players WHERE user_id = $1'
         fetch = await ctx.db.fetch(query, user.id)
         if not fetch:
-            raise commands.BadArgument("No Account is linked to the user profile!")
+            raise commands.BadArgument('No Account is linked to the user profile!')
 
         if player.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{player.name}({player.tag})** isn\'t linked to the user profile.')
 
-        await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player.tag, user.id)
+        await self.bot.db.execute('DELETE FROM players where tag = $1 AND user_id = $2', player.tag, user.id)
         embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
         embed.title = player.name
         embed.url = player.share_link
@@ -471,15 +471,15 @@ class ForceRemove(commands.Cog):
         except coc.NotFound:
             raise commands.BadArgument('I can\'t find any clan for the provided tag')
 
-        query = "SELECT user_id, tag FROM clans WHERE user_id = $1"
+        query = 'SELECT user_id, tag FROM clans WHERE user_id = $1'
         fetch = await ctx.db.fetch(query, user.id)
         if not fetch:
-            raise commands.BadArgument("No Clan is linked to the user profile!")
+            raise commands.BadArgument('No Clan is linked to the user profile!')
 
         if clan.tag not in [n[1] for n in fetch]:
             raise commands.BadArgument(f'**{clan.name}({clan.tag})** isn\'t linked to the user profile.')
 
-        await self.bot.db.execute("DELETE FROM clans where tag = $1 AND user_id = $2", clan.tag, user.id)
+        await self.bot.db.execute('DELETE FROM clans where tag = $1 AND user_id = $2', clan.tag, user.id)
         embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link

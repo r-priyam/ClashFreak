@@ -4,8 +4,7 @@ from datetime import datetime
 import coc
 import discord
 
-from cogs.utils import emojis
-from cogs.utils import player_data
+from cogs.utils import emojis, player_data
 
 url = 'https://cdn.discordapp.com/avatars/761457566169300992/925558c1c0ec99f79106a93e54733c01.webp?size=1024'
 colours_list = [0x40E0D0, 0xDE3163, 0xDFFF00, 0x7FFFD4, 0xE4D00A, 0x83ce3b, 0x0f162d, 0xd0ff5d]
@@ -15,8 +14,8 @@ async def command_player(player):
     embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
     embed.title = f'{player.name} {player.tag}'
     embed.url = player.share_link
-    embed.description = f"<:xp:771745710739423242> **{player.exp_level}** {emojis.league[player.league.name]} " \
-                        f"**{player.trophies}** <:star:854759881893740555> **{player.war_stars}**"
+    embed.description = f'<:xp:771745710739423242> **{player.exp_level}** {emojis.league[player.league.name]} ' \
+                        f'**{player.trophies}** <:star:854759881893740555> **{player.war_stars}**'
     if player.clan:
         embed.add_field(name='Player Clan',
                         value=f'[{player.clan.name}]({player.clan.share_link})\n'
@@ -30,19 +29,19 @@ async def command_player(player):
     if player.labels:
         labels = ''
         for label in player.labels:
-            labels += f"{emojis.labels[label.name]} **{label.name}**\n"
+            labels += f'{emojis.labels[label.name]} **{label.name}**\n'
         embed.add_field(name='Player Labels', value=labels, inline=False)
-    embed.set_thumbnail(url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
+    embed.set_thumbnail(url=f'{emojis.town_hall_thumbnail[player.town_hall]}')
     return embed
 
 
-elixir_troops_names = ["Barbarian", "Archer", "Giant", "Goblin", "Wall Breaker", "Balloon", "Wizard",
-                       "Healer", "Dragon", "P.E.K.K.A", "Baby Dragon", "Miner", "Electro Dragon", "Yeti",
-                       "Dragon Rider"]
-dark_troops_names = ["Minion", "Hog Rider", "Valkyrie", "Golem", "Witch", "Lava Hound", "Bowler", "Ice Golem",
-                     "Headhunter"]
-siege_machines_names = ["Wall Wrecker", "Battle Blimp", "Stone Slammer", "Siege Barracks", "Log Launcher"]
-home_hero_names = ["Barbarian King", "Archer Queen", "Grand Warden", "Royal Champion"]
+elixir_troops_names = ['Barbarian', 'Archer', 'Giant', 'Goblin', 'Wall Breaker', 'Balloon', 'Wizard',
+                       'Healer', 'Dragon', 'P.E.K.K.A', 'Baby Dragon', 'Miner', 'Electro Dragon', 'Yeti',
+                       'Dragon Rider']
+dark_troops_names = ['Minion', 'Hog Rider', 'Valkyrie', 'Golem', 'Witch', 'Lava Hound', 'Bowler', 'Ice Golem',
+                     'Headhunter']
+siege_machines_names = ['Wall Wrecker', 'Battle Blimp', 'Stone Slammer', 'Siege Barracks', 'Log Launcher']
+home_hero_names = ['Barbarian King', 'Archer Queen', 'Grand Warden', 'Royal Champion']
 
 
 class PlayerTroops:
@@ -245,29 +244,29 @@ class PlayerTroops:
 async def player_troops(player):
     troops = PlayerTroops(player)
     embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
-    fields = [("Elixir Troops", troops.elixir_troops, False),
-              ("Dark Troops", troops.dark_troops, False),
-              ("Spells", troops.spells, False),
-              ("Siege Machines", troops.siege_machine, False),
-              ("Heroes", troops.heroes, False),
-              ("Hero Pets", troops.pets, False),
-              ("Builder Troops", troops.builder_troops, False),
-              ("Battle Machine", troops.builder_hero, False)
+    fields = [('Elixir Troops', troops.elixir_troops, False),
+              ('Dark Troops', troops.dark_troops, False),
+              ('Spells', troops.spells, False),
+              ('Siege Machines', troops.siege_machine, False),
+              ('Heroes', troops.heroes, False),
+              ('Hero Pets', troops.pets, False),
+              ('Builder Troops', troops.builder_troops, False),
+              ('Battle Machine', troops.builder_hero, False)
               ]
     for name, value, inline in fields:
         if value is None:
             continue
         embed.add_field(name=name, value=value, inline=inline)
-    embed.set_author(name=f'Troops of {player.name}', icon_url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
+    embed.set_author(name=f'Troops of {player.name}', icon_url=f'{emojis.town_hall_thumbnail[player.town_hall]}')
     if player.clan:
-        embed.set_footer(text=f"{player.role} of {player.clan.name}", icon_url=url)
+        embed.set_footer(text=f'{player.role} of {player.clan.name}', icon_url=url)
     else:
-        embed.set_footer(text="Not in a clan!", icon_url=url)
+        embed.set_footer(text='Not in a clan!', icon_url=url)
     return embed
 
 
 async def player_clan_detail(clan):
-    clan_compo, clan_compo_send = {}, ""
+    clan_compo, clan_compo_send = {}, ''
     players = await clan.get_detailed_members().flatten()
     for player in sorted(players, key=lambda p: p.town_hall, reverse=True):
         if player.town_hall not in clan_compo:
@@ -290,28 +289,28 @@ async def player_clan_detail(clan):
             emoji = emojis.blue_numbers
         if x == 14:
             emoji = emojis.light_green_emojis
-        clan_compo_send += f"{emojis.town_hall_emojis[x]} {emoji[y]}"
+        clan_compo_send += f'{emojis.town_hall_emojis[x]} {emoji[y]}'
 
-    clan_type = ""
-    if clan.type == "inviteOnly":
-        clan_type = "Invite Only"
-    elif clan.type == "open":
-        clan_type = "Open"
-    elif clan.type == "closed":
-        clan_type = "Closed"
+    clan_type = ''
+    if clan.type == 'inviteOnly':
+        clan_type = 'Invite Only'
+    elif clan.type == 'open':
+        clan_type = 'Open'
+    elif clan.type == 'closed':
+        clan_type = 'Closed'
 
     e = discord.Embed(
-        description=f"**[{clan.name} - {clan.tag}]({clan.share_link})**\nDescription\n{clan.description}\n\n"
-                    f"**Leader**\n{clan.get_member_by(role=coc.Role.leader)}\n"
-                    f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n"
-                    f"**Location**\n{clan.location}\n"
-                    f"**Clan Trophies**\n<:hbt:783285740049006682> {clan.points}\n"
-                    f"**Clan Versus Trophies**\n<:builder_base_troops:783285680750723092> {clan.versus_points}\n"
-                    f"**Composition**\n{clan_compo_send}",
+        description=f'**[{clan.name} - {clan.tag}]({clan.share_link})**\nDescription\n{clan.description}\n\n'
+                    f'**Leader**\n{clan.get_member_by(role=coc.Role.leader)}\n'
+                    f'**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n'
+                    f'**Location**\n{clan.location}\n'
+                    f'**Clan Trophies**\n<:hbt:783285740049006682> {clan.points}\n'
+                    f'**Clan Versus Trophies**\n<:builder_base_troops:783285680750723092> {clan.versus_points}\n'
+                    f'**Composition**\n{clan_compo_send}',
         colour=random.choice(colours_list),
         timestamp=datetime.utcnow())
     e.set_thumbnail(url=clan.badge.url)
-    e.set_footer(text=f"Total Members - {clan.member_count}/50", icon_url=url)
+    e.set_footer(text=f'Total Members - {clan.member_count}/50', icon_url=url)
     return e
 
 
@@ -319,23 +318,23 @@ async def player_clan_detail(clan):
 async def player_troops_checker(player):
     troops = PlayerTroops(player)
     embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
-    fields = [("Elixir Troops", troops.upgradable_elixir_troops, False),
-              ("Dark Troops", troops.upgradable_dark_troops, False),
-              ("Spells", troops.upgradable_spells, False),
-              ("Siege Machines", troops.upgradable_siege_machine, False),
-              ("Heroes", troops.upgradable_heroes, False),
-              ("Hero Pets", troops.upgradable_pets, False),
-              ("Builder Troops", troops.upgradable_builder_troops, False),
-              ("Battle Machine", troops.upgradable_builder_hero, False)
+    fields = [('Elixir Troops', troops.upgradable_elixir_troops, False),
+              ('Dark Troops', troops.upgradable_dark_troops, False),
+              ('Spells', troops.upgradable_spells, False),
+              ('Siege Machines', troops.upgradable_siege_machine, False),
+              ('Heroes', troops.upgradable_heroes, False),
+              ('Hero Pets', troops.upgradable_pets, False),
+              ('Builder Troops', troops.upgradable_builder_troops, False),
+              ('Battle Machine', troops.upgradable_builder_hero, False)
               ]
     for name, value, inline in fields:
         if value is None:
             continue
         embed.add_field(name=name, value=value, inline=inline)
     embed.set_author(name=f'Upgradeable troops for {player.name}',
-                     icon_url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
+                     icon_url=f'{emojis.town_hall_thumbnail[player.town_hall]}')
     if player.clan:
-        embed.set_footer(text=f"{player.role} of {player.clan.name}", icon_url=url)
+        embed.set_footer(text=f'{player.role} of {player.clan.name}', icon_url=url)
     else:
-        embed.set_footer(text="Not in a clan!", icon_url=url)
+        embed.set_footer(text='Not in a clan!', icon_url=url)
     return embed

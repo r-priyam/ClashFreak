@@ -1,8 +1,8 @@
 import datetime
 
 import discord
-from discord.ext import commands
 import pytz
+from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
@@ -77,7 +77,7 @@ class Config(commands.Cog):
                                  (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
                              ctx.guild.id, new_prefix)
         self.bot.prefixes[ctx.guild.id] = new_prefix
-        e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.",
+        e = discord.Embed(description=f'The prefix for the bot has been changed to `{new_prefix}`.',
                           colour=ctx.green)
         await ctx.send(embed=e)
 
@@ -95,9 +95,9 @@ class Config(commands.Cog):
 
         try:
             del self.bot.prefixes[ctx.guild.id]
-            await self.bot.db.execute("UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2", None,
+            await self.bot.db.execute('UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2', None,
                                       ctx.guild.id)
-            e = discord.Embed(description="The prefix for the bot has been changed to default `+`",
+            e = discord.Embed(description='The prefix for the bot has been changed to default `+`',
                               colour=ctx.green)
             await ctx.send(embed=e)
         except KeyError:
@@ -108,9 +108,9 @@ class Config(commands.Cog):
     async def profilerole(self, ctx):
         """All commands related to giving a certain role the specific permission"""
 
-        e = discord.Embed(title=f"Command(s) Available for {ctx.prefix}profilerole are:\n",
-                          description=f"• `{ctx.prefix}profilerole add Role `\n"
-                                      f"• `{ctx.prefix}profilerole remove   `",
+        e = discord.Embed(title=f'Command(s) Available for {ctx.prefix}profilerole are:\n',
+                          description=f'• `{ctx.prefix}profilerole add Role `\n'
+                                      f'• `{ctx.prefix}profilerole remove   `',
                           colour=0x00afff)
         e.set_footer(text=f'Use {ctx.prefix}help command for more help.')
         await ctx.send(embed=e)
@@ -181,7 +181,7 @@ class Config(commands.Cog):
         try:
             await ctx.db.execute("""DELETE FROM disabled_channels where channel_id = $1""", ctx.channel.id)
             self.bot.disable.remove(ctx.channel.id)
-            e = discord.Embed(title="Success", description='Channel activated successfully!', color=0x00ff00)
+            e = discord.Embed(title='Success', description='Channel activated successfully!', color=0x00ff00)
             await ctx.send(embed=e)
         except ValueError:
             await ctx.send(ctx.error_helper.error_embed(
@@ -203,9 +203,9 @@ class Config(commands.Cog):
         await ctx.db.execute("""INSERT INTO disabled_channels (guild_id, user_id, channel_id)VALUES ($1, $2, $3)""",
                              ctx.guild.id, ctx.author.id, ctx.channel.id)
         self.bot.disable.append(ctx.channel.id)
-        e = discord.Embed(title="Success",
-                          description=f"I will not respond to commands in this channel. Run `{ctx.prefix}enable` "
-                                      "command to enable this channel again.", colour=0x00ff00)
+        e = discord.Embed(title='Success',
+                          description=f'I will not respond to commands in this channel. Run `{ctx.prefix}enable` '
+                                      'command to enable this channel again.', colour=0x00ff00)
         await ctx.send(embed=e)
 
     @commands.group()
@@ -250,8 +250,8 @@ class Config(commands.Cog):
 
         query_update = """UPDATE clan_embed SET requirements = $1 WHERE clan_tag = $2"""
         await ctx.db.execute(query_update, requirements, clan.tag)
-        await ctx.send(embed=discord.Embed(description="Clan Requirements updated. Changes will reflect in Clan Embed"
-                                                       " in the next sync!",
+        await ctx.send(embed=discord.Embed(description='Clan Requirements updated. Changes will reflect in Clan Embed'
+                                                       ' in the next sync!',
                                            color=ctx.green))
 
     @checks.manage_guild()
@@ -297,8 +297,8 @@ class Config(commands.Cog):
 
         query = """UPDATE clan_donation_board SET type = $1 WHERE clan_tag = $2"""
         await ctx.db.execute(query, toggle_type, clan.tag)
-        await ctx.send(embed=discord.Embed(description="Donation board type updated. Changes will reflect in Clan "
-                                           "Donation Board in the next sync!", color=ctx.green))
+        await ctx.send(embed=discord.Embed(description='Donation board type updated. Changes will reflect in Clan '
+                                           'Donation Board in the next sync!', color=ctx.green))
 
     @commands.command(aliases=['tz'])
     @commands.cooldown(3, 10, commands.BucketType.user)
@@ -325,10 +325,10 @@ class Config(commands.Cog):
         await ctx.db.execute(query, ctx.author.id, result)
         embed = discord.Embed(colour=0x53dda4)
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
-        embed.description = "Timezone updated!."
-        embed.add_field(name="Timezone", value=datetime.datetime.now(time).strftime("%Z"), inline=False)
-        embed.add_field(name="UTC Offset", value=datetime.datetime.now(time).strftime("%z"), inline=False)
-        embed.add_field(name="Current Time", value=datetime.datetime.now(time).strftime("%c"), inline=False)
+        embed.description = 'Timezone updated!.'
+        embed.add_field(name='Timezone', value=datetime.datetime.now(time).strftime('%Z'), inline=False)
+        embed.add_field(name='UTC Offset', value=datetime.datetime.now(time).strftime('%z'), inline=False)
+        embed.add_field(name='Current Time', value=datetime.datetime.now(time).strftime('%c'), inline=False)
         await ctx.send(embed=embed)
 
     @commands.command()
@@ -355,7 +355,7 @@ class Config(commands.Cog):
         query = """INSERT INTO channel_link (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT
                   (channel_id) DO UPDATE set clan_tag = $3"""
 
-        fetch = await ctx.db.fetch("SELECT clan_tag FROM channel_link WHERE channel_id = $1", channel.id)
+        fetch = await ctx.db.fetch('SELECT clan_tag FROM channel_link WHERE channel_id = $1', channel.id)
         if fetch:
             raise commands.BadArgument('You can only link one clan per channel')
 
@@ -363,7 +363,7 @@ class Config(commands.Cog):
         embed = discord.Embed(colour=ctx.green)
         embed.title = clan.name
         embed.url = clan.share_link
-        embed.description = f"Successfully Linked {clan.name} to {channel.mention}"
+        embed.description = f'Successfully Linked {clan.name} to {channel.mention}'
         embed.set_thumbnail(url=clan.badge.small)
         await ctx.send(embed=embed)
 
@@ -397,7 +397,7 @@ class Config(commands.Cog):
         embed = discord.Embed(colour=ctx.green)
         embed.title = clan.name
         embed.url = clan.share_link
-        embed.description = f"Successfully Removed {clan.name} from {channel.mention}"
+        embed.description = f'Successfully Removed {clan.name} from {channel.mention}'
         embed.set_thumbnail(url=clan.badge.small)
         await ctx.send(embed=embed)
 

@@ -2,13 +2,14 @@ import re
 
 import coc
 import pytz
-from cogs.utils.helper_classes import ClanWarLeagueHelper
 from discord.ext import commands
 
-negative_regex = re.compile(r"^-")
-zero_regex = re.compile(r"^0")
-position_regex = re.compile(r"\b(0*(?:[1-9][0-9]?|100))\b")
-tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
+from cogs.utils.helper_classes import ClanWarLeagueHelper
+
+negative_regex = re.compile(r'^-')
+zero_regex = re.compile(r'^0')
+position_regex = re.compile(r'\b(0*(?:[1-9][0-9]?|100))\b')
+tag_validator = re.compile('^#?([PYLQGRJCUV0289]{2,})+$')
 user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
 
 
@@ -210,11 +211,11 @@ class ActivityBarConverter(commands.Converter):
         if time_zone is not None:
             new_timezone = pytz.timezone(time_zone)
         else:
-            new_timezone = pytz.timezone("UTC")
+            new_timezone = pytz.timezone('UTC')
         if change_type == 'clan':
-            timestamp_format = "%I:%M%p"
+            timestamp_format = '%I:%M%p'
         else:
-            timestamp_format = "%d %b"
+            timestamp_format = '%d %b'
         result = []
         for current_timestamp in times:
             result.append(current_timestamp.astimezone(new_timezone).strftime(timestamp_format))
@@ -240,9 +241,9 @@ class ActivityBarConverter(commands.Converter):
                          """
 
         fetch = await ctx.db.fetch(query, data.tag)
-        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+        activity_data = {n['date_trunc']: n['activity_rec'] for n in fetch}
 
-        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        query_user = 'SELECT time_zone FROM users_config WHERE user_id = $1'
         fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
 
         date_chain = await ctx.db.fetch(query_date)
@@ -269,7 +270,7 @@ class ActivityLineConverter(commands.Converter):
         if time_zone is not None:
             new_timezone = pytz.timezone(time_zone)
         else:
-            new_timezone = pytz.timezone("UTC")
+            new_timezone = pytz.timezone('UTC')
         result = []
         for current_timestamp in times:
             result.append(current_timestamp.astimezone(new_timezone))
@@ -295,9 +296,9 @@ class ActivityLineConverter(commands.Converter):
                          """
 
         fetch = await ctx.db.fetch(query, data.tag)
-        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
+        activity_data = {n['date_trunc']: n['activity_rec'] for n in fetch}
 
-        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
+        query_user = 'SELECT time_zone FROM users_config WHERE user_id = $1'
         fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
 
         date_chain = await ctx.db.fetch(query_date)

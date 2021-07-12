@@ -1,6 +1,4 @@
 import asyncio
-from contextlib import redirect_stdout
-from datetime import datetime
 import importlib
 import io
 import os
@@ -10,6 +8,8 @@ import sys
 import textwrap
 import time
 import traceback
+from contextlib import redirect_stdout
+from datetime import datetime
 
 import discord
 from discord.ext import commands
@@ -84,7 +84,7 @@ class PerformanceMocker:
         return self
 
     def __repr__(self):
-        return "<PerformanceMocker>"
+        return '<PerformanceMocker>'
 
     def __await__(self):
         future = self.loop.create_future()
@@ -112,11 +112,11 @@ class GlobalChannel(commands.Converter):
             try:
                 channel_id = int(argument, base=10)
             except ValueError:
-                raise commands.BadArgument(f"Could not find a channel by ID {argument!r}.")
+                raise commands.BadArgument(f'Could not find a channel by ID {argument!r}.')
             else:
                 channel = ctx.bot.get_channel(channel_id)
                 if channel is None:
-                    raise commands.BadArgument(f"Could not find a channel by ID {argument!r}.")
+                    raise commands.BadArgument(f'Could not find a channel by ID {argument!r}.')
                 return channel
 
 
@@ -143,9 +143,9 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     def cleanup_code(content):
         """Automatically removes code blocks from the code."""
         # remove ```py\n```
-        if content.startswith("```") and content.endswith("```"):
-            return "\n".join(content.split("\n")[1:-1])
-        return content.strip("` \n")
+        if content.startswith('```') and content.endswith('```'):
+            return '\n'.join(content.split('\n')[1:-1])
+        return content.strip('` \n')
 
     async def cog_check(self, ctx):
         return await self.bot.is_owner(ctx.author)
@@ -153,7 +153,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @staticmethod
     def get_syntax_error(e):
         if e.text is None:
-            return f"```py\n{e.__class__.__name__}: {e}\n```"
+            return f'```py\n{e.__class__.__name__}: {e}\n```'
         return f"```py\n{e.text}{'^':>{e.offset}}\n{e.__class__.__name__}: {e}```"
 
     @commands.command(name='quit')
@@ -272,18 +272,18 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         else:
             await ctx.send('\N{OK HAND SIGN}')
 
-    @commands.command(pass_context=True, hidden=True, name="eval")
+    @commands.command(pass_context=True, hidden=True, name='eval')
     @commands.is_owner()
     async def _eval(self, ctx, *, body: str):
         env = {
-            "bot": self.bot,
-            "ctx": ctx,
+            'bot': self.bot,
+            'ctx': ctx,
             'coc': self.bot.coc,
-            "channel": ctx.channel,
-            "author": ctx.author,
-            "guild": ctx.guild,
-            "message": ctx.message,
-            "_": self._last_result
+            'channel': ctx.channel,
+            'author': ctx.author,
+            'guild': ctx.guild,
+            'message': ctx.message,
+            '_': self._last_result
         }
 
         env.update(globals())
@@ -296,7 +296,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         try:
             exec(to_compile, env)
         except Exception as e:
-            return await ctx.send(f"```py\n{e.__class__.__name__}: {e}\n```")
+            return await ctx.send(f'```py\n{e.__class__.__name__}: {e}\n```')
 
         func = env['func']
         try:
@@ -304,20 +304,20 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
                 ret = await func()
         except Exception:
             value = stdout.getvalue()
-            await ctx.send(f"```py\n{value}{traceback.format_exc()}\n```")
+            await ctx.send(f'```py\n{value}{traceback.format_exc()}\n```')
         else:
             value = stdout.getvalue()
             try:
-                await ctx.message.add_reaction("\u2d7f")
+                await ctx.message.add_reaction('\u2d7f')
             except:
                 pass
 
             if ret is None:
                 if value:
-                    await ctx.send(f"```py\n{value}\n```")
+                    await ctx.send(f'```py\n{value}\n```')
             else:
                 self._last_result = ret
-                await ctx.send(f"```py\n{value}{ret}\n```")
+                await ctx.send(f'```py\n{value}{ret}\n```')
 
     @staticmethod
     async def safe_send(ctx, fmt):
@@ -328,12 +328,12 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         if len(fmt) < 2000:
             await ctx.send(fmt)
         else:
-            coll = ""
+            coll = ''
             for line in fmt.splitlines(keepends=True):
                 if len(coll) + len(line) > 2000:
                     # if collecting is going to be too long, send  what you have so far
                     await ctx.send(coll)
-                    coll = ""
+                    coll = ''
                 coll += line
             await ctx.send(coll)
 
@@ -381,8 +381,8 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send('Started')
         start = time.perf_counter()
         now = datetime.utcnow()
-        month = datetime.utcnow().strftime("%B")
-        cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
+        month = datetime.utcnow().strftime('%B')
+        cg_board = await self.bot.db.fetch('SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL')
         await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_tag IS NOT NULL""")
         player_tags = []
         async for clan in self.bot.coc.get_clans((n[0] for n in cg_board)):
@@ -391,14 +391,14 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
             await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month,
             new_points, last_updated, clan_name, clan_tag)VALUES
                          ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag,
-                                      player.get_achievement("Games Champion").value, month, 0, now,
+                                      player.get_achievement('Games Champion').value, month, 0, now,
                                       player.clan.name, player.clan.tag)
         await ctx.send(f'Clan Games data Master reset done {(time.perf_counter() - start) * 1000}ms')
 
     @commands.command()
     @commands.is_owner()
     async def reset(self, ctx, clan_tag: str):
-        query = "DELETE FROM last_online_data WHERE clan_tag=$1 AND last_updated IS NULL"
+        query = 'DELETE FROM last_online_data WHERE clan_tag=$1 AND last_updated IS NULL'
         await self.bot.db.execute(query, clan_tag)
         to_fetch = await self.bot.db.fetch("""SELECT player_tag FROM last_online_data WHERE clan_tag=$1""", clan_tag)
         clan = await self.bot.coc.get_clan(clan_tag)
@@ -409,12 +409,12 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
                 query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
                            VALUES ($1, $2, $3, $4)"""
                 await self.bot.db.execute(query, player.clan.name, player.clan.tag, player.name, player.tag)
-        await ctx.send("Success!")
+        await ctx.send('Success!')
 
     @commands.is_owner()
     @commands.group(invoke_without_command=True)
     async def ban(self, ctx):
-        await ctx.send("Please specify ban what?")
+        await ctx.send('Please specify ban what?')
 
     @ban.command()
     async def user(self, ctx, user_id: int, reason: str):
@@ -444,7 +444,7 @@ class Unban(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.group(name='unban')
     @commands.is_owner()
     async def unban(self, ctx):
-        await ctx.send("Please specify unban what?")
+        await ctx.send('Please specify unban what?')
 
     @unban.command()
     @commands.is_owner()
@@ -458,7 +458,7 @@ class Unban(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.is_owner()
     async def guild(self, ctx, guild_id: int):
         self.bot.blacklisted_guilds.remove(guild_id)
-        query = "DELETE FROM blacklisted_guilds WHERE guild_id = $1"
+        query = 'DELETE FROM blacklisted_guilds WHERE guild_id = $1'
         await self.bot.db.execute(query, guild_id)
         await ctx.send('Success')
 

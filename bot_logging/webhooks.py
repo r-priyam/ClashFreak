@@ -4,7 +4,7 @@ import aiohttp
 import discord
 from discord.ext import tasks
 
-__all__ = ("EmbedWebhookLogger",)
+__all__ = ('EmbedWebhookLogger',)
 
 
 class EmbedWebhookLogger:

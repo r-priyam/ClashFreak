@@ -6,8 +6,7 @@ import coc
 import discord
 from discord.ext import commands
 
-from cogs.utils import checks
-from cogs.utils import emojis, converters
+from cogs.utils import checks, converters, emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import super_troops_board
 
@@ -55,7 +54,7 @@ class Clan(commands.Cog):
         composition_message = f'{emojis.town_hall_emojis[town_hall]} {emoji[value]}'
         return composition_message
 
-    @commands.command(aliases=["co", "composition"])
+    @commands.command(aliases=['co', 'composition'])
     @commands.cooldown(2, 5, commands.BucketType.user)
     async def compo(self, ctx, *args):
         """Gives the clan current Town Hall roster in the embed format with the average count.
@@ -79,7 +78,7 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
         start = time()
         clan_compo, clan_compo_send, average = {}, '', ''
@@ -101,16 +100,16 @@ class Clan(commands.Cog):
         embed.set_thumbnail(url=clan.badge.small)
 
         try:
-            embed.description = f"{clan_compo_send}\n<:members:782927495241662504> " \
-                                f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> " \
-                                f"**`[Average - {average:.2f}]`**"
-            embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
+            embed.description = f'{clan_compo_send}\n<:members:782927495241662504> ' \
+                                f'{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> ' \
+                                f'**`[Average - {average:.2f}]`**'
+            embed.set_footer(text=f'Fetched in {(end - start) * 1000:.2f} ms', icon_url=self.bot.user.avatar_url)
         except KeyError:
             embed.description = 'Clan is having 0 members!'
         await message.edit(embed=embed)
 
     async def clan_say(self, ctx, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=ctx.green)
         message = await ctx.send(embed=embed)
         clan_compo, clan_compo_send = {}, ''
         players = await clan.get_detailed_members().flatten()
@@ -121,13 +120,13 @@ class Clan(commands.Cog):
         for town_hall, value in clan_compo.items():
             clan_compo_send += f'{self.composition_format(town_hall, value)}\n'
 
-        clan_type = ""
-        if clan.type == "inviteOnly":
-            clan_type = "Invite Only"
-        elif clan.type == "open":
-            clan_type = "Open"
-        elif clan.type == "closed":
-            clan_type = "Closed"
+        clan_type = ''
+        if clan.type == 'inviteOnly':
+            clan_type = 'Invite Only'
+        elif clan.type == 'open':
+            clan_type = 'Open'
+        elif clan.type == 'closed':
+            clan_type = 'Closed'
 
         colour = await clan_embed_colour(clan.level)
 
@@ -137,23 +136,23 @@ class Clan(commands.Cog):
 
         if clan.description:
             embed.description = f'{clan.description}'
-        embed.add_field(name="__General__",
-                        value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
-                              f"**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n"
-                              f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} "
-                              f"<:bbt:783285680750723092> {clan.versus_points}\n**Required Trophies**\n"
-                              f"<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n"
-                              f"{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}",
+        embed.add_field(name='__General__',
+                        value=f'**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n'
+                              f'**Clan Type**\n{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n'
+                              f'{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} '
+                              f'<:bbt:783285680750723092> {clan.versus_points}\n**Required Trophies**\n'
+                              f'<:hbt:783285740049006682> {clan.required_trophies}\n**Clan War League**\n'
+                              f'{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}',
                         inline=False)
         if clan.labels:
-            labels = ""
+            labels = ''
             for label in clan.labels:
-                labels += f"{emojis.labels[label.name]} {label.name}\n"
+                labels += f'{emojis.labels[label.name]} {label.name}\n'
             embed.add_field(name='__Clan Labels__', value=labels, inline=False)
         if clan.member_count > 0:
-            embed.add_field(name='__Composition__', value=f"\u200b{clan_compo_send}", inline=False)
+            embed.add_field(name='__Composition__', value=f'\u200b{clan_compo_send}', inline=False)
         embed.set_thumbnail(url=clan.badge.small)
-        embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text=f'Total Members: {clan.member_count}/50', icon_url=self.bot.user.avatar_url)
         await message.edit(embed=embed)
 
     @commands.command(aliases=['c'])
@@ -208,10 +207,10 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=ctx.green)
         message = await ctx.send(embed=embed)
         colour = await clan_embed_colour(clan.level)
-        e = discord.Embed(description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n",
+        e = discord.Embed(description='<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n',
                           colour=colour)
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         async for player in clan.get_detailed_members():
@@ -223,7 +222,7 @@ class Clan(commands.Cog):
     async def donation_ascending(clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
-        data = ""
+        data = ''
         total_donations = 0
         total_receives = 0
         for player in sorted(players, key=lambda p: p.donations, reverse=False):
@@ -232,7 +231,7 @@ class Clan(commands.Cog):
             data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
 
         embed = discord.Embed(colour=colour)
-        embed.description = f"```Don.   Rec.   Name\n{data}```"
+        embed.description = f'```Don.   Rec.   Name\n{data}```'
         embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         embed.set_footer(text=f'Total Donations: {total_donations} | Total Receives: {total_receives}')
         return embed
@@ -241,7 +240,7 @@ class Clan(commands.Cog):
     async def donation_descending(clan):
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
-        data = ""
+        data = ''
         total_donations = 0
         total_receives = 0
         for player in sorted(players, key=lambda p: p.donations, reverse=True):
@@ -250,7 +249,7 @@ class Clan(commands.Cog):
             data += f'{player.donations:<7}{player.received:<7}{player.name}\n'
 
         embed = discord.Embed(colour=colour)
-        embed.description = f"```Don.   Rec.   Name\n{data}```"
+        embed.description = f'```Don.   Rec.   Name\n{data}```'
         embed.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         embed.set_footer(text=f'Total Donations: {total_donations} | Total Receives: {total_receives}')
         return embed
@@ -281,11 +280,11 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=ctx.green)
         message = await ctx.send(embed=embed)
         data = await self.donation_descending(clan)
         await message.edit(embed=data)
-        react = "<:ascending:831803197550100521>"
+        react = '<:ascending:831803197550100521>'
         await message.add_reaction(react)
 
         def check(r, u) -> bool:
@@ -295,8 +294,8 @@ class Clan(commands.Cog):
 
         while True:
             try:
-                reaction, user = await self.bot.wait_for("reaction_add", check=check, timeout=300.0)
-                if str(reaction) == "<:ascending:831803197550100521>" and user == ctx.author:
+                reaction, user = await self.bot.wait_for('reaction_add', check=check, timeout=300.0)
+                if str(reaction) == '<:ascending:831803197550100521>' and user == ctx.author:
                     await message.clear_reactions()
                     data_ascending = await self.donation_ascending(clan)
                     return await message.edit(embed=data_ascending)
@@ -333,17 +332,17 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
 
         colour = await clan_embed_colour(clan.level)
-        e = discord.Embed(description="`BK AQ GW RC  TH      Name        `\n", colour=colour)
+        e = discord.Embed(description='`BK AQ GW RC  TH      Name        `\n', colour=colour)
         e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
         async for player in clan.get_detailed_members():
-            barbarian_king = player.get_hero("Barbarian King")
-            archer_queen = player.get_hero("Archer Queen")
-            grand_warden = player.get_hero("Grand Warden")
-            royal_champion = player.get_hero("Royal Champion")
+            barbarian_king = player.get_hero('Barbarian King')
+            archer_queen = player.get_hero('Archer Queen')
+            grand_warden = player.get_hero('Grand Warden')
+            royal_champion = player.get_hero('Royal Champion')
 
             bk_level = '-' if barbarian_king is None else barbarian_king.level
             aq_level = '-' if archer_queen is None else archer_queen.level
@@ -378,9 +377,9 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
-        data = ""
+        data = ''
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()
         for position, player in enumerate(players):
@@ -390,8 +389,8 @@ class Clan(commands.Cog):
             data += f'{position + 1:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
         embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{data}```', colour=colour,
                               timestamp=datetime.utcnow())
-        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-        embed.set_footer(icon_url=self.bot.user.avatar_url, text=f"Total Members - {clan.member_count}")
+        embed.set_author(name=f'{clan.name} - {clan.tag}', icon_url=clan.badge.url)
+        embed.set_footer(icon_url=self.bot.user.avatar_url, text=f'Total Members - {clan.member_count}')
         await msg.edit(embed=embed)
 
     @commands.command()
@@ -419,7 +418,7 @@ class Clan(commands.Cog):
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
         color = await clan_embed_colour(clan.level)
-        embed = discord.Embed(title=f"{clan.name} - {clan.tag}", color=color)
+        embed = discord.Embed(title=f'{clan.name} - {clan.tag}', color=color)
         embed.set_image(url=clan.badge.url)
         await ctx.send(embed=embed)
 
@@ -453,7 +452,7 @@ class Clan(commands.Cog):
         """
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0x2fa5c6)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0x2fa5c6)
         msg = await ctx.send(embed=embed)
         data = await super_troops_board(clan)
         await msg.edit(embed=data)

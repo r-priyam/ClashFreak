@@ -8,7 +8,6 @@ import config
 from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 
-
 WELCOME_MESSAGE = """
 Hello there 👋! I am Clash Freak, Developer by: Nick_.
 Thanks for giving me a small place in your Server 😃
@@ -68,15 +67,15 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         await self.bot.wait_until_ready()
         if config.live is False:
             return
-        players = await self.bot.db.fetchrow("SELECT COUNT(*) FROM players")
-        clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clans")
-        verified_clans = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_ver_conf")
-        embeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_embed WHERE channel_id IS NOT NULL")
-        war_feeds = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_war_feed WHERE channel_id IS NOT NULL")
-        super_troops = await self.bot.db.fetchrow("SELECT COUNT(*) FROM clan_super_troops_board WHERE toggle IS TRUE")
+        players = await self.bot.db.fetchrow('SELECT COUNT(*) FROM players')
+        clans = await self.bot.db.fetchrow('SELECT COUNT(*) FROM clans')
+        verified_clans = await self.bot.db.fetchrow('SELECT COUNT(*) FROM clan_ver_conf')
+        embeds = await self.bot.db.fetchrow('SELECT COUNT(*) FROM clan_embed WHERE channel_id IS NOT NULL')
+        war_feeds = await self.bot.db.fetchrow('SELECT COUNT(*) FROM clan_war_feed WHERE channel_id IS NOT NULL')
+        super_troops = await self.bot.db.fetchrow('SELECT COUNT(*) FROM clan_super_troops_board WHERE toggle IS TRUE')
         last_online = await self.bot.db.fetchrow(
-            "SELECT COUNT(*) FROM clan_last_online_board WHERE channel_id IS NOT NULL")
-        players_track = await self.bot.db.fetchrow("SELECT COUNT(DISTINCT player_tag) FROM clan_activity_tracker")
+            'SELECT COUNT(*) FROM clan_last_online_board WHERE channel_id IS NOT NULL')
+        players_track = await self.bot.db.fetchrow('SELECT COUNT(DISTINCT player_tag) FROM clan_activity_tracker')
 
         embed = discord.Embed(color=0x1faaea, timestamp=datetime.utcnow())
         embed.set_author(name='Clash Freak Stats', icon_url=self.bot.user.avatar_url)
@@ -87,16 +86,16 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                         inline=False)
         embed.add_field(name='Total Automation Stats',
                         value=f"<:01:813839265876148224> Clan Embeds: {embeds['count']}\n"
-                              f"<:02:813839266630467604> Member Logs: {len(self.bot.clan_member_logs_tags)}\n"
-                              f"<:03:813839266554970142> Games Board: {len(self.bot.clan_games_tags)}\n"
+                              f'<:02:813839266630467604> Member Logs: {len(self.bot.clan_member_logs_tags)}\n'
+                              f'<:03:813839266554970142> Games Board: {len(self.bot.clan_games_tags)}\n'
                               f"<:04:813839266861416448> War Feeds: {war_feeds['count']}\n"
-                              f"<:05:813839267553476608> Donation Logs: {len(self.bot.clan_donation_tags)}\n"
+                              f'<:05:813839267553476608> Donation Logs: {len(self.bot.clan_donation_tags)}\n'
                               f"<:06:813839267369320478> Super Troops Boards: {super_troops['count']}\n"
                               f"<:07:813839267335241768> Last Online Boards: {last_online['count']}\n"
-                              f"<:08:813839267465134081> Donation Boards: {len(self.bot.donation_board_tags)}\n",
+                              f'<:08:813839267465134081> Donation Boards: {len(self.bot.donation_board_tags)}\n',
                         inline=False)
         embed.add_field(name='Total Tracking Stats',
-                        value=f"<:01:813852563740033125> Clans: {len(self.bot.last_online_tags)}\n"
+                        value=f'<:01:813852563740033125> Clans: {len(self.bot.last_online_tags)}\n'
                               f"<:02:813852563563741222> Players: {players_track['count']}")
         embed.set_footer(text='Last Updated')
         channel = self.bot.get_channel(845226076896100392)
@@ -109,20 +108,20 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @message.setter
     def message(self, value):
-        if value.split(" ")[0] not in ("playing", "watching", "listening", "streaming"):
-            raise ValueError("Invalid activity type.")
+        if value.split(' ')[0] not in ('playing', 'watching', 'listening', 'streaming'):
+            raise ValueError('Invalid activity type.')
 
         self._message = value
 
     async def set(self):
         if self.message:
-            _type, _name = self.message.split(" ", maxsplit=1)
+            _type, _name = self.message.split(' ', maxsplit=1)
             await self.bot.change_presence(activity=discord.Activity(name=_name,
                                                                      type=getattr(discord.ActivityType, _type,
                                                                                   discord.ActivityType.playing)))
 
     @commands.is_owner()
-    @commands.command(name="botactivity")
+    @commands.command(name='botactivity')
     async def set_activity_message(self, ctx, *, text: str):
         self.message = text
         await self.set()
@@ -153,9 +152,9 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
             if guild.system_channel:
                 try:
                     await guild.system_channel.send(
-                        "Your server is banned from the bot for because of whatever reason(s)."
-                        " If you think that it was a mistake then please contact the owner at Support "
-                        "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                        'Your server is banned from the bot for because of whatever reason(s).'
+                        ' If you think that it was a mistake then please contact the owner at Support '
+                        'server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**')
                     await guild.leave()
                     return
                 except (discord.Forbidden, discord.HTTPException):
@@ -165,9 +164,9 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
                     continue
                 if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
                     try:
-                        await c.send("Your server is banned from the bot for because of whatever reason(s)."
-                                     " If you think that it was a mistake then please contact the owner at Support "
-                                     "server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**")
+                        await c.send('Your server is banned from the bot for because of whatever reason(s).'
+                                     ' If you think that it was a mistake then please contact the owner at Support '
+                                     'server, Thank you. **Support Server - https://discord.gg/VmK3hQmysq**')
                         await guild.leave()
                     except (discord.Forbidden, discord.HTTPException):
                         await guild.leave()
@@ -175,8 +174,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         e = discord.Embed(colour=0x53dda4, title='New Guild')  # green colour
         await self.send_guild_stats(e, guild)
         channel = self.bot.get_channel(845912737744945162)
-        await channel.send(f"<:server_joined:845913989279645696> Joined Server: {guild.name}({guild.id}).\n"
-                           f"Now connected to {len(self.bot.guilds)}.")
+        await channel.send(f'<:server_joined:845913989279645696> Joined Server: {guild.name}({guild.id}).\n'
+                           f'Now connected to {len(self.bot.guilds)}.')
         e = discord.Embed(description=WELCOME_MESSAGE, colour=0x1faaea)
         if guild.system_channel:
             try:
@@ -196,16 +195,16 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
-        queries = ["UPDATE clan_embed SET toggle = FALSE WHERE guild_id = $1",
-                   "UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1",
-                   "UPDATE clan_last_online_board SET channel_id = NULL WHERE guild_id = $1",
-                   "UPDATE clan_cg_board SET channel_id = NULL WHERE guild_id = $1",
-                   "UPDATE clan_donation_board SET channel_id = NULL WHERE guild_id = $1",
-                   "UPDATE clan_trophies_board SET channel_id = NULL WHERE guild_id = $1",
-                   "UPDATE clan_war_feed SET channel_id = NULL, update = False WHERE guild_id = $1",
-                   "UPDATE guilds_config SET guild_prefix = NULL WHERE guild_id = $1",
-                   "UPDATE clan_donation_logs SET toggle = False WHERE guild_id = $1",
-                   "UPDATE clan_super_troops_board SET toggle = False WHERE guild_id = $1"
+        queries = ['UPDATE clan_embed SET toggle = FALSE WHERE guild_id = $1',
+                   'UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1',
+                   'UPDATE clan_last_online_board SET channel_id = NULL WHERE guild_id = $1',
+                   'UPDATE clan_cg_board SET channel_id = NULL WHERE guild_id = $1',
+                   'UPDATE clan_donation_board SET channel_id = NULL WHERE guild_id = $1',
+                   'UPDATE clan_trophies_board SET channel_id = NULL WHERE guild_id = $1',
+                   'UPDATE clan_war_feed SET channel_id = NULL, update = False WHERE guild_id = $1',
+                   'UPDATE guilds_config SET guild_prefix = NULL WHERE guild_id = $1',
+                   'UPDATE clan_donation_logs SET toggle = False WHERE guild_id = $1',
+                   'UPDATE clan_super_troops_board SET toggle = False WHERE guild_id = $1'
                    ]
         for x in queries:
             await self.bot.db.execute(x, guild.id)
@@ -214,8 +213,8 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         except KeyError:
             pass
         channel = self.bot.get_channel(845912737744945162)
-        await channel.send(f"<:server_left:845913220186112000> Left Server: {guild.name}({guild.id}).\n"
-                           f"Now connected to {len(self.bot.guilds)}.")
+        await channel.send(f'<:server_left:845913220186112000> Left Server: {guild.name}({guild.id}).\n'
+                           f'Now connected to {len(self.bot.guilds)}.')
         e = discord.Embed(colour=0xdd5f53, title='Left Guild')  # red colour
         await self.send_guild_stats(e, guild)
 
@@ -226,55 +225,55 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         return hook
 
     async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
-        clan_labels = ""
+        clan_labels = ''
         for x in raw_labels:
-            clan_labels += f"{labels[x]} {x}\n"
+            clan_labels += f'{labels[x]} {x}\n'
 
         e.timestamp = datetime.utcnow()
-        e.add_field(name="Guild Name", value=ctx.guild.name)
-        e.add_field(name="Guild ID", value=ctx.guild.id)
-        e.add_field(name="Clan Name", value=clan.name)
-        e.add_field(name="Clan Tag", value=clan.tag)
-        e.add_field(name="Responsible Author", value=f"{ctx.author} - {ctx.author.id}")
+        e.add_field(name='Guild Name', value=ctx.guild.name)
+        e.add_field(name='Guild ID', value=ctx.guild.id)
+        e.add_field(name='Clan Name', value=clan.name)
+        e.add_field(name='Clan Tag', value=clan.tag)
+        e.add_field(name='Responsible Author', value=f'{ctx.author} - {ctx.author.id}')
         if not clan_labels:
-            e.add_field(name="Clan Labels", value="No Clan Labels")
+            e.add_field(name='Clan Labels', value='No Clan Labels')
         else:
-            e.add_field(name="Clan Labels", value=clan_labels)
-        e.add_field(name="Assigned Verification Label", value=f"{labels[verification_label]} {verification_label}")
+            e.add_field(name='Clan Labels', value=clan_labels)
+        e.add_field(name='Assigned Verification Label', value=f'{labels[verification_label]} {verification_label}')
         e.set_thumbnail(url=clan.badge.small)
         await self.verification_webhook.send(embed=e)
 
     @commands.Cog.listener()
     async def on_verification_request(self, ctx, clan, raw_labels, verification_label):
-        embed = discord.Embed(title="Verification Request", colour=0xdb7507)
+        embed = discord.Embed(title='Verification Request', colour=0xdb7507)
         await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
 
     @commands.Cog.listener()
     async def on_verification_completion(self, ctx, clan, raw_labels, verification_label):
-        embed = discord.Embed(title="Verification Approved", colour=0x53dda4)
+        embed = discord.Embed(title='Verification Approved', colour=0x53dda4)
         await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
 
     @commands.Cog.listener()
     async def on_verification_completion_player(self, ctx, clan):
-        e = discord.Embed(title="Verification Approved By Player", colour=0x53dda4)
+        e = discord.Embed(title='Verification Approved By Player', colour=0x53dda4)
         e.timestamp = datetime.utcnow()
-        e.add_field(name="Guild Name", value=ctx.guild.name)
-        e.add_field(name="Guild ID", value=ctx.guild.id)
-        e.add_field(name="Clan Name", value=clan.name)
-        e.add_field(name="Clan Tag", value=clan.tag)
-        e.add_field(name="Responsible Author", value=f"{ctx.author} - {ctx.author.id}")
+        e.add_field(name='Guild Name', value=ctx.guild.name)
+        e.add_field(name='Guild ID', value=ctx.guild.id)
+        e.add_field(name='Clan Name', value=clan.name)
+        e.add_field(name='Clan Tag', value=clan.tag)
+        e.add_field(name='Responsible Author', value=f'{ctx.author} - {ctx.author.id}')
         e.set_thumbnail(url=clan.badge.small)
         await self.verification_webhook.send(embed=e)
 
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
         self.bot.maintenance = True
-        await self.maintenance_webhook.send("Maintenance Break Started!")
+        await self.maintenance_webhook.send('Maintenance Break Started!')
 
     @coc.ClientEvents.maintenance_completion()
     async def on_maintenance_completion(self, time_started):
         self.bot.maintenance = False
-        await self.maintenance_webhook.send(f"Maintenance Break Ended, Started - {human_timedelta(time_started)}")
+        await self.maintenance_webhook.send(f'Maintenance Break Ended, Started - {human_timedelta(time_started)}')
 
     @coc.ClientEvents.new_season_start()
     async def on_season_start(self):

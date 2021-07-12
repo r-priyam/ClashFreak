@@ -1,6 +1,7 @@
 import datetime
 
 import discord
+
 from cogs.utils import emojis
 
 
@@ -111,7 +112,7 @@ class ClanWarLeagueHelper:
         line_break = 0
         for town_hall, count in composition.items():
             line_break += 1
-            clan_composition += f"{emojis.town_hall_emojis[town_hall]} {self.clan_numbers[count]} "
+            clan_composition += f'{emojis.town_hall_emojis[town_hall]} {self.clan_numbers[count]} '
             if line_break == 5:
                 line_break = 0
                 clan_composition += '\n'
@@ -127,7 +128,7 @@ class ClanWarLeagueHelper:
         line_break = 0
         for town_hall, count in composition.items():
             line_break += 1
-            opponent_composition += f"{emojis.town_hall_emojis[town_hall]} {self.opponent_numbers[count]} "
+            opponent_composition += f'{emojis.town_hall_emojis[town_hall]} {self.opponent_numbers[count]} '
             if line_break == 5:
                 line_break = 0
                 opponent_composition += '\n'

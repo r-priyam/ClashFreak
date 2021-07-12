@@ -176,7 +176,7 @@ class LastOnline(commands.Cog):
     async def check_last_online(self):
         start = time.perf_counter()
         to_update = []
-        query = await self.bot.db.fetch("SELECT DISTINCT player_tag from last_online_data")
+        query = await self.bot.db.fetch('SELECT DISTINCT player_tag from last_online_data')
         log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
         query = """UPDATE last_online_data SET clan_tag = x.clan_tag FROM (SELECT x.clan_tag, x.player_tag FROM
                    jsonb_to_recordset($1::jsonb) AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE
@@ -194,7 +194,7 @@ class LastOnline(commands.Cog):
 
         player_tags = []
         new_data = []
-        query = await self.bot.db.fetch("SELECT clan_tag from clan_last_online_board WHERE channel_id IS NOT NULL")
+        query = await self.bot.db.fetch('SELECT clan_tag from clan_last_online_board WHERE channel_id IS NOT NULL')
         async for clan in self.bot.coc_events_imp.get_clans([n[0] for n in query], update_cache=False):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
@@ -214,7 +214,7 @@ class LastOnline(commands.Cog):
     @coc.ClanEvents.member_versus_trophies()
     async def on_clan_member_update(self, old_member, new_member):
         async with self.update_batch_lock:
-            log.debug(f"Received event for {old_member.name}")
+            log.debug(f'Received event for {old_member.name}')
             self.donation_batch_data.append({'clan_tag': new_member.clan.tag,
                                              'player_name': new_member.name,
                                              'player_tag': new_member.tag,
@@ -232,7 +232,7 @@ class LastOnline(commands.Cog):
             pass
         else:
             async with self.donation_batch_lock:
-                log.debug(f"Received event for {old_member.name}")
+                log.debug(f'Received event for {old_member.name}')
                 self.donation_batch_data.append({'clan_tag': new_member.clan.tag,
                                                  'player_name': new_member.name,
                                                  'player_tag': new_member.tag,
@@ -247,7 +247,7 @@ class LastOnline(commands.Cog):
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
         async with self.join_batch_lock:
-            log.debug(f"Received event for {member.name}")
+            log.debug(f'Received event for {member.name}')
             self.join_batch_data.append({'clan_tag': clan.tag,
                                         'player_name': member.name,
                                          'player_tag': member.tag
@@ -257,7 +257,7 @@ class LastOnline(commands.Cog):
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
         async with self.leave_batch_lock:
-            log.debug(f"Received event for {member.name}")
+            log.debug(f'Received event for {member.name}')
             self.leave_batch_data.append({'player_tag': member.tag})
 
     @insert_activity.error
@@ -266,7 +266,7 @@ class LastOnline(commands.Cog):
     @insert_activity_donation.error
     @insert_activity_tracker_data.error
     async def cog_task_error(self, error):
-        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        full_traceback = ''.join(traceback.format_exception(type(error), error, error.__traceback__))
         await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 

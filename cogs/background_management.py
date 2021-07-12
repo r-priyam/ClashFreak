@@ -7,11 +7,12 @@ from datetime import datetime, timedelta
 
 import coc
 import discord
-from discord.ext import tasks, commands
+from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
-from cogs.utils.emojis import league, heroes, town_hall_emojis, labels, town_hall_thumbnail, position
+from cogs.utils.emojis import (heroes, labels, league, position,
+                               town_hall_emojis, town_hall_thumbnail)
 from cogs.utils.player_data import home_hero_max
 
 log = logging.getLogger(__name__)
@@ -48,12 +49,12 @@ class LogConfig:
 class CustomClanMember(coc.ClanMember):
     def _from_data(self, data: dict) -> None:
         data_get = data.get
-        self.exp_level = data_get("expLevel")
-        self.trophies = data_get("trophies")
-        self.versus_trophies = data_get("versusTrophies")
-        self.donations = data_get("donations")
-        self.received = data_get("donationsReceived")
-        self.league_id = data_get("league", {}).get("id", None)
+        self.exp_level = data_get('expLevel')
+        self.trophies = data_get('trophies')
+        self.versus_trophies = data_get('versusTrophies')
+        self.donations = data_get('donations')
+        self.received = data_get('donationsReceived')
+        self.league_id = data_get('league', {}).get('id', None)
 
 
 class BackgroundManagement(commands.Cog):
@@ -116,8 +117,8 @@ class BackgroundManagement(commands.Cog):
         for x in clan_tags:
             clan = await self.bot.coc_events.get_clan(x)
             query = await self.bot.db.fetch(
-                "SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x)
-            e = ""
+                'SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1', x)
+            e = ''
             i = 00
             colour = await clan_embed_colour(clan.level)
             async for player in clan.get_detailed_members():
@@ -128,15 +129,15 @@ class BackgroundManagement(commands.Cog):
                 e += f'{i:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n'
             embed = discord.Embed(description=f'```#️⃣  🏆  AW   DW    In Game Name\n{e}```', colour=colour,
                                   timestamp=datetime.utcnow())
-            embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-            embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+            embed.set_author(name=f'{clan.name} - {clan.tag}', icon_url=clan.badge.url)
+            embed.set_footer(icon_url=self.bot.user.avatar_url, text='Last Updated')
             try:
                 await asyncio.sleep(2)
                 channel = self.bot.get_channel(*[n[0] for n in query])
                 message = await channel.fetch_message(*[n[1] for n in query])
                 await message.edit(embed=embed)
             except (discord.Forbidden, discord.NotFound, AttributeError):
-                await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
+                await self.bot.db.execute('UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1', x)
 
     async def safe_send_member_logs(self, channel_id, embed=None):
         try:
@@ -144,15 +145,15 @@ class BackgroundManagement(commands.Cog):
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
             await channel.send(embed=embed)
         except (discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE channel_id = $1", channel_id)
+            await self.bot.db.execute('UPDATE clan_member_log SET channel_id = NULL WHERE channel_id = $1', channel_id)
             return
         except Exception as e:
-            log.exception(f"{channel_id} failed to send {embed} {e}")
+            log.exception(f'{channel_id} failed to send {embed} {e}')
 
     @coc.ClanEvents.member_join()
     async def on_clan_member_join(self, member, clan):
-        home_heroes_levels = ""
-        home_hero = ["Barbarian King", "Archer Queen", "Grand Warden", "Royal Champion"]
+        home_heroes_levels = ''
+        home_hero = ['Barbarian King', 'Archer Queen', 'Grand Warden', 'Royal Champion']
 
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await self.bot.db.fetch(query, clan.tag)
@@ -166,28 +167,28 @@ class BackgroundManagement(commands.Cog):
             for hero in player.heroes:
                 if hero.name in home_hero:
                     line_break += 1
-                    home_heroes_levels += f"{heroes[hero.name]} `{hero.level}/{max_level[hero.name]}`"
+                    home_heroes_levels += f'{heroes[hero.name]} `{hero.level}/{max_level[hero.name]}`'
                     if line_break == 3:
                         line_break = 0
-                        home_heroes_levels += "\n"
+                        home_heroes_levels += '\n'
         else:
-            home_heroes_levels = "**No Heroes**"
+            home_heroes_levels = '**No Heroes**'
 
-        player_labels = ""
+        player_labels = ''
         raw_labels = [label.name for label in player.labels]
         if not raw_labels:
-            player_labels = "**No Labels**"
+            player_labels = '**No Labels**'
         else:
             for label_name in raw_labels:
-                player_labels += f"{labels[label_name]} `{label_name}`\n"
+                player_labels += f'{labels[label_name]} `{label_name}`\n'
 
-        embed = discord.Embed(description=f"**[{player.name} - {player.tag}]({player.share_link})**\n"
-                                          f"<:xp:771745710739423242> `{player.exp_level}` {league[player.league.name]}"
-                                          f" `{player.trophies}` <:star:782926575578382386> `{player.war_stars}`\n\n"
-                                          f"{home_heroes_levels}\n\n{player_labels}",
+        embed = discord.Embed(description=f'**[{player.name} - {player.tag}]({player.share_link})**\n'
+                                          f'<:xp:771745710739423242> `{player.exp_level}` {league[player.league.name]}'
+                                          f' `{player.trophies}` <:star:782926575578382386> `{player.war_stars}`\n\n'
+                                          f'{home_heroes_levels}\n\n{player_labels}',
                               colour=0x33cc33, timestamp=datetime.utcnow())
         embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
-        embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
+        embed.set_footer(text=f'Joined {clan.name}', icon_url=clan.badge.small)
         await self.safe_send_member_logs(log_channel_id[0], embed)
 
     @coc.ClanEvents.member_leave()
@@ -199,12 +200,12 @@ class BackgroundManagement(commands.Cog):
 
         player = await self.bot.coc_events.get_player(member.tag)
         embed = discord.Embed(colour=0xd52929, timestamp=datetime.utcnow())
-        embed.description = f"**[{member.name} - {member.tag}]({member.share_link})**\n" \
-                            f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`" \
-                            f"{position[str(member.role)]} {str(member.role)} <:donations:787725299721961472> " \
-                            f"<:donated:787717758762745916> {member.donations} | " \
-                            f"{member.received} <:received:787717758959091763>"
-        embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
+        embed.description = f'**[{member.name} - {member.tag}]({member.share_link})**\n' \
+                            f'{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`' \
+                            f'{position[str(member.role)]} {str(member.role)} <:donations:787725299721961472> ' \
+                            f'<:donated:787717758762745916> {member.donations} | ' \
+                            f'{member.received} <:received:787717758959091763>'
+        embed.set_footer(text=f'Left {clan.name}', icon_url=clan.badge.small)
         await self.safe_send_member_logs([n[0] for n in fetch][0], embed)
 
     async def safe_send(self, channel_id, content=None, embed=None):
@@ -215,10 +216,10 @@ class BackgroundManagement(commands.Cog):
             log.debug(f'sending message to {channel_id}')
             return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
         except (discord.Forbidden, discord.NotFound):
-            await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = $1", channel_id)
+            await self.bot.db.execute('UPDATE clan_donation_logs SET toggle = False WHERE channel_id = $1', channel_id)
             return
         except Exception as e:
-            log.exception(f"{channel_id} failed to send {content} {embed} {e}")
+            log.exception(f'{channel_id} failed to send {content} {embed} {e}')
 
     # noinspection PyUnusedLocal
     @coc.ClientEvents.clan_loop_finish()
@@ -243,7 +244,7 @@ class BackgroundManagement(commands.Cog):
         clan_tags = list(set(n['clan_tag'] for n in self.donation_log_batch_data))
         player_tags = list(set(p['player_tag'] for p in self.donation_log_batch_data))
 
-        log.debug(f"clan tags: {clan_tags}")
+        log.debug(f'clan tags: {clan_tags}')
         fetch = await self.bot.db.fetch(query, clan_tags)
         fetch2 = await self.bot.db.fetch(query2, player_tags)
         clan_tag_to_channel_data = {}
@@ -281,7 +282,7 @@ class BackgroundManagement(commands.Cog):
         for config, events in itertools.groupby(events, key=lambda n: n.log_config):
             events = list(events)
             channel_id = config.channel_id
-            log.debug(f"running {channel_id}")
+            log.debug(f'running {channel_id}')
             if config.detailed:
                 embeds = await get_detailed_log(self.bot.coc_donation, events)
                 for x in embeds:

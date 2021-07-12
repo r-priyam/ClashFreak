@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 import asyncpg
 import discord
 import psutil
-from discord.ext import commands, tasks, menus
+from discord.ext import commands, menus, tasks
 from tabulate import tabulate
 
 from cogs.admin import TabularData
@@ -32,8 +32,8 @@ class TabulateData(menus.ListPageSource):
     async def format_page(self, menu, entries):
         headers = self.headers
         embed = discord.Embed(title=self.title)
-        tab = tabulate(entries, headers, tablefmt="fancy_grid")
-        embed.description = f"```{tab}\n```"
+        tab = tabulate(entries, headers, tablefmt='fancy_grid')
+        embed.description = f'```{tab}\n```'
         return embed
 
 
@@ -149,7 +149,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         embed = discord.Embed(title='Server Command Stats', colour=discord.Colour.blurple())
 
         # total command uses
-        query = "SELECT COUNT(*), MIN(used) FROM commands WHERE guild_id=$1;"
+        query = 'SELECT COUNT(*), MIN(used) FROM commands WHERE guild_id=$1;'
         count = await ctx.db.fetchrow(query, ctx.guild.id)
 
         embed.description = f'{count[0]} commands used.'
@@ -236,7 +236,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         embed.set_author(name=str(member), icon_url=member.avatar_url)
 
         # total command uses
-        query = "SELECT COUNT(*), MIN(used) FROM commands WHERE guild_id=$1 AND author_id=$2;"
+        query = 'SELECT COUNT(*), MIN(used) FROM commands WHERE guild_id=$1 AND author_id=$2;'
         count = await ctx.db.fetchrow(query, ctx.guild.id, member.id)
 
         embed.description = f'{count[0]} commands used.'
@@ -306,18 +306,18 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         async with ctx.typing():
             server_count = len(self.bot.guilds)
             embed = discord.Embed(
-                title=f"{self.bot.user.name} Stats",
+                title=f'{self.bot.user.name} Stats',
                 colour=ctx.author.colour
             )
             support_guild = self.bot.get_guild(788481959835729920)
             owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
             embed.set_author(name=str(owner), icon_url=owner.avatar_url)
-            embed.add_field(name="Bot Version", value=self.bot.version)
-            embed.add_field(name="Total Servers", value=f"{server_count}")
+            embed.add_field(name='Bot Version', value=self.bot.version)
+            embed.add_field(name='Total Servers', value=f'{server_count}')
 
             memory_usage = self.process.memory_full_info().uss / 1024 ** 2
             embed.add_field(name='RAM Usage', value=f'{memory_usage:.2f} MB')
-            embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
+            embed.add_field(name='Uptime', value=f'{self.get_bot_uptime()}')
             embed.set_footer(text='Made with discord.py and coc.py', icon_url='http://i.imgur.com/5BFecvA.png')
             embed.set_thumbnail(url=self.bot.user.avatar_url)
             await ctx.send(embed=embed)
@@ -327,7 +327,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
     async def stats_global(self, ctx):
         """Global all time command statistics."""
 
-        query = "SELECT COUNT(*) FROM commands;"
+        query = 'SELECT COUNT(*) FROM commands;'
         total = await ctx.db.fetchrow(query)
 
         e = discord.Embed(title='Command Stats', colour=discord.Colour.blurple())
@@ -747,7 +747,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
             if cogs_directory in repr(t) or tasks_directory in repr(t)
         ]
 
-        bad_inner_tasks = ", ".join(hex(id(t)) for t in inner_tasks if t.done() and t._exception is not None)
+        bad_inner_tasks = ', '.join(hex(id(t)) for t in inner_tasks if t.done() and t._exception is not None)
         total_warnings += bool(bad_inner_tasks)
         embed.add_field(name='Inner Tasks', value=f'Total: {len(inner_tasks)}\nFailed: {bad_inner_tasks or "None"}')
         embed.add_field(name='Events Waiting', value=f'Total: {len(event_tasks)}', inline=False)

@@ -27,7 +27,7 @@ class War(commands.Cog):
         self.bot = bot
 
     async def clan_war(self, ctx, war):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=ctx.green)
         msg = await ctx.send(embed=embed)
 
         war_clan_composition, war_opponent_composition = {}, {}
@@ -53,40 +53,40 @@ class War(commands.Cog):
         line_break = 0
         for town_hall, count in sorted(war_clan_composition.items(), reverse=True):
             line_break += 1
-            war_clan_composition_send += f"{emojis.town_hall_emojis[town_hall]} " \
-                                         f"{clan_numbers.get(war.status, emojis.orange_numbers)[count]} "
+            war_clan_composition_send += f'{emojis.town_hall_emojis[town_hall]} ' \
+                                         f'{clan_numbers.get(war.status, emojis.orange_numbers)[count]} '
             if line_break == 5:
                 line_break = 0
-                war_clan_composition_send += "\n"
+                war_clan_composition_send += '\n'
 
         line_break = 0
         for town_hall, count in sorted(war_opponent_composition.items(), reverse=True):
             line_break += 1
-            war_opponent_composition_send += f"{emojis.town_hall_emojis[town_hall]} " \
-                                             f"{opponent_numbers.get(war.status, emojis.orange_numbers)[count]} "
+            war_opponent_composition_send += f'{emojis.town_hall_emojis[town_hall]} ' \
+                                             f'{opponent_numbers.get(war.status, emojis.orange_numbers)[count]} '
             if line_break == 5:
                 line_break = 0
-                war_opponent_composition_send += "\n"
+                war_opponent_composition_send += '\n'
 
-        if war.state == "preparation":
+        if war.state == 'preparation':
             e = discord.Embed(colour=0xE67E22)
-            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-            e.add_field(name="Preparation Day Against",
-                        value=f"[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})")
+            e.set_author(name=f'{war.clan.name}', url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name='Preparation Day Against',
+                        value=f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})')
             time = human_timedelta(war.start_time.time, brief=True, accuracy=2)
-            e.add_field(name="War State",
-                        value=f"<:members:782883609036062740> {emojis.orange_numbers[war.team_size]} "
-                              f"<:vs:860110595788898305> {emojis.orange_numbers[war.team_size]}\n"
-                              f":hourglass_flowing_sand: Ends in {time}",
+            e.add_field(name='War State',
+                        value=f'<:members:782883609036062740> {emojis.orange_numbers[war.team_size]} '
+                              f'<:vs:860110595788898305> {emojis.orange_numbers[war.team_size]}\n'
+                              f':hourglass_flowing_sand: Ends in {time}',
                         inline=False)
             e.add_field(name=f'Clan Rosters\n{war.clan.name}', value=f'\u200b{war_clan_composition_send}', inline=False)
             e.add_field(name=war.opponent.name, value=f'\u200b{war_opponent_composition_send}', inline=False)
             return await msg.edit(embed=e)
 
-        clan_destruction = f"{war.clan.destruction:.2f}"
-        opponent_destruction = f"{war.opponent.destruction:.2f}"
-        size = f"{clan_numbers[war.status][war.team_size]} <:vs:860110595788898305> " \
-               f"{opponent_numbers[war.status][war.team_size]}"
+        clan_destruction = f'{war.clan.destruction:.2f}'
+        opponent_destruction = f'{war.opponent.destruction:.2f}'
+        size = f'{clan_numbers[war.status][war.team_size]} <:vs:860110595788898305> ' \
+               f'{opponent_numbers[war.status][war.team_size]}'
         time = f'{"Ends in" if war.state == "inWar" else "Ended"} {human_timedelta(war.end_time.time, brief=True)}'
 
         e = discord.Embed(colour=embed_colours[war.status])
@@ -94,13 +94,13 @@ class War(commands.Cog):
 
         war_details = f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})\n\n' \
             f'<:members:782883609036062740> {size}\n:hourglass_flowing_sand: {time}'
-        e.add_field(name="War Against" if war.state == 'inWar' else 'War Ended Against', value=war_details,
+        e.add_field(name='War Against' if war.state == 'inWar' else 'War Ended Against', value=war_details,
                     inline=False)
 
         war_stats = f'`{war.clan.stars:>6}` <:star:854759881893740555> `{war.opponent.stars:<6}`\n' \
             f'`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n' \
             f'`{clan_destruction:>6}` <:destruction:782919990356606976> `{opponent_destruction:<6}`'
-        e.add_field(name="War Stats", value=war_stats, inline=False)
+        e.add_field(name='War Stats', value=war_stats, inline=False)
 
         e.add_field(name=f'Clan Rosters\n{war.clan.name}', value=f'\u200b{war_clan_composition_send}', inline=False)
         e.add_field(name=war.opponent.name, value=f'\u200b{war_opponent_composition_send}', inline=False)
@@ -139,15 +139,15 @@ class War(commands.Cog):
     @staticmethod
     async def remaining_attack(ctx, war):
         colour = await clan_embed_colour(war.clan.level)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=ctx.green)
         msg = await ctx.send(embed=embed)
 
-        if war.state == "preparation":
+        if war.state == 'preparation':
             embed = discord.Embed(description=f'Clan is currently in Preparation day against {war.opponent.name}')
-            embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            embed.set_author(name=f'{war.clan.name}', icon_url=f'{war.clan.badge.medium}')
             return await msg.edit(embed=embed)
 
-        war_attacks, one_attack, two_attacks = [], "", ""
+        war_attacks, one_attack, two_attacks = [], '', ''
         for attack in war.attacks:
             war_attacks.append(attack.attacker_tag)
         for member in war.clan.members:
@@ -159,38 +159,38 @@ class War(commands.Cog):
                     continue
                 else:
                     two_attacks += f'`{member.map_position:<3}{member.name:<17}`\n'
-        if war.state == "inWar":
+        if war.state == 'inWar':
             if war.clan.attacks_used == 0:
-                text = "**War just started and No one attacked yet!**"
+                text = '**War just started and No one attacked yet!**'
             elif not one_attack:
-                text = f"**2 Attacks Remaining -**\n{two_attacks}"
+                text = f'**2 Attacks Remaining -**\n{two_attacks}'
             elif not two_attacks:
-                text = f"**1 Attack Remaining -**\n{one_attack}"
+                text = f'**1 Attack Remaining -**\n{one_attack}'
             elif war.team_size * 2 == war.clan.attacks_used:
-                text = "**All attacks are completed..Well done**"
+                text = '**All attacks are completed..Well done**'
             else:
-                text = f"**1 Attack Remaining -**\n{one_attack}\n**2 Attacks Remaining -**\n{two_attacks}"
+                text = f'**1 Attack Remaining -**\n{one_attack}\n**2 Attacks Remaining -**\n{two_attacks}'
 
             e = discord.Embed(
-                description=f"**War Against**\n{war.opponent.name}\n\n**War State**\nBattle Day\n\n{text}",
+                description=f'**War Against**\n{war.opponent.name}\n\n**War State**\nBattle Day\n\n{text}',
                 colour=colour)
-            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            e.set_author(name=f'{war.clan.name}', icon_url=f'{war.clan.badge.medium}')
             await msg.edit(embed=e)
-        elif war.state == "warEnded":
+        elif war.state == 'warEnded':
             if war.clan.attacks_used == 0:
-                text = f"**2 Attacks Missed -**\n{two_attacks}"
+                text = f'**2 Attacks Missed -**\n{two_attacks}'
             elif not one_attack:
-                text = f"**2 Attacks Missed -** -\n{two_attacks}"
+                text = f'**2 Attacks Missed -** -\n{two_attacks}'
             elif not two_attacks:
-                text = f"**1 Attack Missed -** -\n{one_attack}"
+                text = f'**1 Attack Missed -** -\n{one_attack}'
             elif war.team_size * 2 == war.clan.attacks_used:
-                text = "**All attacks are completed..Well done**"
+                text = '**All attacks are completed..Well done**'
             else:
-                text = f"**1 Attack Missed -**\n{one_attack}\n**2 Attacks Missed -**\n{two_attacks}"
+                text = f'**1 Attack Missed -**\n{one_attack}\n**2 Attacks Missed -**\n{two_attacks}'
             e = discord.Embed(
-                description=f"**War Ended Against**\n{war.opponent.name}\n\n**War State**\nWar Ended\n\n{text}",
+                description=f'**War Ended Against**\n{war.opponent.name}\n\n**War State**\nWar Ended\n\n{text}',
                 colour=colour)
-            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+            e.set_author(name=f'{war.clan.name}', icon_url=f'{war.clan.badge.medium}')
             await msg.edit(embed=e)
 
     @commands.command()
@@ -221,23 +221,23 @@ class War(commands.Cog):
 
     @staticmethod
     async def war_attack_say(ctx, war):
-        if war.state == "preparation":
-            return await ctx.send(f"**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**")
+        if war.state == 'preparation':
+            return await ctx.send(f'**{war.clan.name} is Currently in Preparation Day Against {war.opponent.name}**')
 
-        war_clan_destruction = f"{war.clan.destruction:.2f}"
-        war_opponent_destruction = f"{war.opponent.destruction:.2f}"
+        war_clan_destruction = f'{war.clan.destruction:.2f}'
+        war_opponent_destruction = f'{war.opponent.destruction:.2f}'
         status_message = {'winning': 'You Are Winning The War', 'won': 'You Won The War', 'tied': 'War Tied',
                           'tie': 'War Tied', 'losing': 'You Are Losing The War', 'lost': 'You Lost The War'}
 
-        message = f"**{war.clan.name}** vs **{war.opponent.name}**\n" \
+        message = f'**{war.clan.name}** vs **{war.opponent.name}**\n' \
                   f"**War State: {'Battle Day' if war.state == 'inWar' else 'War Ended'}**\n" \
-                  f"**War Size: {war.team_size} vs {war.team_size}**\n" \
+                  f'**War Size: {war.team_size} vs {war.team_size}**\n' \
                   f"**{'Ends in' if war.state == 'inWar' else 'Ended'} " \
-                  f"{human_timedelta(war.end_time.time, brief=True)}**\n" \
-                  f"**Stars:**  `{war.clan.stars}⭐` | `{war.opponent.stars}⭐`\n" \
-                  f"**Destruction:**  `{war_clan_destruction}` | `{war_opponent_destruction:<6}`\n" \
-                  f"**Attacks Used:** `{war.clan.attacks_used}` | `{war.opponent.attacks_used}`\n" \
-                  f"**{status_message[war.status]}**"
+                  f'{human_timedelta(war.end_time.time, brief=True)}**\n' \
+                  f'**Stars:**  `{war.clan.stars}⭐` | `{war.opponent.stars}⭐`\n' \
+                  f'**Destruction:**  `{war_clan_destruction}` | `{war_opponent_destruction:<6}`\n' \
+                  f'**Attacks Used:** `{war.clan.attacks_used}` | `{war.opponent.attacks_used}`\n' \
+                  f'**{status_message[war.status]}**'
 
         data = []
         attacks = {}
@@ -248,16 +248,16 @@ class War(commands.Cog):
             if tag in attacks:
                 attack_one = attacks.get(tag)
                 if attack_one and attack_one['first_attack'] and attack_one['first_destruction'] is not None:
-                    attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                    "second_attack": attack_one["first_attack"],
-                                    "second_destruction": f'{attack_one["first_destruction"]}'}
+                    attacks[tag] = {'name': name, 'first_attack': stars, 'first_destruction': f'{percentage}%',
+                                    'second_attack': attack_one['first_attack'],
+                                    'second_destruction': f'{attack_one["first_destruction"]}'}
             else:
-                attacks[tag] = {"name": name, "first_attack": stars, "first_destruction": f'{percentage}%',
-                                "second_attack": None, "second_destruction": None}
+                attacks[tag] = {'name': name, 'first_attack': stars, 'first_destruction': f'{percentage}%',
+                                'second_attack': None, 'second_destruction': None}
 
         war_data = []
         max_lines = 26
-        lines = "**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n"
+        lines = '**` # `**  **`Attack 1   Attack 2 `** **`     IGN       `**\n'
         for member in war.clan.members:
             values = attacks.get(member.tag)
 
@@ -279,8 +279,8 @@ class War(commands.Cog):
 
             if len(lines.splitlines()) >= max_lines:
                 war_data.append(lines)
-                lines = ""
-            lines += f"`{member.map_position:^3}`  `{_attack_one:<9}  {_attack_two:<9}` `{member.name:<15}`\n"
+                lines = ''
+            lines += f'`{member.map_position:^3}`  `{_attack_one:<9}  {_attack_two:<9}` `{member.name:<15}`\n'
         if lines:
             war_data.append(lines)
         await ctx.send(message)

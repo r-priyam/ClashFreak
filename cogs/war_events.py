@@ -39,7 +39,7 @@ class WarEvents(commands.Cog):
         self.check_clan_war.cancel()
 
     async def load_cwl_checker(self):
-        self.bot.load_extension("cogs.cwl_war_events")
+        self.bot.load_extension('cogs.cwl_war_events')
         log.info('Loaded Cog file to check CWL War')
 
     async def delete_cwl_data(self):
@@ -52,8 +52,8 @@ class WarEvents(commands.Cog):
     async def attacks_message(war):
         numbers = {'won': emojis.green_numbers, 'lost': emojis.red_numbers, 'tie': emojis.yellow_numbers}
         war_attacks = []
-        one_attack = ""
-        two_attack = ""
+        one_attack = ''
+        two_attack = ''
         for attack in war.attacks:
             war_attacks.append(attack.attacker_tag)
         for member in war.clan.members:
@@ -68,12 +68,12 @@ class WarEvents(commands.Cog):
         embeds = []
         if len(one_attack) > 5:
             one_embed = discord.Embed(
-                description=f"**War Ended Against**\n{war.opponent.name}\n\nOne attack missed -\n{one_attack}")
-            one_embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
+                description=f'**War Ended Against**\n{war.opponent.name}\n\nOne attack missed -\n{one_attack}')
+            one_embed.set_author(name=f'{war.clan.name}', icon_url=f'{war.clan.badge.medium}')
             embeds.append(one_embed)
         if len(two_attack) > 5:
             two_embed = discord.Embed(
-                description=f"Two attacks missed -\n{two_attack}")
+                description=f'Two attacks missed -\n{two_attack}')
             embeds.append(two_embed)
         return embeds
 
@@ -111,7 +111,7 @@ class WarEvents(commands.Cog):
                             try:
                                 channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
                             except (discord.Forbidden, discord.NotFound):
-                                query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                                query = 'UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1'
                                 await self.bot.db.execute(query, war.clan.tag)
                                 log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                                 continue
@@ -133,7 +133,7 @@ class WarEvents(commands.Cog):
                     try:
                         channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
                     except (discord.Forbidden, discord.NotFound):
-                        query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                        query = 'UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1'
                         await self.bot.db.execute(query, war.clan.tag)
                         log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                         continue
@@ -142,7 +142,7 @@ class WarEvents(commands.Cog):
                         try:
                             message = await channel.send(embed=message)
                         except (discord.Forbidden, discord.NotFound):
-                            query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                            query = 'UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1'
                             log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                             await self.bot.db.execute(query, war.clan.tag)
                             pass
@@ -188,7 +188,7 @@ class WarEvents(commands.Cog):
 
     @check_clan_war.error
     async def cog_task_error(self, error):
-        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+        full_traceback = ''.join(traceback.format_exception(type(error), error, error.__traceback__))
         await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 

@@ -84,15 +84,15 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
 
-        embed = discord.Embed(description="<:join:787300698030342185> `In Game Name     Tag        `\n")
+        embed = discord.Embed(description='<:join:787300698030342185> `In Game Name     Tag        `\n')
         for clan in war.league_group.clans:
             if clan.tag == war.clan.tag:
                 embed.colour = await clan_embed_colour(clan.level)
-                embed.set_author(name=f"{clan.name} ({clan.tag})", url=clan.share_link, icon_url=clan.badge.url)
-                embed.set_footer(text=f"War Against: {war.opponent.name}", icon_url=self.bot.user.avatar_url)
+                embed.set_author(name=f'{clan.name} ({clan.tag})', url=clan.share_link, icon_url=clan.badge.url)
+                embed.set_footer(text=f'War Against: {war.opponent.name}', icon_url=self.bot.user.avatar_url)
                 for x in sorted(clan.members, key=lambda p: p.town_hall, reverse=True):
                     embed.description += f'{town_hall_emojis[x.town_hall]:<3} `{x.name:<16} {x.tag:<11}`\n'
         await message.edit(embed=embed)
@@ -101,20 +101,20 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
     async def cwl_war(war, data) -> discord.Embed:
         if war.state == 'preparation':
             e = discord.Embed(colour=data.embed_colour)
-            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-            e.add_field(name="Preparation Day Against",
-                        value=f"[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})")
+            e.set_author(name=f'{war.clan.name}', url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name='Preparation Day Against',
+                        value=f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})')
             time = human_timedelta(war.start_time.time, brief=True, accuracy=2)
-            e.add_field(name="War State",
-                        value=f"<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: Ends in {time}",
+            e.add_field(name='War State',
+                        value=f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: Ends in {time}',
                         inline=False)
             e.add_field(name=f'Clan Rosters\n{war.clan.name}', value=f'\u200b{data.clan_composition}', inline=False)
             e.add_field(name=war.opponent.name, value=f'\u200b{data.opponent_composition}', inline=False)
             e.set_footer(text=f'Round #{await data.round_number}')
             return e
 
-        clan_destruction = f"{war.clan.destruction:.2f}"
-        opponent_destruction = f"{war.opponent.destruction:.2f}"
+        clan_destruction = f'{war.clan.destruction:.2f}'
+        opponent_destruction = f'{war.opponent.destruction:.2f}'
         time = f'{"Ends in" if war.state == "inWar" else "Ended"} {human_timedelta(war.end_time.time, brief=True)}'
 
         e = discord.Embed(colour=data.embed_colour)
@@ -122,12 +122,12 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
 
         war_details = f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})\n\n' \
             f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: {time}'
-        e.add_field(name="War Against" if war.state == 'inWar' else 'War Ended Against', value=war_details,
+        e.add_field(name='War Against' if war.state == 'inWar' else 'War Ended Against', value=war_details,
                     inline=False)
         war_stats = f'`{war.clan.stars:>6}` <:star:854759881893740555> `{war.opponent.stars:<6}`\n' \
             f'`{war.clan.attacks_used:>6}` :crossed_swords: `{war.opponent.attacks_used:<6}`\n' \
             f'`{clan_destruction:>6}` <:destruction:782919990356606976> `{opponent_destruction:<6}`'
-        e.add_field(name="War Stats", value=war_stats, inline=False)
+        e.add_field(name='War Stats', value=war_stats, inline=False)
         e.add_field(name=f'Clan Rosters\n{war.clan.name}', value=f'\u200b{data.clan_composition}', inline=False)
         e.add_field(name=war.opponent.name, value=f'\u200b{data.opponent_composition}', inline=False)
         e.set_footer(text=await data.footer_text)
@@ -155,7 +155,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
         war_data = await self.cwl_war(war, ClanWarLeagueHelper.cwl_data(ctx, war))
         await message.edit(embed=war_data)
@@ -163,24 +163,24 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
     @staticmethod
     async def cwl_attacks(ctx, war, war_tags) -> discord.Embed:
         data = ClanWarLeagueHelper.cwl_data(ctx, war, war_tags)
-        if war.state == "preparation":
+        if war.state == 'preparation':
             e = discord.Embed(colour=data.embed_colour)
-            e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
-            e.add_field(name="Preparation Day Against",
-                        value=f"[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})")
+            e.set_author(name=f'{war.clan.name}', url=war.clan.share_link, icon_url=war.clan.badge.url)
+            e.add_field(name='Preparation Day Against',
+                        value=f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})')
             time = human_timedelta(war.start_time.time, brief=True, accuracy=2)
-            e.add_field(name="War State",
-                        value=f"<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: Ends in {time}",
+            e.add_field(name='War State',
+                        value=f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: Ends in {time}',
                         inline=False)
             e.set_footer(text=await data.footer_text)
             return e
 
         time = f'{"Ends in" if war.state == "inWar" else "Ended"} {human_timedelta(war.end_time.time, brief=True)}'
-        stars = {3: "⭐⭐⭐", 2: "⭐⭐", 1: "⭐", 0: "🔴"}
+        stars = {3: '⭐⭐⭐', 2: '⭐⭐', 1: '⭐', 0: '🔴'}
         war_attacks = []
-        attacks_done = ""
+        attacks_done = ''
         attackers_tag = []
-        attacks_remaining = ""
+        attacks_remaining = ''
         for attack in war.clan.members:
             war_attacks.append(attack.tag)
         for tag in war.clan.attacks:
@@ -192,27 +192,27 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             attacks_remaining += f'{attacker.map_position:<3}{attacker.town_hall:<3}{attacker.name:<16}\n'
 
         for attacker in sorted(war.clan.attacks, key=lambda b: b.attacker.map_position, reverse=False):
-            attacks_done += f"{attacker.attacker.map_position:<3}{attacker.attacker.town_hall:<3}" \
-                            f"{attacker.attacker.name:<16}{attacker.destruction:<4}{stars[attacker.stars]}\n"
+            attacks_done += f'{attacker.attacker.map_position:<3}{attacker.attacker.town_hall:<3}' \
+                            f'{attacker.attacker.name:<16}{attacker.destruction:<4}{stars[attacker.stars]}\n'
 
         attacks_remaining_text = 'Attack Remaining' if war.state == 'inWar' else 'Attack Missed'
         e = discord.Embed(colour=data.embed_colour)
         e.set_author(name=war.clan.name, url=war.clan.share_link, icon_url=war.clan.badge.url)
         war_details = f'[{war.opponent.name} ({war.opponent.tag})]({war.opponent.share_link})\n\n' \
                       f'<:members:782883609036062740> {data.versus}\n:hourglass_flowing_sand: {time}'
-        e.add_field(name="War Against" if war.state == 'inWar' else 'War Ended Against', value=war_details,
+        e.add_field(name='War Against' if war.state == 'inWar' else 'War Ended Against', value=war_details,
                     inline=False)
         e.set_footer(text=await data.footer_text)
         if len(attacks_remaining) == 0:
-            e.add_field(name="<:green:770283297422835722>Attack Completed",
+            e.add_field(name='<:green:770283297422835722>Attack Completed',
                         value=f'```#  TH In Game Name   %age Stars\n{attacks_done}```', inline=False)
         elif len(attacks_done) == 0:
-            e.add_field(name=f"<:red:770283275246632981> {attacks_remaining_text}",
+            e.add_field(name=f'<:red:770283275246632981> {attacks_remaining_text}',
                         value=f'```#  TH  In Game Name\n{attacks_remaining}```', inline=False)
         else:
-            e.add_field(name="<:green:770283297422835722>Attack Completed",
+            e.add_field(name='<:green:770283297422835722>Attack Completed',
                         value=f'```#  TH In Game Name   %age Stars\n{attacks_done}```', inline=False)
-            e.add_field(name=f"<:red:770283275246632981> {attacks_remaining_text}",
+            e.add_field(name=f'<:red:770283275246632981> {attacks_remaining_text}',
                         value=f'```#  TH  In Game Name\n{attacks_remaining}```', inline=False)
         return e
 
@@ -254,7 +254,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         await pagination.paginate()
 
     async def cwl_total_stars(self, ctx, group, clan):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
         players = {}
         players_dest = {}
@@ -296,16 +296,16 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                                players_star.get(player_tag, 0), players_att.get(player_tag, 0), player.name))
 
         final_data.sort(key=lambda star: (star[1], star[2]), reverse=True)
-        player_stats = ""
+        player_stats = ''
         for index, (player_data) in enumerate(final_data):
             player_stats += f'{player_data[0]}`{index + 1:<3}{player_data[1]:<5}{player_data[2]:<4}{player_data[3]}/' \
                             f'{player_data[4]:<3}{player_data[5]:<16}`\n'
 
         if not player_stats:
-            e = discord.Embed(description="No one attacked yet")
+            e = discord.Embed(description='No one attacked yet')
         else:
-            e = discord.Embed(description=f"**CWL Players Leaderboard**\n<:h:862269426354749511>`#  Stars  % Att.     "
-                                          f"IGN         `\n{player_stats}", colour=0x1f8b4c)
+            e = discord.Embed(description=f'**CWL Players Leaderboard**\n<:h:862269426354749511>`#  Stars  % Att.     '
+                                          f'IGN         `\n{player_stats}', colour=0x1f8b4c)
         e.set_author(name=f'{clan.name} {clan.tag}', icon_url=clan.badge.url)
         await message.edit(embed=e)
 
@@ -337,7 +337,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
 
     @staticmethod
     async def cwl_clans_ranking(ctx, group):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         message = await ctx.send(embed=embed)
         import math
         clan_tags = []
@@ -363,11 +363,11 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             clan = await ctx.coc.get_clan(tag)
             final_data.append([clan.name, tag, clan_stars.get(tag, 0), total_destruction.get(tag, 0)])
         final_data.sort(key=lambda star: (star[2], star[3]), reverse=True)
-        data_to_send = ""
+        data_to_send = ''
         for index, data in enumerate(final_data):
             data_to_send += f'{index + 1}. {data[2]:<4} {data[3]:<6} {data[1]:<10} {data[0]}\n'
         embed = discord.Embed(title=f'{datetime.now().strftime("%B")} CWL Clan Rankings',
-                              description=f"```#  🌟    🔥    Clan Tag   Clan Name\n{data_to_send}```",
+                              description=f'```#  🌟    🔥    Clan Tag   Clan Name\n{data_to_send}```',
                               color=ctx.green, timestamp=datetime.utcnow())
         await message.edit(embed=embed)
 
@@ -437,7 +437,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         """
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        embed = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         msg = await ctx.send(embed=embed)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
         fields = []
@@ -563,7 +563,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
 
         group, default_clan = await UserClanWarLeagueGroupConverter().convert(ctx, *args)
         message = await ctx.send(
-            embed=discord.Embed(description="Generating Excel Data <a:loading:784651381419409408>"))
+            embed=discord.Embed(description='Generating Excel Data <a:loading:784651381419409408>'))
         data = {}
         opponent_tags = []
         final_data = []
@@ -630,7 +630,7 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
                         defense_percentage[member.tag] = defense.destruction
 
         for x, y in data.items():
-            final_data.append([y['name'], x, y['town_hall'], *[helper[i].get(x, "x") for i in helper], stars.get(x, 0),
+            final_data.append([y['name'], x, y['town_hall'], *[helper[i].get(x, 'x') for i in helper], stars.get(x, 0),
                                total_destruction.get(x, 0), player_attacks.get(x, 'x'), defence_take.get(x, 'x'),
                                defense_percentage.get(x, 'x')])
 
@@ -668,11 +668,11 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
             row_count += 1
             if row_count % 2 != 0:
                 for cell in rows:
-                    cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type="lightDown")
+                    cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type='lightDown')
                     cell.border = thin_border
             else:
                 for cell in rows:
-                    cell.fill = PatternFill(start_color='ffffff', end_color='ffffff', fill_type="solid")
+                    cell.fill = PatternFill(start_color='ffffff', end_color='ffffff', fill_type='solid')
                     cell.border = thin_border
         ws.insert_rows(1, amount=2)
         ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
@@ -680,12 +680,12 @@ class ClanWarLeague(commands.Cog, name='Cwl'):
         ws['A1'].font = Font(size=25, bold=True, underline='single', color=colours)
         ws['A1'].alignment = Alignment(horizontal='center')
 
-        wb.save(f"cwl_excel_files/{default_clan.name}.xlsx")
-        await ctx.send(file=discord.File(f"cwl_excel_files/{default_clan.name}.xlsx"))
+        wb.save(f'cwl_excel_files/{default_clan.name}.xlsx')
+        await ctx.send(file=discord.File(f'cwl_excel_files/{default_clan.name}.xlsx'))
         embed = discord.Embed()
         embed.title = default_clan.name
         embed.url = default_clan.share_link
-        embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"
+        embed.description = f'{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}'
         embed.set_thumbnail(url=default_clan.badge.url)
         await message.edit(embed=embed)
 

@@ -63,8 +63,8 @@ class BoardsSyncer(commands.Cog):
 
     @tasks.loop(seconds=5.0)
     async def check_clan_games_time(self):
-        current_date = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%d")
-        current_time = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%H:%M")
+        current_date = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%d')
+        current_time = datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%H:%M')
         if '22' <= current_date <= '28':
             if current_date == '22' and current_time > '11:42':
                 self.bot.clan_games = True
@@ -74,7 +74,7 @@ class BoardsSyncer(commands.Cog):
                 self.bot.clan_games = False
 
     async def safe_update_embed(self, details: Details) -> None:
-        query = "UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"
+        query = 'UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1'
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
@@ -110,7 +110,7 @@ class BoardsSyncer(commands.Cog):
         log.warn(f'Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_donation_board(self, details: Details) -> None:
-        query = "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"
+        query = 'UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1'
 
         if details.channel is None and details.clan is not None:
             await self.bot.db.execute(query, details.clan.tag)
@@ -150,7 +150,7 @@ class BoardsSyncer(commands.Cog):
         log.warn(f'Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_last_online_board(self, details: Details) -> None:
-        query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
+        query = 'UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1'
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
@@ -181,13 +181,13 @@ class BoardsSyncer(commands.Cog):
                        DESC NULLS LAST"""
             fetch_data = await self.bot.db.fetch(query, clan.tag)
 
-            last_online_data = ""
+            last_online_data = ''
             last_online = [(n['last_updated'], n['player_name']) for n in fetch_data]
             for details in last_online:
                 converted_time = f'{human_timedelta(details[0], accuracy=2, brief=True, suffix=False)}' \
                     if details[0] is not None else str(None)
                 last_online_data += f'{converted_time:<13}{details[1]}\n'
-            embed = discord.Embed(description=f"```Last Online  In Game Name\n{last_online_data}```",
+            embed = discord.Embed(description=f'```Last Online  In Game Name\n{last_online_data}```',
                                   colour=colour, timestamp=datetime.utcnow())
             embed.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
             embed.set_author(name=clan.name, icon_url=clan.badge.url)
@@ -219,7 +219,7 @@ class BoardsSyncer(commands.Cog):
             if self.bot.maintenance:
                 return
 
-            query = "SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL"
+            query = 'SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL'
             fetch = await self.bot.db.fetch(query)
 
             data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id']} for n in fetch}
@@ -231,7 +231,7 @@ class BoardsSyncer(commands.Cog):
                 data_to_fetch = await self.bot.db.fetch(query, clan.tag)
                 games_data = [(n['player_name'], n['new_points']) for n in data_to_fetch]
 
-                final_points = ""
+                final_points = ''
                 point = 0
                 for idx, details in enumerate(games_data):
                     details = list(details)
@@ -242,7 +242,7 @@ class BoardsSyncer(commands.Cog):
                 embed = discord.Embed(colour=0x7289da, timestamp=datetime.utcnow())
                 embed.set_author(name=clan.name, icon_url=clan.badge.url)
                 embed.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
-                                    f"```# Points  In Game Name\n{final_points}```"
+                                    f'```# Points  In Game Name\n{final_points}```'
                 embed.set_footer(text=f'Total Points - {point}')
                 await self.safe_edit_clan_games_board(Details(self.bot, clan_tag=clan.tag,
                                                               channel_id=data[clan.tag].get('channel'),
@@ -290,13 +290,13 @@ class BoardsSyncer(commands.Cog):
                     channel_id = clan_details[war.clan.tag].get('channel')
                     message_id = clan_details[war.clan.tag].get('message')
                     missed = clan_details[war.clan.tag].get('missed_message')
-                    if war.state == "inWar":
+                    if war.state == 'inWar':
                         count += 1
                         await self.safe_edit_war_message(Details(self.bot,
                                                                  channel_id=channel_id,
                                                                  message_id=message_id,
                                                                  content=message))
-                    elif war.state == "warEnded":
+                    elif war.state == 'warEnded':
                         count += 1
                         message = await war_message(war)
                         if missed is not True:
@@ -315,7 +315,7 @@ class BoardsSyncer(commands.Cog):
                  ' clans')
 
     async def safe_edit_super_troops_board(self, details: Details) -> None:
-        query = "UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"
+        query = 'UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1'
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)

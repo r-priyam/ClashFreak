@@ -5,11 +5,12 @@ import textwrap
 import traceback
 
 import coc
-import config
 import discord
 import humanize
-from cogs.utils import paginator
 from discord.ext import commands
+
+import config
+from cogs.utils import paginator
 
 log = logging.getLogger()
 
@@ -34,8 +35,8 @@ async def error_handler(ctx, error):
     if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
         log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
         return await ctx.send(
-            str(error) if error else f"Please cross check the bot permission in channel and try again. "
-                                     f"Run {ctx.prefix}permissions to check permissions")
+            str(error) if error else f'Please cross check the bot permission in channel and try again. '
+                                     f'Run {ctx.prefix}permissions to check permissions')
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
         ctx.command.reset_cooldown(ctx)
@@ -87,8 +88,8 @@ async def error_handler(ctx, error):
     ctx.command.reset_cooldown(ctx)
 
     if isinstance(error, discord.errors.HTTPException):
-        return await ctx.send("Oh! looks like something is wrong. Please report it on Support Server - "
-                              "https://discord.gg/VmK3hQmysq")
+        return await ctx.send('Oh! looks like something is wrong. Please report it on Support Server - '
+                              'https://discord.gg/VmK3hQmysq')
     if isinstance(error, (discord.Forbidden, discord.NotFound)):
         return
 
@@ -111,7 +112,7 @@ async def error_handler(ctx, error):
 
         if len(exc) > 4000:
             fp = io.BytesIO(exc.encode('utf-8'))
-            e.description = "Traceback was too long."
+            e.description = 'Traceback was too long.'
             return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
 
         e.description = f'```py\n{exc}\n```'
@@ -124,8 +125,8 @@ async def error_handler(ctx, error):
             return
         if config.live:
             try:
-                await ctx.send("Oh! looks like something is wrong. I have reported it to the bot "
-                               "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq")
+                await ctx.send('Oh! looks like something is wrong. I have reported it to the bot '
+                               'owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq')
             except discord.Forbidden:
                 pass
 

@@ -45,14 +45,14 @@ class StopCommands(commands.Cog, name='Stop'):
     @staticmethod
     async def success_embed(ctx, clan, detail, channel):
         embed = discord.Embed(colour=ctx.green)
-        embed.description = f"Stopped {detail} in <#{channel}> for clan **[{clan.name}]({clan.share_link})**"
+        embed.description = f'Stopped {detail} in <#{channel}> for clan **[{clan.name}]({clan.share_link})**'
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         await ctx.send(embed=embed)
 
     @staticmethod
     async def not_found_error(ctx, clan, detail):
         embed = discord.Embed(colour=ctx.red)
-        embed.description = f"No {detail} is running in this server for clan **[{clan.name}]({clan.share_link})**"
+        embed.description = f'No {detail} is running in this server for clan **[{clan.name}]({clan.share_link})**'
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         await ctx.send(embed=embed)
 
@@ -77,11 +77,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Member Logs")
+            return await self.not_found_error(ctx, clan, 'Clan Member Logs')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Member Logs")
+                return await self.not_found_error(ctx, clan, 'Clan Member Logs')
 
         query = """UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -111,11 +111,11 @@ class StopCommands(commands.Cog, name='Stop'):
         fetch = await ctx.db.fetchrow(query, clan.tag)
 
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Last Online Board")
+            return await self.not_found_error(ctx, clan, 'Clan Last Online Board')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Last Online Board")
+                return await self.not_found_error(ctx, clan, 'Clan Last Online Board')
 
         query = """UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -143,11 +143,11 @@ class StopCommands(commands.Cog, name='Stop'):
         fetch = await ctx.db.fetchrow(query, clan.tag)
 
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Games Board")
+            return await self.not_found_error(ctx, clan, 'Clan Games Board')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Games Board")
+                return await self.not_found_error(ctx, clan, 'Clan Games Board')
 
         query = """UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -176,11 +176,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_embed WHERE clan_tag=$1 AND channel_id IS NOT NULL"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Promotional Embed")
+            return await self.not_found_error(ctx, clan, 'Clan Promotional Embed')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Promotional Embed")
+                return await self.not_found_error(ctx, clan, 'Clan Promotional Embed')
 
         query = """UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -207,11 +207,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_donation_board WHERE clan_tag=$1 AND channel_id IS NOT NULL"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Donation Board")
+            return await self.not_found_error(ctx, clan, 'Clan Donation Board')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Donation Board")
+                return await self.not_found_error(ctx, clan, 'Clan Donation Board')
 
         query = """UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -228,11 +228,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_trophies_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Trophies Board")
+            return await self.not_found_error(ctx, clan, 'Clan Trophies Board')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Trophies Board")
+                return await self.not_found_error(ctx, clan, 'Clan Trophies Board')
 
         query_update = """UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query_update, clan.tag)
@@ -259,11 +259,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan War Feed")
+            return await self.not_found_error(ctx, clan, 'Clan War Feed')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan War Feed")
+                return await self.not_found_error(ctx, clan, 'Clan War Feed')
 
         query_update = """UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query_update, clan.tag)
@@ -290,11 +290,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Donation Logs")
+            return await self.not_found_error(ctx, clan, 'Clan Donation Logs')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Donation Logs")
+                return await self.not_found_error(ctx, clan, 'Clan Donation Logs')
 
         query = """UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
@@ -323,11 +323,11 @@ class StopCommands(commands.Cog, name='Stop'):
         query = """SELECT guild_id, channel_id FROM clan_super_troops_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, "Clan Super Troops Board")
+            return await self.not_found_error(ctx, clan, 'Clan Super Troops Board')
 
         if fetch:
             if ctx.guild.id != fetch['guild_id']:
-                return await self.not_found_error(ctx, clan, "Clan Super Troops Board")
+                return await self.not_found_error(ctx, clan, 'Clan Super Troops Board')
 
         query = """UPDATE clan_super_troops_board SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)

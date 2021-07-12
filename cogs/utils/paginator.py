@@ -396,7 +396,7 @@ class CWLPages:
             await self.message.edit(content=content, embed=embed)
             return
 
-        fetching_message = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xff3333)
+        fetching_message = discord.Embed(description='Fetching Data <a:loading:784651381419409408>', colour=0xff3333)
         self.message = await self.channel.send(embed=fetching_message)
         await self.message.edit(content=content, embed=embed)
         for (reaction, _) in self.reaction_emojis[:self.maximum_pages]:

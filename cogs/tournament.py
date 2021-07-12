@@ -7,7 +7,8 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import checks, emojis, player_data, time_danny
-from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
+from cogs.utils.converters import (ClanConverter, PlayerConverter,
+                                   TournamentConverter)
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.verification import clan_verification
 
@@ -158,7 +159,7 @@ class Tournament(commands.Cog):
             return await self.get_active_timer(connection=con, days=days)
 
     async def call_timer(self, timer):
-        query = "UPDATE tournaments SET active = False WHERE id = $1"
+        query = 'UPDATE tournaments SET active = False WHERE id = $1'
         await self.bot.db.execute(query, timer.id)
 
         self.bot.dispatch('tournament_timer_complete', timer)
@@ -359,11 +360,11 @@ class Tournament(commands.Cog):
                                                  end_time=converted_time.dt)
 
         e = discord.Embed(title='Tournament Created', colour=ctx.green, timestamp=datetime.datetime.utcnow())
-        e.description = f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n" \
-                        f"Requirements: {requirements}\nRegistration End Time: In " \
-                        f"{time_danny.human_timedelta(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n" \
-                        f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}\n" \
-                        f"Minimum Town Hall required: {min_town_hall}"
+        e.description = f'Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n' \
+                        f'Requirements: {requirements}\nRegistration End Time: In ' \
+                        f'{time_danny.human_timedelta(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n' \
+                        f'Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}\n' \
+                        f'Minimum Town Hall required: {min_town_hall}'
         if ctx.guild.icon:
             e.set_thumbnail(url=ctx.guild.icon_url)
         await ctx.send(f'**Tournament Unique ID: {unique_id}**', embed=e)
@@ -480,7 +481,7 @@ class Tournament(commands.Cog):
                 """
         fetch = await ctx.db.fetchrow(query, int(args[0]), player.tag, ctx.guild.id)
         if not fetch:
-            raise commands.BadArgument(f"{player.tag} is currently not registered for the Tournament ID: {args[0]}")
+            raise commands.BadArgument(f'{player.tag} is currently not registered for the Tournament ID: {args[0]}')
 
         if ctx.author.id == fetch['user_id']:
             query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
@@ -497,7 +498,7 @@ class Tournament(commands.Cog):
 
         role_check = discord.utils.get(ctx.author.roles, id=fetch['role_id'])
         if role_check is None:
-            raise commands.BadArgument(f"The one who registered can only deregister or only members having"
+            raise commands.BadArgument(f'The one who registered can only deregister or only members having'
                                        f" <@&{fetch['role_id']}> can!")
 
         query = """DELETE FROM tournament_registrations WHERE player_tag = $1"""
@@ -513,19 +514,19 @@ class Tournament(commands.Cog):
     @staticmethod
     async def player_details(player, discord_details, registered_at):
         league_best = player_data.league_emoji(player.best_trophies)
-        clan_details = f"[{player.clan}]({player.clan.share_link})" if player.clan else 'Not In Clan'
+        clan_details = f'[{player.clan}]({player.clan.share_link})' if player.clan else 'Not In Clan'
         embed = discord.Embed()
-        embed.description = f"**[{player.name} - {player.tag}]({player.share_link})**\n" \
-                            f"<:xp:771745710739423242>**`{player.exp_level}`** {emojis.league[player.league.name]}**" \
-                            f"`{player.trophies}`** :star:**`{player.war_stars}`**\n\n**Clan**\n**{clan_details}**\n" \
-                            f"**Position**\n{emojis.position[str(player.role)]}`{str(player.role)}`\n" \
-                            f"**Best Trophies**\n{league_best} `{player.best_trophies}`\n**Received/Donated**\n" \
-                            f"`[{player.received}/{player.donations}]`\n**Attack Wins / Defense Wins**\n`" \
-                            f"[{player.attack_wins}/{player.defense_wins}]`"
+        embed.description = f'**[{player.name} - {player.tag}]({player.share_link})**\n' \
+                            f'<:xp:771745710739423242>**`{player.exp_level}`** {emojis.league[player.league.name]}**' \
+                            f'`{player.trophies}`** :star:**`{player.war_stars}`**\n\n**Clan**\n**{clan_details}**\n' \
+                            f'**Position**\n{emojis.position[str(player.role)]}`{str(player.role)}`\n' \
+                            f'**Best Trophies**\n{league_best} `{player.best_trophies}`\n**Received/Donated**\n' \
+                            f'`[{player.received}/{player.donations}]`\n**Attack Wins / Defense Wins**\n`' \
+                            f'[{player.attack_wins}/{player.defense_wins}]`'
         embed.add_field(name='Registration Details',
-                        value=f"Discord Details: <@{discord_details}>(ID: {discord_details})\n"
-                              f"Registration Time: {time_danny.human_timedelta(registered_at)}")
-        embed.set_thumbnail(url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
+                        value=f'Discord Details: <@{discord_details}>(ID: {discord_details})\n'
+                              f'Registration Time: {time_danny.human_timedelta(registered_at)}')
+        embed.set_thumbnail(url=f'{emojis.town_hall_thumbnail[player.town_hall]}')
         return embed
 
     @tournament.command()
@@ -543,7 +544,7 @@ class Tournament(commands.Cog):
         """
 
         if not tournament_id:
-            raise commands.BadArgument("Please provide the tournament id with the command which you want to cancel.")
+            raise commands.BadArgument('Please provide the tournament id with the command which you want to cancel.')
 
         if not tournament_id.isdigit():
             raise commands.BadArgument('Tournament ID must be a digit.')
@@ -568,7 +569,7 @@ class Tournament(commands.Cog):
             raise commands.BadArgument(f'No one has registered yet for the `Tournament ID: {tournament_id}`')
 
         details_embed = []
-        clan = await ctx.coc.get_clan(fetch["clan_tag"])
+        clan = await ctx.coc.get_clan(fetch['clan_tag'])
         embed = discord.Embed(title=f'{fetch["tournament_name"]}', color=ctx.author.color,
                               timestamp=datetime.datetime.utcnow())
         embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
@@ -603,7 +604,7 @@ class Tournament(commands.Cog):
         """
 
         if not tournament_id:
-            raise commands.BadArgument("Please provide the tournament id with the command which you want to cancel.")
+            raise commands.BadArgument('Please provide the tournament id with the command which you want to cancel.')
 
         if not tournament_id.isdigit():
             raise commands.BadArgument('Tournament ID must be a digit.')
@@ -624,13 +625,13 @@ class Tournament(commands.Cog):
 
         query = """UPDATE tournaments SET active = FALSE WHERE id = $1"""
         await ctx.db.execute(query, int(tournament_id))
-        embed = discord.Embed(title='Success', description=f"Successfully cancelled `Tournament Id: {tournament_id}`",
+        embed = discord.Embed(title='Success', description=f'Successfully cancelled `Tournament Id: {tournament_id}`',
                               color=ctx.green, timestamp=datetime.datetime.utcnow())
         await ctx.send(embed=embed)
 
     @staticmethod
     async def tournament_embed_helper(ctx, data):
-        clan = await ctx.coc.get_clan(data["clan_tag"])
+        clan = await ctx.coc.get_clan(data['clan_tag'])
         embed = discord.Embed(title=f'{data["tournament_name"]}(ID: {data["id"]})', color=ctx.author.color,
                               timestamp=datetime.datetime.utcnow())
         embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {data['requirements']}" \
@@ -704,7 +705,7 @@ class Tournament(commands.Cog):
         if not fetch:
             raise commands.BadArgument(f'I can\'t find any tournament for this server with the `ID: {tournament_id}`')
 
-        clan = await ctx.coc.get_clan(fetch["clan_tag"])
+        clan = await ctx.coc.get_clan(fetch['clan_tag'])
         embed = discord.Embed(title=f'{fetch["tournament_name"]}(ID: {fetch["id"]})', color=ctx.author.color,
                               timestamp=datetime.datetime.utcnow())
         embed.description = f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}" \
@@ -725,7 +726,7 @@ class Tournament(commands.Cog):
                               f"Registration Ends In: {time_danny.human_timedelta(tournament['end_time'])}",
                         inline=False)
         embed.add_field(name='Player Discord Information',
-                        value=f"Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}",
+                        value=f'Discord Name: {ctx.author.name}\nDiscord User ID: {ctx.author.id}',
                         inline=False)
         embed.set_thumbnail(url=emojis.town_hall_thumbnail[player.town_hall])
 

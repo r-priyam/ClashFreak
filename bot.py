@@ -30,27 +30,27 @@ sentry_sdk.init(
 )
 log = logging.getLogger(__name__)
 initial_extensions = [
-    "cogs.activity",
-    "cogs.admin",
-    "cogs.background_management",
-    "cogs.boards_syncer",
-    "cogs.bot_events",
-    "cogs.clan",
-    "cogs.config_",
-    "cogs.cwl",
+    'cogs.activity',
+    'cogs.admin',
+    'cogs.background_management',
+    'cogs.boards_syncer',
+    'cogs.bot_events',
+    'cogs.clan',
+    'cogs.config_',
+    'cogs.cwl',
     # 'cogs.cwl_war_events',
-    "cogs.data_syncer",
-    "cogs.games",
-    "cogs.last_online",
-    "cogs.misc",
-    "cogs.player",
-    "cogs.profile",
-    "cogs.start_commands",
-    "cogs.stats",
-    "cogs.stop_commands",
-    "cogs.war",
-    "cogs.war_events",
-    "cogs.tournament",
+    'cogs.data_syncer',
+    'cogs.games',
+    'cogs.last_online',
+    'cogs.misc',
+    'cogs.player',
+    'cogs.profile',
+    'cogs.start_commands',
+    'cogs.stats',
+    'cogs.stop_commands',
+    'cogs.war',
+    'cogs.war_events',
+    'cogs.tournament',
 ]
 
 
@@ -63,19 +63,19 @@ async def setup_db():
 
     async def init(con):
         await con.set_type_codec(
-            "jsonb",
-            schema="pg_catalog",
+            'jsonb',
+            schema='pg_catalog',
             encoder=_encode_jsonb,
             decoder=_decode_jsonb,
-            format="text",
+            format='text',
         )
 
     kwargs = {
-        "command_timeout": 60,
-        "max_size": 20,
-        "min_size": 20,
-        "init": init,
-        "loop": asyncio.get_event_loop(),
+        'command_timeout': 60,
+        'max_size': 20,
+        'min_size': 20,
+        'init': init,
+        'loop': asyncio.get_event_loop(),
     }
     return await asyncpg.create_pool(config.postgres_uri, **kwargs)
 
@@ -157,11 +157,11 @@ intents.emojis = True
 
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
-    prefix = [f"<@!{user_id}> ", f"<@{user_id}>"]
+    prefix = [f'<@!{user_id}> ', f'<@{user_id}>']
     if config.prefix is None:
-        prefix.extend([bot.prefixes.get(msg.guild.id, "+")])
+        prefix.extend([bot.prefixes.get(msg.guild.id, '+')])
     else:
-        prefix.extend([bot.prefixes.get(msg.guild.id, "++")])
+        prefix.extend([bot.prefixes.get(msg.guild.id, '++')])
     return prefix
 
 
@@ -177,12 +177,12 @@ class ClashFreak(commands.Bot):
             chunk_guilds_at_startup=False,
             heartbeat_timeout=150.0,
             strip_after_prefix=True,
-            activity=discord.Game(name="+help"),
+            activity=discord.Game(name='+help'),
             allowed_mentions=allowed_mentions,
             intents=intents,
         )
 
-        self.version = "v3.0"
+        self.version = 'v3.0'
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
@@ -208,7 +208,7 @@ class ClashFreak(commands.Bot):
         self.clan_member_logs_tags = []
 
         self.scheduler = AsyncIOScheduler()
-        self.time_zone = pytz.timezone("Asia/Kolkata")
+        self.time_zone = pytz.timezone('Asia/Kolkata')
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
 
@@ -219,7 +219,7 @@ class ClashFreak(commands.Bot):
         self.ready = True
         self.scheduler.start()
 
-        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+        print(f'Started successfully. Current latency is {self.latency * 1000}ms')
 
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
@@ -244,7 +244,7 @@ class ClashFreak(commands.Bot):
 
         if message.channel.id in self.disable:
             try:
-                if ctx.command.qualified_name == "enable":
+                if ctx.command.qualified_name == 'enable':
                     await ctx.command.invoke(ctx)
                 return
             except AttributeError:
@@ -268,7 +268,7 @@ class ClashFreak(commands.Bot):
         try:
             return await error_handler(ctx, exception)
         except Exception as exc:
-            log.exception("exception when logging command error", exc_info=exc)
+            log.exception('exception when logging command error', exc_info=exc)
 
     async def on_error(self, event_method, *args, **kwargs):
         return await discord_event_error(self, event_method, *args, **kwargs)
@@ -288,24 +288,24 @@ class ClashFreak(commands.Bot):
         )
         try:
             bot.db = await setup_db()
-            query = "SELECT channel_id FROM disabled_channels"
+            query = 'SELECT channel_id FROM disabled_channels'
             fetch = await bot.db.fetch(query)
             bot.disable = [n[0] for n in fetch]
 
-            query = "SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix is not null "
+            query = 'SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix is not null '
             fetch = await bot.db.fetch(query)
-            bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
+            bot.prefixes = {n['guild_id']: n['guild_prefix'] for n in fetch}
 
-            query = "SELECT user_id from blacklisted_users"
+            query = 'SELECT user_id from blacklisted_users'
             fetch = await bot.db.fetch(query)
             bot.blacklisted = [n[0] for n in fetch]
 
-            query = "SELECT guild_id from blacklisted_guilds"
+            query = 'SELECT guild_id from blacklisted_guilds'
             fetch = await bot.db.fetch(query)
             bot.blacklisted_guilds = [n[0] for n in fetch]
 
             query = (
-                "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
+                'SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL'
             )
             fetch = await bot.db.fetch(query)
             bot.donation_board_tags = [n[0] for n in fetch]
@@ -326,7 +326,7 @@ class ClashFreak(commands.Bot):
             bot.clan_games_tags = [n[0] for n in query_clan_games]
 
             query = await bot.db.fetch(
-                "SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE"
+                'SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE'
             )
             bot.clan_donation_tags = [n[0] for n in query]
             for extension in initial_extensions:
@@ -363,7 +363,7 @@ class ClashFreak(commands.Bot):
     # global_log.addHandler(logging.StreamHandler()) Remove comment and it will posts the logs in your console too
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     try:
         loop = asyncio.get_event_loop()
         loop.run_until_complete(ClashFreak.setup())

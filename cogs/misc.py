@@ -1,7 +1,7 @@
 import asyncio
-from collections import Counter
 import datetime
 import random
+from collections import Counter
 
 import coc
 import discord
@@ -10,7 +10,6 @@ from discord.ext import commands
 from cogs.utils import emojis
 from cogs.utils.paginator import EmbedPages
 from cogs.utils.time_danny import human_timedelta
-
 
 help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+help Setup`\n
 **[Clan/Player Activity](https://www.clashfreak.games/commands#activity)** : `+help Activity`\n
@@ -62,7 +61,7 @@ class MyHelp(commands.HelpCommand):
     async def send_command_help(self, command):
         embed = discord.Embed(colour=0x2874a6)
         if command.full_parent_name:
-            embed.title = self.clean_prefix + command.full_parent_name + " " + command.name
+            embed.title = self.clean_prefix + command.full_parent_name + ' ' + command.name
         else:
             embed.title = self.clean_prefix + command.name
 
@@ -91,7 +90,7 @@ class MyHelp(commands.HelpCommand):
             embed.description = group.help
         for command in entries:
             if command.full_parent_name:
-                name = self.clean_prefix + command.full_parent_name + " " + command.name
+                name = self.clean_prefix + command.full_parent_name + ' ' + command.name
             else:
                 name = self.clean_prefix + command.name
 
@@ -174,8 +173,8 @@ class Misc(commands.Cog):
         await ctx.send(embed=e)
 
     async def say_permissions(self, ctx, member, channel):
-        bot_perms = ["Manage Server", "Read Messages", "External Emojis", "Send Messages", "Manage Channels",
-                     "Manage Messages", "Embed Links", "Read Message History", "Add Reactions", "Attach Files"]
+        bot_perms = ['Manage Server', 'Read Messages', 'External Emojis', 'Send Messages', 'Manage Channels',
+                     'Manage Messages', 'Embed Links', 'Read Message History', 'Add Reactions', 'Attach Files']
         permissions = channel.permissions_for(member)
         e = discord.Embed(colour=0x1faaea, timestamp=datetime.datetime.utcnow())
         e.set_author(name='Clash Freak Permissions', icon_url=self.bot.user.avatar_url)
@@ -191,12 +190,12 @@ class Misc(commands.Cog):
         for x in allowed:
             for y in bot_perms:
                 if x == y:
-                    allowed_perms += f"<a:a_tick:811552266943332372> **`{y}`**\n"
+                    allowed_perms += f'<a:a_tick:811552266943332372> **`{y}`**\n'
 
         for x in denied:
             for y in bot_perms:
                 if x == y:
-                    not_allowed += f"<a:a_cross:811552265823060009>**`{y}`**\n"
+                    not_allowed += f'<a:a_cross:811552265823060009>**`{y}`**\n'
 
         if len(not_allowed) == 0:
             e.add_field(name='Allowed Permissions', value=f'{allowed_perms}', inline=False)
@@ -228,7 +227,7 @@ class Misc(commands.Cog):
         <:bluearrow:783289640945713192>`{prefix}about`
         """
 
-        embed = discord.Embed(title=f"About {self.bot.user.name}",
+        embed = discord.Embed(title=f'About {self.bot.user.name}',
                               description='A Clash of Clans Free Discord bot to bring the Game things outside of Game '
                                           'too.\nBot is made up with **[discord.py]'
                                           '(https://github.com/Rapptz/discord.py)** and **[coc.py]'
@@ -240,10 +239,10 @@ class Misc(commands.Cog):
         embed.add_field(name='Support Bot', value='**[Bot Patreon](https://www.patreon.com/clashfreak)**', inline=False)
         embed.add_field(name='Support Server', value='**[Official Bot Server](https://discord.gg/VmK3hQmysq)**',
                         inline=False)
-        embed.add_field(name='Note:', value="This content is not affiliated with, endorsed, sponsored, or specifically "
-                                            "approved by Supercell and Supercell is not responsible for it. For more "
-                                            "information see **[Supercell’s Fan Content Policy]"
-                                            "(https://www.supercell.com/fan-content-policy)**", inline=False)
+        embed.add_field(name='Note:', value='This content is not affiliated with, endorsed, sponsored, or specifically '
+                                            'approved by Supercell and Supercell is not responsible for it. For more '
+                                            'information see **[Supercell’s Fan Content Policy]'
+                                            '(https://www.supercell.com/fan-content-policy)**', inline=False)
         embed.set_footer(text='© Clash Freak 2021 | All rights reserved.', icon_url=self.bot.user.avatar_url)
         await ctx.send(embed=embed)
 
@@ -272,7 +271,7 @@ class Misc(commands.Cog):
         clan_ver_conf.clan_tag = clan_donation_logs.clan_tag WHERE clan_ver_conf.guild_id = $1"""
         fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
 
-        data = {n["clan_tag"]: {'clan_embed': n['clan_embed'], 'member_logs': n['member_log'],
+        data = {n['clan_tag']: {'clan_embed': n['clan_embed'], 'member_logs': n['member_log'],
                                 'donation_logs': n['donation_logs'], 'clan_war_feed': n['war_feed'],
                                 'donations_board': n['donation_board'], 'last_online_board': n['last_online'],
                                 'clan_games_board': n['clan_games'], 'super_troops_board': n['super_troops']} for n in
@@ -326,13 +325,13 @@ class Misc(commands.Cog):
         else:
             for clan_tag, info in data.items():
                 clan = await self.bot.coc_events.get_clan(clan_tag)
-                clan_type = ""
-                if clan.type == "inviteOnly":
-                    clan_type = "Invite Only"
-                elif clan.type == "open":
-                    clan_type = "Open"
-                elif clan.type == "closed":
-                    clan_type = "Closed"
+                clan_type = ''
+                if clan.type == 'inviteOnly':
+                    clan_type = 'Invite Only'
+                elif clan.type == 'open':
+                    clan_type = 'Open'
+                elif clan.type == 'closed':
+                    clan_type = 'Closed'
                 embed = discord.Embed()
                 embed.title = clan.name
                 embed.url = clan.share_link
@@ -340,18 +339,18 @@ class Misc(commands.Cog):
                 embed.colour = random.choice([0x3399ff, 0x66ffcc, 0x99ccff, 0x00066cc, 0xffff99, 0x0099cc, 0x6666ff])
                 embed.timestamp = datetime.datetime.utcnow()
 
-                data_total = ""
+                data_total = ''
                 for automation, channel_id in info.items():
                     if channel_id is None:
                         value = '<:red:770283275246632981>'
                     else:
-                        value = f"<#{channel_id}> <:green:770283297422835722>"
+                        value = f'<#{channel_id}> <:green:770283297422835722>'
                     data_total += f"{automation.replace('_', ' ').title()}: {value}\n"
-                embed.description = f"**Leader**\n<:crown:783289641133801472>" \
-                                    f"{clan.get_member_by(role=coc.Role.leader)}\n**Clan Type**\n" \
-                                    f"{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n" \
-                                    f"{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} " \
-                                    f"<:bbt:783285680750723092>{clan.versus_points}\n\n**Automations**\n{data_total}"
+                embed.description = f'**Leader**\n<:crown:783289641133801472>' \
+                                    f'{clan.get_member_by(role=coc.Role.leader)}\n**Clan Type**\n' \
+                                    f'{emojis.clan_type_emojis[clan.type]} {clan_type}\n**Clan Location**\n' \
+                                    f'{clan.location}\n**Clan Trophies**\n<:hbt:783285740049006682>{clan.points} ' \
+                                    f'<:bbt:783285680750723092>{clan.versus_points}\n\n**Automations**\n{data_total}'
                 total_embeds.append(embed)
         p = EmbedPages(ctx, entries=total_embeds, per_page=1)
         await p.paginate()
@@ -376,13 +375,13 @@ class Misc(commands.Cog):
             return abc.author.id == ctx.author.id and abc.channel == ctx.channel
 
         await ctx.send(
-            "Please provide me the Clan Tag for which you would like to add a Flag/Note on a player. You have "
-            "**1 Minute** to do so.")
+            'Please provide me the Clan Tag for which you would like to add a Flag/Note on a player. You have '
+            '**1 Minute** to do so.')
         try:
-            clan_tag = await self.bot.wait_for("message", check=check, timeout=60.0)
+            clan_tag = await self.bot.wait_for('message', check=check, timeout=60.0)
         except asyncio.TimeoutError:
             return await ctx.send(
-                f"You took too long to answer! Please run the command again if you want to flag {player.name}.")
+                f'You took too long to answer! Please run the command again if you want to flag {player.name}.')
 
         clan_tag = coc.utils.correct_tag(clan_tag.content.strip())
         if not coc.utils.is_valid_tag(clan_tag):
@@ -397,25 +396,25 @@ class Misc(commands.Cog):
             return await ctx.send(embed=embed)
 
         await ctx.send(
-            f"Please provide me the reason to add a Flag/Note for {player.name}. **You have 1 Minute to do so!**")
+            f'Please provide me the reason to add a Flag/Note for {player.name}. **You have 1 Minute to do so!**')
 
         try:
-            reason = await self.bot.wait_for("message", check=check, timeout=60.0)
+            reason = await self.bot.wait_for('message', check=check, timeout=60.0)
         except asyncio.TimeoutError:
             return await ctx.send(
-                f"You took too long to answer! Please run the command again if you want to flag {player.name}.")
+                f'You took too long to answer! Please run the command again if you want to flag {player.name}.')
 
         fetch_check = await ctx.db.fetch(
-            "SELECT player_tag FROM player_flags WHERE player_tag = $1 AND clan_tag = $2",
+            'SELECT player_tag FROM player_flags WHERE player_tag = $1 AND clan_tag = $2',
             player.tag, clan.tag)
         if not fetch_check:
             query = """INSERT INTO player_flags (player_tag, clan_tag, reason, responsible_author, timestamp)
                            VALUES ($1, $2, $3, $4, $5)"""
             await ctx.db.execute(query, player.tag, clan.tag, reason.content, ctx.author.id, datetime.datetime.utcnow())
             await ctx.send(
-                f"Successfully flagged player {player.name} for {clan.name} with reason {reason.content}")
+                f'Successfully flagged player {player.name} for {clan.name} with reason {reason.content}')
         else:
-            await ctx.db.execute("UPDATE player_flags SET reason = $1 WHERE player_tag = $2 AND clan_tag = $3",
+            await ctx.db.execute('UPDATE player_flags SET reason = $1 WHERE player_tag = $2 AND clan_tag = $3',
                                  reason.content, player.tag, clan.tag)
 
     @kick.command()
@@ -432,19 +431,19 @@ class Misc(commands.Cog):
                 description="Player for the provided tag doesn't exist. Please check your tag!")
             return await ctx.send(embed=embed)
 
-        query = "SELECT responsible_author, clan_tag, reason, timestamp FROM player_flags WHERE player_tag = $1"
+        query = 'SELECT responsible_author, clan_tag, reason, timestamp FROM player_flags WHERE player_tag = $1'
         fetch = await ctx.db.fetch(query, player.tag)
         if not fetch:
             embed = ctx.error_helper.error_embed(
                 description=f"I can't find any flag note for the provided tag - {player.tag}")
             return await ctx.send(embed=embed)
         else:
-            data = {n["clan_tag"]: {'flagged_by': n['responsible_author'], 'reason': n['reason'],
+            data = {n['clan_tag']: {'flagged_by': n['responsible_author'], 'reason': n['reason'],
                                     'flagged_time': n['timestamp']} for n in fetch}
             total_embeds = []
             for clan_tag, details in data.items():
                 embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.datetime.utcnow())
-                embed.title = f"Flag info for {player.tag}"
+                embed.title = f'Flag info for {player.tag}'
                 desc = f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - " \
                        f"{details['reason']}\nFlagged Time - {human_timedelta(details['flagged_time'])}"
                 embed.description = desc
@@ -464,12 +463,12 @@ class Misc(commands.Cog):
         """
 
         target = target or ctx.author
-        query_player = await self.bot.db.fetch("SELECT tag from players where user_id = $1", target.id)
-        query_clan = await self.bot.db.fetch("SELECT tag from clans where user_id = $1", target.id)
+        query_player = await self.bot.db.fetch('SELECT tag from players where user_id = $1', target.id)
+        query_clan = await self.bot.db.fetch('SELECT tag from clans where user_id = $1', target.id)
         player_tag = [n[0] for n in query_player]
         clan_tag = [o[0] for o in query_clan]
-        total_accounts = ""
-        total_clan = ""
+        total_accounts = ''
+        total_clan = ''
 
         for idx, a in enumerate(player_tag):
             player = await self.bot.coc.get_player(a)
@@ -479,12 +478,12 @@ class Misc(commands.Cog):
             clan = await self.bot.coc.get_clan(b)
             total_clan += f'`{idx + 1} {clan.name:<16} {clan.tag:<12}`\n'
 
-        url = ""
+        url = ''
         if target.avatar:
             url = target.avatar_url
 
         if not query_clan and not query_player:
-            e = discord.Embed(description="No Clan or Base linked...try adding one first?", colour=0x007acc)
+            e = discord.Embed(description='No Clan or Base linked...try adding one first?', colour=0x007acc)
             await ctx.send(embed=e)
         elif not query_player:
             e = discord.Embed(colour=0x007acc)
