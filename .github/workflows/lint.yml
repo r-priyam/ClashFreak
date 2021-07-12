@@ -1,19 +1,18 @@
-name: Linter
+name: Lint
 
-on:
-  push:
-  pull_request:
+on: [pull_request, push]
 
 jobs:
-  Run:
-    name: "Linter"
+  job:
+    name: Lint
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: TrueBrain/actions-flake8@v2
-        with:
-#           only_warn: 1
-          ignore: E722
-          max_line_length: 120
-          
+    - name: Checkout
+      uses: actions/checkout@v2
+
+    - name: Lint
+      uses: github/super-linter@v3
+      env:
+        GITHUB_TOKEN: ${{ secrets.LINT_TOKEN }}
+        VALIDATE_PYTHON_FLAKE8: true
