@@ -19,7 +19,7 @@ from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
 
 try:
-    import uvloop
+    import uvloop  # type: ignore
 except ImportError:
     pass
 else:
