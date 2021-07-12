@@ -1,10 +1,8 @@
-import asyncio
 import datetime as dt
 import logging
 import time
 from datetime import datetime
 
-import coc
 import discord
 import humanize
 import pytz
@@ -18,8 +16,7 @@ from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_message
 from cogs.war_events import WarEvents
 
-log = logging.getLogger(__name__)
-DEFAULT_SLEEP = 1.0
+log = logging.getLogger('Boards Syncer')
 
 
 class Details:
@@ -81,12 +78,14 @@ class BoardsSyncer(commands.Cog):
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping clan embed for {details.clan.name}({details.clan.tag})')
             return
         try:
             message = await details.channel.fetch_message(details.message_id)
             await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping clan embed for {details.clan.name}({details.clan.tag})')
             return
 
     async def clan_embed_update(self):
@@ -99,23 +98,23 @@ class BoardsSyncer(commands.Cog):
         embed_data = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
                                       'requirements': n['requirements']} for n in fetch}
 
-        if embed_data:
-            log.warn(f'Starting clan embed update for {len(fetch)} clans')
-            start = time.perf_counter()
-            async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
-                message = await embed_update(clan, embed_data[clan.tag].get('requirements'))
-                await self.safe_update_embed(Details(bot=self.bot, clan_tag=clan.tag,
-                                                     channel_id=embed_data[clan.tag].get('channel'),
-                                                     message_id=embed_data[clan.tag].get('message'),
-                                                     content=message))
-            ms = (time.perf_counter() - start)*1000
-            log.warn(f'Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
+        log.warn(f'Starting clan embed update for {len(fetch)} clans')
+        start = time.perf_counter()
+        async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
+            message = await embed_update(clan, embed_data[clan.tag].get('requirements'))
+            await self.safe_update_embed(Details(bot=self.bot, clan_tag=clan.tag,
+                                                 channel_id=embed_data[clan.tag].get('channel'),
+                                                 message_id=embed_data[clan.tag].get('message'),
+                                                 content=message))
+        ms = (time.perf_counter() - start)*1000
+        log.warn(f'Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_donation_board(self, details: Details) -> None:
         query = "UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"
 
         if details.channel is None and details.clan is not None:
             await self.bot.db.execute(query, details.clan.tag)
+            log.exception(f'stoping donation board for {details.clan.name}({details.clan.tag})')
             return
 
         if details.clan and details.content is not None:
@@ -124,6 +123,7 @@ class BoardsSyncer(commands.Cog):
                 await message.edit(embed=details.content)
             except(discord.Forbidden, discord.NotFound):
                 await self.bot.db.execute(query, details.clan.tag)
+                log.exception(f'stoping donation board for {details.clan.name}({details.clan.tag})')
                 return
 
     async def donation_board_update(self):
@@ -140,23 +140,21 @@ class BoardsSyncer(commands.Cog):
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await donation_board(self, clan, data[clan.tag].get('type'))
-            try:
-                await self.safe_edit_donation_board(Details(self.bot, clan=clan,
-                                                            channel_id=data[clan.tag].get('channel'),
-                                                            message_id=data[clan.tag].get('message'),
-                                                            type=data[clan.tag].get('type'),
-                                                            content=message_update))
-            except KeyError:
-                continue
+            await self.safe_edit_donation_board(Details(self.bot, clan=clan,
+                                                        channel_id=data[clan.tag].get('channel'),
+                                                        message_id=data[clan.tag].get('message'),
+                                                        type=data[clan.tag].get('type'),
+                                                        content=message_update))
+
         ms = (time.perf_counter() - start)*1000
         log.warn(f'Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_last_online_board(self, details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping last online board for {details.clan.name}({details.clan.tag})')
             return
 
         try:
@@ -164,6 +162,7 @@ class BoardsSyncer(commands.Cog):
             await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping last online board for {details.clan.name}({details.clan.tag})')
             return
 
     async def last_online_board_update(self):
@@ -192,23 +191,19 @@ class BoardsSyncer(commands.Cog):
                                   colour=colour, timestamp=datetime.utcnow())
             embed.set_footer(text='Last updated', icon_url=self.bot.user.avatar_url)
             embed.set_author(name=clan.name, icon_url=clan.badge.url)
-            # noinspection PyTypeChecker
-            try:
-                await self.safe_edit_last_online_board(Details(self.bot, clan_tag=clan.tag,
-                                                               channel_id=data[clan.tag].get('channel'),
-                                                               message_id=data[clan.tag].get('message'),
-                                                               content=embed))
-            except KeyError:
-                continue
+            await self.safe_edit_last_online_board(Details(self.bot, clan_tag=clan.tag,
+                                                           channel_id=data[clan.tag].get('channel'),
+                                                           message_id=data[clan.tag].get('message'),
+                                                           content=embed))
         ms = (time.perf_counter() - start)*1000
         log.warn(f'Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_clan_games_board(self, details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         query = """UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"""
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping clan games board for {details.clan.name}({details.clan.tag})')
             return
 
         try:
@@ -216,6 +211,7 @@ class BoardsSyncer(commands.Cog):
             await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping clan games board for {details.clan.name}({details.clan.tag})')
             return
 
     async def clan_games_board_update(self):
@@ -248,20 +244,15 @@ class BoardsSyncer(commands.Cog):
                 embed.description = f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n" \
                                     f"```# Points  In Game Name\n{final_points}```"
                 embed.set_footer(text=f'Total Points - {point}')
-                # noinspection PyTypeChecker
-                try:
-                    await self.safe_edit_clan_games_board(Details(self.bot, clan_tag=clan.tag,
-                                                                  channel_id=data[clan.tag].get('channel'),
-                                                                  message_id=data[clan.tag].get('message'),
-                                                                  content=embed))
-                except KeyError:
-                    continue
+                await self.safe_edit_clan_games_board(Details(self.bot, clan_tag=clan.tag,
+                                                              channel_id=data[clan.tag].get('channel'),
+                                                              message_id=data[clan.tag].get('message'),
+                                                              content=embed))
             ms = (time.perf_counter() - start)*1000
             log.warn(f'Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     @staticmethod
     async def safe_edit_war_message(details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         if details.channel is None:
             return
 
@@ -285,21 +276,18 @@ class BoardsSyncer(commands.Cog):
         if fetch:
             clan_details = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
                                             'missed': n['missed_message']} for n in fetch}
-            for clan_tag, details in clan_details.items():
-                channel_id = details.get('channel')
-                message_id = details.get('message')
-                missed = details.get('missed_message')
 
-                try:
-                    war = await self.bot.coc_war.get_clan_war(clan_tag)
-                except(coc.PrivateWarLog, coc.GatewayError, coc.Maintenance):
-                    continue
-
+            async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch)):
                 if war.clan.tag is not None:
                     message = await war_message(war)
+                    channel_id = clan_details[war.clan.tag].get('channel')
+                    message_id = clan_details[war.clan.tag].get('message')
+                    missed = clan_details[war.clan.tag].get('missed_message')
                     if war.state == "inWar":
-                        await self.safe_edit_war_message(
-                            Details(self.bot, channel_id=channel_id, message_id=message_id, content=message))
+                        await self.safe_edit_war_message(Details(self.bot,
+                                                                 channel_id=channel_id,
+                                                                 message_id=message_id,
+                                                                 content=message))
                     elif war.state == "warEnded":
                         message = await war_message(war)
                         if missed is not True:
@@ -315,11 +303,11 @@ class BoardsSyncer(commands.Cog):
                             await self.bot.db.execute(to_update, war.clan.tag)
 
     async def safe_edit_super_troops_board(self, details: Details) -> None:
-        await asyncio.sleep(DEFAULT_SLEEP)
         query = "UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping super troops board for {details.clan.name}({details.clan.tag})')
             return
 
         try:
@@ -327,6 +315,7 @@ class BoardsSyncer(commands.Cog):
             await message.edit(embed=details.content)
         except(discord.Forbidden, discord.NotFound):
             await self.bot.db.execute(query, details.clan_tag)
+            log.exception(f'stoping super troops board for {details.clan.name}({details.clan.tag})')
             return
 
     async def super_troops_board_update(self):
@@ -341,13 +330,10 @@ class BoardsSyncer(commands.Cog):
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await super_troops_board(clan)
-            try:
-                await self.safe_edit_super_troops_board(Details(self.bot, clan_tag=clan.tag,
-                                                                channel_id=data[clan.tag].get('channel'),
-                                                                message_id=data[clan.tag].get('message'),
-                                                                content=message_update))
-            except KeyError:
-                continue
+            await self.safe_edit_super_troops_board(Details(self.bot, clan_tag=clan.tag,
+                                                            channel_id=data[clan.tag].get('channel'),
+                                                            message_id=data[clan.tag].get('message'),
+                                                            content=message_update))
         ms = (time.perf_counter() - start)*1000
         log.warn(f'Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
