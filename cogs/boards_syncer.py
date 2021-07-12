@@ -106,7 +106,7 @@ class BoardsSyncer(commands.Cog):
                                                  channel_id=embed_data[clan.tag].get('channel'),
                                                  message_id=embed_data[clan.tag].get('message'),
                                                  content=message))
-        ms = (time.perf_counter() - start)*1000
+        ms = (time.perf_counter() - start) * 1000
         log.warn(f'Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_donation_board(self, details: Details) -> None:
@@ -146,7 +146,7 @@ class BoardsSyncer(commands.Cog):
                                                         type=data[clan.tag].get('type'),
                                                         content=message_update))
 
-        ms = (time.perf_counter() - start)*1000
+        ms = (time.perf_counter() - start) * 1000
         log.warn(f'Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_last_online_board(self, details: Details) -> None:
@@ -195,7 +195,7 @@ class BoardsSyncer(commands.Cog):
                                                            channel_id=data[clan.tag].get('channel'),
                                                            message_id=data[clan.tag].get('message'),
                                                            content=embed))
-        ms = (time.perf_counter() - start)*1000
+        ms = (time.perf_counter() - start) * 1000
         log.warn(f'Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     async def safe_edit_clan_games_board(self, details: Details) -> None:
@@ -248,7 +248,7 @@ class BoardsSyncer(commands.Cog):
                                                               channel_id=data[clan.tag].get('channel'),
                                                               message_id=data[clan.tag].get('message'),
                                                               content=embed))
-            ms = (time.perf_counter() - start)*1000
+            ms = (time.perf_counter() - start) * 1000
             log.warn(f'Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
     @staticmethod
@@ -334,7 +334,7 @@ class BoardsSyncer(commands.Cog):
                                                             channel_id=data[clan.tag].get('channel'),
                                                             message_id=data[clan.tag].get('message'),
                                                             content=message_update))
-        ms = (time.perf_counter() - start)*1000
+        ms = (time.perf_counter() - start) * 1000
         log.warn(f'Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}')
 
 
