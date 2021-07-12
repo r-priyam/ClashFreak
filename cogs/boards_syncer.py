@@ -277,6 +277,9 @@ class BoardsSyncer(commands.Cog):
         query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
+        log.warn(f'Starting war message update for {len(fetch)} clans')
+        start = time.perf_counter()
+        count = 0
         if fetch:
             clan_details = {n['clan_tag']: {'channel': n['channel_id'], 'message': n['message_id'],
                                             'missed': n['missed_message']} for n in fetch}
@@ -288,11 +291,13 @@ class BoardsSyncer(commands.Cog):
                     message_id = clan_details[war.clan.tag].get('message')
                     missed = clan_details[war.clan.tag].get('missed_message')
                     if war.state == "inWar":
+                        count += 1
                         await self.safe_edit_war_message(Details(self.bot,
                                                                  channel_id=channel_id,
                                                                  message_id=message_id,
                                                                  content=message))
                     elif war.state == "warEnded":
+                        count += 1
                         message = await war_message(war)
                         if missed is not True:
                             missed_message = await WarEvents.attacks_message(war)
@@ -305,6 +310,9 @@ class BoardsSyncer(commands.Cog):
                             to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE
                                            clan_tag = $1"""
                             await self.bot.db.execute(to_update, war.clan.tag)
+        ms = (time.perf_counter() - start) * 1000
+        log.warn(f'Finished war message update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))} for [{count}]'
+                 ' clans')
 
     async def safe_edit_super_troops_board(self, details: Details) -> None:
         query = "UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"
