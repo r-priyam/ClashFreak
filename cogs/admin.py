@@ -1,12 +1,15 @@
 import asyncio
+from contextlib import redirect_stdout
+from datetime import datetime
+import importlib
 import io
+import os
+import re
 import subprocess
+import sys
 import textwrap
 import time
 import traceback
-from contextlib import redirect_stdout
-# noinspection PyProtectedMember
-from datetime import datetime
 
 import discord
 from discord.ext import commands
@@ -117,7 +120,8 @@ class GlobalChannel(commands.Converter):
                 return channel
 
 
-class Admin(commands.Cog):
+# noinspection SpellCheckingInspection,PyBroadException
+class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     """Admin-only commands that make the bot dynamic."""
 
     def __init__(self, bot):
@@ -152,17 +156,14 @@ class Admin(commands.Cog):
             return f"```py\n{e.__class__.__name__}: {e}\n```"
         return f"```py\n{e.text}{'^':>{e.offset}}\n{e.__class__.__name__}: {e}```"
 
-    @commands.command(hidden=True)
+    @commands.command(name='quit')
     @commands.is_owner()
-    async def restart(self, ctx):
-        await ctx.send('Restarting')
-        await self.bot.db.close()
+    async def _quit(self, ctx):
         await self.bot.close()
 
     @commands.command(hidden=True)
     @commands.is_owner()
     async def load(self, ctx, *, module):
-        """Loads a module."""
         try:
             self.bot.load_extension(module)
         except commands.ExtensionError as e:
@@ -173,7 +174,6 @@ class Admin(commands.Cog):
     @commands.command(hidden=True)
     @commands.is_owner()
     async def unload(self, ctx, *, module):
-        """Unloads a module."""
         try:
             self.bot.unload_extension(module)
         except commands.ExtensionError as e:
@@ -182,13 +182,93 @@ class Admin(commands.Cog):
             await ctx.send('\N{OK HAND SIGN}')
 
     @commands.group(name='reload', hidden=True, invoke_without_command=True)
-    @commands.is_owner()
     async def _reload(self, ctx, *, module):
         """Reloads a module."""
         try:
             self.bot.reload_extension(module)
         except commands.ExtensionError as e:
             await ctx.send(f'{e.__class__.__name__}: {e}')
+        else:
+            await ctx.send('\N{OK HAND SIGN}')
+
+    _GIT_PULL_REGEX = re.compile(r'\s*(?P<filename>.+?)\s*\|\s*[0-9]+\s*[+-]+')
+
+    def find_modules_from_git(self, output):
+        files = self._GIT_PULL_REGEX.findall(output)
+        ret = []
+        for file in files:
+            root, ext = os.path.splitext(file)
+            if ext != '.py':
+                continue
+
+            if root.startswith('cogs/'):
+                # A submodule is a directory inside the main cog directory for
+                # my purposes
+                ret.append((root.count('/') - 1, root.replace('/', '.')))
+
+        # For reload order, the submodules should be reloaded first
+        ret.sort(reverse=True)
+        return ret
+
+    def reload_or_load_extension(self, module):
+        try:
+            self.bot.reload_extension(module)
+        except commands.ExtensionNotLoaded:
+            self.bot.load_extension(module)
+
+    @_reload.command(name='all', hidden=True)
+    async def _reload_all(self, ctx):
+        """Reloads all modules, while pulling from git."""
+
+        async with ctx.typing():
+            stdout, stderr = await self.run_process('git pull')
+
+        # progress and stuff is redirected to stderr in git pull
+        # however, things like "fast forward" and files
+        # along with the text "already up-to-date" are in stdout
+
+        if stdout.startswith('Already up-to-date.'):
+            return await ctx.send(stdout)
+
+        modules = self.find_modules_from_git(stdout)
+        mods_text = '\n'.join(f'{index}. `{module}`' for index, (_, module) in enumerate(modules, start=1))
+        prompt_text = f'This will update the following modules, are you sure?\n{mods_text}'
+        confirm = await ctx.prompt(prompt_text, reacquire=False)
+        if not confirm:
+            return await ctx.send('Aborting.')
+
+        statuses = []
+        for is_submodule, module in modules:
+            if is_submodule:
+                try:
+                    actual_module = sys.modules[module]
+                except KeyError:
+                    statuses.append((ctx.tick(None), module))
+                else:
+                    try:
+                        importlib.reload(actual_module)
+                    except Exception as e:
+                        print(e)
+                        statuses.append((ctx.tick(False), module))
+                    else:
+                        statuses.append((ctx.tick(True), module))
+            else:
+                try:
+                    self.reload_or_load_extension(module)
+                except commands.ExtensionError:
+                    statuses.append((ctx.tick(False), module))
+                else:
+                    statuses.append((ctx.tick(True), module))
+
+        await ctx.send('\n'.join(f'{status}: `{module}`' for status, module in statuses))
+
+    @_reload.command()
+    async def utility(self, ctx, utility: str):
+        try:
+            importlib.reload(sys.modules[utility])
+        except Exception as exc:
+            error = ''.join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+            await ctx.send(error)
         else:
             await ctx.send('\N{OK HAND SIGN}')
 
@@ -261,9 +341,9 @@ class Admin(commands.Cog):
         query = self.cleanup_code(query)
         is_multistatement = query.count(';') > 1
         if is_multistatement:
-            strategy = self.bot.db.fetch
+            strategy = ctx.db.fetch
         else:
-            strategy = self.bot.db.fetch
+            strategy = ctx.db.fetch
 
         try:
             start = time.perf_counter()
@@ -308,7 +388,8 @@ class Admin(commands.Cog):
         async for clan in self.bot.coc.get_clans((n[0] for n in cg_board)):
             player_tags.extend((p.tag for p in clan.members))
         async for player in self.bot.coc.get_players(player_tags):
-            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated, clan_name, clan_tag)VALUES
+            await self.bot.db.execute("""INSERT INTO clan_games_points (player_name, player_tag, cg_point, month,
+            new_points, last_updated, clan_name, clan_tag)VALUES
                          ($1, $2, $3, $4, $5, $6, $7, $8)""", player.name, player.tag,
                                       player.get_achievement("Games Champion").value, month, 0, now,
                                       player.clan.name, player.clan.tag)
@@ -325,59 +406,38 @@ class Admin(commands.Cog):
             if player.tag in [n[0] for n in to_fetch]:
                 pass
             else:
-                await self.bot.db.execute("""INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag) VALUES ($1, $2, $3, $4)""",
-                                          player.clan.name, player.clan.tag, player.name, player.tag)
+                query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
+                           VALUES ($1, $2, $3, $4)"""
+                await self.bot.db.execute(query, player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
     @commands.is_owner()
-    @commands.group()
+    @commands.group(invoke_without_command=True)
     async def ban(self, ctx):
-        if ctx.invoked_subcommand is None:
-            await ctx.send("Please specify ban what?")
+        await ctx.send("Please specify ban what?")
 
     @ban.command()
     async def user(self, ctx, user_id: int, reason: str):
         u = await self.bot.fetch_user(user_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)""", user_id, u.name, reason )
+        query = """INSERT INTO blacklisted_users (user_id, user_name, reason) VALUES ($1, $2, $3)"""
+        await self.bot.db.execute(query, user_id, u.name, reason)
         self.bot.blacklisted.append(user_id)
         await ctx.send(f'Banned {u.name} {u.id} from bot')
 
     @ban.command()
     async def guild(self, ctx, guild_id: int):
         guild = self.bot.get_guild(guild_id)
-        await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id, guild_name) VALUES ($1, $2)""",
-                                  guild_id, guild.name)
+        await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id) VALUES ($1)""", guild_id)
         self.bot.blacklisted_guilds.append(guild_id)
-        await guild.leave()
-        await ctx.send(f'Banned {guild.name} {guild.id} from bot')
-
-    @commands.is_owner()
-    @commands.command(hidden=True)
-    async def table(self, ctx):
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS players (guild_id BIGINT , user_id BIGINT,tag VARCHAR(15) PRIMARY KEY, player_name VARCHAR(18))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS guilds_prefix (guild_id BIGINT PRIMARY KEY,guild_prefix VARCHAR(10))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clans (guild_id BIGINT , user_id BIGINT, tag VARCHAR(15) , clan_name VARCHAR(18))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clanmessage (guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), requirements TEXT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_member_log (guild_name VARCHAR(50),guild_id BIGINT ,channel_name VARCHAR(50),channel_id BIGINT,clan_name VARCHAR(20),clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_donation_board (guild_name VARCHAR(50), guild_id BIGINT , channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, message_id_2 BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS disabled_channels (guild_id BIGINT , user_id BIGINT, channel_id BIGINT PRIMARY KEY )")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY , cg_point BIGINT, month varchar(12))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_cg_board(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_games_points(player_name varchar(20) , player_tag varchar(16) PRIMARY KEY , cg_point BIGINT, month varchar(12), new_points BIGINT, last_updated timestamp, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_last_online_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS last_online_data(clan_name VARCHAR(20), clan_tag VARCHAR(20), player_name varchar(20) , player_tag varchar(16) PRIMARY KEY, last_updated timestamp)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_trophies_board(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS test(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_users(user_id BIGINT, user_name VARCHAR(50), reason VARCHAR(50))")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_ver_conf(guild_name VARCHAR(50), guild_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), state BOOLEAN)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS clan_war_feed(guild_name VARCHAR(50), guild_id BIGINT, channel_name VARCHAR(50), channel_id BIGINT, message_id BIGINT, clan_name VARCHAR(20), clan_tag VARCHAR(20), update BOOLEAN, cwl BOOLEAN,"
-                                  "message_1 BIGINT, message_2 BIGINT, message_3 BIGINT, message_4 BIGINT, message_5 BIGINT, message_6 BIGINT, message_7 BIGINT)")
-        await self.bot.db.execute("CREATE TABLE IF NOT EXISTS blacklisted_guilds(guild_id BIGINT, guild_name VARCHAR(50), reason VARCHAR(50))")
-        await ctx.send("ok")
+        try:
+            await guild.leave()
+        except AttributeError:
+            pass
+        await ctx.send(f'Banned Guild id - {guild_id} from bot')
 
 
-class un_ban(commands.Cog):
+# noinspection PyBroadException
+class Unban(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
         self.bot = bot
 
@@ -398,11 +458,25 @@ class un_ban(commands.Cog):
     @commands.is_owner()
     async def guild(self, ctx, guild_id: int):
         self.bot.blacklisted_guilds.remove(guild_id)
-        query = 'DELETE FROM blacklisted_guilds WHERE guild_id=$1'
+        query = "DELETE FROM blacklisted_guilds WHERE guild_id = $1"
         await self.bot.db.execute(query, guild_id)
         await ctx.send('Success')
 
+    @commands.command()
+    @commands.is_owner()
+    async def pm(self, ctx, user_id: int, *, content: str):
+        user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
+
+        fmt = content + '\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you ran' \
+                        ' ran earlier!**\n**I do not monitor this DM**'
+        try:
+            await user.send(fmt)
+        except:
+            await ctx.send(f'Could not PM user by ID {user_id}.')
+        else:
+            await ctx.send('PM successfully sent.')
+
 
 def setup(bot):
-    bot.add_cog(un_ban(bot))
+    bot.add_cog(Unban(bot))
     bot.add_cog(Admin(bot))

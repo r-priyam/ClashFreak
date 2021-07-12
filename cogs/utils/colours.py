@@ -30,3 +30,5 @@ async def player_embed_colour(level):
         return 0x1a8cff
     elif level == 13:
         return 0x1a53ff
+    else:
+        return 0x2eb82e

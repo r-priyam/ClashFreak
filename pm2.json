@@ -1,9 +1,0 @@
-{
-  "apps": [
-    {
-      "name": "ClashFreak",
-      "script": "/root/ClashFreak/bot.py",
-      "interpreter": "python3"
-    }
-  ]
-}

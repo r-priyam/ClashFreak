@@ -1,7 +1,8 @@
 __pycache__
 .vscode
 .idea
-secrets.py
-cogs/experiment.py
-clash_freak.log
+config.py
+cogs/test.py
+*.log
+cwl_excel_files
 venv

@@ -1,90 +1,151 @@
 import asyncio
 import datetime
+import json
 import logging
-import re
 import traceback
 
 import aiohttp
+import asyncpg
 import coc
 import discord
 import pytz
 import sentry_sdk
-import uvloop
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
-import secrets
-from cogs.utils.database import DataBase
+import config
+from bot_logging.logging import WebhookHandler
+from cogs.utils import context
+from cogs.utils.error_handler import discord_event_error, error_handler
 
-asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
-sentry_sdk.init(secrets.sentry_key, traces_sample_rate=1.0)
-
-logging.getLogger('discord').setLevel(logging.INFO)
-logging.getLogger('discord.http').setLevel(logging.WARNING)
-logging.getLogger('discord.state').setLevel(logging.WARNING)
-logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
-logging.getLogger('coc').setLevel(logging.INFO)
-logging.getLogger('coc.events').setLevel(logging.INFO)
-logging.getLogger('coc.http').setLevel(logging.INFO)
-log = logging.getLogger()
-log.setLevel(logging.INFO)
-dt_fmt = '%d-%m-%Y %H:%M:%S'
-fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-handler = logging.FileHandler(filename='clash_freak.log', encoding='utf-8', mode='w')
-handler.setLevel(logging.INFO)
-handler.setFormatter(fmt)
-log.addHandler(handler)
-
-initial_extensions = [
-    "cogs.admin",
-    "cogs.bot_events",
-    "cogs.cwl",
-    "cogs.clan",
-    "cogs.config",
-    "cogs.player",
-    "cogs.misc",
-    "cogs.profile",
-    "cogs.war",
-    "cogs.background_management",
-    "cogs.help",
-    "cogs.start_commands",
-    "cogs.stop_commands",
-    "cogs.error_handler",
-    "cogs.last_online",
-    "cogs.war_events"
-                        ]
-
-if secrets.live is False:
-    initial_extensions.extend(["cogs.experiment", "cogs.cwl-war_events"])
+try:
+    import uvloop
+except ImportError:
+    pass
 else:
-    if datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['01', '02', '03', '04']:
-        initial_extensions.append('cogs.cwl-war_events')
-    elif datetime.datetime.now(pytz.timezone('Asia/Kolkata')).strftime("%d") in ['23', '24', '25', '26', '27']:
-        initial_extensions.append('cogs.games')
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
-default_prefix = secrets.prefix
-bot_token = secrets.bot_token
-database = secrets.postgres_uri
+sentry_sdk.init(
+    config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt]
+)
+log = logging.getLogger(__name__)
+initial_extensions = [
+    "cogs.activity",
+    "cogs.admin",
+    "cogs.background_management",
+    "cogs.boards_syncer",
+    "cogs.bot_events",
+    "cogs.clan",
+    "cogs.config_",
+    "cogs.cwl",
+    # 'cogs.cwl_war_events',
+    "cogs.data_syncer",
+    "cogs.games",
+    "cogs.last_online",
+    "cogs.misc",
+    "cogs.player",
+    "cogs.profile",
+    "cogs.start_commands",
+    "cogs.stats",
+    "cogs.stop_commands",
+    "cogs.war",
+    "cogs.war_events",
+    "cogs.tournament",
+]
 
-coc_client = coc.login(secrets.coc_email, secrets.def_password, client=coc.Client, key_names=secrets.coc_client_name,
-                       key_count=5, throttle_limit=40, throttler=coc.BatchThrottler, cache_max_size=None)
 
-coc_last_online = coc.login(secrets.last_online_email, secrets.def_password, client=coc.EventsClient, key_names=secrets.coc_last_online_name,
-                            key_count=3, throttle_limit=20, throttler=coc.BatchThrottler, cache_max_size=None)
+async def setup_db():
+    def _encode_jsonb(value):
+        return json.dumps(value)
 
-coc_client_events = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                              key_names=secrets.coc_client_events_name, key_count=2, throttle_limit=20, throttler=coc.BatchThrottler,
-                              cache_max_size=None)
+    def _decode_jsonb(value):
+        return json.loads(value)
 
-coc_client_imp = coc.login(secrets.coc_email, secrets.def_password, client=coc.EventsClient,
-                           key_names=secrets.coc_client_imp_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler,
-                           cache_max_size=None)
-coc_war = coc.login(secrets.war_email, secrets.def_password, client=coc.EventsClient,
-                    key_names=secrets.coc_war_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=50)
+    async def init(con):
+        await con.set_type_codec(
+            "jsonb",
+            schema="pg_catalog",
+            encoder=_encode_jsonb,
+            decoder=_decode_jsonb,
+            format="text",
+        )
 
-coc_donations = coc.login(secrets.donation_email, secrets.def_password, client=coc.EventsClient,
-                    key_names=secrets.coc_donation_name, key_count=3, throttle_limit=30, throttler=coc.BatchThrottler, cache_max_size=None)
+    kwargs = {
+        "command_timeout": 60,
+        "max_size": 20,
+        "min_size": 20,
+        "init": init,
+        "loop": asyncio.get_event_loop(),
+    }
+    return await asyncpg.create_pool(config.postgres_uri, **kwargs)
 
+
+default_prefix = config.prefix
+bot_token = config.bot_token
+database = config.postgres_uri
+
+coc_client = coc.login(
+    config.coc_email,
+    config.def_password,
+    key_names=config.coc_client_name,
+    key_count=5,
+    throttle_limit=40,
+    throttler=coc.BatchThrottler,
+)
+
+coc_last_online = coc.login(
+    config.last_online_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_last_online_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_client_events = coc.login(
+    config.coc_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_client_events_name,
+    key_count=2,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_client_imp = coc.login(
+    config.coc_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_client_imp_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+coc_war = coc.login(
+    config.war_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_war_name,
+    key_count=3,
+    throttle_limit=30,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_donations = coc.login(
+    config.donation_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_donation_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -94,141 +155,217 @@ intents.members = True
 intents.emojis = True
 
 
-async def get_prefix(bot, message):
-    if default_prefix:
-        return default_prefix
-
-    prefix = bot.prefixes.get(message.guild.id, "+")
-
-    return commands.when_mentioned_or(prefix)(bot, message)
+def _prefix_callable(bot, msg):
+    user_id = bot.user.id
+    prefix = [f"<@!{user_id}> ", f"<@{user_id}>"]
+    if config.prefix is None:
+        prefix.extend([bot.prefixes.get(msg.guild.id, "+")])
+    else:
+        prefix.extend([bot.prefixes.get(msg.guild.id, "++")])
+    return prefix
 
 
 class ClashFreak(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix=get_prefix, intents=intents, case_insensitive=True,
-                         help_command=None, cached_messages=False, chunk_guilds_at_startup=False
-                         )
-        self.version = "v1.5.5"
-        self.client_id = secrets.client_id
-        self.owner_ids = {554882868091027456, 753235286066200596}
+        allowed_mentions = discord.AllowedMentions(
+            roles=True, everyone=False, users=True
+        )
+        super().__init__(
+            command_prefix=_prefix_callable,
+            case_insensitive=True,
+            cached_messages=False,
+            chunk_guilds_at_startup=False,
+            heartbeat_timeout=150.0,
+            strip_after_prefix=True,
+            activity=discord.Game(name="+help"),
+            allowed_mentions=allowed_mentions,
+            intents=intents,
+        )
 
-        self.prefixes = dict()
-        self.disable = list()
-        self.blacklisted = list()
-        self.blacklisted_guilds = list()
+        self.version = "v3.0"
+        self.client_id = config.client_id
+        self.owner_ids = (554882868091027456, 753235286066200596)
+
+        self.disable = []
+        self.ready = False
+        self.prefixes = {}
+        self.blacklisted = []
+        self.socket_stats = {}
+        self.maintenance = False
+        self.blacklisted_guilds = []
 
         self.coc = coc_client
+        self.coc_war = coc_war
+        self.coc_donation = coc_donations
         self.coc_events = coc_client_events
         self.coc_events_imp = coc_client_imp
         self.coc_last_online = coc_last_online
-        self.coc_war = coc_war
-        self.coc_donation = coc_donations
 
-        self.clan_games_tags = list()
-        self.last_online_tags = list()
-        self.clan_member_logs_tags = list()
-        self.war_tags = list()
-        self.clan_donation_tags = list()
+        self.clan_games_tags = []
+        self.last_online_tags = []
+        self.clan_donation_tags = []
+        self.donation_board_tags = []
+        self.clan_member_logs_tags = []
 
         self.scheduler = AsyncIOScheduler()
+        self.time_zone = pytz.timezone("Asia/Kolkata")
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
 
     async def on_ready(self):
+        if self.ready:
+            return
+
+        self.ready = True
         self.scheduler.start()
-        print(f'Successfully logged in!\nSharded to {len(self.guilds)} guilds')
+
+        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+
+    @staticmethod
+    async def get_or_fetch_member(guild, member_id):
+        member = guild.get_member(member_id)
+        if member is not None:
+            return member
+        members = await guild.query_members(limit=1, user_ids=[member_id], cache=True)
+        if not members:
+            return None
+        return members[0]
 
     async def on_message(self, message):
-        if message.author.id in self.blacklisted:
-            return
-
-        commands_check = (datetime.datetime.utcnow() - message.author.created_at).total_seconds()
-        check = commands_check // 60
-
         if message.author.bot:
             return
-        if message.author.id in self.blacklisted:
-            return
+        await self.process_commands(message)
 
-        if message.content == f"{self.prefixes.get(message.guild.id, '+')}enable" and message.channel.id in self.disable:
-            await self.process_commands(message)
+    async def process_commands(self, message):
+        ctx = await self.get_context(message, cls=context.Context)
+
+        if ctx.author.id in self.blacklisted:
+            return
 
         if message.channel.id in self.disable:
-            return
-        elif re.match(f"^<@!?{self.user.id}>", message.content) and len(message.content) == len(f"<@!{self.user.id}>"):
             try:
-                embed = discord.Embed(description=f"Hello {message.author.mention}!\n"
-                                                  f"My Prefix for this server is **`{self.prefixes.get(message.guild.id, '+')}`**. "
-                                                  f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.\n"
-                                                  f"**[Support Server](https://discord.gg/VmK3hQmysq)**", colour=0x1faaea)
-                await message.channel.send(embed=embed)
-            except discord.errors.Forbidden:
-                pass
+                if ctx.command.qualified_name == "enable":
+                    await ctx.command.invoke(ctx)
+                return
+            except AttributeError:
+                return
 
-        if check >= 30:
-            await self.process_commands(message)
-        elif message.content.startswith(f"{self.prefixes.get(message.guild.id, '+')}"):
-            try:
-                embed = discord.Embed(description=f"Hello {message.author.mention} Seems that you are new to Discord!\n"
-                                                  f"Please wait for at least 30 minutes before using my commands. Thank you!", colour=0x1faaea)
-                await message.channel.send(embed=embed)
-            except discord.errors.Forbidden:
-                pass
+        if ctx.command is None:
+            if message.reference is None and self.user in message.mentions:
+                try:
+                    await ctx.send(
+                        f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
+                        f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands."
+                    )
+                except discord.HTTPException:
+                    return
+            return
+
+        async with ctx.acquire():
+            await self.invoke(ctx)
+
+    async def on_command_error(self, ctx, exception):
+        try:
+            return await error_handler(ctx, exception)
+        except Exception as exc:
+            log.exception("exception when logging command error", exc_info=exc)
+
+    async def on_error(self, event_method, *args, **kwargs):
+        return await discord_event_error(self, event_method, *args, **kwargs)
+
+    async def close(self):
+        await super().close()
+        await self.session.close()
 
     @classmethod
     async def setup(cls):
         bot = cls()
+        # setup_logging(bot)
+        bot.error_webhook = discord.Webhook.partial(
+            id=config.error_hook_id,
+            token=config.error_hook_token,
+            adapter=discord.AsyncWebhookAdapter(session=bot.session),
+        )
         try:
-            bot.db = await DataBase.create_pool(bot=bot, url=database, loop=bot.loop)
+            bot.db = await setup_db()
             query = "SELECT channel_id FROM disabled_channels"
             fetch = await bot.db.fetch(query)
             bot.disable = [n[0] for n in fetch]
 
-            query = "SELECT guild_id, guild_prefix FROM guilds_prefix WHERE guild_prefix is not null "
+            query = "SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix is not null "
             fetch = await bot.db.fetch(query)
             bot.prefixes = {n["guild_id"]: n["guild_prefix"] for n in fetch}
 
-            query = 'SELECT user_id from blacklisted_users'
+            query = "SELECT user_id from blacklisted_users"
             fetch = await bot.db.fetch(query)
             bot.blacklisted = [n[0] for n in fetch]
 
-            query = 'SELECT guild_id from blacklisted_guilds'
+            query = "SELECT guild_id from blacklisted_guilds"
             fetch = await bot.db.fetch(query)
             bot.blacklisted_guilds = [n[0] for n in fetch]
 
+            query = (
+                "SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"
+            )
+            fetch = await bot.db.fetch(query)
+            bot.donation_board_tags = [n[0] for n in fetch]
+
             query = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_last_online_board WHERE channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_last_online_board"""
+            )
             bot.last_online_tags = [n[0] for n in query]
 
             query = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_member_log WHERE channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_member_log WHERE channel_id IS NOT NULL"""
+            )
             bot.clan_member_logs_tags = [n[0] for n in query]
 
             query_clan_games = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_cg_board WHERE channel_id IS NOT NULL""")
+                """SELECT clan_tag FROM clan_cg_board WHERE channel_id IS NOT NULL"""
+            )
             bot.clan_games_tags = [n[0] for n in query_clan_games]
 
-            query_war_update_tags = await bot.db.fetch(
-                """SELECT clan_tag FROM clan_war_feed WHERE update IS True and channel_id IS NOT NULL""")
-            bot.war_tags = [n[0] for n in query_war_update_tags]
-
-            query = await bot.db.fetch("SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE")
+            query = await bot.db.fetch(
+                "SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE"
+            )
             bot.clan_donation_tags = [n[0] for n in query]
-
             for extension in initial_extensions:
                 try:
                     bot.load_extension(extension)
-                    log.info(f'Loaded {extension}')
                 except Exception as error:
-                    traceback.print_exc(error)
+                    print(error)
+                    traceback.print_exc()
             await bot.start(bot_token, reconnect=True)
         except KeyboardInterrupt:
             await bot.close()
 
+    logging.getLogger('discord').setLevel(logging.INFO)
+    logging.getLogger('discord.http').setLevel(logging.WARNING)
+    logging.getLogger('discord.state').setLevel(logging.WARNING)
+    logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
+    logging.getLogger('coc').setLevel(logging.INFO)
+    logging.getLogger('coc.events').setLevel(logging.INFO)
+    logging.getLogger('coc.http').setLevel(logging.INFO)
 
-if __name__ == '__main__':
+    global_log = logging.getLogger()
+    global_log.setLevel(logging.INFO)
+    dt_fmt = '%d-%m-%Y %H:%M:%S'
+    fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
+    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(fmt)
+    global_log.addHandler(handler)
+
+    if config.live is True:
+        handler = WebhookHandler(config.log_url)
+        global_log.addHandler(handler)
+
+    # global_log.addHandler(logging.StreamHandler()) Remove comment and it will posts the logs in your console too
+
+
+if __name__ == "__main__":
     try:
         loop = asyncio.get_event_loop()
         loop.run_until_complete(ClashFreak.setup())
-    except Exception as e:
-        traceback.print_exc(e)
+    except Exception:
+        traceback.print_exc()
