@@ -28,13 +28,12 @@ async def embed_update(clan, requirements):
             clan_compo_send += '\n'
 
     clan_type = ''
-    if clan.type == 'inviteOnly':
+    if clan.type == 'closed':
+        clan_type = 'Closed'
+    elif clan.type == 'inviteOnly':
         clan_type = 'Invite Only'
     elif clan.type == 'open':
         clan_type = 'Open'
-    elif clan.type == 'closed':
-        clan_type = 'Closed'
-
     colour = await clan_embed_colour(clan.level)
 
     embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
@@ -51,9 +50,7 @@ async def embed_update(clan, requirements):
                           f'{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}',
                     inline=False)
     if clan.labels:
-        _labels = ''
-        for label in clan.labels:
-            _labels += f'{emojis.labels[label.name]} {label.name}\n'
+        _labels = ''.join(f'{emojis.labels[label.name]} {label.name}\n' for label in clan.labels)
         embed.add_field(name='__Clan Labels__', value=_labels, inline=False)
     if requirements:
         embed.add_field(name='__Clan Requirements__', value=requirements, inline=False)
@@ -64,13 +61,12 @@ async def embed_update(clan, requirements):
 
 
 async def donation_board(self, clan, toggle_type):
-    total_data = ''
     details = []
     e = discord.Embed(timestamp=datetime.utcnow())
     players = await clan.get_detailed_members().flatten()
-    for player in players:
-        query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
+    query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                     WHERE clan_tag = $1 GROUP BY player_tag"""
+    for player in players:
         fetch = await self.bot.db.fetch(query, clan.tag)
 
         saved_donations = {n['player_tag']: {'don': n['don'], 'rec': n['rec']} for n in fetch}
@@ -86,8 +82,7 @@ async def donation_board(self, clan, toggle_type):
     else:
         details.sort(key=lambda don: don[0], reverse=True)
 
-    for data in details:
-        total_data += f'{data[0]:<7}{data[1]:<7}{data[2]}\n'
+    total_data = ''.join(f'{data[0]:<7}{data[1]:<7}{data[2]}\n' for data in details)
 
     e.description = f'```Don.   Rec.   In Game Name          \n{total_data}```'
     e.colour = await clan_embed_colour(clan.level)

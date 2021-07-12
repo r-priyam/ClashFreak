@@ -27,9 +27,8 @@ async def command_player(player):
               f'<:green:770283297422835722>\n**Defences Won**\n{player.defense_wins}<:red:854787358394417182>'
     embed.add_field(name='Basic Stats', value=details, inline=False)
     if player.labels:
-        labels = ''
-        for label in player.labels:
-            labels += f'{emojis.labels[label.name]} **{label.name}**\n'
+        labels = ''.join(f'{emojis.labels[label.name]} **{label.name}**\n' for label in player.labels)
+
         embed.add_field(name='Player Labels', value=labels, inline=False)
     embed.set_thumbnail(url=f'{emojis.town_hall_thumbnail[player.town_hall]}')
     return embed
@@ -275,30 +274,30 @@ async def player_clan_detail(clan):
 
     emoji = ''
     for x, y in clan_compo.items():
-        if x in [1, 2, 3, 4, 5, 6, 7, 8]:
+        if x <= 8:
             emoji = emojis.peach_numbers
-        if x == 9:
-            emoji = emojis.black_numbers
         if x == 10:
             emoji = emojis.red_numbers
-        if x == 11:
+        elif x == 11:
             emoji = emojis.yellow_numbers
-        if x == 12:
+        elif x == 12:
             emoji = emojis.sky_blue_numbers
-        if x == 13:
+        elif x == 13:
             emoji = emojis.blue_numbers
-        if x == 14:
+        elif x == 14:
             emoji = emojis.light_green_emojis
+        elif x == 9:
+            emoji = emojis.black_numbers
         clan_compo_send += f'{emojis.town_hall_emojis[x]} {emoji[y]}'
 
     clan_type = ''
-    if clan.type == 'inviteOnly':
+    if clan.type == 'closed':
+        clan_type = 'Closed'
+
+    elif clan.type == 'inviteOnly':
         clan_type = 'Invite Only'
     elif clan.type == 'open':
         clan_type = 'Open'
-    elif clan.type == 'closed':
-        clan_type = 'Closed'
-
     e = discord.Embed(
         description=f'**[{clan.name} - {clan.tag}]({clan.share_link})**\nDescription\n{clan.description}\n\n'
                     f'**Leader**\n{clan.get_member_by(role=coc.Role.leader)}\n'

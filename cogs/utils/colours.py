@@ -13,12 +13,12 @@ async def clan_embed_colour(level):
         return 0xa90d00
     elif level in [18, 19]:
         return 0xdc9500
-    elif level in [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]:
+    elif level > 20:
         return 0x590099
 
 
 async def player_embed_colour(level):
-    if level in [1, 2, 3, 4, 5, 6, 7, 8]:
+    if level <= 8:
         return 0xe69500
     elif level == 9:
         return 0x333333

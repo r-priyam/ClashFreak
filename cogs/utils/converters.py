@@ -89,12 +89,11 @@ class ClanTagConverter(commands.Converter):
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
             query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
             fetch_channel = await ctx.bot.db.fetchrow(query_channel, ctx.channel.id)
-            if not fetch_channel:
-                if not fetch:
-                    raise commands.BadArgument(f'No clan is linked to your profile or to this channel. To link one '
-                                               f'please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`.'
-                                               f'To look for an individual clan please run `{ctx.prefix}'
-                                               f'{ctx.command.qualified_name} #ClanTag`')
+            if not fetch_channel and not fetch:
+                raise commands.BadArgument(f'No clan is linked to your profile or to this channel. To link one '
+                                           f'please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`.'
+                                           f'To look for an individual clan please run `{ctx.prefix}'
+                                           f'{ctx.command.qualified_name} #ClanTag`')
             return fetch['tag'] if fetch_channel is None else fetch_channel['clan_tag']
 
         if negative_regex.match(args[0]):
@@ -195,9 +194,8 @@ class UserActivityConverter(commands.Converter):
             player = None
 
         if clan:
-            if clan.member_count == 0:
-                if player:
-                    return player
+            if clan.member_count == 0 and player:
+                return player
             return clan
 
         if player:
@@ -212,14 +210,11 @@ class ActivityBarConverter(commands.Converter):
             new_timezone = pytz.timezone(time_zone)
         else:
             new_timezone = pytz.timezone('UTC')
-        if change_type == 'clan':
-            timestamp_format = '%I:%M%p'
-        else:
-            timestamp_format = '%d %b'
-        result = []
-        for current_timestamp in times:
-            result.append(current_timestamp.astimezone(new_timezone).strftime(timestamp_format))
-        return result
+        timestamp_format = '%I:%M%p' if change_type == 'clan' else '%d %b'
+        return [
+            current_timestamp.astimezone(new_timezone).strftime(timestamp_format)
+            for current_timestamp in times
+        ]
 
     async def convert(self, ctx, *args):
         data = await UserActivityConverter().convert(ctx, *args)
@@ -248,10 +243,7 @@ class ActivityBarConverter(commands.Converter):
 
         date_chain = await ctx.db.fetch(query_date)
 
-        value = []
-        for date in [n[0] for n in date_chain]:
-            value.append(activity_data.get(date, 0))
-
+        value = [activity_data.get(date, 0) for date in [n[0] for n in date_chain]]
         try:
             zone = fetch_user['time_zone']
         except TypeError:
@@ -271,10 +263,7 @@ class ActivityLineConverter(commands.Converter):
             new_timezone = pytz.timezone(time_zone)
         else:
             new_timezone = pytz.timezone('UTC')
-        result = []
-        for current_timestamp in times:
-            result.append(current_timestamp.astimezone(new_timezone))
-        return result
+        return [current_timestamp.astimezone(new_timezone) for current_timestamp in times]
 
     async def convert(self, ctx, *args):
         data = await UserActivityConverter().convert(ctx, *args)
@@ -303,10 +292,7 @@ class ActivityLineConverter(commands.Converter):
 
         date_chain = await ctx.db.fetch(query_date)
 
-        value = []
-        for date in [n[0] for n in date_chain]:
-            value.append(activity_data.get(date, 0))
-
+        value = [activity_data.get(date, 0) for date in [n[0] for n in date_chain]]
         try:
             zone = fetch_user['time_zone']
         except TypeError:

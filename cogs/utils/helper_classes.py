@@ -12,8 +12,7 @@ class EmbedHelper:
 
     @staticmethod
     def error_embed(description) -> discord.Embed:
-        embed = discord.Embed(title='Error', description=description, color=0xff3333)
-        return embed
+        return discord.Embed(title='Error', description=description, color=0xff3333)
 
 
 class ClanWarLeagueHelper:
@@ -84,23 +83,18 @@ class ClanWarLeagueHelper:
 
     @property
     def versus(self) -> str:
-        text = f'{self.clan_numbers[self.war.team_size]} <:vs:860110595788898305> ' \
+        return f'{self.clan_numbers[self.war.team_size]} <:vs:860110595788898305> ' \
                f'{self.opponent_numbers[self.war.team_size]}'
-        return text
 
     @property
     def home_players(self) -> str:
-        players = ''
-        for index, member in enumerate(self.war.clan.members):
-            players += f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
-        return players
+        return ''.join(f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
+                       for index, member in enumerate(self.war.clan.members))
 
     @property
     def opponent_players(self) -> str:
-        players = ''
-        for index, member in enumerate(self.war.opponent.members):
-            players += f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
-        return players
+        return ''.join(f'{index + 1:<3}{member.town_hall:<3}{member.name}\n'
+                       for index, member in enumerate(self.war.opponent.members))
 
     @property
     def clan_composition(self) -> str:

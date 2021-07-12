@@ -53,7 +53,7 @@ def get_received_combos(clan_events):
             combos[n.received + x.received] = (n, x)
 
             for y in valid_events:
-                if y == x or y == n:
+                if y in [x, n]:
                     continue
 
                 combos[x.received + n.received + y.received] = (n, x, y)
@@ -68,8 +68,8 @@ async def get_matches_for_detailed_log(clan_events):
         'unknown': []
     }
 
-    donation_matches = [x for x in clan_events if
-                        x.donations and x.donations in set(n.received for n in clan_events if n.tag != x.tag)]
+    donation_matches = [x for x in clan_events if x.donations and x.donations in
+                        {n.received for n in clan_events if n.tag != x.tag}]
 
     for match in donation_matches:
         corresponding_received = [x for x in clan_events if x.received == match.donations and x.tag != match.tag]
@@ -95,7 +95,7 @@ async def get_matches_for_detailed_log(clan_events):
 
     for event in matches:
         received_combos = possible_received_combos.get(event.donations)
-        if not all(x in clan_events for x in received_combos):
+        if any(x not in clan_events for x in received_combos):
             continue
 
         if not received_combos:
@@ -115,14 +115,14 @@ async def get_matches_for_detailed_log(clan_events):
 def get_events_fmt(events):
     messages = []
 
-    if any(n for n in events['exact']):
+    if any(events['exact']):
         messages.append('<:donated:787717758762745916> **Donated | Received** <:received:787717758959091763>')
         messages.extend(events['exact'])
-    if any(n for n in events['combo']):
+    if any(events['combo']):
         messages.append('\n<:donated:787717758762745916> **Multiple Donations | Receives** '
                         '<:received:787717758959091763>')
         messages.extend(events['combo'])
-    if any(n for n in events['unknown']):
+    if any(events['unknown']):
         messages.append('\n<:donated:787717758762745916> **Unknown** <:received:787717758959091763>')
         messages.extend(events['unknown'])
     return messages

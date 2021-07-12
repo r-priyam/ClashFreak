@@ -1,5 +1,5 @@
 def league_emoji(trophies: int):
-    if trophies in range(0, 399):
+    if trophies in range(399):
         return '<:ur:773483055226683393>'
     if trophies in range(400, 499):
         return '<:b1:773482733561184277>'
@@ -121,7 +121,7 @@ def player_spell_max(town_hall: int):
         levels = {'Lightning Spell': 4, 'Healing Spell': 4, 'Rage Spell': 4}
     elif town_hall == 6:
         levels = {'Lightning Spell': 4, 'Healing Spell': 3}
-    elif town_hall in [4, 5]:
+    elif town_hall in {4, 5}:
         levels = {'Lightning Spell': 4}
     return levels
 

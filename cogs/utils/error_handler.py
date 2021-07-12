@@ -21,9 +21,8 @@ async def error_handler(ctx, error):
     if hasattr(ctx.command, 'on_error'):
         return
 
-    if ctx.cog:
-        if ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None:
-            return
+    if (ctx.cog and ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None):
+        return
 
     if isinstance(error, commands.CommandNotFound):
         return
@@ -123,12 +122,11 @@ async def error_handler(ctx, error):
         await ctx.bot.error_webhook.send(embed=e)
         if isinstance(error, commands.CheckFailure):
             return
-        if config.live:
-            try:
-                await ctx.send('Oh! looks like something is wrong. I have reported it to the bot '
-                               'owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq')
-            except discord.Forbidden:
-                pass
+        try:
+            await ctx.send('Oh! looks like something is wrong. I have reported it to the bot '
+                           'owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq')
+        except discord.Forbidden:
+            pass
 
 
 # noinspection PyBroadException,PyUnusedLocal
