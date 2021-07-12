@@ -113,6 +113,7 @@ class WarEvents(commands.Cog):
                             except (discord.Forbidden, discord.NotFound):
                                 query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
                                 await self.bot.db.execute(query, war.clan.tag)
+                                log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                                 continue
 
                             if clan_details[war.clan.tag].get('missed_message') is not True:
@@ -134,6 +135,7 @@ class WarEvents(commands.Cog):
                     except (discord.Forbidden, discord.NotFound):
                         query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
                         await self.bot.db.execute(query, war.clan.tag)
+                        log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                         continue
 
                     if war.state != 'warEnded':
@@ -141,6 +143,7 @@ class WarEvents(commands.Cog):
                             message = await channel.send(embed=message)
                         except (discord.Forbidden, discord.NotFound):
                             query = "UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"
+                            log.exception(f'stopping war feed for {war.clan.name}({war.clan.tag})')
                             await self.bot.db.execute(query, war.clan.tag)
                             pass
 

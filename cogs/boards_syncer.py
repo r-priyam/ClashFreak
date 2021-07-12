@@ -260,14 +260,18 @@ class BoardsSyncer(commands.Cog):
             message = await details.channel.fetch_message(details.message_id)
             await message.edit(embed=details.content)
         except discord.HTTPException:
+            log.exception(f'not updating war message for {details.clan.name}({details.clan.tag})')
             return
 
         if details.missed_message is not None:
             try:
                 await details.channel.send(embed=details.missed_message[0])
                 await details.channel.send(embed=details.missed_message[1])
-            except (discord.HTTPException, IndexError):
+            except discord.HTTPException:
+                log.exception(f'not updating war message for {details.clan.name}({details.clan.tag})')
                 return
+            except IndexError:
+                pass
 
     async def war_message_update(self):
         query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND
