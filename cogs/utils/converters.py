@@ -71,23 +71,10 @@ class PlayerTagConverter(commands.Converter):
                 raise commands.BadArgument(f'I can\'t find any member for the {" ".join(args)} in this server.')
 
             if member:
-                # try:
-                #     position = args[-1]
-                #     if not position_regex.match(position):
-                #         position = 1
-                # except IndexError:
-                #     position = 1
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch = await ctx.db.fetchrow(query, member.id)
                 if not fetch:
                     raise commands.BadArgument(f'No account is linked to {member.mention}.')
-
-                # try:
-                #     player_tag = [n[0] for n in fetch][int(position) - 1]
-                # except IndexError:
-                #     raise commands.BadArgument(f'No account is linked at position {position} in user profile. '
-                #                                f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
-
                 return fetch['tag']
 
         raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
