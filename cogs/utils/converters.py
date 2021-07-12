@@ -159,10 +159,10 @@ class ClanTagConverter(commands.Converter):
                 raise commands.BadArgument(f'I can\'t find any member for the {" ".join(args)} in this server.')
 
             if member:
-                query = """SELECT tag FROM players WHERE user_id = $1"""
+                query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetchrow(query, member.id)
                 if not fetch:
-                    raise commands.BadArgument(f'No account is linked to {member.mention}.')
+                    raise commands.BadArgument(f'No clan is linked to {member.mention}.')
                 return fetch['tag']
 
         raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
