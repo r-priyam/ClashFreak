@@ -120,13 +120,12 @@ class Clan(commands.Cog):
             clan_compo_send += f'{self.composition_format(town_hall, value)}\n'
 
         clan_type = ''
-        if clan.type == 'inviteOnly':
+        if clan.type == 'closed':
+            clan_type = 'Closed'
+        elif clan.type == 'inviteOnly':
             clan_type = 'Invite Only'
         elif clan.type == 'open':
             clan_type = 'Open'
-        elif clan.type == 'closed':
-            clan_type = 'Closed'
-
         colour = await clan_embed_colour(clan.level)
 
         embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
@@ -144,9 +143,11 @@ class Clan(commands.Cog):
                               f'{emojis.cwl_badge[clan.war_league.name]} {clan.war_league.name}',
                         inline=False)
         if clan.labels:
-            labels = ''
-            for label in clan.labels:
-                labels += f'{emojis.labels[label.name]} {label.name}\n'
+            labels = ''.join(
+                f'{emojis.labels[label.name]} {label.name}\n'
+                for label in clan.labels
+            )
+
             embed.add_field(name='__Clan Labels__', value=labels, inline=False)
         if clan.member_count > 0:
             embed.add_field(name='__Composition__', value=f'\u200b{clan_compo_send}', inline=False)
@@ -287,9 +288,7 @@ class Clan(commands.Cog):
         await message.add_reaction(react)
 
         def check(r, u) -> bool:
-            if r.message.id == message.id and str(r) == react and u == ctx.author:
-                return True
-            return False
+            return r.message.id == message.id and str(r) == react and u == ctx.author
 
         while True:
             try:

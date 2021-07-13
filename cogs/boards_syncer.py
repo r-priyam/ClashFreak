@@ -294,6 +294,7 @@ class BoardsSyncer(commands.Cog):
                     if war.state == 'inWar':
                         count += 1
                         await self.safe_edit_war_message(Details(self.bot,
+                                                                 clan=war.clan,
                                                                  channel_id=channel_id,
                                                                  message_id=message_id,
                                                                  content=message))
@@ -302,11 +303,12 @@ class BoardsSyncer(commands.Cog):
                         message = await war_message(war)
                         if missed is not True:
                             missed_message = await WarEvents.attacks_message(war)
-                            await self.safe_edit_war_message(Details(self.bot, channel_id=channel_id,
+                            await self.safe_edit_war_message(Details(self.bot, clan=war.clan,
+                                                                     channel_id=channel_id,
                                                                      message_id=message_id, content=message,
                                                                      missed_message=missed_message))
                         else:
-                            await self.safe_edit_war_message(Details(self.bot, channel_id=channel_id,
+                            await self.safe_edit_war_message(Details(self.bot, clan=war.clan, channel_id=channel_id,
                                                                      message_id=message_id, content=message))
                             to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE
                                            clan_tag = $1"""
