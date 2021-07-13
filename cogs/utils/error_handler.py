@@ -1,5 +1,4 @@
 import datetime
-import io
 import logging
 import textwrap
 import traceback
@@ -15,7 +14,6 @@ from cogs.utils import paginator
 log = logging.getLogger()
 
 
-# noinspection PyProtectedMember
 async def error_handler(ctx, error):
     error = getattr(error, 'original', error)
     if hasattr(ctx.command, 'on_error'):
@@ -24,37 +22,8 @@ async def error_handler(ctx, error):
     if (ctx.cog and ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None):
         return
 
-    if isinstance(error, commands.CommandNotFound):
+    if isinstance(error, (discord.NotFound, commands.CommandNotFound, commands.CheckFailure)):
         return
-
-    if isinstance(error, paginator.CannotPaginate):
-        log.info('command raised checks failure: %s, author: %s', ctx.invoked_with, ctx.author.id)
-        return await ctx.send(str(error))
-
-    if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
-        log.info('command raised no bot permissions: %s, author: %s, error: %s', ctx.invoked_with, ctx.author.id, error)
-        return await ctx.send(
-            str(error) if error else f'Please cross check the bot permission in channel and try again. '
-                                     f'Run {ctx.prefix}permissions to check permissions')
-
-    if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)):
-        ctx.command.reset_cooldown(ctx)
-        if str(error):
-            return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
-        else:
-            return
-
-    if isinstance(error, commands.MissingRequiredArgument):
-        log.info('command missing required argument: %s, author: %s', ctx.invoked_with, ctx.author.id)
-        return await ctx.send(f'Doesn\'t looks like a correct argument. '
-                              f'Please see how to use the command with `+help {ctx.command.qualified_name}`')
-
-    if isinstance(error, commands.BotMissingPermissions):
-        ctx.command.reset_cooldown(ctx)
-        return await ctx.send(str(error))
-
-    if isinstance(error, commands.ExpectedClosingQuoteError):
-        return await ctx.send(str(error))
 
     if isinstance(error, commands.CommandOnCooldown):
         if await ctx.bot.is_owner(ctx.author):
@@ -64,6 +33,29 @@ async def error_handler(ctx, error):
             log.warn('command raised cool down error: %s author: %s id: %s', ctx.invoked_with, ctx.author,
                      ctx.author.id)
             return await ctx.send(f'You\'re on cool down. Try running command again in: {time}')
+
+    if isinstance(error, (commands.MissingPermissions, RuntimeError, discord.Forbidden)):
+        return await ctx.send(str(error) if error else f'Please cross check the bot permission in channel and try '
+                              f'again. Run {ctx.prefix}permissions to check permissions')
+
+    ctx.command.reset_cooldown(ctx)
+    # reset the cooldown for all the error after this because i have some bad error handling..
+
+    if isinstance(error, paginator.CannotPaginate):
+        return await ctx.send(str(error))
+
+    if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)) and str(error):
+        return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
+
+    if isinstance(error, commands.MissingRequiredArgument):
+        return await ctx.send(f'Doesn\'t looks like a correct argument. '
+                              f'Please see how to use the command with `+help {ctx.command.qualified_name}`')
+
+    if isinstance(error, commands.BotMissingPermissions):
+        return await ctx.send(str(error))
+
+    if isinstance(error, commands.ExpectedClosingQuoteError):
+        return await ctx.send(str(error))
 
     if isinstance(error, coc.PrivateWarLog):
         return await ctx.send('It appears that clan has a private war log. To obtain the regular war data the war '
@@ -79,21 +71,12 @@ async def error_handler(ctx, error):
         return await ctx.send('Something went wrong with the API request. Please try again after sometime. '
                               'If this persists then report at support server.')
 
-    if isinstance(error, coc.HTTPException):
-        log.info('coc api raised %s for command %s', error, ctx.invoked_with)
-        if error:
-            return await ctx.send(f'COC API returned {error.message}. If this continues then please join the support '
-                                  'server!')
-    ctx.command.reset_cooldown(ctx)
-
-    if isinstance(error, discord.errors.HTTPException):
-        return await ctx.send('Oh! looks like something is wrong. Please report it on Support Server - '
-                              'https://discord.gg/VmK3hQmysq')
-    if isinstance(error, (discord.Forbidden, discord.NotFound)):
-        return
+    if isinstance(error, coc.HTTPException) and error:
+        return await ctx.send(f'COC API returned {error.message}. If this continues then please join the support '
+                              'server!')
 
     if error:
-        e = discord.Embed(title='Command Error', colour=0xff3333)
+        e = discord.Embed(title='Command Error', colour=ctx.red)
         e.add_field(name='Name', value=ctx.command.qualified_name)
         e.add_field(name='Author', value=f'{ctx.author} (ID: {ctx.author.id})')
 
@@ -103,25 +86,12 @@ async def error_handler(ctx, error):
 
         e.add_field(name='Location', value=fmt, inline=False)
         e.add_field(name='Content', value=textwrap.shorten(ctx.message.content, width=512))
-
         exc = ''.join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
-
-        log.exception('unhandled error occurred, command: %s, author: %s', ctx.invoked_with, ctx.author.id,
-                      exc_info=error)
-
-        if len(exc) > 4000:
-            fp = io.BytesIO(exc.encode('utf-8'))
-            e.description = 'Traceback was too long.'
-            return await ctx.send(embed=e, file=discord.File(fp, 'traceback.txt'))
-
         e.description = f'```py\n{exc}\n```'
-
         e.timestamp = datetime.datetime.utcnow()
         if not config.live:
             return await ctx.send(embed=e)
         await ctx.bot.error_webhook.send(embed=e)
-        if isinstance(error, commands.CheckFailure):
-            return
         try:
             await ctx.send('Oh! looks like something is wrong. I have reported it to the bot '
                            'owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq')
