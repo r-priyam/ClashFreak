@@ -67,14 +67,14 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         return await self.bot.is_owner(ctx.author)
 
     async def bulk_insert(self):
-        query = """INSERT INTO commands (guild_id, channel_id, author_id, used, prefix, command, failed)
+        if self._data_batch:
+            query = """INSERT INTO commands (guild_id, channel_id, author_id, used, prefix, command, failed)
                    SELECT x.guild, x.channel, x.author, x.used, x.prefix, x.command, x.failed
                    FROM jsonb_to_recordset($1::jsonb) AS
                    x(guild BIGINT, channel BIGINT, author BIGINT, used TIMESTAMP, prefix TEXT, command TEXT,
                    failed BOOLEAN)
                 """
 
-        if self._data_batch:
             await self.bot.db.execute(query, self._data_batch)
             total = len(self._data_batch)
             if total > 1:
@@ -96,11 +96,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         command = ctx.command.qualified_name
         self.bot.command_stats[command] += 1
         message = ctx.message
-        if ctx.guild is None:
-            guild_id = None
-        else:
-            guild_id = ctx.guild.id
-
+        guild_id = None if ctx.guild is None else ctx.guild.id
         async with self._batch_lock:
             self._data_batch.append({
                 'guild': guild_id,
@@ -116,6 +112,10 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.Cog.listener()
     async def on_command_completion(self, ctx):
         await self.register_command(ctx)
+
+    @commands.Cog.listener()
+    async def on_socket_response(self, msg):
+        self.bot.socket_stats[msg.get('t')] += 1
 
     def censor_object(self, obj):
         if not isinstance(obj, str) and obj.id in self.bot.blacklisted_guilds:
@@ -285,18 +285,9 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
     async def socketstats(self, ctx):
         delta = datetime.datetime.utcnow() - self.bot.start_time
         minutes = delta.total_seconds() / 60
-        total = len(self.bot.socket_stats)
+        total = sum(self.bot.socket_stats.values())
         cpm = total / minutes
-
-        tit = (
-            f'Socket Stats , {total} socket events observed ({cpm:.2f}/minute)')
-        usage = {key: value for key, value in sorted(self.bot.socket_stats.items(),
-                                                     key=lambda item: item[1], reverse=True)}
-        fl = [[key, val] for key, val in zip(usage.keys(), usage.values())]
-        pages = menus.MenuPages(
-            source=TabulateData(fl, ['Event', 'Occurrences'], tit),
-            clear_reactions_after=True)
-        return await pages.start(ctx)
+        await ctx.send(f'{total} socket events observed ({cpm:.2f}/minute):\n{self.bot.socket_stats}')
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(1, 30.0, type=commands.BucketType.member)
@@ -603,7 +594,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         as_data = sorted(all_commands.items(), key=lambda t: t[1], reverse=True)
         table = TabularData()
         table.set_columns(['Command', 'Uses'])
-        table.add_rows(tup for tup in as_data)
+        table.add_rows(iter(as_data))
         render = table.render()
 
         embed = discord.Embed(title='Summary', colour=discord.Colour.green())
@@ -802,4 +793,8 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
 def setup(bot):
     if not hasattr(bot, 'command_stats'):
         bot.command_stats = Counter()
+
+    if not hasattr(bot, 'socket_stats'):
+        bot.socket_stats = Counter()
+
     bot.add_cog(Stats(bot))

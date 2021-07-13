@@ -190,7 +190,6 @@ class ClashFreak(commands.Bot):
         self.ready = False
         self.prefixes = {}
         self.blacklisted = []
-        self.socket_stats = {}
         self.maintenance = False
         self.blacklisted_guilds = []
 
@@ -280,7 +279,6 @@ class ClashFreak(commands.Bot):
     @classmethod
     async def setup(cls):
         bot = cls()
-        # setup_logging(bot)
         bot.error_webhook = discord.Webhook.partial(
             id=config.error_hook_id,
             token=config.error_hook_token,
