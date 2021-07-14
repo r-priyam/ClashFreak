@@ -125,7 +125,7 @@ class WarEvents(commands.Cog):
                                 await message.edit(embed=end_message)
                                 await self.bot.db.execute(to_update, war.clan.tag)
                             except (discord.Forbidden, discord.NotFound):
-                                pass
+                                await self.bot.db.execute(to_update, war.clan.tag)
                 else:
                     message = await war_message(war)
                     try:

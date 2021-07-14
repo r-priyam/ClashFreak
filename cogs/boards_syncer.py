@@ -313,6 +313,9 @@ class BoardsSyncer(commands.Cog):
                             to_update = """UPDATE clan_war_feed SET update = NULL, missed_message = TRUE WHERE
                                            clan_tag = $1"""
                             await self.bot.db.execute(to_update, war.clan.tag)
+                        to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message =
+                                           TRUE WHERE clan_tag = $1"""
+                        await self.bot.db.execute(to_update, war.clan.tag)
         ms = (time.perf_counter() - start) * 1000
         log.warn(f'Finished war message update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))} for [{count}]'
                  ' clans')
