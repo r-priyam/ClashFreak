@@ -1,0 +1,151 @@
+import asyncio
+import contextlib
+import json
+import logging
+
+import asyncpg
+import click
+import coc
+
+import config
+from bot import ClashFreak
+from bot_logging.logging import WebhookHandler
+
+try:
+    import uvloop  # type: ignore
+except ImportError:
+    pass
+else:
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+
+coc_client = coc.login(
+    config.coc_email,
+    config.def_password,
+    key_names=config.coc_client_name,
+    key_count=5,
+    throttle_limit=40,
+    throttler=coc.BatchThrottler,
+)
+
+coc_last_online = coc.login(
+    config.last_online_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_last_online_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_client_events = coc.login(
+    config.coc_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_client_events_name,
+    key_count=2,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_client_imp = coc.login(
+    config.coc_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_client_imp_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+coc_war = coc.login(
+    config.war_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_war_name,
+    key_count=3,
+    throttle_limit=30,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+coc_donations = coc.login(
+    config.donation_email,
+    config.def_password,
+    client=coc.EventsClient,
+    key_names=config.coc_donation_name,
+    key_count=3,
+    throttle_limit=20,
+    throttler=coc.BatchThrottler,
+    cache_max_size=None,
+)
+
+
+class DatabasePool:
+    @classmethod
+    async def setup_database(self):
+        def _encode_jsonb(value):
+            return json.dumps(value)
+
+        def _decode_jsonb(value):
+            return json.loads(value)
+
+        async def init(con):
+            await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
+                                     format='text')
+
+        kwargs = {'command_timeout': 60, 'max_size': 20, 'min_size': 20, 'init': init, 'loop': asyncio.get_event_loop()}
+        return await asyncpg.create_pool(config.postgres_uri, **kwargs)
+
+
+@contextlib.contextmanager
+def setup_log():
+    logging.getLogger('discord').setLevel(logging.INFO)
+    logging.getLogger('discord.http').setLevel(logging.WARNING)
+    logging.getLogger('discord.state').setLevel(logging.WARNING)
+    logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
+    logging.getLogger('coc').setLevel(logging.INFO)
+    logging.getLogger('coc.events').setLevel(logging.INFO)
+    logging.getLogger('coc.http').setLevel(logging.INFO)
+
+    global_log = logging.getLogger()
+    global_log.setLevel(logging.INFO)
+    dt_fmt = '%d-%m-%Y %H:%M:%S'
+    fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
+    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(fmt)
+    global_log.addHandler(handler)
+
+    if config.live is True:
+        handler = WebhookHandler(config.log_url)
+        global_log.addHandler(handler)
+    else:
+        global_log.addHandler(logging.StreamHandler())
+    yield
+
+
+def run_bot():
+    loop = asyncio.get_event_loop()
+    try:
+        db = loop.run_until_complete(DatabasePool.setup_database())
+    except Exception:
+        return
+
+    bot = ClashFreak()
+    kwargs = {'database': db, 'coc_client': coc_client, 'coc_war': coc_war, 'coc_donations': coc_donations,
+              'coc_client_imp': coc_client_imp, 'coc_last_online': coc_last_online}
+    loop.run_until_complete(bot.run(**kwargs))
+
+
+@click.group(invoke_without_command=True, options_metavar='[options]')
+@click.pass_context
+def main(ctx):
+    if ctx.invoked_subcommand is None:
+        with setup_log():
+            run_bot()
+
+
+if __name__ == '__main__':
+    main()

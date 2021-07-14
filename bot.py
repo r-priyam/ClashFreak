@@ -1,12 +1,7 @@
-import asyncio
 import datetime
-import json
 import logging
-import traceback
 
 import aiohttp
-import asyncpg
-import coc
 import discord
 import pytz
 import sentry_sdk
@@ -14,16 +9,8 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
 import config
-from bot_logging.logging import WebhookHandler
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-
-try:
-    import uvloop  # type: ignore
-except ImportError:
-    pass
-else:
-    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -51,69 +38,6 @@ initial_extensions = [
     'cogs.war_events',
     'cogs.tournament',
 ]
-
-coc_client = coc.login(
-    config.coc_email,
-    config.def_password,
-    key_names=config.coc_client_name,
-    key_count=5,
-    throttle_limit=40,
-    throttler=coc.BatchThrottler,
-)
-
-coc_last_online = coc.login(
-    config.last_online_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_last_online_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
-
-coc_client_events = coc.login(
-    config.coc_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_client_events_name,
-    key_count=2,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
-
-coc_client_imp = coc.login(
-    config.coc_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_client_imp_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
-coc_war = coc.login(
-    config.war_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_war_name,
-    key_count=3,
-    throttle_limit=30,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
-
-coc_donations = coc.login(
-    config.donation_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_donation_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
 
 intents = discord.Intents.none()
 intents.guilds = True
@@ -160,13 +84,6 @@ class ClashFreak(commands.Bot):
         self.blacklisted = []
         self.maintenance = False
         self.blacklisted_guilds = []
-
-        self.coc = coc_client
-        self.coc_war = coc_war
-        self.coc_donation = coc_donations
-        self.coc_events = coc_client_events
-        self.coc_events_imp = coc_client_imp
-        self.coc_last_online = coc_last_online
 
         self.clan_games_tags = []
         self.last_online_tags = []
@@ -240,23 +157,8 @@ class ClashFreak(commands.Bot):
         print(f'Started successfully. Current latency is {self.latency * 1000}ms')
 
     async def close(self):
-        await self.db.close()
         await self.session.close()
-        await self.close()
-
-    async def setup_database(self):
-        def _encode_jsonb(value):
-            return json.dumps(value)
-
-        def _decode_jsonb(value):
-            return json.loads(value)
-
-        async def init(con):
-            await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
-                                     format='text')
-
-        kwargs = {'command_timeout': 60, 'max_size': 20, 'min_size': 20, 'init': init, 'loop': asyncio.get_event_loop()}
-        self.db = await asyncpg.create_pool(config.postgres_uri, **kwargs)
+        await super().close()
 
     async def load_cache(self):
         self.disable = [n[0] for n in await self.db.fetch('SELECT channel_id FROM disabled_channels')]
@@ -289,9 +191,16 @@ class ClashFreak(commands.Bot):
                 log.exception(f'Failed to load extension {extension}')
 
     @classmethod
-    async def run(cls):
+    async def run(cls, **kwargs):
         self = cls()
-        await self.setup_database()
+        details = kwargs.get
+        self.db = details('database')
+        self.coc = details('coc_client')
+        self.coc_war = details('coc_war')
+        self.coc_donation = details('coc_donations')
+        self.coc_events = details('coc_client_events')
+        self.coc_events_imp = details('coc_client_imp')
+        self.coc_last_online = details('coc_last_online')
         await self.load_cache()
         self.load_cogs()
 
@@ -299,34 +208,3 @@ class ClashFreak(commands.Bot):
             await self.start(config.bot_token, reconnect=True)
         except KeyboardInterrupt:
             await self.close()
-
-    logging.getLogger('discord').setLevel(logging.INFO)
-    logging.getLogger('discord.http').setLevel(logging.WARNING)
-    logging.getLogger('discord.state').setLevel(logging.WARNING)
-    logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
-    logging.getLogger('coc').setLevel(logging.INFO)
-    logging.getLogger('coc.events').setLevel(logging.INFO)
-    logging.getLogger('coc.http').setLevel(logging.INFO)
-
-    global_log = logging.getLogger()
-    global_log.setLevel(logging.INFO)
-    dt_fmt = '%d-%m-%Y %H:%M:%S'
-    fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
-    handler.setLevel(logging.INFO)
-    handler.setFormatter(fmt)
-    global_log.addHandler(handler)
-
-    if config.live is True:
-        handler = WebhookHandler(config.log_url)
-        global_log.addHandler(handler)
-    else:
-        global_log.addHandler(logging.StreamHandler())
-
-
-if __name__ == '__main__':
-    try:
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(ClashFreak.run())
-    except Exception:
-        traceback.print_exc()
