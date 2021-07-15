@@ -113,7 +113,7 @@ def player_spell_max(town_hall: int):
                   'Clone Spell': 3, 'Poison Spell': 4, 'Earthquake Spell': 4, 'Haste Spell': 4, 'Skeleton Spell': 3,
                   'Bat Spell': 2}
     elif town_hall == 9:
-        levels = {'Lightning Spell': 6, 'Healing Spell': 6, 'Rage Spell': 5, 'Jump Spell': 2, 'Freeze Spell': 1,
+        levels = {'Lightning Spell': 6, 'Healing Spell': 6, 'Rage Spell': 5, 'Jump Spell': 2, 'Freeze Spell': 2,
                   'Poison Spell': 3, 'Earthquake Spell': 3, 'Haste Spell': 2, 'Skeleton Spell': 1}
     elif town_hall == 8:
         levels = {'Lightning Spell': 5, 'Healing Spell': 5, 'Rage Spell': 5, 'Poison Spell': 2, 'Earthquake Spell': 2}
