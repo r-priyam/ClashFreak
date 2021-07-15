@@ -461,7 +461,6 @@ class Summary(commands.Cog):
         self.bot = bot
 
     @commands.group()
-    @commands.cooldown(1, 300, commands.BucketType.user)
     async def summary(self, ctx):
         """All commands related to summary"""
 
@@ -469,6 +468,7 @@ class Summary(commands.Cog):
             await ctx.send_help('summary')
 
     @summary.command()
+    @commands.cooldown(1, 300, commands.BucketType.user)
     async def donations(self, ctx):
         """Gives the top 10 donator/receiver for all the clans linked
         in a server.
