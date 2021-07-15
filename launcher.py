@@ -4,12 +4,12 @@ import json
 import logging
 
 import asyncpg
-import click
 import coc
 
 import config
 from bot import ClashFreak
 from bot_logging.logging import WebhookHandler
+from typing import List, Dict, Any
 
 try:
     import uvloop  # type: ignore
@@ -35,7 +35,7 @@ coc_last_online = coc.login(
     key_count=3,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=None,
+    cache_max_size=2000,
 )
 
 coc_client_events = coc.login(
@@ -46,7 +46,7 @@ coc_client_events = coc.login(
     key_count=2,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=None,
+    cache_max_size=2000,
 )
 
 coc_client_imp = coc.login(
@@ -57,7 +57,7 @@ coc_client_imp = coc.login(
     key_count=3,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=None,
+    cache_max_size=2000,
 )
 coc_war = coc.login(
     config.war_email,
@@ -67,7 +67,7 @@ coc_war = coc.login(
     key_count=3,
     throttle_limit=30,
     throttler=coc.BatchThrottler,
-    cache_max_size=None,
+    cache_max_size=2000,
 )
 
 coc_donations = coc.login(
@@ -83,8 +83,8 @@ coc_donations = coc.login(
 
 
 class DatabasePool:
-    @classmethod
-    async def setup_database(self):
+    @staticmethod
+    async def setup_database():
         def _encode_jsonb(value):
             return json.dumps(value)
 
@@ -92,28 +92,102 @@ class DatabasePool:
             return json.loads(value)
 
         async def init(con):
-            await con.set_type_codec('jsonb', schema='pg_catalog', encoder=_encode_jsonb, decoder=_decode_jsonb,
-                                     format='text')
+            await con.set_type_codec(
+                "jsonb",
+                schema="pg_catalog",
+                encoder=_encode_jsonb,
+                decoder=_decode_jsonb,
+                format="text",
+            )
 
-        kwargs = {'command_timeout': 60, 'max_size': 20, 'min_size': 20, 'init': init, 'loop': asyncio.get_event_loop()}
+        kwargs = {
+            "command_timeout": 60,
+            "max_size": 20,
+            "min_size": 20,
+            "init": init,
+            "loop": asyncio.get_event_loop(),
+        }
         return await asyncpg.create_pool(config.postgres_uri, **kwargs)
+
+
+class Cache:
+    def __init__(self, database_pool):
+        self.pool = database_pool
+
+    @property
+    async def disabled_channels(self) -> List[int]:
+        query = """SELECT channel_id FROM disabled_channels"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def banned_users(self) -> List[int]:
+        query = """SELECT user_id from blacklisted_users"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def banned_guilds(self) -> List[int]:
+        query = """SELECT guild_id from blacklisted_guilds"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def guilds_prefixes(self) -> Dict[int, Any]:
+        query = """SELECT guild_id, guild_prefix FROM guilds_config"""
+        fetch = await self.pool.fetch(query)
+        return {n["guild_id"]: n["guild_prefix"] for n in fetch}
+
+    @property
+    async def don_board_tags(self) -> List[int]:
+        query = (
+            """SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"""
+        )
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def last_online_tags(self) -> List[str]:
+        query = """SELECT clan_tag FROM clan_last_online_board"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def clan_log_tags(self) -> List[str]:
+        query = """SELECT clan_tag FROM clan_member_log WHERE channel_id IS NOT NULL"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def clan_games_tags(self) -> List[str]:
+        query = """SELECT clan_tag FROM clan_cg_board WHERE channel_id IS NOT NULL"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
+
+    @property
+    async def clan_donation_tags(self) -> List[str]:
+        query = """SELECT clan_tag FROM clan_donation_logs WHERE toggle IS TRUE"""
+        fetch = await self.pool.fetch(query)
+        return [n[0] for n in fetch]
 
 
 @contextlib.contextmanager
 def setup_log():
-    logging.getLogger('discord').setLevel(logging.INFO)
-    logging.getLogger('discord.http').setLevel(logging.WARNING)
-    logging.getLogger('discord.state').setLevel(logging.WARNING)
-    logging.getLogger('websockets.protocol').setLevel(logging.WARNING)
-    logging.getLogger('coc').setLevel(logging.INFO)
-    logging.getLogger('coc.events').setLevel(logging.INFO)
-    logging.getLogger('coc.http').setLevel(logging.INFO)
+    logging.getLogger("discord").setLevel(logging.INFO)
+    logging.getLogger("discord.http").setLevel(logging.WARNING)
+    logging.getLogger("discord.state").setLevel(logging.WARNING)
+    logging.getLogger("websockets.protocol").setLevel(logging.WARNING)
+    logging.getLogger("coc").setLevel(logging.INFO)
+    logging.getLogger("coc.events").setLevel(logging.INFO)
+    logging.getLogger("coc.http").setLevel(logging.INFO)
 
     global_log = logging.getLogger()
     global_log.setLevel(logging.INFO)
-    dt_fmt = '%d-%m-%Y %H:%M:%S'
-    fmt = logging.Formatter('[{asctime}] [{levelname:<7}] {name}: {message}', dt_fmt, style='{')
-    handler = logging.FileHandler(filename='ClashFreak.log', encoding='utf-8', mode='w')
+    dt_fmt = "%d-%m-%Y %H:%M:%S"
+    fmt = logging.Formatter(
+        "[{asctime}] [{levelname:<7}] {name}: {message}", dt_fmt, style="{"
+    )
+    handler = logging.FileHandler(filename="ClashFreak.log", encoding="utf-8", mode="w")
     handler.setLevel(logging.INFO)
     handler.setFormatter(fmt)
     global_log.addHandler(handler)
@@ -121,31 +195,48 @@ def setup_log():
     if config.live is True:
         handler = WebhookHandler(config.log_url)
         global_log.addHandler(handler)
-    else:
-        global_log.addHandler(logging.StreamHandler())
     yield
 
 
-def run_bot():
-    loop = asyncio.get_event_loop()
+async def run_bot():
     try:
-        db = loop.run_until_complete(DatabasePool.setup_database())
+        database = await DatabasePool.setup_database()
+        print("Database connection established successfully!")
     except Exception:
+        print("Failed to establish the database connection. Exiting!")
         return
 
     bot = ClashFreak()
-    kwargs = {'database': db, 'coc_client': coc_client, 'coc_war': coc_war, 'coc_donations': coc_donations,
-              'coc_client_imp': coc_client_imp, 'coc_last_online': coc_last_online}
-    loop.run_until_complete(bot.run(**kwargs))
+    cache = Cache(database)
+    kwargs = {
+        "db": database,
+        "coc": coc_client,
+        "coc_war": coc_war,
+        "coc_donation": coc_donations,
+        "coc_events_imp": coc_client_imp,
+        "coc_last_online": coc_last_online,
+        "coc_events": coc_client_events,
+        "disable": await cache.disabled_channels,
+        "prefixes": await cache.guilds_prefixes,
+        "blacklisted": await cache.banned_users,
+        "blacklisted_guilds": await cache.banned_guilds,
+        "clan_games_tags": await cache.clan_games_tags,
+        "last_online_tags": await cache.last_online_tags,
+        "clan_donation_tags": await cache.clan_donation_tags,
+        "donation_board_tags": await cache.don_board_tags,
+        "clan_member_logs_tags": await cache.clan_log_tags,
+    }
+    await bot.run(**kwargs)
 
 
-@click.group(invoke_without_command=True, options_metavar='[options]')
-@click.pass_context
-def main(ctx):
-    if ctx.invoked_subcommand is None:
+async def main():
+    try:
         with setup_log():
-            run_bot()
+            await run_bot()
+    finally:
+        print("Closing the bot")
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
