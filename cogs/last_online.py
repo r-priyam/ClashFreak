@@ -177,7 +177,7 @@ class LastOnline(commands.Cog):
         start = time.perf_counter()
         to_update = []
         query = await self.bot.db.fetch('SELECT DISTINCT player_tag from last_online_data')
-        log.info(f'Player clans check for last online data started {len([n[0] for n in query])}')
+        log.info(f'Players clan check for last online data started {len([n[0] for n in query])}')
         query = """UPDATE last_online_data SET clan_tag = x.clan_tag FROM (SELECT x.clan_tag, x.player_tag FROM
                    jsonb_to_recordset($1::jsonb) AS x (clan_name TEXT, clan_tag TEXT, player_tag TEXT)) AS x WHERE
                    last_online_data.player_tag = x.player_tag"""
