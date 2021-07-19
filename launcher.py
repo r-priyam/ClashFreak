@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import json
 import logging
+from typing import List, Dict, Any
 
 import asyncpg
 import coc
@@ -9,7 +10,6 @@ import coc
 import config
 from bot import ClashFreak
 from bot_logging.logging import WebhookHandler
-from typing import List, Dict, Any
 
 try:
     import uvloop  # type: ignore
@@ -140,9 +140,7 @@ class Cache:
 
     @property
     async def don_board_tags(self) -> List[int]:
-        query = (
-            """SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"""
-        )
+        query = """SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"""
         fetch = await self.pool.fetch(query)
         return [n[0] for n in fetch]
 
@@ -184,9 +182,7 @@ def setup_log():
     global_log = logging.getLogger()
     global_log.setLevel(logging.INFO)
     dt_fmt = "%d-%m-%Y %H:%M:%S"
-    fmt = logging.Formatter(
-        "[{asctime}] [{levelname:<7}] {name}: {message}", dt_fmt, style="{"
-    )
+    fmt = logging.Formatter("[{asctime}] [{levelname:<7}] {name}: {message}", dt_fmt, style="{")
     handler = logging.FileHandler(filename="ClashFreak.log", encoding="utf-8", mode="w")
     handler.setLevel(logging.INFO)
     handler.setFormatter(fmt)
