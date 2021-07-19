@@ -191,6 +191,8 @@ def setup_log():
     if config.live is True:
         handler = WebhookHandler(config.log_url)
         global_log.addHandler(handler)
+    else:
+        global_log.addHandler(logging.StreamHandler())
     yield
 
 

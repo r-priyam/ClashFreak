@@ -37,6 +37,7 @@ initial_extensions = [
     'cogs.war',
     'cogs.war_events',
     'cogs.tournament',
+    'cogs.war_syncer',
 ]
 
 intents = discord.Intents.none()
