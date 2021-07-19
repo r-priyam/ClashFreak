@@ -81,7 +81,7 @@ class WarSyncer(commands.Cog):
             self.war_tasks.pop(new_war.clan_tag)
             query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time) VALUES ($1, $2, $3) ON CONFLICT
                        DO NOTHING """
-            await self.bot.db.execute(query, new_war.clan_tag, new_war.opponent.tag, new_war.end_time.time.isoformat())
+            await self.bot.db.execute(query, new_war.clan_tag, new_war.opponent.tag, new_war.end_time.time)
             return
 
     @tasks.loop(hours=12.0)
