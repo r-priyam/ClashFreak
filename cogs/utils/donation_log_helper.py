@@ -6,9 +6,9 @@ import discord
 
 from cogs.utils.emojis import green_numbers, red_numbers
 
-SlimDonationEvent = namedtuple('SlimDonationEvent', 'donations received name clan_tag log_config')
-SlimDonationEvent2 = namedtuple('SlimDonationEvent', 'donations received name tag clan_tag clan_name log_config')
-SlimTrophyEvent = namedtuple('SlimTrophyEvent', 'trophies league_id name clan_tag clan_name log_config')
+SlimDonationEvent = namedtuple("SlimDonationEvent", "donations received name clan_tag log_config")
+SlimDonationEvent2 = namedtuple("SlimDonationEvent", "donations received name tag clan_tag clan_name log_config")
+SlimTrophyEvent = namedtuple("SlimTrophyEvent", "trophies league_id name clan_tag clan_name log_config")
 
 
 def get_line_chunks(lines, max_size=1950):
@@ -29,18 +29,18 @@ def get_line_chunks(lines, max_size=1950):
 
 def format_donation_log_message_test(player):
     if player.donations:
-        emoji2 = '<:don:822863655267074068>'
+        emoji2 = "<:don:822863655267074068>"
         if player.donations <= 100:
             number = green_numbers[player.donations]
         else:
             number = str(player.donations)
     else:
-        emoji2 = '<:rec:783289641515089951>'
+        emoji2 = "<:rec:783289641515089951>"
         if 0 < player.received <= 100:
             number = red_numbers[player.received]
         else:
             number = str(player.received)
-    return f'{emoji2} {number} {player.name}'
+    return f"{emoji2} {number} {player.name}"
 
 
 def get_received_combos(clan_events):
@@ -62,14 +62,11 @@ def get_received_combos(clan_events):
 
 
 async def get_matches_for_detailed_log(clan_events):
-    responses = {
-        'exact': [],
-        'combo': [],
-        'unknown': []
-    }
+    responses = {"exact": [], "combo": [], "unknown": []}
 
-    donation_matches = [x for x in clan_events if x.donations and x.donations in
-                        {n.received for n in clan_events if n.tag != x.tag}]
+    donation_matches = [
+        x for x in clan_events if x.donations and x.donations in {n.received for n in clan_events if n.tag != x.tag}
+    ]
 
     for match in donation_matches:
         corresponding_received = [x for x in clan_events if x.received == match.donations and x.tag != match.tag]
@@ -83,10 +80,10 @@ async def get_matches_for_detailed_log(clan_events):
         if corresponding_received[0] not in clan_events:
             continue
 
-        responses['exact'].append(format_donation_log_message_test(match))
+        responses["exact"].append(format_donation_log_message_test(match))
         clan_events.remove(match)
 
-        responses['exact'].append(format_donation_log_message_test(corresponding_received[0]))
+        responses["exact"].append(format_donation_log_message_test(corresponding_received[0]))
         clan_events.remove(corresponding_received[0])
 
     possible_received_combos = get_received_combos(clan_events)
@@ -102,11 +99,11 @@ async def get_matches_for_detailed_log(clan_events):
             continue
 
         for x in (event, *received_combos):
-            responses['combo'].append(format_donation_log_message_test(x))
+            responses["combo"].append(format_donation_log_message_test(x))
             clan_events.remove(x)
 
     for event in clan_events:
-        responses['unknown'].append(format_donation_log_message_test(event))
+        responses["unknown"].append(format_donation_log_message_test(event))
         clan_events.remove(event)
 
     return responses
@@ -115,16 +112,17 @@ async def get_matches_for_detailed_log(clan_events):
 def get_events_fmt(events):
     messages = []
 
-    if any(events['exact']):
-        messages.append('<:donated:787717758762745916> **Donated | Received** <:received:787717758959091763>')
-        messages.extend(events['exact'])
-    if any(events['combo']):
-        messages.append('\n<:donated:787717758762745916> **Multiple Donations | Receives** '
-                        '<:received:787717758959091763>')
-        messages.extend(events['combo'])
-    if any(events['unknown']):
-        messages.append('\n<:donated:787717758762745916> **Unknown** <:received:787717758959091763>')
-        messages.extend(events['unknown'])
+    if any(events["exact"]):
+        messages.append("<:donated:787717758762745916> **Donated | Received** <:received:787717758959091763>")
+        messages.extend(events["exact"])
+    if any(events["combo"]):
+        messages.append(
+            "\n<:donated:787717758762745916> **Multiple Donations | Receives** " "<:received:787717758959091763>"
+        )
+        messages.extend(events["combo"])
+    if any(events["unknown"]):
+        messages.append("\n<:donated:787717758762745916> **Unknown** <:received:787717758959091763>")
+        messages.extend(events["unknown"])
     return messages
 
 
@@ -139,13 +137,10 @@ async def get_detailed_log(coc_client, all_clan_events, raw_events: bool = False
         clan = await coc_client.get_clan(tag)
         messages = get_events_fmt(events)
         for lines in get_line_chunks(messages):
-            e = discord.Embed(
-                colour=0x607d8b,
-                description='\n'.join(lines)
-            )
-            e.title = f'{clan.name} ({clan.tag})'
+            e = discord.Embed(colour=0x607D8B, description="\n".join(lines))
+            e.title = f"{clan.name} ({clan.tag})"
             e.url = clan.share_link
             e.set_thumbnail(url=clan.badge.small)
-            e.set_footer(text='Reported').timestamp = datetime.utcnow()
+            e.set_footer(text="Reported").timestamp = datetime.utcnow()
             embeds.append(e)
     return embeds

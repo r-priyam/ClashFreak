@@ -6,11 +6,11 @@ from discord.ext import commands
 
 from cogs.utils.helper_classes import ClanWarLeagueHelper
 
-negative_regex = re.compile(r'^-')
-zero_regex = re.compile(r'^0')
-position_regex = re.compile(r'\b(0*(?:[1-9][0-9]?|100))\b')
-tag_validator = re.compile('^#?([PYLQGRJCUV0289]{2,})+$')
-user_regex = re.compile(r'([0-9]{15,20})$|<@!?\d{15,21}?>')
+negative_regex = re.compile(r"^-")
+zero_regex = re.compile(r"^0")
+position_regex = re.compile(r"\b(0*(?:[1-9][0-9]?|100))\b")
+tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
+user_regex = re.compile(r"([0-9]{15,20})$|<@!?\d{15,21}?>")
 
 
 class PlayerTagConverter(commands.Converter):
@@ -19,16 +19,18 @@ class PlayerTagConverter(commands.Converter):
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
             if not fetch:
-                raise commands.BadArgument(f'No account is linked to your profile. To link one please check '
-                                           f'`{ctx.prefix}help add base`. To look for an individual player please run '
-                                           f'`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`')
-            return fetch['tag']
+                raise commands.BadArgument(
+                    f"No account is linked to your profile. To link one please check "
+                    f"`{ctx.prefix}help add base`. To look for an individual player please run "
+                    f"`{ctx.prefix}{ctx.command.qualified_name} #PlayerTag`"
+                )
+            return fetch["tag"]
 
         if negative_regex.match(args[0]):
-            raise commands.BadArgument('Please provide the position in positive number.')
+            raise commands.BadArgument("Please provide the position in positive number.")
 
         if len(args) == 1 and zero_regex.match(args[0]):
-            raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
+            raise commands.BadArgument(f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
 
         if position_regex.match(args[0]):
             query = """SELECT tag FROM players WHERE user_id = $1"""
@@ -36,8 +38,10 @@ class PlayerTagConverter(commands.Converter):
             try:
                 player_tag = [n[0] for n in fetch][int(args[0]) - 1]
             except IndexError:
-                raise commands.BadArgument(f'No account is linked at position {args[0]} in your profile. '
-                                           f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
+                raise commands.BadArgument(
+                    f"No account is linked at position {args[0]} in your profile. "
+                    f"Run `{ctx.prefix}userinfo` to check the linked accounts position."
+                )
             return player_tag
 
         if tag_validator.match(args[0].upper()):
@@ -47,12 +51,12 @@ class PlayerTagConverter(commands.Converter):
             try:
                 member = await commands.MemberConverter().convert(ctx, args[0])
             except commands.errors.MemberNotFound:
-                raise commands.BadArgument(f'I can\'t find any member for the {args[0]} in this server.')
+                raise commands.BadArgument(f"I can't find any member for the {args[0]} in this server.")
 
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetch(query, member.id)
             if not fetch:
-                raise commands.BadArgument(f'No account is linked to {member.mention}.')
+                raise commands.BadArgument(f"No account is linked to {member.mention}.")
 
             try:
                 position = int(args[1])
@@ -62,12 +66,14 @@ class PlayerTagConverter(commands.Converter):
             try:
                 player_tag = [n[0] for n in fetch][position - 1]
             except IndexError:
-                raise commands.BadArgument(f'No account is linked at position {position} in user profile. '
-                                           f'Run `{ctx.prefix}userinfo` to check the linked accounts position.')
+                raise commands.BadArgument(
+                    f"No account is linked at position {position} in user profile. "
+                    f"Run `{ctx.prefix}userinfo` to check the linked accounts position."
+                )
             return player_tag
         if len(args) > 0:
             try:
-                member = await commands.MemberConverter().convert(ctx, ' '.join(args))
+                member = await commands.MemberConverter().convert(ctx, " ".join(args))
             except commands.errors.MemberNotFound:
                 raise commands.BadArgument(f'I can\'t find any member for the {" ".join(args)} in this server.')
 
@@ -75,11 +81,13 @@ class PlayerTagConverter(commands.Converter):
                 query = """SELECT tag FROM players WHERE user_id = $1"""
                 fetch = await ctx.db.fetchrow(query, member.id)
                 if not fetch:
-                    raise commands.BadArgument(f'No account is linked to {member.mention}.')
-                return fetch['tag']
+                    raise commands.BadArgument(f"No account is linked to {member.mention}.")
+                return fetch["tag"]
 
-        raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
-                                   f'{ctx.command.qualified_name}` to see how to use this command.')
+        raise commands.BadArgument(
+            f"The given argument seems to be an invalid argument. Please run `{ctx.prefix}help "
+            f"{ctx.command.qualified_name}` to see how to use this command."
+        )
 
 
 class ClanTagConverter(commands.Converter):
@@ -90,17 +98,19 @@ class ClanTagConverter(commands.Converter):
             query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
             fetch_channel = await ctx.bot.db.fetchrow(query_channel, ctx.channel.id)
             if not fetch_channel and not fetch:
-                raise commands.BadArgument(f'No clan is linked to your profile or to this channel. To link one '
-                                           f'please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`.'
-                                           f'To look for an individual clan please run `{ctx.prefix}'
-                                           f'{ctx.command.qualified_name} #ClanTag`')
-            return fetch['tag'] if fetch_channel is None else fetch_channel['clan_tag']
+                raise commands.BadArgument(
+                    f"No clan is linked to your profile or to this channel. To link one "
+                    f"please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`."
+                    f"To look for an individual clan please run `{ctx.prefix}"
+                    f"{ctx.command.qualified_name} #ClanTag`"
+                )
+            return fetch["tag"] if fetch_channel is None else fetch_channel["clan_tag"]
 
         if negative_regex.match(args[0]):
-            raise commands.BadArgument('Please provide the position in positive number.')
+            raise commands.BadArgument("Please provide the position in positive number.")
 
         if len(args) == 1 and zero_regex.match(args[0]):
-            raise commands.BadArgument(f'Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.')
+            raise commands.BadArgument(f"Positions start from 1 not from 0. Run `{ctx.prefix}help db` for more help.")
 
         if position_regex.match(args[0]):
             query = """SELECT tag FROM clans WHERE user_id = $1"""
@@ -108,8 +118,10 @@ class ClanTagConverter(commands.Converter):
             try:
                 clan_tag = [n[0] for n in fetch][int(args[0]) - 1]
             except IndexError:
-                raise commands.BadArgument(f'No clan is linked at position {args[0]} in your profile. '
-                                           f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
+                raise commands.BadArgument(
+                    f"No clan is linked at position {args[0]} in your profile. "
+                    f"Run `{ctx.prefix}userinfo` to check the linked clans position."
+                )
             return clan_tag
 
         if tag_validator.match(args[0].upper()):
@@ -119,12 +131,12 @@ class ClanTagConverter(commands.Converter):
             try:
                 member = await commands.MemberConverter().convert(ctx, args[0])
             except commands.errors.MemberNotFound:
-                raise commands.BadArgument(f'I can\'t find any member for the {args[0]} in this server.')
+                raise commands.BadArgument(f"I can't find any member for the {args[0]} in this server.")
 
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetch(query, member.id)
             if not fetch:
-                raise commands.BadArgument(f'No clan is linked to {member.mention}.')
+                raise commands.BadArgument(f"No clan is linked to {member.mention}.")
 
             try:
                 position = int(args[1])
@@ -134,14 +146,16 @@ class ClanTagConverter(commands.Converter):
             try:
                 clan_tag = [n[0] for n in fetch][position - 1]
             except IndexError:
-                raise commands.BadArgument(f'No clan is linked at position {position} in user profile. '
-                                           f'Run `{ctx.prefix}userinfo` to check the linked clans position.')
+                raise commands.BadArgument(
+                    f"No clan is linked at position {position} in user profile. "
+                    f"Run `{ctx.prefix}userinfo` to check the linked clans position."
+                )
 
             return clan_tag
 
         if len(args) > 0:
             try:
-                member = await commands.MemberConverter().convert(ctx, ' '.join(args))
+                member = await commands.MemberConverter().convert(ctx, " ".join(args))
             except commands.errors.MemberNotFound:
                 raise commands.BadArgument(f'I can\'t find any member for the {" ".join(args)} in this server.')
 
@@ -149,11 +163,13 @@ class ClanTagConverter(commands.Converter):
                 query = """SELECT tag FROM clans WHERE user_id = $1"""
                 fetch = await ctx.db.fetchrow(query, member.id)
                 if not fetch:
-                    raise commands.BadArgument(f'No clan is linked to {member.mention}.')
-                return fetch['tag']
+                    raise commands.BadArgument(f"No clan is linked to {member.mention}.")
+                return fetch["tag"]
 
-        raise commands.BadArgument(f'The given argument seems to be an invalid argument. Please run `{ctx.prefix}help '
-                                   f'{ctx.command.qualified_name}` to see how to use this command.')
+        raise commands.BadArgument(
+            f"The given argument seems to be an invalid argument. Please run `{ctx.prefix}help "
+            f"{ctx.command.qualified_name}` to see how to use this command."
+        )
 
 
 class UserPlayerConverter(commands.Converter):
@@ -162,7 +178,7 @@ class UserPlayerConverter(commands.Converter):
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a player with the provided tag! Please check your tag.")
 
         if player:
             return player
@@ -174,7 +190,7 @@ class UserClanConverter(commands.Converter):
         try:
             clan = await ctx.coc.get_clan(clan_tag)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
         if clan:
             return clan
@@ -200,7 +216,7 @@ class UserActivityConverter(commands.Converter):
 
         if player:
             return player
-        raise commands.BadArgument('I can\'t find any Clan or Player with the provided tag. Please check your tag.')
+        raise commands.BadArgument("I can't find any Clan or Player with the provided tag. Please check your tag.")
 
 
 class ActivityBarConverter(commands.Converter):
@@ -209,12 +225,9 @@ class ActivityBarConverter(commands.Converter):
         if time_zone is not None:
             new_timezone = pytz.timezone(time_zone)
         else:
-            new_timezone = pytz.timezone('UTC')
-        timestamp_format = '%I:%M%p' if change_type == 'clan' else '%d %b'
-        return [
-            current_timestamp.astimezone(new_timezone).strftime(timestamp_format)
-            for current_timestamp in times
-        ]
+            new_timezone = pytz.timezone("UTC")
+        timestamp_format = "%I:%M%p" if change_type == "clan" else "%d %b"
+        return [current_timestamp.astimezone(new_timezone).strftime(timestamp_format) for current_timestamp in times]
 
     async def convert(self, ctx, *args):
         data = await UserActivityConverter().convert(ctx, *args)
@@ -236,22 +249,22 @@ class ActivityBarConverter(commands.Converter):
                          """
 
         fetch = await ctx.db.fetch(query, data.tag)
-        activity_data = {n['date_trunc']: n['activity_rec'] for n in fetch}
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
-        query_user = 'SELECT time_zone FROM users_config WHERE user_id = $1'
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
         fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
 
         date_chain = await ctx.db.fetch(query_date)
 
         value = [activity_data.get(date, 0) for date in [n[0] for n in date_chain]]
         try:
-            zone = fetch_user['time_zone']
+            zone = fetch_user["time_zone"]
         except TypeError:
             zone = None
         if isinstance(data, coc.Clan):
-            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], 'clan')
+            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], "clan")
         else:
-            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], 'player')
+            x = self.change_time_to_offset(zone, [n[0] for n in date_chain], "player")
         y = value
         return x, y, data, zone
 
@@ -262,7 +275,7 @@ class ActivityLineConverter(commands.Converter):
         if time_zone is not None:
             new_timezone = pytz.timezone(time_zone)
         else:
-            new_timezone = pytz.timezone('UTC')
+            new_timezone = pytz.timezone("UTC")
         return [current_timestamp.astimezone(new_timezone) for current_timestamp in times]
 
     async def convert(self, ctx, *args):
@@ -285,16 +298,16 @@ class ActivityLineConverter(commands.Converter):
                          """
 
         fetch = await ctx.db.fetch(query, data.tag)
-        activity_data = {n['date_trunc']: n['activity_rec'] for n in fetch}
+        activity_data = {n["date_trunc"]: n["activity_rec"] for n in fetch}
 
-        query_user = 'SELECT time_zone FROM users_config WHERE user_id = $1'
+        query_user = "SELECT time_zone FROM users_config WHERE user_id = $1"
         fetch_user = await ctx.db.fetchrow(query_user, ctx.author.id)
 
         date_chain = await ctx.db.fetch(query_date)
 
         value = [activity_data.get(date, 0) for date in [n[0] for n in date_chain]]
         try:
-            zone = fetch_user['time_zone']
+            zone = fetch_user["time_zone"]
         except TypeError:
             zone = None
         x = self.change_time_to_offset(zone, [n[0] for n in date_chain])
@@ -307,11 +320,11 @@ class ClanConverter(commands.Converter):
         try:
             clan = await ctx.coc.get_clan(clan_tag)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
         if clan:
             return clan
-        raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+        raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
 
 class PlayerConverter(commands.Converter):
@@ -319,11 +332,11 @@ class PlayerConverter(commands.Converter):
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a player with the provided tag! Please check your tag.")
 
         if player:
             return player
-        raise commands.BadArgument('I can\'t find a player with the provided tag! Please check your tag.')
+        raise commands.BadArgument("I can't find a player with the provided tag! Please check your tag.")
 
 
 class ClanWarLeagueWar(commands.Converter):
@@ -331,30 +344,35 @@ class ClanWarLeagueWar(commands.Converter):
         try:
             war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_war)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
         if war is None:
             war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
             if not war.is_cwl:
-                raise commands.BadArgument('Clan is currently not in CWL.')
+                raise commands.BadArgument("Clan is currently not in CWL.")
             if war is not None:
                 return war
-            raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
-                                       'command after sometime.')
-        if war.state == 'notInWar':
-            raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
-                                       'command after sometime.')
+            raise commands.BadArgument(
+                "It appears that clan is currently not in CWL. If entered just now then run the "
+                "command after sometime."
+            )
+        if war.state == "notInWar":
+            raise commands.BadArgument(
+                "It appears that clan is currently not in CWL. If entered just now then run the "
+                "command after sometime."
+            )
 
         if not war.is_cwl:
-            raise commands.BadArgument('Clan is currently not in CWL.')
+            raise commands.BadArgument("Clan is currently not in CWL.")
         if war:
             cwl_details = ClanWarLeagueHelper.cwl_data(ctx, war)
-            if await cwl_details.round_number == 6 and war.state == 'warEnded':
+            if await cwl_details.round_number == 6 and war.state == "warEnded":
                 war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
                 return war
             return war
-        raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
-                                   'command after sometime.')
+        raise commands.BadArgument(
+            "It appears that clan is currently not in CWL. If entered just now then run the " "command after sometime."
+        )
 
 
 class UserWarConverter(commands.Converter):
@@ -364,16 +382,17 @@ class UserWarConverter(commands.Converter):
         try:
             war = await ctx.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
         except coc.NotFound:
-            raise commands.BadArgument('I can\'t find a clan with the provided tag! Please check your tag.')
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
         if war is None:
-            raise commands.BadArgument('Looks like clan is currently not in a war.')
+            raise commands.BadArgument("Looks like clan is currently not in a war.")
         if war.is_cwl:
-            raise commands.BadArgument('It appears that clan is currently in Clan War League. '
-                                       f'Please check `{ctx.prefix}help cwl` for it.')
+            raise commands.BadArgument(
+                "It appears that clan is currently in Clan War League. " f"Please check `{ctx.prefix}help cwl` for it."
+            )
         if war:
-            if war.state == 'notInWar':
-                raise commands.BadArgument('Looks like clan is currently not in a war.')
+            if war.state == "notInWar":
+                raise commands.BadArgument("Looks like clan is currently not in a war.")
             return war
 
 
@@ -382,14 +401,17 @@ class ClanWarLeagueGroup(commands.Converter):
         try:
             group = await ctx.coc.get_league_group(clan_tag, cwl_round=coc.WarRound.current_war)
         except coc.NotFound:
-            raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
-                                       'command after sometime.')
+            raise commands.BadArgument(
+                "It appears that clan is currently not in CWL. If entered just now then run the "
+                "command after sometime."
+            )
         if group:
-            if group.state == 'preparation':
-                raise commands.BadArgument('Clan War League group is currently in Preparation Day!')
+            if group.state == "preparation":
+                raise commands.BadArgument("Clan War League group is currently in Preparation Day!")
             return group
-        raise commands.BadArgument('It appears that clan is currently not in CWL. If entered just now then run the '
-                                   'command after sometime.')
+        raise commands.BadArgument(
+            "It appears that clan is currently not in CWL. If entered just now then run the " "command after sometime."
+        )
 
 
 class UserClanWarLeagueConverter(commands.Converter):
@@ -410,8 +432,10 @@ class UserClanWarLeagueGroupConverter(commands.Converter):
 class TournamentConverter(commands.Converter):
     async def convert(self, ctx, argument):
         if not argument.isdigit():
-            raise commands.BadArgument(f'Looks like an invalid argument. Please check how to use command by running '
-                                       f'`{ctx.prefix}help {ctx.command.qualified_name}`')
+            raise commands.BadArgument(
+                f"Looks like an invalid argument. Please check how to use command by running "
+                f"`{ctx.prefix}help {ctx.command.qualified_name}`"
+            )
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
         fetch = await ctx.db.fetch(query, int(argument), ctx.guild.id)
         if not fetch:
@@ -419,5 +443,7 @@ class TournamentConverter(commands.Converter):
 
         if fetch:
             return True, int(argument)
-        raise commands.BadArgument(f'Looks like an invalid argument. Please check how to use command by running '
-                                   f'`{ctx.prefix}help {ctx.command.qualified_name}`')
+        raise commands.BadArgument(
+            f"Looks like an invalid argument. Please check how to use command by running "
+            f"`{ctx.prefix}help {ctx.command.qualified_name}`"
+        )

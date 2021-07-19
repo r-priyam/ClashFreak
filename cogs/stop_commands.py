@@ -5,7 +5,7 @@ from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
 
 
-class StopCommands(commands.Cog, name='Stop'):
+class StopCommands(commands.Cog, name="Stop"):
     """All commands related to stop the automations
 
     **`{prefix}stop embed ClanTag`**
@@ -40,19 +40,19 @@ class StopCommands(commands.Cog, name='Stop'):
     async def stop(self, ctx):
         """All commands related to stop the automations"""
         if ctx.invoked_subcommand is None:
-            await ctx.send_help('Stop')
+            await ctx.send_help("Stop")
 
     @staticmethod
     async def success_embed(ctx, clan, detail, channel):
         embed = discord.Embed(colour=ctx.green)
-        embed.description = f'Stopped {detail} in <#{channel}> for clan **[{clan.name}]({clan.share_link})**'
+        embed.description = f"Stopped {detail} in <#{channel}> for clan **[{clan.name}]({clan.share_link})**"
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         await ctx.send(embed=embed)
 
     @staticmethod
     async def not_found_error(ctx, clan, detail):
         embed = discord.Embed(colour=ctx.red)
-        embed.description = f'No {detail} is running in this server for clan **[{clan.name}]({clan.share_link})**'
+        embed.description = f"No {detail} is running in this server for clan **[{clan.name}]({clan.share_link})**"
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         await ctx.send(embed=embed)
 
@@ -72,21 +72,21 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Member Logs')
+            return await self.not_found_error(ctx, clan, "Clan Member Logs")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Member Logs')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Member Logs")
 
         query = """UPDATE clan_member_log SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
         if clan.tag in self.bot.clan_member_logs_tags:
             self.bot.clan_member_logs_tags.remove(clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Member Logs', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Member Logs", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -104,20 +104,20 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
 
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Last Online Board')
+            return await self.not_found_error(ctx, clan, "Clan Last Online Board")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Last Online Board')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Last Online Board")
 
         query = """UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Last Online Board', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Last Online Board", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -135,22 +135,22 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
 
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Games Board')
+            return await self.not_found_error(ctx, clan, "Clan Games Board")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Games Board')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Games Board")
 
         query = """UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
         if clan.tag in self.bot.clan_games_tags:
             self.bot.clan_games_tags.remove(clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Games Board', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Games Board", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -168,19 +168,19 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_embed WHERE clan_tag=$1 AND channel_id IS NOT NULL"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Promotional Embed')
+            return await self.not_found_error(ctx, clan, "Clan Promotional Embed")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Promotional Embed')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Promotional Embed")
 
         query = """UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Promotional Embed', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Promotional Embed", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -198,19 +198,19 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_donation_board WHERE clan_tag=$1 AND channel_id IS NOT NULL"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Donation Board')
+            return await self.not_found_error(ctx, clan, "Clan Donation Board")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Donation Board')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Donation Board")
 
         query = """UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Donation Board', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Donation Board", fetch["channel_id"])
         if clan.tag in self.bot.donation_board_tags:
             self.bot.donation_board_tags.remove(clan.tag)
 
@@ -218,19 +218,19 @@ class StopCommands(commands.Cog, name='Stop'):
     @checks.manage_guild()
     async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_trophies_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Trophies Board')
+            return await self.not_found_error(ctx, clan, "Clan Trophies Board")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Trophies Board')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Trophies Board")
 
         query_update = """UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query_update, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Trophies Board', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Trophies Board", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -248,19 +248,19 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan War Feed')
+            return await self.not_found_error(ctx, clan, "Clan War Feed")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan War Feed')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan War Feed")
 
         query_update = """UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"""
         await ctx.db.execute(query_update, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan War Feed', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan War Feed", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -278,21 +278,21 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Donation Logs')
+            return await self.not_found_error(ctx, clan, "Clan Donation Logs")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Donation Logs')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Donation Logs")
 
         query = """UPDATE clan_donation_logs SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
         if clan.tag in self.bot.clan_donation_tags:
             self.bot.clan_donation_tags.remove(clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Donation Logs', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Donation Logs", fetch["channel_id"])
 
     @stop.command()
     @checks.manage_guild()
@@ -310,19 +310,19 @@ class StopCommands(commands.Cog, name='Stop'):
         """
 
         if clan is None:
-            raise commands.BadArgument('Clan Tag is a required argument which is missing. Run the command with it.')
+            raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
         query = """SELECT guild_id, channel_id FROM clan_super_troops_board WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if not fetch:
-            return await self.not_found_error(ctx, clan, 'Clan Super Troops Board')
+            return await self.not_found_error(ctx, clan, "Clan Super Troops Board")
 
-        if fetch and ctx.guild.id != fetch['guild_id']:
-            return await self.not_found_error(ctx, clan, 'Clan Super Troops Board')
+        if fetch and ctx.guild.id != fetch["guild_id"]:
+            return await self.not_found_error(ctx, clan, "Clan Super Troops Board")
 
         query = """UPDATE clan_super_troops_board SET toggle = FALSE WHERE clan_tag = $1"""
         await ctx.db.execute(query, clan.tag)
-        await self.success_embed(ctx, clan, 'Clan Super Troops Board', fetch['channel_id'])
+        await self.success_embed(ctx, clan, "Clan Super Troops Board", fetch["channel_id"])
 
 
 def setup(bot):

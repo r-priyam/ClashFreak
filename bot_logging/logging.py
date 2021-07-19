@@ -5,13 +5,13 @@ import discord
 
 from bot_logging.webhooks import EmbedWebhookLogger
 
-__all__ = ('WebhookHandler',)
+__all__ = ("WebhookHandler",)
 
-ZWSP = '\N{ZERO WIDTH SPACE}'
+ZWSP = "\N{ZERO WIDTH SPACE}"
 
 
-def codeblock(text, *, language: str = '') -> str:
-    return f'```{language}\n{text}\n```'
+def codeblock(text, *, language: str = "") -> str:
+    return f"```{language}\n{text}\n```"
 
 
 class WebhookHandler(logging.Handler):
@@ -31,13 +31,13 @@ class WebhookHandler(logging.Handler):
         self.format(record)
 
         message = f'{record.message}\n{record.exc_text or ""}'
-        message = message[:1987] + '...' if len(message) > 1987 else message
+        message = message[:1987] + "..." if len(message) > 1987 else message
 
         self._webhook_logger.log(
             discord.Embed(
                 colour=self._colours.get(record.levelno, discord.Embed.Empty),
                 title=record.name,
-                description=codeblock(message, language='py'),
+                description=codeblock(message, language="py"),
                 timestamp=datetime.datetime.utcnow(),
             )
         )

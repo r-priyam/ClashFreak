@@ -7,8 +7,7 @@ import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-from cogs.utils.war_events_helper import (cwl_end_message, cwl_prep_message,
-                                          cwl_war_message)
+from cogs.utils.war_events_helper import cwl_end_message, cwl_prep_message, cwl_war_message
 
 log = logging.getLogger(__name__)
 
@@ -26,9 +25,10 @@ class CwlWarEvents(commands.Cog):
         self.check_cwl_war.start()
         self.update_cwl_war_message.start()
         self.update_cwl_end_message.start()
-        self.bot.scheduler.add_job(self.cwl_last_war_update,
-                                   CronTrigger(day='07, 08, 09, 10, 11, 12, 13, 14', minute='00, 30',
-                                               timezone=self.bot.time_zone))
+        self.bot.scheduler.add_job(
+            self.cwl_last_war_update,
+            CronTrigger(day="07, 08, 09, 10, 11, 12, 13, 14", minute="00, 30", timezone=self.bot.time_zone),
+        )
 
     def cog_unload(self):
         self.check_cwl_war.stop()
@@ -39,28 +39,28 @@ class CwlWarEvents(commands.Cog):
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute('UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1', channel_id)
+            await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
         try:
             delivered_message = await channel.send(embed=embed)
-            query = ''
+            query = ""
             if round_check == 1:
-                query = 'UPDATE clan_war_feed SET message_1 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_1 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 2:
-                query = 'UPDATE clan_war_feed SET message_2 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_2 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 3:
-                query = 'UPDATE clan_war_feed SET message_3 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_3 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 4:
-                query = 'UPDATE clan_war_feed SET message_4 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_4 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 5:
-                query = 'UPDATE clan_war_feed SET message_5 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_5 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 6:
-                query = 'UPDATE clan_war_feed SET message_6 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_6 = $1, cwl = TRUE WHERE clan_tag=$2"
             elif round_check == 7:
-                query = 'UPDATE clan_war_feed SET message_7 = $1, cwl = TRUE WHERE clan_tag=$2'
+                query = "UPDATE clan_war_feed SET message_7 = $1, cwl = TRUE WHERE clan_tag=$2"
             await self.bot.db.execute(query, delivered_message.id, clan_tag)
         except discord.HTTPException:
-            await self.bot.db.execute('UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1', channel_id)
+            await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
 
     async def safe_edit(self, channel_id, message_id, embed):
@@ -68,19 +68,18 @@ class CwlWarEvents(commands.Cog):
         try:
             channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
         except discord.HTTPException:
-            await self.bot.db.execute('UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1', channel_id)
+            await self.bot.db.execute("UPDATE clan_war_feed SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
         try:
             if message_id:
                 mess = await channel.fetch_message(message_id)
                 await mess.edit(embed=embed)
-        except(discord.Forbidden, discord.NotFound):
+        except (discord.Forbidden, discord.NotFound):
             return
 
     @tasks.loop(minutes=10)
     async def check_cwl_war(self):
-        query = await self.bot.db.fetch(
-            'SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL')
+        query = await self.bot.db.fetch("SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL")
         if len([n[0] for n in query]) == 0:
             return
         for x in [n[0] for n in query]:
@@ -99,56 +98,61 @@ class CwlWarEvents(commands.Cog):
                 r_check = await war_rounds(clan_tags, war.opponent.tag)
                 if r_check == 1:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_1 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
                 elif r_check == 2:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_2 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
                 elif r_check == 3:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_3 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
                 elif r_check == 4:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_4 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
                 elif r_check == 5:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_5 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
-                elif r_check == 6 and war.state == 'preparation':
+                elif r_check == 6 and war.state == "preparation":
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag = $1', x)
+                        "SELECT channel_id, message_6 from clan_war_feed WHERE clan_tag = $1", x
+                    )
                     if None in [n[1] for n in query]:
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
                 else:
                     query = await self.bot.db.fetch(
-                        'SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1', x)
-                    if (
-                        None in [n[1] for n in query]
-                        and war.state == 'preparation'
-                    ):
+                        "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1", x
+                    )
+                    if None in [n[1] for n in query] and war.state == "preparation":
                         # To fetch last day battle/pre or end we have to sue rounds.Prep, So a check.
                         message = await cwl_prep_message(war, r_check)
                         await self.safe_send(x, [n[0] for n in query][0], message, r_check)
-        log.info('Checked CWL Wars!')
+        log.info("Checked CWL Wars!")
 
     @tasks.loop(minutes=35)
     async def update_cwl_war_message(self):
         query = await self.bot.db.fetch(
-            'SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE')
+            "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE"
+        )
         if len([n[0] for n in query]) != 0:
             for x in [n[0] for n in query]:
                 try:
@@ -168,7 +172,7 @@ class CwlWarEvents(commands.Cog):
                                    message_7 from clan_war_feed WHERE clan_tag = $1
                                 """
                     fetch = await self.bot.db.fetch(query, x)
-                    if war.state == 'inWar':
+                    if war.state == "inWar":
                         message = await cwl_war_message(war, r_check)
                         if r_check == 1:
                             await self.safe_edit([n[0] for n in fetch][0], [n[1] for n in fetch][0], message)
@@ -182,12 +186,13 @@ class CwlWarEvents(commands.Cog):
                             await self.safe_edit([n[0] for n in fetch][0], [n[5] for n in fetch][0], message)
                         elif r_check == 6:
                             await self.safe_edit([n[0] for n in fetch][0], [n[6] for n in fetch][0], message)
-            log.info('Updated CWL War messages')
+            log.info("Updated CWL War messages")
 
     @tasks.loop(minutes=50)
     async def update_cwl_end_message(self):
         query = await self.bot.db.fetch(
-            'SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE')
+            "SELECT clan_tag from clan_war_feed WHERE channel_id IS NOT NULL AND cwl IS TRUE"
+        )
         if len([n[0] for n in query]) != 0:
             for x in [n[0] for n in query]:
                 try:
@@ -207,7 +212,7 @@ class CwlWarEvents(commands.Cog):
                                    FROM clan_war_feed WHERE clan_tag = $1
                                 """
                     fetch = await self.bot.db.fetch(query, x)
-                    if war.state == 'warEnded':
+                    if war.state == "warEnded":
                         message = await cwl_end_message(war, round_check)
                         if round_check == 1:
                             await self.safe_edit([n[0] for n in fetch][0], [n[1] for n in fetch][0], message)
@@ -221,31 +226,32 @@ class CwlWarEvents(commands.Cog):
                             await self.safe_edit([n[0] for n in fetch][0], [n[5] for n in fetch][0], message)
                         elif round_check == 6:
                             await self.safe_edit([n[0] for n in fetch][0], [n[6] for n in fetch][0], message)
-            log.info('Updated CWL last war end message')
+            log.info("Updated CWL last war end message")
 
     async def cwl_last_war_update(self):
         if self.bot.maintenance is not True:
-            query = await self.bot.db.fetch('SELECT clan_tag from clan_war_feed WHERE cwl IS TRUE')
+            query = await self.bot.db.fetch("SELECT clan_tag from clan_war_feed WHERE cwl IS TRUE")
             if None not in [n[0] for n in query]:
                 for x in [n[0] for n in query]:
                     war = await self.bot.coc_events_imp.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
                     to_fetch = await self.bot.db.fetch(
-                        'SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1', x)
-                    if war.state == 'inWar':
+                        "SELECT channel_id, message_7 from clan_war_feed WHERE clan_tag = $1", x
+                    )
+                    if war.state == "inWar":
                         message = await cwl_war_message(war, 7)
                         await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
-                    elif war.state == 'warEnded':
+                    elif war.state == "warEnded":
                         message = await cwl_end_message(war, 7)
-                        to_update = 'UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag = $2'
+                        to_update = "UPDATE clan_war_feed SET cwl=$1 WHERE clan_tag = $2"
                         await self.bot.db.execute(to_update, None, x)
                         await self.safe_edit([n[0] for n in to_fetch][0], [n[1] for n in to_fetch][0], message)
-        log.info('Last war message updated')
+        log.info("Last war message updated")
 
     @check_cwl_war.error
     @update_cwl_war_message.error
     @update_cwl_end_message.error
     async def cog_task_error(self, error):
-        full_traceback = ''.join(traceback.format_exception(type(error), error, error.__traceback__))
+        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
         await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 

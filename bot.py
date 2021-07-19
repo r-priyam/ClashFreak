@@ -16,28 +16,28 @@ log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
 
 initial_extensions = [
-    'cogs.activity',
-    'cogs.admin',
-    'cogs.background_management',
-    'cogs.boards_syncer',
-    'cogs.bot_events',
-    'cogs.clan',
-    'cogs.config_',
-    'cogs.cwl',
+    "cogs.activity",
+    "cogs.admin",
+    "cogs.background_management",
+    "cogs.boards_syncer",
+    "cogs.bot_events",
+    "cogs.clan",
+    "cogs.config_",
+    "cogs.cwl",
     # 'cogs.cwl_war_events',
-    'cogs.data_syncer',
-    'cogs.games',
-    'cogs.last_online',
-    'cogs.misc',
-    'cogs.player',
-    'cogs.profile',
-    'cogs.start_commands',
-    'cogs.stats',
-    'cogs.stop_commands',
-    'cogs.war',
-    'cogs.war_events',
-    'cogs.tournament',
-    'cogs.war_syncer',
+    "cogs.data_syncer",
+    "cogs.games",
+    "cogs.last_online",
+    "cogs.misc",
+    "cogs.player",
+    "cogs.profile",
+    "cogs.start_commands",
+    "cogs.stats",
+    "cogs.stop_commands",
+    "cogs.war",
+    "cogs.war_events",
+    "cogs.tournament",
+    "cogs.war_syncer",
 ]
 
 intents = discord.Intents.none()
@@ -50,11 +50,11 @@ intents.emojis = True
 
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
-    prefix = [f'<@!{user_id}> ', f'<@{user_id}>']
+    prefix = [f"<@!{user_id}> ", f"<@{user_id}>"]
     if config.prefix is None:
-        prefix.extend([bot.prefixes.get(msg.guild.id, '+')])
+        prefix.extend([bot.prefixes.get(msg.guild.id, "+")])
     else:
-        prefix.extend([bot.prefixes.get(msg.guild.id, '++')])
+        prefix.extend([bot.prefixes.get(msg.guild.id, "++")])
     return prefix
 
 
@@ -68,12 +68,12 @@ class ClashFreak(commands.Bot):
             chunk_guilds_at_startup=False,
             heartbeat_timeout=150.0,
             strip_after_prefix=True,
-            activity=discord.Game(name='+help'),
+            activity=discord.Game(name="+help"),
             allowed_mentions=allowed_mentions,
-            intents=intents
+            intents=intents,
         )
 
-        self.version = 'v3.0'
+        self.version = "v3.0"
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
@@ -82,11 +82,14 @@ class ClashFreak(commands.Bot):
         self.maintenance = False
 
         self.scheduler = AsyncIOScheduler()
-        self.time_zone = pytz.timezone('Asia/Kolkata')
+        self.time_zone = pytz.timezone("Asia/Kolkata")
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
-        self.error_webhook = discord.Webhook.partial(id=config.error_hook_id, token=config.error_hook_token,
-                                                     adapter=discord.AsyncWebhookAdapter(session=self.session))
+        self.error_webhook = discord.Webhook.partial(
+            id=config.error_hook_id,
+            token=config.error_hook_token,
+            adapter=discord.AsyncWebhookAdapter(session=self.session),
+        )
 
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
@@ -111,7 +114,7 @@ class ClashFreak(commands.Bot):
 
         if message.channel.id in self.disable:
             try:
-                if ctx.command.qualified_name == 'enable':
+                if ctx.command.qualified_name == "enable":
                     await ctx.command.invoke(ctx)
                 return
             except AttributeError:
@@ -120,8 +123,10 @@ class ClashFreak(commands.Bot):
         if ctx.command is None:
             if message.reference is None and self.user in message.mentions:
                 try:
-                    await ctx.send(f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
-                                   f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands.")
+                    await ctx.send(
+                        f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
+                        f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands."
+                    )
                 except discord.HTTPException:
                     return
             return
@@ -133,7 +138,7 @@ class ClashFreak(commands.Bot):
         try:
             return await error_handler(ctx, exception)
         except Exception as exc:
-            log.exception('exception when logging command error', exc_info=exc)
+            log.exception("exception when logging command error", exc_info=exc)
 
     async def on_error(self, event_method, *args, **kwargs):
         return await discord_event_error(self, event_method, *args, **kwargs)
@@ -144,7 +149,7 @@ class ClashFreak(commands.Bot):
 
         self.ready = True
         self.scheduler.start()
-        print(f'Started successfully. Current latency is {self.latency * 1000}ms')
+        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
     async def close(self):
         await self.session.close()
@@ -155,7 +160,7 @@ class ClashFreak(commands.Bot):
             try:
                 self.load_extension(extension)
             except (commands.ExtensionError, ImportError):
-                log.exception(f'Failed to load extension {extension}')
+                log.exception(f"Failed to load extension {extension}")
 
     @classmethod
     async def run(cls, **kwargs):

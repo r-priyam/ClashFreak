@@ -9,7 +9,7 @@ from cogs.utils.helper_classes import EmbedHelper
 
 
 class _ContextDBAcquire:
-    __slots__ = ('ctx', 'timeout')
+    __slots__ = ("ctx", "timeout")
 
     def __init__(self, ctx, timeout):
         self.ctx = ctx
@@ -35,25 +35,25 @@ class Context(commands.Context):
         self.pool = self.bot.db
         self.coc = self.bot.coc
         self._db = None
-        self.green = 0x4c9a48
-        self.red = 0xff3333
+        self.green = 0x4C9A48
+        self.red = 0xFF3333
         self.error_helper = EmbedHelper(self.bot)
 
     async def entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
-        output = ['```']
+        output = ["```"]
         for name, entry in entries:
-            output.append(f'{name:<{width}}: {entry}')
-        output.append('```')
-        await self.send('\n'.join(output))
+            output.append(f"{name:<{width}}: {entry}")
+        output.append("```")
+        await self.send("\n".join(output))
 
     async def indented_entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
-        output = ['```']
+        output = ["```"]
         for name, entry in entries:
-            output.append(f'\u200b{name:>{width}}: {entry}')
-        output.append('```')
-        await self.send('\n'.join(output))
+            output.append(f"\u200b{name:>{width}}: {entry}")
+        output.append("```")
+        await self.send("\n".join(output))
 
     @property
     def session(self):
@@ -61,13 +61,13 @@ class Context(commands.Context):
 
     async def disambiguate(self, matches, entry):
         if len(matches) == 0:
-            raise ValueError('No results found.')
+            raise ValueError("No results found.")
 
         if len(matches) == 1:
             return matches[0]
 
-        await self.send('There are too many matches... Which one did you mean? **Only say the number**.')
-        await self.send('\n'.join(f'{index}: {entry(item)}' for index, item in enumerate(matches, 1)))
+        await self.send("There are too many matches... Which one did you mean? **Only say the number**.")
+        await self.send("\n".join(f"{index}: {entry(item)}" for index, item in enumerate(matches, 1)))
 
         def check(m):
             return m.content.isdigit() and m.author.id == self.author.id and m.channel.id == self.channel.id
@@ -78,22 +78,23 @@ class Context(commands.Context):
         try:
             for i in range(3):
                 try:
-                    message = await self.bot.wait_for('message', check=check, timeout=30.0)
+                    message = await self.bot.wait_for("message", check=check, timeout=30.0)
                 except asyncio.TimeoutError:
-                    raise ValueError('Took too long. Goodbye.')
+                    raise ValueError("Took too long. Goodbye.")
 
                 index = int(message.content)
                 try:
                     return matches[index - 1]
                 except:
-                    await self.send(f'Please give me a valid number. {2 - i} tries remaining...')
+                    await self.send(f"Please give me a valid number. {2 - i} tries remaining...")
 
-            raise ValueError('Too many tries. Goodbye.')
+            raise ValueError("Too many tries. Goodbye.")
         finally:
             await self.acquire()
 
-    async def prompt(self, message, *, timeout=60.0, delete_after=True, reacquire=True, author_id=None,
-                     additional_options=0):
+    async def prompt(
+        self, message, *, timeout=60.0, delete_after=True, reacquire=True, author_id=None, additional_options=0
+    ):
         """An interactive reaction confirmation dialog.
         Parameters
         -----------
@@ -119,13 +120,15 @@ class Context(commands.Context):
         """
 
         if not self.channel.permissions_for(self.me).add_reactions:
-            raise RuntimeError('Bot does not have Add Reactions permission.')
+            raise RuntimeError("Bot does not have Add Reactions permission.")
 
-        fmt = f'{message}\n\nReact with \N{WHITE HEAVY CHECK MARK} to confirm or \N{CROSS MARK} to deny.'
+        fmt = f"{message}\n\nReact with \N{WHITE HEAVY CHECK MARK} to confirm or \N{CROSS MARK} to deny."
 
         if additional_options > 0:
-            fmt = f'{message}\n\nReact with 1\N{combining enclosing keycap} for option 1, ' \
-                  f'2\N{combining enclosing keycap} for option 2, etc. or \N{CROSS MARK} to select none.'
+            fmt = (
+                f"{message}\n\nReact with 1\N{combining enclosing keycap} for option 1, "
+                f"2\N{combining enclosing keycap} for option 2, etc. or \N{CROSS MARK} to select none."
+            )
 
         author_id = author_id or self.author.id
         msg = await self.send(embed=discord.Embed(description=fmt))
@@ -139,30 +142,30 @@ class Context(commands.Context):
                 return False
 
             codepoint = str(payload.emoji)
-            if codepoint == '\N{WHITE HEAVY CHECK MARK}':
+            if codepoint == "\N{WHITE HEAVY CHECK MARK}":
                 confirm = True
                 return True
-            elif codepoint == '\N{CROSS MARK}':
+            elif codepoint == "\N{CROSS MARK}":
                 confirm = False
                 return True
             for i in range(additional_options):
-                if codepoint == f'{i + 1}\N{combining enclosing keycap}':
+                if codepoint == f"{i + 1}\N{combining enclosing keycap}":
                     confirm = i
                     return True
 
             return False
 
         if not additional_options:
-            await msg.add_reaction('\N{WHITE HEAVY CHECK MARK}')
-        await msg.add_reaction('\N{CROSS MARK}')
+            await msg.add_reaction("\N{WHITE HEAVY CHECK MARK}")
+        await msg.add_reaction("\N{CROSS MARK}")
         for i in range(additional_options):
-            await msg.add_reaction(f'{i + 1}\N{combining enclosing keycap}')
+            await msg.add_reaction(f"{i + 1}\N{combining enclosing keycap}")
 
         if reacquire:
             await self.release()
 
         try:
-            await self.bot.wait_for('raw_reaction_add', check=check, timeout=timeout)
+            await self.bot.wait_for("raw_reaction_add", check=check, timeout=timeout)
         except asyncio.TimeoutError:
             confirm = None
 
@@ -178,13 +181,13 @@ class Context(commands.Context):
     @staticmethod
     def tick(opt=True, label=None):
         lookup = {
-            True: '<:green:770283297422835722>',
-            False: '<:red:854787358394417182>',
-            None: '<:red:854787358394417182>',
+            True: "<:green:770283297422835722>",
+            False: "<:red:854787358394417182>",
+            None: "<:red:854787358394417182>",
         }
-        emoji = lookup.get(opt, '<:red:854787358394417182>')
+        emoji = lookup.get(opt, "<:red:854787358394417182>")
         if label is not None:
-            return f'{emoji}: {label}'
+            return f"{emoji}: {label}"
         return emoji
 
     async def confirm(self, opt=True):
@@ -231,7 +234,7 @@ class Context(commands.Context):
         If no command is given, then it'll show help for the current
         command.
         """
-        cmd = self.bot.get_command('help')
+        cmd = self.bot.get_command("help")
         command = command or self.command.qualified_name
         await self.invoke(cmd, command=command)
 

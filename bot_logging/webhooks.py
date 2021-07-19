@@ -4,7 +4,7 @@ import aiohttp
 import discord
 from discord.ext import tasks
 
-__all__ = ('EmbedWebhookLogger',)
+__all__ = ("EmbedWebhookLogger",)
 
 
 class EmbedWebhookLogger:
@@ -16,8 +16,9 @@ class EmbedWebhookLogger:
         self._to_log = []
 
         self._session = aiohttp.ClientSession()
-        self._webhook = discord.Webhook.from_url(self._webhook_url,
-                                                 adapter=discord.AsyncWebhookAdapter(session=self._session))
+        self._webhook = discord.Webhook.from_url(
+            self._webhook_url, adapter=discord.AsyncWebhookAdapter(session=self._session)
+        )
 
         # setup loop
         self._loop.start()
