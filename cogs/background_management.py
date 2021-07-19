@@ -120,7 +120,8 @@ class BackgroundManagement(commands.Cog):
             )
             e = ""
             colour = await clan_embed_colour(clan.level)
-            async for i, player in enumerate(clan.get_detailed_members(), start=1):
+            data = await clan.get_detailed_members().flatten()
+            for i, player in enumerate(data, start=1):
                 name = player.name
                 attack_win = player.attack_wins
                 defense_win = player.defense_wins
