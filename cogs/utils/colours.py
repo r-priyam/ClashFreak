@@ -15,6 +15,8 @@ async def clan_embed_colour(level):
         return 0xDC9500
     elif level > 20:
         return 0x590099
+    else:
+        return 0x3498db
 
 
 async def player_embed_colour(level):
