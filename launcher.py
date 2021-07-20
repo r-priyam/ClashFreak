@@ -134,7 +134,7 @@ class Cache:
 
     @property
     async def guilds_prefixes(self) -> Dict[int, Any]:
-        query = """SELECT guild_id, guild_prefix FROM guilds_config"""
+        query = """SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix IS NOT NULL"""
         fetch = await self.pool.fetch(query)
         return {n["guild_id"]: n["guild_prefix"] for n in fetch}
 
