@@ -25,6 +25,7 @@ coc_client = coc.login(
     key_count=5,
     throttle_limit=40,
     throttler=coc.BatchThrottler,
+    cache_max_size=1000,
 )
 
 coc_last_online = coc.login(
@@ -35,7 +36,7 @@ coc_last_online = coc.login(
     key_count=3,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=2000,
+    cache_max_size=1000,
 )
 
 coc_client_events = coc.login(
@@ -46,7 +47,7 @@ coc_client_events = coc.login(
     key_count=2,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=2000,
+    cache_max_size=1000,
 )
 
 coc_client_imp = coc.login(
@@ -57,7 +58,7 @@ coc_client_imp = coc.login(
     key_count=3,
     throttle_limit=20,
     throttler=coc.BatchThrottler,
-    cache_max_size=2000,
+    cache_max_size=1000,
 )
 coc_war = coc.login(
     config.war_email,
@@ -67,7 +68,7 @@ coc_war = coc.login(
     key_count=3,
     throttle_limit=30,
     throttler=coc.BatchThrottler,
-    cache_max_size=2000,
+    cache_max_size=1000,
 )
 
 coc_donations = coc.login(
@@ -231,6 +232,8 @@ async def main():
     try:
         with setup_log():
             await run_bot()
+    except Exception as e:
+        print(f"Error occurred while starting the bot. {e}")
     finally:
         print("Closing the bot")
 
