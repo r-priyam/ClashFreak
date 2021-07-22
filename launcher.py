@@ -2,7 +2,7 @@ import asyncio
 import contextlib
 import json
 import logging
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 import asyncpg
 import coc
@@ -18,69 +18,84 @@ except ImportError:
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
-coc_client = coc.login(
-    config.coc_email,
-    config.def_password,
-    key_names=config.coc_client_name,
-    key_count=5,
-    throttle_limit=40,
-    throttler=coc.BatchThrottler,
-    cache_max_size=1000,
-)
+if config.live:
+    coc_client = coc.login(
+        config.coc_email,
+        config.def_password,
+        key_names=config.coc_client_name,
+        key_count=5,
+        throttle_limit=40,
+        throttler=coc.BatchThrottler,
+        cache_max_size=1000,
+    )
 
-coc_last_online = coc.login(
-    config.last_online_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_last_online_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=1000,
-)
+    coc_last_online = coc.login(
+        config.last_online_email,
+        config.def_password,
+        client=coc.EventsClient,
+        key_names=config.coc_last_online_name,
+        key_count=3,
+        throttle_limit=20,
+        throttler=coc.BatchThrottler,
+        cache_max_size=1000,
+    )
 
-coc_client_events = coc.login(
-    config.coc_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_client_events_name,
-    key_count=2,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=1000,
-)
+    coc_client_events = coc.login(
+        config.coc_email,
+        config.def_password,
+        client=coc.EventsClient,
+        key_names=config.coc_client_events_name,
+        key_count=2,
+        throttle_limit=20,
+        throttler=coc.BatchThrottler,
+        cache_max_size=1000,
+    )
 
-coc_client_imp = coc.login(
-    config.coc_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_client_imp_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=1000,
-)
-coc_war = coc.login(
-    config.war_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_war_name,
-    key_count=3,
-    throttle_limit=30,
-    throttler=coc.BatchThrottler,
-    cache_max_size=1000,
-)
+    coc_client_imp = coc.login(
+        config.coc_email,
+        config.def_password,
+        client=coc.EventsClient,
+        key_names=config.coc_client_imp_name,
+        key_count=3,
+        throttle_limit=20,
+        throttler=coc.BatchThrottler,
+        cache_max_size=1000,
+    )
+    coc_war = coc.login(
+        config.war_email,
+        config.def_password,
+        client=coc.EventsClient,
+        key_names=config.coc_war_name,
+        key_count=3,
+        throttle_limit=30,
+        throttler=coc.BatchThrottler,
+        cache_max_size=1000,
+    )
 
-coc_donations = coc.login(
-    config.donation_email,
-    config.def_password,
-    client=coc.EventsClient,
-    key_names=config.coc_donation_name,
-    key_count=3,
-    throttle_limit=20,
-    throttler=coc.BatchThrottler,
-    cache_max_size=None,
-)
+    coc_donations = coc.login(
+        config.donation_email,
+        config.def_password,
+        client=coc.EventsClient,
+        key_names=config.coc_donation_name,
+        key_count=3,
+        throttle_limit=20,
+        throttler=coc.BatchThrottler,
+        cache_max_size=None,
+    )
+else:
+    try:
+        with open("keys.json", 'r') as f:
+            keys = json.load(f)['keys']
+    except FileNotFoundError:
+        keys = []
+
+    client = coc.login_with_keys(*keys, client=coc.EventsClient, throttle_limit=20, throttler=coc.BatchThrottler)
+    coc_client = client
+    coc_war = client
+    coc_donations = client
+    coc_client_imp = client
+    coc_last_online = client
+    coc_client_events = client
 
 
 class DatabasePool:
