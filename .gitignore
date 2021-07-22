@@ -6,3 +6,4 @@ cogs/test.py
 *.log
 cwl_excel_files
 venv
+keys.json
