@@ -1,9 +1,10 @@
 import datetime
 import logging
+import traceback
 
 import aiohttp
 import discord
-import pytz
+import pytz  # type: ignore
 import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
@@ -59,7 +60,7 @@ def _prefix_callable(bot, msg):
 
 
 class ClashFreak(commands.Bot):
-    def __init__(self):
+    def __init__(self, **kwargs):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         super().__init__(
             command_prefix=_prefix_callable,
@@ -72,16 +73,32 @@ class ClashFreak(commands.Bot):
             allowed_mentions=allowed_mentions,
             intents=intents,
         )
-
         self.version = "v3.0"
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
-        self.ready = False
-        self.blacklisted = []
+        self.db = kwargs.pop("db")
+        self.prefixes = kwargs.pop("prefixes")
+        self.disable = kwargs.pop("disable")
+        self.blacklisted = kwargs.pop("blacklisted")
+        self.blacklisted_guilds = kwargs.pop("blacklisted_guilds")
         self.maintenance = False
 
+        self.coc = kwargs.pop("coc")
+        self.coc_war = kwargs.pop("coc_war")
+        self.coc_donation = kwargs.pop("coc_donation")
+        self.coc_events_imp = kwargs.pop("coc_events_imp")
+        self.coc_last_online = kwargs.pop("coc_last_online")
+        self.coc_events = kwargs.pop("coc_events")
+
+        self.clan_games_tags = kwargs.pop("clan_games_tags")
+        self.last_online_tags = kwargs.pop("last_online_tags")
+        self.clan_donation_tags = kwargs.pop("clan_donation_tags")
+        self.donation_board_tags = kwargs.pop("donation_board_tags")
+        self.clan_member_logs_tags = kwargs.pop("clan_member_logs_tags")
+
         self.scheduler = AsyncIOScheduler()
+        self.scheduler.start()
         self.time_zone = pytz.timezone("Asia/Kolkata")
         self.start_time = datetime.datetime.utcnow()
         self.session = aiohttp.ClientSession(loop=self.loop)
@@ -90,6 +107,12 @@ class ClashFreak(commands.Bot):
             token=config.error_hook_token,
             adapter=discord.AsyncWebhookAdapter(session=self.session),
         )
+
+        for extension in initial_extensions:
+            try:
+                self.load_extension(extension)
+            except Exception:
+                traceback.print_exc()
 
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
@@ -112,7 +135,7 @@ class ClashFreak(commands.Bot):
         if ctx.author.id in self.blacklisted:
             return
 
-        if message.channel.id in self.disable:
+        if message.channel.id in self.disable and ctx.command:
             try:
                 if ctx.command.qualified_name == "enable":
                     await ctx.command.invoke(ctx)
@@ -144,32 +167,14 @@ class ClashFreak(commands.Bot):
         return await discord_event_error(self, event_method, *args, **kwargs)
 
     async def on_ready(self):
-        if self.ready:
-            return
-
-        self.ready = True
-        self.scheduler.start()
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+
+    async def run(self, *args):
+        try:
+            await self.start(*args, reconnect=True)
+        except KeyboardInterrupt:
+            await self.close()
 
     async def close(self):
         await self.session.close()
         await super().close()
-
-    def load_cogs(self):
-        for extension in initial_extensions:
-            try:
-                self.load_extension(extension)
-            except (commands.ExtensionError, ImportError):
-                log.exception(f"Failed to load extension {extension}")
-
-    @classmethod
-    async def run(cls, **kwargs):
-        self = cls()
-        for attr, value in kwargs.items():
-            setattr(self, attr, value)
-        self.load_cogs()
-
-        try:
-            await self.start(config.bot_token, reconnect=True)
-        finally:
-            await self.close()

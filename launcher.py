@@ -2,7 +2,7 @@ import asyncio
 import contextlib
 import json
 import logging
-from typing import Any, Dict, List
+from typing import Dict, List
 
 import asyncpg
 import coc
@@ -18,8 +18,7 @@ except ImportError:
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 
-if config.live:
-    coc_client = coc.login(
+coc_client = coc.login(
         config.coc_email,
         config.def_password,
         key_names=config.coc_client_name,
@@ -29,7 +28,7 @@ if config.live:
         cache_max_size=1000,
     )
 
-    coc_last_online = coc.login(
+coc_last_online = coc.login(
         config.last_online_email,
         config.def_password,
         client=coc.EventsClient,
@@ -40,7 +39,7 @@ if config.live:
         cache_max_size=1000,
     )
 
-    coc_client_events = coc.login(
+coc_client_events = coc.login(
         config.coc_email,
         config.def_password,
         client=coc.EventsClient,
@@ -51,7 +50,7 @@ if config.live:
         cache_max_size=1000,
     )
 
-    coc_client_imp = coc.login(
+coc_client_imp = coc.login(
         config.coc_email,
         config.def_password,
         client=coc.EventsClient,
@@ -61,7 +60,7 @@ if config.live:
         throttler=coc.BatchThrottler,
         cache_max_size=1000,
     )
-    coc_war = coc.login(
+coc_war = coc.login(
         config.war_email,
         config.def_password,
         client=coc.EventsClient,
@@ -72,7 +71,7 @@ if config.live:
         cache_max_size=1000,
     )
 
-    coc_donations = coc.login(
+coc_donations = coc.login(
         config.donation_email,
         config.def_password,
         client=coc.EventsClient,
@@ -82,20 +81,6 @@ if config.live:
         throttler=coc.BatchThrottler,
         cache_max_size=None,
     )
-else:
-    try:
-        with open("keys.json", 'r') as f:
-            keys = json.load(f)['keys']
-    except FileNotFoundError:
-        keys = []
-
-    client = coc.login_with_keys(*keys, client=coc.EventsClient, throttle_limit=20, throttler=coc.BatchThrottler)
-    coc_client = client
-    coc_war = client
-    coc_donations = client
-    coc_client_imp = client
-    coc_last_online = client
-    coc_client_events = client
 
 
 class DatabasePool:
@@ -149,7 +134,7 @@ class Cache:
         return [n[0] for n in fetch]
 
     @property
-    async def guilds_prefixes(self) -> Dict[int, Any]:
+    async def guilds_prefixes(self) -> Dict[int, str]:
         query = """SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix IS NOT NULL"""
         fetch = await self.pool.fetch(query)
         return {n["guild_id"]: n["guild_prefix"] for n in fetch}
@@ -220,7 +205,6 @@ async def run_bot():
         print("Failed to establish the database connection. Exiting!")
         return
 
-    bot = ClashFreak()
     cache = Cache(database)
     kwargs = {
         "db": database,
@@ -240,7 +224,8 @@ async def run_bot():
         "donation_board_tags": await cache.don_board_tags,
         "clan_member_logs_tags": await cache.clan_log_tags,
     }
-    await bot.run(**kwargs)
+    bot = ClashFreak(**kwargs)
+    await bot.run(config.bot_token)
 
 
 async def main():
