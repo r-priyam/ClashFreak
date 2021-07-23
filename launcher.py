@@ -47,7 +47,7 @@ coc_client_events = coc.login(
         key_count=2,
         throttle_limit=20,
         throttler=coc.BatchThrottler,
-        cache_max_size=1000,
+        cache_max_size=None,
     )
 
 coc_client_imp = coc.login(
