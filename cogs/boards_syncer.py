@@ -23,7 +23,7 @@ class Details:
 
     def __init__(self, bot, **kwargs) -> None:
         self.bot = bot
-        data = kwargs.get
+        data = kwargs.pop
         self.clan = data("clan")
         self.channel_id = data("channel_id")
         self.message_id = data("message_id")
@@ -229,7 +229,7 @@ class BoardsSyncer(commands.Cog):
         log.warn(f"Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     async def safe_edit_clan_games_board(self, details: Details) -> None:
-        query = """UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"""
+        query = """UPDATE clan_cg_board SET channel_id = NULL, message_id = NULL WHERE clan_tag = $1"""
 
         if details.channel is None:
             await self.bot.db.execute(query, details.clan.tag)
@@ -251,7 +251,8 @@ class BoardsSyncer(commands.Cog):
         if self.bot.maintenance:
             return
 
-        query = "SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL"
+        query = """SELECT clan_tag, channel_id, message_id from clan_cg_board WHERE message_id IS NOT NULL AND
+                   channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
 
         data = {n["clan_tag"]: {"channel": n["channel_id"], "message": n["message_id"]} for n in fetch}
