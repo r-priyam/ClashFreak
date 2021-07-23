@@ -427,13 +427,6 @@ class StartCommands(commands.Cog, name="Start"):
         if fetch and ctx.channel.id == fetch["channel_id"]:
             return await self.already_running_error(ctx, 0, clan, "Clan Games Board")
 
-        query_clan_games = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, clan_name, clan_tag)
-                              SELECT x.player_name, x.player_tag, x.cg_points, x.clan_name, x.clan_tag FROM
-                              jsonb_to_recordset($1::jsonb) AS x (player_name TEXT, player_tag TEXT, cg_points BIGINT,
-                              clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE SET cg_point =
-                              excluded.cg_point, clan_name = excluded.clan_name, clan_tag = excluded.clan_tag
-                            """
-
         query = """INSERT INTO clan_cg_board (guild_id, channel_id, clan_tag) VALUES ($1, $2, $3) ON CONFLICT (clan_tag)
                    DO UPDATE SET guild_id = excluded.guild_id, channel_id = excluded.channel_id, clan_tag =
                    excluded.clan_tag
@@ -443,19 +436,6 @@ class StartCommands(commands.Cog, name="Start"):
         if clan_check is not True:
             return await ctx.send(embed=clan_check)
 
-        to_insert = []
-        async for player in clan.get_detailed_members():
-            to_insert.append(
-                {
-                    "player_name": player.name,
-                    "player_tag": player.tag,
-                    "cg_points": player.get_achievement("Games Champion").value,
-                    "clan_name": player.clan.name,
-                    "clan_tag": player.clan.tag,
-                }
-            )
-            await asyncio.sleep(0.01)
-        await ctx.db.execute(query_clan_games, to_insert)
         if clan.tag not in self.bot.clan_games_tags:
             self.bot.clan_games_tags.append(clan.tag)
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
