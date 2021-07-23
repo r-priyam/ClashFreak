@@ -183,7 +183,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
 
     @commands.group(name="reload", hidden=True, invoke_without_command=True)
     async def _reload(self, ctx, *, module):
-        """Reloads a module."""
         try:
             self.bot.reload_extension(module)
         except commands.ExtensionError as e:
@@ -218,8 +217,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
 
     @_reload.command(name="all", hidden=True)
     async def _reload_all(self, ctx):
-        """Reloads all modules, while pulling from git."""
-
         async with ctx.typing():
             stdout, stderr = await self.run_process("git pull")
 
@@ -357,7 +354,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.command(hidden=True)
     @commands.is_owner()
     async def sql(self, ctx, *, query: str):
-        """Run some SQL."""
         results, timer = await self.execute_sql(ctx, query)
         if not timer:
             return await self.safe_send(ctx, results)
@@ -411,9 +407,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         to_fetch = await self.bot.db.fetch("""SELECT player_tag FROM last_online_data WHERE clan_tag=$1""", clan_tag)
         clan = await self.bot.coc.get_clan(clan_tag)
         async for player in clan.get_detailed_members():
-            if player.tag in [n[0] for n in to_fetch]:
-                pass
-            else:
+            if player.tag not in [n[0] for n in to_fetch]:
                 query = """INSERT INTO last_online_data (clan_name, clan_tag, player_name, player_tag)
                            VALUES ($1, $2, $3, $4)"""
                 await self.bot.db.execute(query, player.clan.name, player.clan.tag, player.name, player.tag)
