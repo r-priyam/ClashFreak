@@ -341,10 +341,13 @@ class StartCommands(commands.Cog, name="Start"):
         if clan_check is not True:
             return await ctx.send(embed=clan_check)
 
-        e = ""
         colour = await clan_embed_colour(clan.level)
-        async for i, player in enumerate(clan.get_detailed_members(), start=1):
-            e += f"{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n"
+        data = await clan.get_detailed_members().flatten()
+        e = "".join(
+            f"{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n"
+            for i, player in enumerate(data, start=1)
+        )
+
         embed = discord.Embed(
             description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=datetime.utcnow()
         )
