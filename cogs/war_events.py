@@ -3,9 +3,9 @@ import datetime
 import logging
 import traceback
 
-import discord
 from apscheduler.triggers.cron import CronTrigger
 from asyncpg import PostgresConnectionError
+import discord
 from discord.ext import commands, tasks
 
 from cogs.utils import emojis
@@ -31,11 +31,6 @@ class WarEvents(commands.Cog):
         self.bot.scheduler.add_job(
             self.load_cwl_checker, CronTrigger(day="01", hour="13", minute="30", timezone=self.bot.time_zone)
         )
-        self.tasks = [self.check_clan_war]
-
-    @property
-    def cog_tasks(self) -> tasks:
-        return self.tasks
 
     def cog_unload(self):
         self.check_clan_war.cancel()
@@ -108,7 +103,7 @@ class WarEvents(commands.Cog):
                         query = """UPDATE clan_war_feed SET update = TRUE WHERE clan_tag = $1"""
                         await self.bot.db.execute(query, war.clan.tag)
                     elif war.state == "warEnded":
-                        end_message = await war_message(war)
+                        end_message = await war_message(war, set_footer=True)
                         missed_message = await self.attacks_message(war)
                         to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message =
                                            TRUE WHERE clan_tag = $1"""
@@ -135,7 +130,7 @@ class WarEvents(commands.Cog):
                             except (discord.Forbidden, discord.NotFound):
                                 await self.bot.db.execute(to_update, war.clan.tag)
                 else:
-                    message = await war_message(war)
+                    message = await war_message(war, set_footer=True)
                     try:
                         channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
                     except (discord.Forbidden, discord.NotFound):
@@ -177,7 +172,7 @@ class WarEvents(commands.Cog):
                                 await self.bot.db.execute(query, self.war_batch_data)
                                 self.war_batch_data.clear()
                     else:
-                        end_message = await war_message(war)
+                        end_message = await war_message(war, set_footer=True)
                         missed_message = await self.attacks_message(war)
                         to_update = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message =
                                        TRUE, opponent_tag = $1 WHERE clan_tag = $2"""
