@@ -117,6 +117,29 @@ async def war_message(war, set_footer=False):
     return e
 
 
+def war_attacks(war):
+    if war.type == "random":
+        max_attacks = 2
+    else:
+        max_attacks = max(len(member.attacks) for member in war.clan.members)
+
+    missed_attacks = [
+        (member.map_position, member.name, max_attacks - len(member.attacks))
+        for member in war.clan.members
+        if len(member.attacks) != max_attacks
+    ]
+    missed_attacks.sort(key=lambda x: x[0])
+    print(missed_attacks)
+
+    one_attack = "".join(
+        f"{green_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] == 1
+    )
+    two_attack = "".join(
+        f"{red_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] != 1
+    )
+    return one_attack, two_attack
+
+
 async def cwl_prep_message(war, cwl_round):
     time = f"{human_timedelta(war.start_time.time, brief=True)} for Battle day"
     e = discord.Embed(title="", colour=0xF2800F, timestamp=datetime.utcnow())

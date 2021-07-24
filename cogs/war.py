@@ -4,7 +4,7 @@ from discord.ext import commands
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserWarConverter
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.war_events_helper import war_message
+from cogs.utils.war_events_helper import war_attacks, war_message
 
 
 # noinspection PyBroadException
@@ -56,7 +56,6 @@ class War(commands.Cog):
 
     @staticmethod
     async def remaining_attack(ctx, war):
-        colour = await clan_embed_colour(war.clan.level)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         msg = await ctx.send(embed=embed)
 
@@ -65,52 +64,27 @@ class War(commands.Cog):
             embed.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
             return await msg.edit(embed=embed)
 
-        war_attacks, one_attack, two_attacks = [], "", ""
-        for attack in war.attacks:
-            war_attacks.append(attack.attacker_tag)
-        for member in war.clan.members:
-            summary = war_attacks.count(member.tag)
-            if summary == 1:
-                one_attack += f"`{member.map_position:<3}{member.name:<17}`\n"
-            elif summary == 2:
-                continue
-            else:
-                two_attacks += f"`{member.map_position:<3}{member.name:<17}`\n"
-        if war.state == "inWar":
-            if war.clan.attacks_used == 0:
-                text = "**War just started and No one attacked yet!**"
-            elif not one_attack:
-                text = f"**2 Attacks Remaining -**\n{two_attacks}"
-            elif not two_attacks:
-                text = f"**1 Attack Remaining -**\n{one_attack}"
-            elif war.team_size * 2 == war.clan.attacks_used:
-                text = "**All attacks are completed..Well done**"
-            else:
-                text = f"**1 Attack Remaining -**\n{one_attack}\n**2 Attacks Remaining -**\n{two_attacks}"
+        one, two = war_attacks(war)
+        if len(one) > 0:
+            embed = discord.Embed(colour=await clan_embed_colour(war.clan.level))
+            embed.title = war.clan.name
+            embed.url = war.clan.share_link
+            embed.set_thumbnail(url=war.clan.badge.small)
+            text = "Remaining" if war.state != "warEnded" else "Missed"
+            embed.description = f"War against: {war.opponent.name}\n\n**One Attack {text}:**\n{one}"
+            await msg.edit(embed=embed)
 
-            e = discord.Embed(
-                description=f"**War Against**\n{war.opponent.name}\n\n**War State**\nBattle Day\n\n{text}",
-                colour=colour,
-            )
-            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
-            await msg.edit(embed=e)
-        elif war.state == "warEnded":
-            if war.clan.attacks_used == 0:
-                text = f"**2 Attacks Missed -**\n{two_attacks}"
-            elif not one_attack:
-                text = f"**2 Attacks Missed -** -\n{two_attacks}"
-            elif not two_attacks:
-                text = f"**1 Attack Missed -** -\n{one_attack}"
-            elif war.team_size * 2 == war.clan.attacks_used:
-                text = "**All attacks are completed..Well done**"
+        if len(two) > 0:
+            embed = discord.Embed(colour=await clan_embed_colour(war.clan.level))
+            embed.title = war.clan.name
+            embed.url = war.clan.share_link
+            embed.set_thumbnail(url=war.clan.badge.small)
+            text = "Remaining" if war.state != "warEnded" else "Missed"
+            embed.description = f"War against: {war.opponent.name}\n\n**Two Attacks {text}:**\n{two}"
+            if len(one) > 0:
+                await ctx.send(embed=embed)
             else:
-                text = f"**1 Attack Missed -**\n{one_attack}\n**2 Attacks Missed -**\n{two_attacks}"
-            e = discord.Embed(
-                description=f"**War Ended Against**\n{war.opponent.name}\n\n**War State**\nWar Ended\n\n{text}",
-                colour=colour,
-            )
-            e.set_author(name=f"{war.clan.name}", icon_url=f"{war.clan.badge.medium}")
-            await msg.edit(embed=e)
+                await msg.edit(embed=embed)
 
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)
