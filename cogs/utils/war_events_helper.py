@@ -76,7 +76,7 @@ async def war_message(war, set_footer=False):
         )
         e.add_field(name=war.opponent.name, value=f"\u200b{composition_format(war.opponent, war.status)}", inline=False)
         if set_footer:
-            e.timestamp = datetime.utcnow()
+            e.timestamp = war.start_time.time
             e.set_footer(text="Starting ")
         return e
 
@@ -129,7 +129,6 @@ def war_attacks(war):
         if len(member.attacks) != max_attacks
     ]
     missed_attacks.sort(key=lambda x: x[0])
-    print(missed_attacks)
 
     one_attack = "".join(
         f"{green_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] == 1
