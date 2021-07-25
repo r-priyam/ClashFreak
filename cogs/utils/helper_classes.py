@@ -1,6 +1,8 @@
 import datetime
+import random
 
 import discord
+from discord.ext import commands
 
 from cogs.utils import emojis
 
@@ -161,3 +163,96 @@ class ClanWarLeagueHelper:
             "lost": "War Lost",
         }
         return f'{text.get(self.war.status, "")} Round #{await self.round_number}'
+
+
+CLAN_LABELS = [
+    "Clan Wars",
+    "Clan War League",
+    "Trophy Pushing",
+    "Friendly Wars",
+    "Clan Games",
+    "Builder Base",
+    "Base Designing",
+    "International",
+    "Farming",
+    "Donations",
+    "Friendly",
+    "Talkative",
+    "Underdog",
+    "Relaxed",
+    "Competitive",
+    "Newbie Friendly",
+]
+
+
+class Verification:
+    def __init__(self, ctx, clan, fetch_clan) -> None:
+        self.ctx = ctx
+        self.guild_id = fetch_clan.get("guild_id")
+        self.label = fetch_clan.get("label")
+        self.state = fetch_clan.get("state")
+        self.clan_tag = fetch_clan.get("clan_tag")
+        self.clan = clan
+        self.clan_labels = [label.name for label in clan.labels if clan.labels]
+
+    async def verify_guild(self) -> bool:
+        if not self.guild_id:
+            return False
+        if self.ctx.guild_id == self.guild_id and self.state:
+            return True
+        if self.ctx.guild_id == self.guild_id and self.label in self.clan_labels:
+            await self.verification_inserter(
+                self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, True, None
+            )
+            return True
+        return False
+
+    async def verify_player(self) -> bool:
+        query = """SELECT tag FROM players WHERE user_id = $1"""
+        fetch = await self.ctx.db.fetch(query, self.ctx.author.id)
+        if not fetch:
+            return False
+
+        async for player in self.ctx.coc.get_players((n[0] for n in fetch)):
+            return bool(
+                player.clan and str(player.role) in ("Leader", "Co-Leader") and player.clan.tag == self.clan.tag
+            )
+        return False
+
+    async def label_generator(self) -> str:
+        if self.label:
+            return self.label
+        remaining = [x for x in CLAN_LABELS + self.clan_labels if x not in CLAN_LABELS or x not in self.clan_labels]
+        verification_label = random.choice(remaining)
+        await self.verification_inserter(
+            self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, False, verification_label
+        )
+        self.ctx.bot.dispatch("verification_request", self.ctx, self.clan, self.clan_labels, verification_label)
+        return verification_label
+
+    async def verification_send(self):
+        await self.ctx.send(await self.label_generator())
+
+    async def verification_inserter(self, *args):
+        query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label)
+                   VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name =
+                   excluded.guild_name, guild_id = excluded.guild_id, clan_name = excluded.clan_name, state =
+                   excluded.state, label = excluded.label
+                """
+        await self.ctx.db.execute(query, *args)
+        self.ctx.bot.dispatch("verification_completion", self.ctx, self.clan, self.clan_labels, self.label)
+
+    async def verification_check(self):
+        if await self.verify_guild():
+            return True
+        if not await self.verify_guild() and await self.verify_player():
+            return True
+        await self.verification_send()
+
+    @classmethod
+    async def verify(cls, ctx, clan):
+        query = """SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"""
+        fetch = await ctx.db.fetchrow(query, clan.tag)
+        if clan.member_count == 0:
+            raise commands.BadArgument("...")
+        return cls(ctx, clan, dict(fetch) if fetch else {})
