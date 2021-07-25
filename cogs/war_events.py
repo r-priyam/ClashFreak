@@ -238,7 +238,7 @@ class WarEvents(commands.Cog):
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war))
                 return
 
-            log.info("starting war end loop for %s clan tag", war.clan_tag)
+            log.debug("starting war end loop for %s clan tag", war.clan_tag)
             query = """SELECT MAX(attack_order) as max FROM war_attacks WHERE prep_start_time = $1 AND
                 clan_tag = $2"""
             fetch = await self.bot.db.fetch(query, war.preparation_start_time.time, war.clan_tag)
