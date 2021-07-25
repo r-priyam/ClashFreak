@@ -13,7 +13,6 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_message, war_attacks
-from cogs.war_events import WarEvents
 
 log = logging.getLogger("Boards Syncer")
 
