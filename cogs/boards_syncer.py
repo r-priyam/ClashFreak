@@ -12,14 +12,14 @@ from discord.ext import commands, tasks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.war_events_helper import war_message
+from cogs.utils.war_events_helper import war_message, war_attacks
 from cogs.war_events import WarEvents
 
 log = logging.getLogger("Boards Syncer")
 
 
 class Details:
-    __slots__ = ("bot", "clan", "clan_tag", "channel_id", "message_id", "type", "content", "missed_message")
+    __slots__ = ("bot", "clan", "clan_tag", "channel_id", "message_id", "type", "content", "missed_one", "missed_two")
 
     def __init__(self, bot, **kwargs) -> None:
         self.bot = bot
@@ -29,7 +29,8 @@ class Details:
         self.message_id = data("message_id")
         self.type = data("type")
         self.content = data("content")
-        self.missed_message = data("missed_message")
+        self.missed_one = data("missed_one")
+        self.missed_two = data("missed_two")
 
     @property
     def channel(self) -> discord.TextChannel:
@@ -307,10 +308,25 @@ class BoardsSyncer(commands.Cog):
                 log.exception(f"not updating war message for {details.clan.name}({details.clan.tag})")
                 return
 
-            if details.missed_message is not None:
+            if details.missed_one and details.missed_two is not None:
                 try:
-                    await details.channel.send(embed=details.missed_message[0])
-                    await details.channel.send(embed=details.missed_message[1])
+                    e = discord.Embed()
+                    e.title = details.clan.name
+                    e.url = details.clan.share_link
+                    e.set_thumbnail(url=details.clan.badge.small)
+                    if len(details.missed_one) > 0:
+                        e.description = (
+                            f"War Ended Against: {details.clan.opponent.name}\n\n**One Attack Missed:**\n"
+                            f"{details.missed_one}"
+                        )
+                        await details.channel.send(embed=e)
+
+                    if len(details.missed_one) > 0:
+                        e.description = (
+                            f"War Ended Against: {details.clan.opponent.name}\n\n**Two Attacks Missed:**\n"
+                            f"{details.missed_two}"
+                        )
+                        await details.channel.send(embed=e)
                 except discord.HTTPException:
                     log.exception(f"not updating war message for {details.clan.name}({details.clan.tag})")
                     return
@@ -347,7 +363,7 @@ class BoardsSyncer(commands.Cog):
                         count += 1
                         message = await war_message(war)
                         if missed is not True:
-                            missed_message = await WarEvents.attacks_message(war)
+                            one_attack, two_attacks = war_attacks(war)
                             await self.safe_edit_war_message(
                                 Details(
                                     self.bot,
@@ -355,7 +371,8 @@ class BoardsSyncer(commands.Cog):
                                     channel_id=channel_id,
                                     message_id=message_id,
                                     content=message,
-                                    missed_message=missed_message,
+                                    missed_one=one_attack,
+                                    missed_two=two_attacks,
                                 )
                             )
                         else:
