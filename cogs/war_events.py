@@ -224,6 +224,11 @@ class WarEvents(commands.Cog):
             return
 
     async def load_war(self, war):
+        if war.clan_tag in self.war_tasks:
+            return
+        if not (war and war.end_time):
+            log.info("skipping war %s, clan_tag %s", war, war.clan_tag)
+            return
         maybe_load = []
         try:
             now = datetime.datetime.utcnow()
@@ -319,15 +324,9 @@ class WarEvents(commands.Cog):
         try:
             async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch), cache=False, update_cache=False):
                 if war.clan_tag is not None:
+                    await self.load_war(war)
                     syncer = await WarSyncer.war_data(**{"bot": self.bot, "db": self.bot.db, "war": war})
                     await syncer.war_syncer()
-                    print(self.war_tasks)
-                    if war.clan_tag in self.war_tasks:
-                        return
-                    if not (war and war.end_time):
-                        log.info("skipping war %s, clan_tag %s", war, war.clan_tag)
-                        return
-                    await self.load_war(war)
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
 
