@@ -26,10 +26,6 @@ class DataSyncer(commands.Cog):
             CronTrigger(day="22", hour="10", minute="30", second="00", timezone=self.bot.time_zone),
         )
         self.bot.scheduler.add_job(
-            self.clear_clan_activity_data,
-            CronTrigger(day="22", hour="05", minute="30", second="00", timezone=self.bot.time_zone),
-        )
-        self.bot.scheduler.add_job(
             self.donation_board_reset,
             CronTrigger(day="26", hour="10", minute="15", second="00", timezone=self.bot.time_zone),
         )
