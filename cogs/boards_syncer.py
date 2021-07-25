@@ -347,7 +347,7 @@ class BoardsSyncer(commands.Cog):
 
             async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch)):
                 if war.clan.tag is not None:
-                    message = await war_message(war)
+                    message = await war_message(war, set_footer=True)
                     channel_id = clan_details[war.clan.tag].get("channel")
                     message_id = clan_details[war.clan.tag].get("message")
                     missed = clan_details[war.clan.tag].get("missed_message")

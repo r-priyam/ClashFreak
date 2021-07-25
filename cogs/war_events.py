@@ -234,7 +234,7 @@ class WarEvents(commands.Cog):
             now = datetime.datetime.utcnow()
             maybe_load = []
             if war.end_time.time > now:
-                log.info("creating war task for %s clan tag", war.clan_tag)
+                log.debug("creating war task for %s clan tag", war.clan_tag)
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war))
                 return
 
@@ -308,7 +308,7 @@ class WarEvents(commands.Cog):
                        end_time TIMESTAMP) ON CONFLICT (clan_tag, opponent_tag, end_time) DO NOTHING
                     """
             await self.bot.db.execute(query, records)
-            log.info("saving %s missed attacks for %s clan because war ended.", len(result), war.clan.tag)
+            log.debug("saving %s missed attacks for %s clan because war ended.", len(result), war.clan.tag)
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
 
