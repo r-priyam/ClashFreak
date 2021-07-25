@@ -312,7 +312,7 @@ class WarEvents(commands.Cog):
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
 
-    @tasks.loop(seconds=20)
+    @tasks.loop(minutes=10)
     async def check_clan_war(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
