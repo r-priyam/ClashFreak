@@ -323,7 +323,7 @@ class WarEvents(commands.Cog):
 
         try:
             async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch), cache=False, update_cache=False):
-                if war.clan_tag is not None:
+                if war.clan.tag is not None:
                     await self.load_war(war)
                     syncer = await WarSyncer.war_data(**{"bot": self.bot, "db": self.bot.db, "war": war})
                     await syncer.war_syncer()
