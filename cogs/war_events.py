@@ -17,11 +17,10 @@ class WarSyncer:
         self.bot = bot
         self.db = db
         self.war = war
-        self.clan_tag: str = fetch["clan_tag"]
         self.opponent_tag: str = fetch["opponent_tag"]
         self._channel_id: int = fetch["channel_id"]
         self.message_id: int = fetch["message_id"]
-        self.update: bool = fetch["update"]
+        self.update = fetch["update"]
         self.missed_message = fetch["missed_message"]
 
     def war_check(self) -> bool:
@@ -32,7 +31,7 @@ class WarSyncer:
 
     async def stop_war_feed(self) -> None:
         query = """UPDATE clan_war_feed SET channel_id = NULL WHERE clan_tag = $1"""
-        await self.db.execute(query, self.clan_tag)
+        await self.db.execute(query, self.war.clan.tag)
 
     async def war_end_updater(self) -> None:
         query = """UPDATE clan_war_feed SET message_id = NULL, update = NULL, missed_message = TRUE, opponent_tag = $1
@@ -126,10 +125,32 @@ class WarSyncer:
             await self.war_end_updater()
 
 
-class AttacksSyncer:
-    def __init__(self, bot) -> None:
+class WarEvents(commands.Cog):
+    def __init__(self, bot):
         self.bot = bot
+        self.check_clan_war.start()
+
         self.war_tasks = {}
+        self.war_batch_lock = asyncio.Lock(loop=bot.loop)
+
+        self.bot.scheduler.add_job(
+            self.delete_cwl_data, CronTrigger(day="01", hour="10", minute="00", timezone=self.bot.time_zone)
+        )
+        self.bot.scheduler.add_job(
+            self.load_cwl_checker, CronTrigger(day="01", hour="13", minute="30", timezone=self.bot.time_zone)
+        )
+
+    def cog_unload(self):
+        self.check_clan_war.cancel()
+
+    async def load_cwl_checker(self):
+        self.bot.load_extension("cogs.cwl_war_events")
+        log.info("Loaded Cog file to check CWL War")
+
+    async def delete_cwl_data(self):
+        query = """UPDATE clan_war_feed SET message_1 = NULL, message_2 = NULL, message_3 = NULL, message_4 = NULL,
+                   message_5 = NULL, message_6 = NULL, message_7 = NULL WHERE clan_tag IS NOT NULL"""
+        await self.bot.db.execute(query)
 
     async def sleep_for_war_end(self, war):
         await asyncio.sleep(war.end_time.seconds_until - 600)
@@ -207,11 +228,6 @@ class AttacksSyncer:
         try:
             now = datetime.datetime.utcnow()
             maybe_load = []
-            if not (war and war.end_time):
-                log.info("skipping war %s, clan_tag %s", war, war.clan_tag)
-                return
-            if war.clan_tag in self.war_tasks:
-                return
             if war.end_time.time > now:
                 log.info("creating war task for %s clan tag", war.clan_tag)
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war))
@@ -291,35 +307,7 @@ class AttacksSyncer:
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
 
-
-class WarEvents(commands.Cog):
-    def __init__(self, bot):
-        self.bot = bot
-        self.check_clan_war.start()
-
-        self.war_tags = []
-        self.war_batch_lock = asyncio.Lock(loop=bot.loop)
-
-        self.bot.scheduler.add_job(
-            self.delete_cwl_data, CronTrigger(day="01", hour="10", minute="00", timezone=self.bot.time_zone)
-        )
-        self.bot.scheduler.add_job(
-            self.load_cwl_checker, CronTrigger(day="01", hour="13", minute="30", timezone=self.bot.time_zone)
-        )
-
-    def cog_unload(self):
-        self.check_clan_war.cancel()
-
-    async def load_cwl_checker(self):
-        self.bot.load_extension("cogs.cwl_war_events")
-        log.info("Loaded Cog file to check CWL War")
-
-    async def delete_cwl_data(self):
-        query = """UPDATE clan_war_feed SET message_1 = NULL, message_2 = NULL, message_3 = NULL, message_4 = NULL,
-                   message_5 = NULL, message_6 = NULL, message_7 = NULL WHERE clan_tag IS NOT NULL"""
-        await self.bot.db.execute(query)
-
-    @tasks.loop(minutes=10)
+    @tasks.loop(seconds=20)
     async def check_clan_war(self):
         await self.bot.wait_until_ready()
         if self.bot.maintenance:
@@ -330,10 +318,16 @@ class WarEvents(commands.Cog):
 
         try:
             async for war in self.bot.coc_war.get_clan_wars((n[0] for n in fetch), cache=False, update_cache=False):
-                syncer = await WarSyncer.war_data(**{"bot": self.bot, "db": self.bot.db, "war": war})
-                await syncer.war_syncer()
-                attacks_syncer = AttacksSyncer(self.bot)
-                await attacks_syncer.load_war(war)
+                if war.clan_tag is not None:
+                    syncer = await WarSyncer.war_data(**{"bot": self.bot, "db": self.bot.db, "war": war})
+                    await syncer.war_syncer()
+                    print(self.war_tasks)
+                    if war.clan_tag in self.war_tasks:
+                        return
+                    if not (war and war.end_time):
+                        log.info("skipping war %s, clan_tag %s", war, war.clan_tag)
+                        return
+                    await self.load_war(war)
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
 
