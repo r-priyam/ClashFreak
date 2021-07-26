@@ -153,8 +153,10 @@ class ClashFreak(commands.Bot):
                     return
             return
 
-        async with ctx.acquire():
+        try:
             await self.invoke(ctx)
+        finally:
+            await ctx.release()
 
     async def on_command_error(self, ctx, exception):
         try:
