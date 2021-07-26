@@ -163,7 +163,6 @@ class Misc(commands.Cog):
     @property
     def invite_link(self):
         perms = discord.Permissions.none()
-        perms.manage_guild = True
         perms.read_messages = True
         perms.external_emojis = True
         perms.send_messages = True
