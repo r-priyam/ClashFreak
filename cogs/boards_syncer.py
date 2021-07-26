@@ -18,12 +18,13 @@ log = logging.getLogger("Boards Syncer")
 
 
 class Details:
-    __slots__ = ("bot", "clan", "clan_tag", "channel_id", "message_id", "type", "content", "missed_one", "missed_two")
+    __slots__ = ("bot", "clan", "opponent", "channel_id", "message_id", "type", "content", "missed_one", "missed_two")
 
     def __init__(self, bot, **kwargs) -> None:
         self.bot = bot
         data = kwargs.get
         self.clan = data("clan")
+        self.opponent = data("opponent")
         self.channel_id = data("channel_id")
         self.message_id = data("message_id")
         self.type = data("type")
@@ -307,22 +308,22 @@ class BoardsSyncer(commands.Cog):
                 log.exception(f"not updating war message for {details.clan.name}({details.clan.tag})")
                 return
 
-            if details.missed_one and details.missed_two is not None:
+            if details.missed_one and details.missed_two and details.opponent is not None:
                 try:
                     e = discord.Embed()
                     e.title = details.clan.name
                     e.url = details.clan.share_link
                     e.set_thumbnail(url=details.clan.badge.small)
-                    if len(details.missed_one) > 0:
+                    if len(details.missed_one) > 3:
                         e.description = (
-                            f"War Ended Against: {details.clan.opponent.name}\n\n**One Attack Missed:**\n"
+                            f"War Ended Against: {details.opponent.name}\n\n**One Attack Missed:**\n"
                             f"{details.missed_one}"
                         )
                         await details.channel.send(embed=e)
 
-                    if len(details.missed_one) > 0:
+                    if len(details.missed_two) > 3:
                         e.description = (
-                            f"War Ended Against: {details.clan.opponent.name}\n\n**Two Attacks Missed:**\n"
+                            f"War Ended Against: {details.opponent.name}\n\n**Two Attacks Missed:**\n"
                             f"{details.missed_two}"
                         )
                         await details.channel.send(embed=e)
@@ -367,6 +368,7 @@ class BoardsSyncer(commands.Cog):
                                 Details(
                                     self.bot,
                                     clan=war.clan,
+                                    opponent=war.opponent,
                                     channel_id=channel_id,
                                     message_id=message_id,
                                     content=message,
