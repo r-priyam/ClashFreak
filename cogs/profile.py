@@ -9,7 +9,7 @@ from discord.ext import commands
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter, PlayerConverter
 
-database_message = """Unlike all the other Clash Bots <@!761457566169300992> comes with a feature to run the commands without providing the Player/Clan tags always if you have linked multiple Accounts/Clans with bot. You don't have to enter the tags always.  # noqa: E501
+database_message = """Unlike all the other Clash Bots <@!761457566169300992> comes with a feature to run the commands without providing the Player/Clan tags always if you have linked multiple Accounts/Clans with bot. You don't have to enter the tags always.
 
 You can simply use the User Friendly database feature of the bot just by mentioning the number of your accounts/clans linked position.
 
@@ -34,7 +34,7 @@ Feel free to disturb me at [Support Server](https://discord.gg/VmK3hQmysq)
 
 **Liked the bot?**
 Feel free to share it with your mates. Run `{prefix}invite` to get the invite link.
-"""
+"""  # noqa: E501
 
 
 class Add(commands.Cog, name="Profile"):

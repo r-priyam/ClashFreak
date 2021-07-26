@@ -7,6 +7,21 @@ from discord.ext import commands
 from cogs.utils import emojis
 
 
+VERIFICATION_MESSAGE = """**Clan Verification**
+Please set {label_emoji} **{label}** in your clan labels to verify that you are the Leader/Co-Leader of the clan and to verify the clan for this server.
+
+If you don't have space to add any new clan label then please remove any from the current one to add and then you can revert your labels after the verification is completed.
+
+After changing the label please at least wait for 2 minutes before running any start command again.
+
+**Note:**
+**1.** You can change the clan labels after verification.
+**2.** This is a **One time process** to keep the bot safe from being abused.
+**3.** You can also complete the verification process by linking an account to bot which is a **Leader/Co-Leader** in {clan}. Please run `{prefix}help add base` to get help on how to link the account.
+After linking an account just run any start command again and it will verify automatically.
+"""  # noqa: E501
+
+
 class EmbedHelper:
     def __init__(self, bot):
         self.bot = bot
@@ -198,11 +213,11 @@ class Verification:
     async def verify_guild(self) -> bool:
         if not self.guild_id:
             return False
-        if self.ctx.guild_id == self.guild_id and self.state:
+        if self.ctx.guild.id == self.guild_id and self.state:
             return True
-        if self.ctx.guild_id == self.guild_id and self.label in self.clan_labels:
+        if self.ctx.guild.id == self.guild_id and self.label in self.clan_labels:
             await self.verification_inserter(
-                self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, True, None
+                self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, True, None, report=True
             )
             return True
         return False
@@ -220,34 +235,49 @@ class Verification:
         return False
 
     async def label_generator(self) -> str:
-        if self.label:
+        if self.label and self.ctx.guild.id == self.guild_id:
             return self.label
         remaining = [x for x in CLAN_LABELS + self.clan_labels if x not in CLAN_LABELS or x not in self.clan_labels]
-        verification_label = random.choice(remaining)
+        self.label = random.choice(remaining)
         await self.verification_inserter(
-            self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, False, verification_label
+            self.ctx.guild.name,
+            self.ctx.guild.id,
+            self.clan.name,
+            self.clan.tag,
+            False,
+            self.label,
+            report=False,
         )
-        self.ctx.bot.dispatch("verification_request", self.ctx, self.clan, self.clan_labels, verification_label)
-        return verification_label
+        self.ctx.bot.dispatch("verification_request", self.ctx, self.clan, self.clan_labels, self.label)
+        return self.label
 
     async def verification_send(self):
-        await self.ctx.send(await self.label_generator())
+        e = discord.Embed()
+        e.title = self.clan.name
+        e.url = self.clan.share_link
+        e.set_thumbnail(url=self.clan.badge.small)
+        e.description = VERIFICATION_MESSAGE.format(
+            label_emoji=emojis.labels[self.label], label=self.label, clan=self.clan, prefix=self.ctx.prefix
+        )  # noqa
+        await self.ctx.send(embed=e)
 
-    async def verification_inserter(self, *args):
+    async def verification_inserter(self, *args, **kwargs):
         query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label)
                    VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (clan_tag) DO UPDATE SET guild_name =
                    excluded.guild_name, guild_id = excluded.guild_id, clan_name = excluded.clan_name, state =
                    excluded.state, label = excluded.label
                 """
         await self.ctx.db.execute(query, *args)
-        self.ctx.bot.dispatch("verification_completion", self.ctx, self.clan, self.clan_labels, self.label)
+        if kwargs.pop("report"):
+            self.ctx.bot.dispatch("verification_completion", self.ctx, self.clan, self.clan_labels, self.label)
 
-    async def verification_check(self):
+    async def verification_check(self) -> bool:
         if await self.verify_guild():
             return True
         if not await self.verify_guild() and await self.verify_player():
             return True
         await self.verification_send()
+        return False
 
     @classmethod
     async def verify(cls, ctx, clan):

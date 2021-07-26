@@ -8,8 +8,8 @@ from discord.ext import commands
 
 from cogs.utils import checks, emojis, player_data, time_danny
 from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
+from cogs.utils.helper_classes import Verification
 from cogs.utils.paginator import EmbedPages
-from cogs.utils.verification import clan_verification
 
 log = logging.getLogger(__name__)
 
@@ -282,9 +282,9 @@ class Tournament(commands.Cog):
         if clan_tag is None:
             return
         clan = await ClanConverter().convert(ctx, clan_tag)
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         title = "Question 2"
         question = "Please provide the requirements for the tournament!"

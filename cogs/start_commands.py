@@ -8,9 +8,9 @@ from discord.ext import commands
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import ClanConverter
+from cogs.utils.helper_classes import Verification
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
-from cogs.utils.verification import clan_verification
 
 
 class Setup(commands.Cog):
@@ -189,9 +189,9 @@ class StartCommands(commands.Cog, name="Start"):
                    requirements = excluded.requirements, toggle = excluded.toggle
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         def check(user):
             return user.author.id == ctx.author.id and user.channel == ctx.channel
@@ -269,9 +269,9 @@ class StartCommands(commands.Cog, name="Start"):
                    clan_tag = excluded.clan_tag
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         if clan.tag not in self.bot.clan_member_logs_tags:
             self.bot.clan_member_logs_tags.append(clan.tag)
@@ -310,9 +310,9 @@ class StartCommands(commands.Cog, name="Start"):
                    channel_id = excluded.channel_id, clan_tag = excluded.clan_tag, message_id = excluded.message_id
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         data = await self.last_online_message(clan)
         message = await ctx.send(embed=data)
@@ -337,9 +337,9 @@ class StartCommands(commands.Cog, name="Start"):
                    clan_tag = excluded.clan_tag, message_id = excluded.message_id
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         colour = await clan_embed_colour(clan.level)
         data = await clan.get_detailed_members().flatten()
@@ -391,9 +391,9 @@ class StartCommands(commands.Cog, name="Start"):
                    message_id = excluded.message_id, clan_tag = excluded.clan_tag
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         donation_message = await donation_board(self, clan, 0)
         message = await ctx.send(embed=donation_message)
@@ -435,9 +435,9 @@ class StartCommands(commands.Cog, name="Start"):
                    excluded.clan_tag
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         if clan.tag not in self.bot.clan_games_tags:
             self.bot.clan_games_tags.append(clan.tag)
@@ -478,9 +478,9 @@ class StartCommands(commands.Cog, name="Start"):
                    clan_tag = excluded.clan_tag
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
         await self.start_message(ctx, clan, "Clan War Feed", "Per 30 Minutes")
@@ -517,9 +517,9 @@ class StartCommands(commands.Cog, name="Start"):
                    clan_tag = excluded.clan_tag, detailed = excluded.detailed
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, True, "donation", clan.tag, "detailed")
         if clan.tag not in self.bot.clan_donation_tags:
@@ -560,9 +560,9 @@ class StartCommands(commands.Cog, name="Start"):
                     toggle = TRUE
                 """
 
-        clan_check = await clan_verification(self, ctx, clan)
-        if clan_check is not True:
-            return await ctx.send(embed=clan_check)
+        verify = await Verification.verify(ctx, clan)
+        if not verify.verification_check():
+            return
 
         data = await super_troops_board(clan)
         message = await ctx.send(embed=data)
