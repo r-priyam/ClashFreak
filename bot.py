@@ -168,7 +168,7 @@ class ClashFreak(commands.Bot):
         return await discord_event_error(self, event_method, *args, **kwargs)
 
     async def on_ready(self):
-        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+        log.info(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
     async def run(self, *args):
         try:
