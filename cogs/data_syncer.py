@@ -71,7 +71,7 @@ class DataSyncer(commands.Cog):
             return
         try:
             message = await channel.send(embed=embed)
-            query = "UPDATE clan_donation_board SET message_id = $1, message_id_2 = NULL WHERE clan_tag = $2"
+            query = "UPDATE clan_donation_board SET message_id = $1 WHERE clan_tag = $2"
             await self.bot.db.execute(query, message.id, clan_tag)
         except discord.HTTPException:
             query = """UPDATE clan_donation_board SET channel_id = NULL WHERE channel_id = $1"""
@@ -88,7 +88,6 @@ class DataSyncer(commands.Cog):
             embed_one = discord.Embed(colour=0x7289DA)
             embed_one.description = "Donation Board for the upcoming clash season data will be updated soon."
             embed_one.set_author(name=clan.name, icon_url=clan.badge.url)
-            embed_one.set_footer(text="Page 1")
             await self.safe_send_clan_donation_board(clan_tag, channel_id, embed_one)
         log.info("All new clan donation boards have been implemented and database updated")
 
