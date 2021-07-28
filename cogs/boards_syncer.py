@@ -76,9 +76,10 @@ class BoardsSyncer(commands.Cog):
             if current_date == "22" and current_time > "11:42":
                 self.bot.clan_games = True
             elif current_date in ["23", "24", "25", "26", "27", "28"]:
-                self.bot.clan_games = True
-            elif current_date == "28" and current_time > "14:59":
-                self.bot.clan_games = False
+                if current_date == "28" and current_time > "14:59":
+                    self.bot.clan_games = False
+                else:
+                    self.bot.clan_games = True
 
     async def safe_update_embed(self, details: Details) -> None:
         if details.clan:
@@ -108,7 +109,7 @@ class BoardsSyncer(commands.Cog):
             for n in fetch
         }
 
-        log.warn(f"Starting clan embed update for {len(fetch)} clans")
+        log.info(f"Starting clan embed update for {len(fetch)} clans")
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message = await embed_update(clan, embed_data[clan.tag].get("requirements"))
@@ -122,7 +123,7 @@ class BoardsSyncer(commands.Cog):
                 )
             )
         ms = (time.perf_counter() - start) * 1000
-        log.warn(f"Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
+        log.info(f"Finished clan embed update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     async def safe_edit_donation_board(self, details: Details) -> None:
         if details.clan:
@@ -153,7 +154,7 @@ class BoardsSyncer(commands.Cog):
         data = {
             n["clan_tag"]: {"channel": n["channel_id"], "message": n["message_id"], "type": n["type"]} for n in fetch
         }
-        log.warn(f"Starting clan donation board update for {len(fetch)} clans")
+        log.info(f"Starting clan donation board update for {len(fetch)} clans")
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await donation_board(self, clan, data[clan.tag].get("type"))
@@ -169,7 +170,7 @@ class BoardsSyncer(commands.Cog):
             )
 
         ms = (time.perf_counter() - start) * 1000
-        log.warn(f"Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
+        log.info(f"Finished donation board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     async def safe_edit_last_online_board(self, details: Details) -> None:
         if details.clan:
@@ -196,7 +197,7 @@ class BoardsSyncer(commands.Cog):
         fetch = await self.bot.db.fetch(query)
 
         data = {n["clan_tag"]: {"channel": n["channel_id"], "message": n["message_id"]} for n in fetch}
-        log.warn(f"Starting last online board update for {len(fetch)} clans")
+        log.info(f"Starting last online board update for {len(fetch)} clans")
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             colour = await clan_embed_colour(clan.level)
@@ -230,7 +231,7 @@ class BoardsSyncer(commands.Cog):
                 )
             )
         ms = (time.perf_counter() - start) * 1000
-        log.warn(f"Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
+        log.info(f"Finished last online board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     async def safe_edit_clan_games_board(self, details: Details) -> None:
         if details.clan:
@@ -261,7 +262,7 @@ class BoardsSyncer(commands.Cog):
         fetch = await self.bot.db.fetch(query)
 
         data = {n["clan_tag"]: {"channel": n["channel_id"], "message": n["message_id"]} for n in fetch}
-        log.warn(f"Starting games board update for {len(fetch)} clans")
+        log.info(f"Starting games board update for {len(fetch)} clans")
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             query = """SELECT player_name, new_points FROM clan_games_points WHERE clan_tag = $1 ORDER BY new_points
@@ -293,7 +294,7 @@ class BoardsSyncer(commands.Cog):
                 )
             )
         ms = (time.perf_counter() - start) * 1000
-        log.warn(f"Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
+        log.info(f"Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     @staticmethod
     async def safe_edit_war_message(details: Details) -> None:
@@ -337,7 +338,7 @@ class BoardsSyncer(commands.Cog):
         query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND
                    channel_id IS NOT NULL"""
         fetch = await self.bot.db.fetch(query)
-        log.warn(f"Starting war message update for {len(fetch)} clans")
+        log.info(f"Starting war message update for {len(fetch)} clans")
         start = time.perf_counter()
         count = 0
         if fetch:
@@ -393,7 +394,7 @@ class BoardsSyncer(commands.Cog):
                                            TRUE WHERE clan_tag = $1"""
                         await self.bot.db.execute(to_update, war.clan.tag)
         ms = (time.perf_counter() - start) * 1000
-        log.warn(
+        log.info(
             f"Finished war message update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))} for [{count}]"
             " clans"
         )
@@ -423,7 +424,7 @@ class BoardsSyncer(commands.Cog):
         fetch = await self.bot.db.fetch(query)
 
         data = {n["clan_tag"]: {"channel": n["channel_id"], "message": n["message_id"]} for n in fetch}
-        log.warn(f"Starting super troops board update for {len(fetch)} clans")
+        log.info(f"Starting super troops board update for {len(fetch)} clans")
         start = time.perf_counter()
         async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
             message_update = await super_troops_board(clan)
@@ -437,7 +438,7 @@ class BoardsSyncer(commands.Cog):
                 )
             )
         ms = (time.perf_counter() - start) * 1000
-        log.warn(f"Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
+        log.info(f"Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
 
 def setup(bot):
