@@ -206,9 +206,9 @@ def setup_log():
     }
     coloredlogs.install(
         level="INFO",
-        fmt="[%(asctime)s] [%(levelname)s] %(name)s: %(message)s",
+        fmt="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         level_styles=level_styles,
-        datefmt="%d-%m-%Y %H:%M:%S",
+        datefmt=dt_fmt,
         field_styles=field_styles,
     )
     handler = logging.FileHandler(filename="ClashFreak.log", encoding="utf-8", mode="w")
