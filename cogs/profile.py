@@ -96,58 +96,46 @@ class Add(commands.Cog, name="Profile"):
         if not player:
             raise commands.BadArgument("You have not provided me the Base Tag to link into your profile.")
 
-        query = "SELECT user_id FROM players WHERE tag = $1 AND user_id = $2"
-        fetch = await ctx.db.fetchrow(query, player.tag, ctx.author.id)
+        def check(event):
+            return event.author.id == ctx.author.id and event.channel == ctx.channel
 
-        if not fetch:
+        e = discord.Embed(
+            title="Account Verification",
+            description="Please send me your COC account API token.\n"
+            "To get your account API token follow the steps mentioned below:\n"
+            "1. Open the Account which you are trying to link with the bot.\n"
+            "2. **Go to Account settings and click on More Settings**\n"
+            "3. Scroll to the **Bottom** of More Settings and click on **Show** to get "
+            "API Token.\n"
+            "4. Click on **Copy** and paste it here in this channel.\n"
+            "**You have 2 minutes to complete this!**",
+            colour=discord.Color.dark_theme(),
+        )
+        image = discord.File("images/token.jpg", filename="image.jpg")
+        e.set_image(url="attachment://image.jpg")
+        await ctx.send(file=image, embed=e)
 
-            def check(event):
-                return event.author.id == ctx.author.id and event.channel == ctx.channel
+        try:
+            m = await self.bot.wait_for("message", check=check, timeout=120.0)
+        except asyncio.TimeoutError:
+            return await ctx.send("Time ran out, Please run the command again!")
 
-            e = discord.Embed(
-                title="Account Verification",
-                description="Please send me your COC account API token.\n"
-                "To get your account API token follow the steps mentioned below:\n"
-                "1. Open the Account which you are trying to link with the bot.\n"
-                "2. **Go to Account settings and click on More Settings**\n"
-                "3. Scroll to the **Bottom** of More Settings and click on **Show** to get "
-                "API Token.\n"
-                "4. Click on **Copy** and paste it here in this channel.\n"
-                "**You have 2 minutes to complete this!**",
-                colour=discord.Color.dark_theme(),
-            )
-            image = discord.File("images/token.jpg", filename="image.jpg")
-            e.set_image(url="attachment://image.jpg")
-            await ctx.send(file=image, embed=e)
+        verify = await ctx.coc.verify_player_token(player.tag, m.content.strip())
+        if not verify:
+            raise commands.BadArgument("Verification failed! Please cross check your account API token!")
 
-            try:
-                m = await self.bot.wait_for("message", check=check, timeout=120.0)
-            except asyncio.TimeoutError:
-                return await ctx.send("Time ran out, Please run the command again!")
-
-            verify = await ctx.coc.verify_player_token(player.tag, m.content.strip())
-            if not verify:
-                raise commands.BadArgument("Verification failed! Please cross check your account API token!")
-
-            await ctx.db.execute(
-                "INSERT INTO players (guild_id, user_id, tag, player_name)" "VALUES($1, $2, $3, $4)",
-                ctx.guild.id,
-                ctx.author.id,
-                player.tag,
-                player.name,
-            )
-            embed = discord.Embed(
-                description=f"Successfully Linked **{player.name}** to your account!", colour=ctx.green
-            )
-            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
-            await ctx.send(embed=embed)
-        else:
-            if ctx.author.id in [n for n in fetch]:
-                raise commands.BadArgument(f"Player Tag - {player.tag} is already linked to your profile.")
+        query = """INSERT INTO players (guild_id, user_id, tag, player_name) VALUES($1, $2, $3, $4)"""
+        try:
+            await ctx.db.execute(query, ctx.guild.id, ctx.author.id, player.tag, player.name)
+        except asyncpg.exceptions.UniqueViolationError:
             raise commands.BadArgument(
                 f"Player Tag: {player.tag} is already linked to an user. Double check your tag, "
                 "If you think that it's a mistake then contact the bot owner at support server."
             )
+        embed = discord.Embed(colour=ctx.green)
+        embed.description = f"Successfully Linked **{player.name}** to your account!"
+        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
+        await ctx.send(embed=embed)
 
     @add.command()
     async def clan(self, ctx, clan: ClanConverter):
@@ -169,7 +157,7 @@ class Add(commands.Cog, name="Profile"):
             raise commands.BadArgument("You have not provided me the Clan Tag to link into your profile.")
 
         query = "SELECT tag FROM clans WHERE user_id = $1 AND tag = $2"
-        fetch = await ctx.db.fetch(query, ctx.author.id, coc.utils.correct_tag(clan.tag))
+        fetch = await ctx.db.fetch(query, ctx.author.id, clan.tag)
 
         if fetch:
             raise commands.BadArgument(f"**{clan.name}({clan.tag})** is already linked to your profile.")
