@@ -110,7 +110,10 @@ class WarSyncer:
                 return
 
             if self.war.state == "warEnded" and self.update:
-                await self.send_message(db_insert=False, stop_feed=True, edit=True)
+                if self.message_id:
+                    await self.send_message(db_insert=False, stop_feed=True, edit=True)
+                else:
+                    await self.send_message(db_insert=False, stop_feed=True)
                 if self.missed_message is not True:
                     await self.send_attacks()
                 await self.war_end_updater()
