@@ -74,7 +74,6 @@ class ClashFreak(commands.Bot):
         )
         self.version = "v3.0"
         self.client_id = config.client_id
-        self.ready = False
         self.owner_ids = (554882868091027456, 753235286066200596)
 
         self.db = kwargs.pop("db")
@@ -169,10 +168,6 @@ class ClashFreak(commands.Bot):
         return await discord_event_error(self, event_method, *args, **kwargs)
 
     async def on_ready(self):
-        if self.ready:
-            return
-
-        self.ready = True
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
     async def run(self, *args):

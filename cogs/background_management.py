@@ -80,12 +80,6 @@ class BackgroundManagement(commands.Cog):
 
         self.insert_donation_clan_data.start()
 
-        self.tasks = [self.tags_updater, self.clan_trophies, self.insert_donation_clan_data]
-
-    @property
-    def cog_tasks(self) -> tasks:
-        return self.tasks
-
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_clan_member_join, self.on_clan_member_leave)
         listeners = (
@@ -139,11 +133,10 @@ class BackgroundManagement(commands.Cog):
             except (discord.Forbidden, discord.NotFound, AttributeError):
                 await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
 
-    async def safe_send_member_logs(self, channel_id, embed=None):
+    async def safe_send_member_logs(self, channel_id, content=None, embed=None):
         try:
             log.debug(f"sending message to {channel_id}")
-            channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
-            await channel.send(embed=embed)
+            return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
         except (discord.Forbidden, discord.NotFound):
             await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
@@ -192,7 +185,7 @@ class BackgroundManagement(commands.Cog):
         )
         embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
         embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
-        await self.safe_send_member_logs(log_channel_id[0], embed)
+        await self.safe_send_member_logs(log_channel_id[0], embed=embed)
 
     @coc.ClanEvents.member_leave()
     async def on_clan_member_leave(self, member, clan):
@@ -211,7 +204,7 @@ class BackgroundManagement(commands.Cog):
             f"{member.received} <:received:787717758959091763>"
         )
         embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
-        await self.safe_send_member_logs([n[0] for n in fetch][0], embed)
+        await self.safe_send_member_logs([n[0] for n in fetch][0], embed=embed)
 
     async def safe_send(self, channel_id, content=None, embed=None):
         if content and len(content) > 2000:
