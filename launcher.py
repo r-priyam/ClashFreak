@@ -185,32 +185,6 @@ def setup_log():
     global_log.setLevel(logging.INFO)
     dt_fmt = "%d-%m-%Y %H:%M:%S"
     fmt = logging.Formatter("[{asctime}] [{levelname:<7}] {name}: {message}", dt_fmt, style="{")
-    level_styles = {
-        "critical": {"bold": True, "color": "red"},
-        "debug": {"color": "green"},
-        "error": {"bold": True, "color": "red"},
-        "info": {"color": 209},
-        "notice": {"color": "magenta"},
-        "spam": {"color": "green", "faint": True},
-        "success": {"bold": True, "color": "green"},
-        "verbose": {"color": "blue"},
-        "warning": {"bold": True, "color": "yellow"},
-    }
-    field_styles = {
-        "asctime": {"color": "green", "bright": True},
-        "hostname": {"color": "magenta"},
-        "levelname": {"bold": True, "color": 39},
-        "name": {"color": 44, "bright": True},
-        "programname": {"color": "cyan"},
-        "username": {"color": "yellow"},
-    }
-    coloredlogs.install(
-        level="INFO",
-        fmt="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-        level_styles=level_styles,
-        datefmt=dt_fmt,
-        field_styles=field_styles,
-    )
     handler = logging.FileHandler(filename="ClashFreak.log", encoding="utf-8", mode="w")
     handler.setLevel(logging.INFO)
     handler.setFormatter(fmt)
@@ -219,8 +193,34 @@ def setup_log():
     if config.live is True:
         handler = WebhookHandler(config.log_url)
         global_log.addHandler(handler)
-    # else:
-    #     global_log.addHandler(logging.StreamHandler())
+    else:
+        #     global_log.addHandler(logging.StreamHandler())
+        level_styles = {
+            "critical": {"bold": True, "color": "red"},
+            "debug": {"color": "green"},
+            "error": {"bold": True, "color": "red"},
+            "info": {"color": 209},
+            "notice": {"color": "magenta"},
+            "spam": {"color": "green", "faint": True},
+            "success": {"bold": True, "color": "green"},
+            "verbose": {"color": "blue"},
+            "warning": {"bold": True, "color": "yellow"},
+        }
+        field_styles = {
+            "asctime": {"color": "green", "bright": True},
+            "hostname": {"color": "magenta"},
+            "levelname": {"bold": True, "color": 39},
+            "name": {"color": 44, "bright": True},
+            "programname": {"color": "cyan"},
+            "username": {"color": "yellow"},
+        }
+        coloredlogs.install(
+            level="INFO",
+            fmt="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+            level_styles=level_styles,
+            datefmt=dt_fmt,
+            field_styles=field_styles,
+        )
     yield
 
 
