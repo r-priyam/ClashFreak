@@ -190,7 +190,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         def check(user):
@@ -270,7 +270,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         if clan.tag not in self.bot.clan_member_logs_tags:
@@ -311,7 +311,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         data = await self.last_online_message(clan)
@@ -338,7 +338,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         colour = await clan_embed_colour(clan.level)
@@ -392,7 +392,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         donation_message = await donation_board(self, clan, 0)
@@ -436,7 +436,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         if clan.tag not in self.bot.clan_games_tags:
@@ -479,7 +479,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag)
@@ -518,7 +518,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, True, "donation", clan.tag, "detailed")
@@ -561,7 +561,7 @@ class StartCommands(commands.Cog, name="Start"):
                 """
 
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         data = await super_troops_board(clan)

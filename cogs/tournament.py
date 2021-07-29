@@ -283,7 +283,7 @@ class Tournament(commands.Cog):
             return
         clan = await ClanConverter().convert(ctx, clan_tag)
         verify = await Verification.verify(ctx, clan)
-        if not verify.verification_check():
+        if not await verify.verification_check():
             return
 
         title = "Question 2"
