@@ -252,6 +252,7 @@ class Verification:
         return self.label
 
     async def verification_send(self):
+        await self.label_generator()
         e = discord.Embed()
         e.title = self.clan.name
         e.url = self.clan.share_link
