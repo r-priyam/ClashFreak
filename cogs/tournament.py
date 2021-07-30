@@ -425,10 +425,9 @@ class Tournament(commands.Cog):
         <:rec:783289641515089951>Player account must be linked to the user profile.
         If not linked then must have a Tournament Managing role to register that player.
         """
-
-        if len(args) == 0 or len(args) > 2:
+        if len(args) < 2 or len(args) > 2:
             raise commands.BadArgument(
-                "Doesn't looks like a valid argument. Check {ctx.prefix}`help tournament "
+                f"Doesn't looks like a valid argument. Check {ctx.prefix}`help tournament "
                 "register` to see how to use this command."
             )
 
@@ -439,7 +438,7 @@ class Tournament(commands.Cog):
         query = """SELECT * FROM tournaments WHERE id = $1 AND guild_id = $2 AND active IS TRUE"""
         fetch = await ctx.db.fetchrow(query, int(args[0]), ctx.guild.id)
         if not fetch:
-            raise commands.BadArgument("I can't find any tournament with the ID: {args[0]} in this server.")
+            raise commands.BadArgument(f"I can't find any tournament with the ID: {args[0]} in this server.")
 
         if player.town_hall < fetch["minimum_town_hall"]:
             raise commands.BadArgument(
@@ -500,9 +499,9 @@ class Tournament(commands.Cog):
         If not then must have a Tournament Managing role to register that player.
         """
 
-        if len(args) == 0 or len(args) > 2:
+        if len(args) < 2 or len(args) > 2:
             raise commands.BadArgument(
-                "Doesn't looks like a valid argument. Check {ctx.prefix}`help tournament "
+                f"Doesn't looks like a valid argument. Check {ctx.prefix}`help tournament "
                 "register` to see how to use this command."
             )
 
