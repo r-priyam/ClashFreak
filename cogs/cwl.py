@@ -276,6 +276,11 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds.append(attack)
             if wars == 6 and _league_war.state == "warEnded":
                 last_war = True
+
+        if wars == 1:
+            await ctx.send(embed=embeds[0])
+            return
+
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
@@ -539,6 +544,11 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds.append(members_details)
             if wars == 6 and _league_war.state == "warEnded":
                 last_war = True
+
+        if wars == 1:
+            await ctx.send(embed=embeds[0])
+            return
+
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
@@ -577,6 +587,11 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds.append(round_details)
             if wars == 6 and _league_war.state == "warEnded":
                 last_war = True
+
+        if wars == 1:
+            await ctx.send(embed=embeds[0])
+            return
+
         pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
         await pagination.paginate()
 
