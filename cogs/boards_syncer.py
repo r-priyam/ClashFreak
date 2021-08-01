@@ -200,7 +200,7 @@ class BoardSyncer(commands.Cog):
         try:
             async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch), update_cache=False, cache=False):
                 colour = await clan_embed_colour(clan.level)
-                query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY 
+                query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY
                            last_updated DESC NULLS LAST"""
                 fetch_data = await self.bot.db.fetch(query, clan.tag)
 
