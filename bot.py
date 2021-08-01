@@ -82,6 +82,7 @@ class ClashFreak(commands.Bot):
         self.blacklisted = kwargs.pop("blacklisted")
         self.blacklisted_guilds = kwargs.pop("blacklisted_guilds")
         self.maintenance = False
+        self.clan_games = False
 
         self.coc = kwargs.pop("coc")
         self.coc_war = kwargs.pop("coc_war")
