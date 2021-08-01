@@ -60,7 +60,7 @@ class PlayerTagConverter(commands.Converter):
 
             try:
                 position = int(args[1])
-            except IndexError:
+            except:
                 position = 1
 
             try:
@@ -140,7 +140,7 @@ class ClanTagConverter(commands.Converter):
 
             try:
                 position = int(args[1])
-            except IndexError:
+            except:
                 position = 1
 
             try:
