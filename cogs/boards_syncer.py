@@ -2,9 +2,7 @@ import datetime as dt
 import logging
 import time
 from datetime import datetime
-from re import A
 
-import coc
 import discord
 import humanize
 import pytz  # type: ignore
