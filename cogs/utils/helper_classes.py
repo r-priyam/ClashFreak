@@ -46,7 +46,9 @@ class ClanWarLeagueHelper:
 
     @property
     def opponent_tag(self) -> str:
-        return self.war.opponent.tag
+        if self.war.opponent:
+            return self.war.opponent.tag
+        raise commands.BadArguemt("Something is wrong on the API side. Please try after sometime!")
 
     @property
     def war_tags(self) -> list:
@@ -69,7 +71,8 @@ class ClanWarLeagueHelper:
     async def _opponent_tags(self) -> list:
         opponent_tags = []
         async for war in self.ctx.coc.get_league_wars(war_tags=self.war_tags, clan_tag=self.war.clan.tag):
-            opponent_tags.append(war.opponent.tag)
+            if war.opponent:
+                opponent_tags.append(war.opponent.tag)
         return opponent_tags
 
     @property
