@@ -23,7 +23,7 @@ class SyncerHelper:
     def __init__(self, bot, **kwargs) -> None:
         self.bot = bot
         data = kwargs.get
-        self.clan = data("clan")
+        self.clan = kwargs.pop("clan")
         self.opponent = data("opponent")
         self.channel_id = data("channel_id")
         self.message_id = data("message_id")
@@ -47,8 +47,7 @@ class SyncerHelper:
         except (discord.Forbidden, discord.NotFound):
             query = """UPDATE clan_embed SET toggle = FALSE WHERE clan_tag = $1"""
             await self.stop_board(query)
-            if self.clan:
-                log.info(f"Stopping clan embed for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping clan embed for {self.clan.name}({self.clan.tag})")
 
     async def update_donation_board(self):
         try:
@@ -56,8 +55,7 @@ class SyncerHelper:
         except (discord.Forbidden, discord.NotFound):
             query = """UPDATE clan_donation_board SET channel_id = NULL WHERE clan_tag = $1"""
             await self.stop_board(query)
-            if self.clan:
-                log.info(f"Stopping donation board for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping donation board for {self.clan.name}({self.clan.tag})")
 
     async def update_online_board(self):
         try:
@@ -65,8 +63,7 @@ class SyncerHelper:
         except (discord.Forbidden, discord.NotFound):
             query = """UPDATE clan_last_online_board SET channel_id = NULL WHERE clan_tag = $1"""
             await self.stop_board(query)
-            if self.clan:
-                log.info(f"Stopping last online for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping last online for {self.clan.name}({self.clan.tag})")
 
     async def update_games_board(self):
         try:
@@ -74,8 +71,7 @@ class SyncerHelper:
         except (discord.Forbidden, discord.NotFound):
             query = """UPDATE clan_cg_board SET channel_id = NULL, message_id = NULL WHERE clan_tag = $1"""
             await self.stop_board(query)
-            if self.clan:
-                log.info(f"Stopping clan games board for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping clan games board for {self.clan.name}({self.clan.tag})")
 
     async def update_super_troops(self):
         try:
@@ -83,8 +79,7 @@ class SyncerHelper:
         except (discord.Forbidden, discord.NotFound):
             query = """UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"""
             await self.stop_board(query)
-            if self.clan:
-                log.info(f"Stopping super troops board for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping super troops board for {self.clan.name}({self.clan.tag})")
 
 
 class BoardSyncer(commands.Cog):
@@ -145,7 +140,7 @@ class BoardSyncer(commands.Cog):
             async for clan in self.bot.coc_events.get_clans((n[0] for n in fetch)):
                 message = await embed_update(clan, embed_data[clan.tag].get("requirements"))
                 syncer = SyncerHelper(
-                    bot=self.bot,
+                    self.bot,
                     clan=clan,
                     channel_id=embed_data[clan.tag].get("channel"),
                     message_id=embed_data[clan.tag].get("message"),
