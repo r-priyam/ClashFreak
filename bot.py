@@ -68,7 +68,6 @@ class ClashFreak(commands.Bot):
             chunk_guilds_at_startup=False,
             heartbeat_timeout=150.0,
             strip_after_prefix=True,
-            activity=discord.Game(name="+help"),
             allowed_mentions=allowed_mentions,
             intents=intents,
         )

@@ -25,26 +25,15 @@ If you want to help me with the hosting cost:
 """
 
 
-class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
+class BotEvents(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        bot.clan_embed_sync = datetime.utcnow()
-        bot.clan_donation_board = datetime.utcnow()
-        bot.war_feed_sync = datetime.utcnow()
-        bot.last_online_sync = datetime.utcnow()
-        self._message = None
         self.stats.start()
         listeners = (self.on_maintenance, self.on_maintenance_completion, self.on_season_start)
         self.bot.coc_events.add_events(*listeners)
-        self.tasks = [self.stats]
-
-    @property
-    def cog_tasks(self) -> tasks:
-        return self.tasks
 
     def cog_unload(self):
         self.bot.coc_events.remove_events(self.on_maintenance, self.on_maintenance_completion)
-        self.bot.scheduler.remove_job(self.set)
 
     @discord.utils.cached_property
     def webhook(self):
@@ -110,33 +99,6 @@ class BotEvents(commands.Cog, command_attrs=dict(hidden=True)):
         channel = self.bot.get_channel(845226076896100392)
         message = await channel.fetch_message(845238086984138772)
         await message.edit(embed=embed)
-
-    @property
-    def message(self):
-        return self._message
-
-    @message.setter
-    def message(self, value):
-        if value.split(" ")[0] not in ("playing", "watching", "listening", "streaming"):
-            raise ValueError("Invalid activity type.")
-
-        self._message = value
-
-    async def set(self):
-        if self.message:
-            _type, _name = self.message.split(" ", maxsplit=1)
-            await self.bot.change_presence(
-                activity=discord.Activity(
-                    name=_name, type=getattr(discord.ActivityType, _type, discord.ActivityType.playing)
-                )
-            )
-
-    @commands.is_owner()
-    @commands.command(name="botactivity")
-    async def set_activity_message(self, ctx, *, text: str):
-        self.message = text
-        await self.set()
-        await ctx.send(embed=discord.Embed(description="Success!"))
 
     async def send_guild_stats(self, e, guild):
         e.add_field(name="Name", value=guild.name)
