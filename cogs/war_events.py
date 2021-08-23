@@ -55,8 +55,12 @@ class WarSyncer:
                 messsage = await channel.fetch_message(self.message_id)
                 await messsage.edit(embed=await self.war_message())
                 return
+            try:
+                message = await channel.send(embed=await self.war_message())
+            except:
+                await self.stop_war_feed()
+                return
 
-            message = await channel.send(embed=await self.war_message())
             if db_insert:
                 await self.db.execute(
                     query,
