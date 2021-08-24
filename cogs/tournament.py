@@ -170,7 +170,7 @@ class Tournament(commands.Cog):
                 timer = self._current_timer = await self.wait_for_active_timers(days=40)
                 now = datetime.datetime.utcnow()
 
-                if timer.expires >= now:
+                if timer and timer.expires >= now:
                     to_sleep = (timer.expires - now).total_seconds()
                     await asyncio.sleep(to_sleep)
 

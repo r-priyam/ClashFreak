@@ -430,6 +430,17 @@ class UserClanWarLeagueGroupConverter(commands.Converter):
 
 
 class TournamentConverter(commands.Converter):
+    def __init__(self) -> None:
+        super().__init__()
+        self.check: bool = True
+        self.argument: int = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return self.check, self.argument
+
     async def convert(self, ctx, argument):
         if not argument.isdigit():
             raise commands.BadArgument(
@@ -442,6 +453,7 @@ class TournamentConverter(commands.Converter):
             raise commands.BadArgument(f"I can't find any tournament running in this server for the `ID: {argument}`")
 
         if fetch:
+            self.argument = int(argument)
             return True, int(argument)
         raise commands.BadArgument(
             f"Looks like an invalid argument. Please check how to use command by running "
