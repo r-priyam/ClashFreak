@@ -77,69 +77,36 @@ class ClanGames(commands.Cog):
                     log.warning(f"Failed to run new clan boards syncer {exc}")
 
     async def clan_games_insert(self):
-        query_player_tags = """SELECT player_tag FROM clan_games_points WHERE clan_tag IS NOT NULL"""
-        fetch_tags = await self.bot.db.fetch(query_player_tags)
+        query = """SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL"""
+        clan_tags = [n[0] for n in await self.bot.db.fetch(query)]
 
-        query_clan_tags = """SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL"""
-        fetch_clan_tags = await self.bot.db.fetch(query_clan_tags)
-
-        player_tags = [n[0] for n in fetch_tags]
-        clan_player_tags = []
-        async for clan in self.bot.coc_events_imp.get_clans((n[0] for n in fetch_clan_tags), update_cache=False):
-            clan_player_tags.extend((p.tag for p in clan.members))
-
-        player_tags_insert = list(dict.fromkeys(set(clan_player_tags) - set(player_tags)))
-
-        query_update = """UPDATE clan_games_points SET clan_name = x.clan_name, clan_tag = x.clan_tag,
-                          new_points = x.cg_point - clan_games_points.cg_point FROM (SELECT x.clan_name, x.clan_tag,
-                          x.cg_point, x.player_tag FROM jsonb_to_recordset($1::jsonb) AS x (clan_name TEXT, clan_tag
-                          TEXT, cg_point BIGINT, player_tag TEXT)) AS x WHERE
-                          clan_games_points.player_tag = x.player_tag"""
-
+        log.info("Starting clan games data update loop for %s clans", len(clan_tags))
+        query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, new_points, clan_name,
+                   clan_tag) SELECT x.player_name, x.player_tag, x.cg_point, x.new_points, x.clan_name,
+                   x.clan_tag FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT, player_tag TEXT,
+                   cg_point BIGINT, new_points INT, clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag)
+                   DO UPDATE SET new_points = excluded.cg_point - clan_games_points.cg_point
+                """
         start = time.perf_counter()
-        log.info(f"Starting loop for player clan games updates. {len(player_tags)} players to update!")
-        async for player in self.bot.coc_events_imp.get_players(player_tags, update_cache=False):
-            _points = player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0
-            self.games_batch_data_update.append(
-                {
-                    "cg_point": _points,
-                    "clan_name": player.clan.name if player.clan else None,
-                    "clan_tag": player.clan.tag if player.clan else None,
-                    "player_tag": player.tag,
-                }
-            )
-            await asyncio.sleep(0.01)
-        await self.bot.db.execute(query_update, self.games_batch_data_update)
-        self.games_batch_data_update.clear()
-        log.info(f"Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms")
-
-        if player_tags_insert:
-            start = time.perf_counter()
-            log.info(f"Starting loop to insert player clan games. {len(player_tags)} players to update!")
-            async for player in self.bot.coc_events_imp.get_players(player_tags_insert, update_cache=False):
-                val = player.get_achievement("Games Champion").value if player.get_achievement("Games Champion") else 0
-                self.games_batch_data_insert.append(
-                    {
-                        "player_name": player.name,
-                        "player_tag": player.tag,
-                        "cg_point": val,
-                        "month": datetime.utcnow().strftime("%B"),
-                        "new_points": 0,
-                        "clan_name": player.clan.name if player.clan else None,
-                        "clan_tag": player.clan.tag if player.clan else None,
-                    }
-                )
+        while clan_tags:
+            _sliced = [clan_tags.pop(0) for _ in range(min(10, len(clan_tags)))]
+            async for clan in self.bot.coc_events_imp.get_clans(_sliced, update_cache=False, cache=False):
+                async for p in clan.get_detailed_members():
+                    _points = p.get_achievement("Games Champion").value if p.get_achievement("Games Champion") else 0
+                    self.games_batch_data_update.append(
+                        {
+                            "player_name": p.name,
+                            "player_tag": p.tag,
+                            "cg_point": _points,
+                            "new_points": 0,
+                            "clan_name": p.clan.name if p.clan else None,
+                            "clan_tag": p.clan.tag if p.clan else None,
+                        }
+                    )
                 await asyncio.sleep(0.01)
-            query_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, clan_name, clan_tag)
-                          SELECT x.player_name, x.player_tag, x.cg_point, x.month, x.new_points, x.clan_name, x.clan_tag
-                          FROM jsonb_to_recordset($1::jsonb) AS x(player_name TEXT, player_tag TEXT, cg_point BIGINT,
-                          month TEXT, new_points INT, clan_name TEXT, clan_tag TEXT) ON CONFLICT (player_tag) DO UPDATE
-                          SET clan_name = excluded.clan_name, clan_tag = excluded.clan_tag, new_points =
-                          excluded.cg_point - clan_games_points.cg_point"""
-
-            await self.bot.db.execute(query_insert, self.games_batch_data_insert)
-            self.games_batch_data_insert.clear()
-            log.info(f"Loop to insert player clan games finished. Took {(time.perf_counter() - start) * 1000}ms")
+            await self.bot.db.execute(query, self.games_batch_data_update)
+            self.games_batch_data_update.clear()
+        log.info(f"Loop for clan games updates finished. Took {(time.perf_counter() - start) * 1000}ms")
 
     @tasks.loop(minutes=30)
     async def update_cg_data(self):
