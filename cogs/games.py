@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import time
-import traceback
 from datetime import datetime
 
 import coc
@@ -29,12 +28,6 @@ class ClanGames(commands.Cog):
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)
 
-        self.tasks = [self.clan_games_event_adder, self.update_cg_data, self.boards_checker]
-
-    @property
-    def cog_tasks(self) -> tasks:
-        return self.tasks
-
     def cog_unload(self):
         self.bot.coc_events_imp.remove_events(self.on_clan_member_join, self.on_clan_member_leave)
         self.clan_games_event_adder.cancel()
@@ -47,32 +40,41 @@ class ClanGames(commands.Cog):
             return
         self.bot.coc_events_imp.add_clan_updates(*self.bot.clan_games_tags)
 
-    @tasks.loop(minutes=10)
+    @tasks.loop(minutes=5)
     async def boards_checker(self):
         if not self.bot.clan_games:
             return
 
-        cg_board = await self.bot.db.fetch(
-            "SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND " "channel_id IS NOT NULL"
-        )
-        if None in [n[0] for n in cg_board]:
-            return
-        clan_details = {n["clan_tag"]: n["channel_id"] for n in cg_board}
-        for x, y in clan_details.items():
-            clan = await self.bot.coc_events_imp.get_clan(x)
-            e = discord.Embed(
-                description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
-                f"Data will be  updated soon!",
-                colour=0x7289DA,
-            )
-            e.set_author(name=clan.name, icon_url=clan.badge.url)
-            try:
-                await asyncio.sleep(0.5)
-                m = await self.bot.get_channel(y).send(embed=e)
-                await self.bot.db.execute("UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2", m.id, x)
-            except (AttributeError, discord.Forbidden, discord.NotFound):
-                query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
-                await self.bot.db.execute(query, x)
+        query = """SELECT clan_tag, channel_id from clan_cg_board WHERE message_id IS NULL AND channel_id IS NOT NULL"""
+        fetch = await self.bot.db.fetch(query)
+
+        if fetch:
+            clan_details = {n["clan_tag"]: n["channel_id"] for n in fetch}
+            for clan_tag, channel_id in clan_details.items():
+                try:
+                    clan = await self.bot.coc_events_imp.get_clan(clan_tag)
+                    embed = discord.Embed(
+                        description=f"Clan Games scoreboard for {datetime.now().strftime('%B')}.\n"
+                        f"Data will be  updated soon!",
+                        colour=0x7289DA,
+                    )
+                    embed.set_author(name=clan.name, icon_url=clan.badge.url)
+                    try:
+                        channel = self.bot.get_channel(channel_id) or (await self.bot.fetch_channel(channel_id))
+                    except discord.HTTPException:
+                        query = "UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"
+                        await self.bot.db.execute(query, clan_tag)
+                        return
+
+                    try:
+                        message = await channel.send(embed=embed)
+                        query = """UPDATE clan_cg_board SET message_id=$1 WHERE clan_tag=$2"""
+                        await self.bot.db.execute(query, message.id, clan_tag)
+                    except (discord.Forbidden, discord.NotFound):
+                        query = """UPDATE clan_cg_board SET channel_id = NULL WHERE clan_tag = $1"""
+                        await self.bot.db.execute(query, clan_tag)
+                except Exception as exc:
+                    log.warning(f"Failed to run new clan boards syncer {exc}")
 
     async def clan_games_insert(self):
         query_player_tags = """SELECT player_tag FROM clan_games_points WHERE clan_tag IS NOT NULL"""
@@ -210,13 +212,6 @@ class ClanGames(commands.Cog):
                         log.info(f"Not updating clan name and tag for {player.tag}. Previous point - {score}")
                     except:
                         pass
-
-    @boards_checker.error
-    @update_cg_data.error
-    @clan_games_event_adder.error
-    async def cog_task_error(self, error):
-        full_traceback = "".join(traceback.format_exception(type(error), error, error.__traceback__))
-        await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
 def setup(bot):
