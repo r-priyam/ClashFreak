@@ -4,6 +4,7 @@ import itertools
 import logging
 import time
 from datetime import datetime, timedelta
+from typing import Optional
 
 import coc
 import discord
@@ -11,7 +12,8 @@ from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
-from cogs.utils.emojis import heroes, labels, league, position, town_hall_emojis, town_hall_thumbnail
+from cogs.utils.emojis import (heroes, labels, league, position,
+                               town_hall_emojis, town_hall_thumbnail)
 from cogs.utils.player_data import home_hero_max
 
 log = logging.getLogger(__name__)
@@ -48,12 +50,12 @@ class LogConfig:
 class CustomClanMember(coc.ClanMember):
     def _from_data(self, data: dict) -> None:
         data_get = data.get
-        self.exp_level = data_get("expLevel")
-        self.trophies = data_get("trophies")
-        self.versus_trophies = data_get("versusTrophies")
-        self.donations = data_get("donations")
-        self.received = data_get("donationsReceived")
-        self.league_id = data_get("league", {}).get("id", None)
+        self.exp_level: Optional[int] = data_get("expLevel")
+        self.trophies: Optional[int] = data_get("trophies")
+        self.versus_trophies: Optional[int] = data_get("versusTrophies")
+        self.donations: Optional[int] = data_get("donations")
+        self.received: Optional[int] = data_get("donationsReceived")
+        self.league_id: Optional[int] = data_get("league", {}).get("id", None)
 
 
 class BackgroundManagement(commands.Cog):
