@@ -145,73 +145,80 @@ class ClanGames(commands.Cog):
     async def update_cg_data(self):
         if self.bot.clan_games is False:
             return
+
         async with self.games_batch_lock_update:
             await self.clan_games_insert()
 
-    @coc.ClanEvents.member_join()
+    @coc.ClanEvents.member_join()  # type: ignore
     async def on_clan_member_join(self, member, clan):
         if not self.bot.clan_games:
             return
 
-        query = await self.bot.db.fetch(
-            "SELECT clan_tag, new_points FROM clan_games_points WHERE player_tag=$1", member.tag
-        )
-        if not query:
-            player = await self.bot.coc_events_imp.get_player(member.tag)
-            if player:
-                to_insert = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
-                    clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"""
-                try:
-                    await self.bot.db.execute(
-                        to_insert,
-                        player.name,
-                        player.tag,
-                        player.get_achievement("Games Champion").value,
-                        datetime.utcnow().strftime("%B"),
-                        0,
-                        datetime.utcnow(),
-                        player.clan.name,
-                        clan.tag,
-                    )
-                    log.info(f"Added {player.name} in database for {clan.name}{clan.tag}")
-                except:
-                    pass
-
-        elif [n[1] for n in query][0] == 0:
+        query = """SELECT new_points FROM clan_games_points WHERE player_tag=$1"""
+        fetch = await self.bot.db.fetchrow(query, member.tag)
+        if not fetch:
             try:
-                to_update = "UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"
-                await self.bot.db.execute(to_update, clan.name, clan.tag, member.tag)
-                log.info(f"Updated clan name and tag for player tag {member.tag} because CG point is 0")
+                player = await self.bot.coc_events_imp.get_player(member.tag)
             except:
-                pass
+                return
 
-    @coc.ClanEvents.member_leave()
+            query = """INSERT INTO clan_games_points (player_name, player_tag, cg_point, month, new_points, last_updated,
+                       clan_name, clan_tag)VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                    """
+            try:
+                await self.bot.db.execute(
+                    query,
+                    player.name,
+                    player.tag,
+                    player.get_achievement("Games Champion").value,
+                    datetime.utcnow().strftime("%B"),
+                    0,
+                    datetime.utcnow(),
+                    player.clan.name,
+                    clan.tag,
+                )
+                log.debug(f"Added {player.name} in database for {clan.name}{clan.tag}")
+            except:
+                return
+
+        elif fetch["new_points"] == 0:
+            try:
+                query = """UPDATE clan_games_points SET clan_name=$1, clan_tag=$2 WHERE player_tag=$3"""
+                await self.bot.db.execute(query, clan.name, clan.tag, member.tag)
+                log.debug(f"Updated clan name and tag for player tag {member.tag} because CG point is 0")
+            except:
+                return
+
+    @coc.ClanEvents.member_leave()  # type: ignore
     async def on_clan_member_leave(self, member, clan):
         if not self.bot.clan_games:
             return
 
-        query = await self.bot.db.fetch(
-            "SELECT clan_tag, cg_point FROM clan_games_points WHERE player_tag=$1", member.tag
-        )
+        query = """SELECT cg_point FROM clan_games_points WHERE player_tag=$1"""
+        fetch = await self.bot.db.fetchrow(query, member.tag)
         if query:
-            player = await self.bot.coc_events_imp.get_player(member.tag)
-            if player:
-                if player.get_achievement("Games Champion").value - [n[1] for n in query][0] == 0:
-                    query = "UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE player_tag=$1"
-                    try:
-                        await self.bot.db.execute(query, member.tag)
-                        log.info(f"Updated Clan Name and tag for {player.name}, Previous point == 0")
-                    except:
-                        pass
-                else:
-                    score = player.get_achievement("Games Champion").value - [n[1] for n in query][0]
-                    query = """UPDATE clan_games_points SET new_points = $1, last_updated = $2
-                               WHERE player_tag = $3 and clan_tag = $4"""
-                    try:
-                        await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
-                        log.info(f"Not updating clan name and tag for {player.tag}. Previous point - {score}")
-                    except:
-                        pass
+            try:
+                player = await self.bot.coc_events_imp.get_player(member.tag)
+            except:
+                return
+
+            if player.get_achievement("Games Champion").value - fetch["cg_point"] == 0:
+                query = """UPDATE clan_games_points SET clan_name = NULL, clan_tag = NULL WHERE player_tag=$1"""
+                try:
+                    await self.bot.db.execute(query, member.tag)
+                    log.debug(f"Updated Clan Name and tag for {player.name}, Previous point == 0")
+                except:
+                    return
+            else:
+                score = player.get_achievement("Games Champion").value - fetch["cg_point"]
+                query = """UPDATE clan_games_points SET new_points = $1, last_updated = $2
+                           WHERE player_tag = $3 and clan_tag = $4
+                        """
+                try:
+                    await self.bot.db.execute(query, score, datetime.utcnow(), player.tag, clan.tag)
+                    log.debug(f"Not updating clan name and tag for {player.tag}. Previous point - {score}")
+                except:
+                    return
 
 
 def setup(bot):
