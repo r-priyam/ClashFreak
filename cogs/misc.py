@@ -45,7 +45,7 @@ class MyHelp(commands.HelpCommand):
     def __init__(self):
         super().__init__(
             command_attrs={
-                "cooldown": commands.Cooldown(1, 3.0, commands.BucketType.member),
+                "cooldown": commands.CooldownMapping.from_cooldown(1, 3.0, commands.BucketType.member),
                 "help": "Shows help about the bot, a command, or a category",
             }
         )
@@ -61,21 +61,21 @@ class MyHelp(commands.HelpCommand):
             icon_url=self.context.bot.user.avatar.url,
         )
         e.set_thumbnail(url=self.context.bot.user.avatar.url)
-        e.set_footer(text=f'Use "{self.clean_prefix}help Category" for more info on a category')
+        e.set_footer(text=f'Use "{self.context.clean_prefix}help Category" for more info on a category')
         await self.send(embed=e)
 
     async def send_command_help(self, command):
         embed = discord.Embed(colour=0x2874A6)
         if command.full_parent_name:
-            embed.title = self.clean_prefix + command.full_parent_name + " " + command.name
+            embed.title = self.context.clean_prefix + command.full_parent_name + " " + command.name
         else:
-            embed.title = self.clean_prefix + command.name
+            embed.title = self.context.clean_prefix + command.name
 
         try:
             if command.description:
-                embed.description = f"{command.description}\n\n{command.help.format(prefix=self.clean_prefix)}"
+                embed.description = f"{command.description}\n\n{command.help.format(prefix=self.context.clean_prefix)}"
             else:
-                embed.description = command.help.format(prefix=self.clean_prefix) or "No help found..."
+                embed.description = command.help.format(prefix=self.context.clean_prefix) or "No help found..."
         except AttributeError:
             return
         await self.send(embed=embed)
@@ -90,15 +90,15 @@ class MyHelp(commands.HelpCommand):
             return await self.send_command_help(group)
 
         embed = discord.Embed(colour=0x2874A6)
-        embed.title = f"{self.clean_prefix}{group.qualified_name} commands"
-        embed.set_footer(text=f'Use "{self.clean_prefix}help command" for more info on a command.')
+        embed.title = f"{self.context.clean_prefix}{group.qualified_name} commands"
+        embed.set_footer(text=f'Use "{self.context.clean_prefix}help command" for more info on a command.')
         if group.help:
             embed.description = group.help
         for command in entries:
             if command.full_parent_name:
-                name = self.clean_prefix + command.full_parent_name + " " + command.name
+                name = self.context.clean_prefix + command.full_parent_name + " " + command.name
             else:
-                name = self.clean_prefix + command.name
+                name = self.context.clean_prefix + command.name
 
             embed.add_field(name=name, value=command.short_doc or "No help given...", inline=False)
         await self.send(embed=embed)
@@ -120,11 +120,11 @@ class MyHelp(commands.HelpCommand):
         if cog.qualified_name == "Setup":
             cogs = [self.context.bot.get_cog("Start"), self.context.bot.get_cog("Stop")]
             for cog in cogs:
-                embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
+                embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)
                 await self.context.send(embed=embed.format_page)
             return
 
-        embed = GroupHelpPageSource(cog, prefix=self.clean_prefix)
+        embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)
         await self.send(embed=embed.format_page)
 
 
