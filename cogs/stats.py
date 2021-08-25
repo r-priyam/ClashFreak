@@ -249,7 +249,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         )
 
         embed = discord.Embed(title="Command Stats", colour=member.colour)
-        embed.set_author(name=str(member), icon_url=member.avatar_url)
+        embed.set_author(name=str(member), icon_url=member.avatar.url)
 
         # total command uses
         query = "SELECT COUNT(*), MIN(used) FROM commands WHERE guild_id=$1 AND author_id=$2;"
@@ -322,7 +322,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
             embed = discord.Embed(title=f"{self.bot.user.name} Stats", colour=ctx.author.colour)
             support_guild = self.bot.get_guild(788481959835729920)
             owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
-            embed.set_author(name=str(owner), icon_url=owner.avatar_url)
+            embed.set_author(name=str(owner), icon_url=owner.avatar.url)
             embed.add_field(name="Bot Version", value=self.bot.version)
             embed.add_field(name="Total Servers", value=f"{server_count}")
 
@@ -330,7 +330,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
             embed.add_field(name="RAM Usage", value=f"{memory_usage:.2f} MB")
             embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
             embed.set_footer(text="Made with discord.py and coc.py", icon_url="http://i.imgur.com/5BFecvA.png")
-            embed.set_thumbnail(url=self.bot.user.avatar_url)
+            embed.set_thumbnail(url=self.bot.user.avatar.url)
             await ctx.send(embed=embed)
 
     @stats.command(name="global")

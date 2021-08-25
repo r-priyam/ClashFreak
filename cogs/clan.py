@@ -110,7 +110,7 @@ class Clan(commands.Cog):
                 f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> "
                 f"**`[Average - {average:.2f}]`**"
             )
-            embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar_url)
+            embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.avatar.url)
         except KeyError:
             embed.description = "Clan is having 0 members!"
         await message.edit(embed=embed)
@@ -159,7 +159,7 @@ class Clan(commands.Cog):
         if clan.member_count > 0:
             embed.add_field(name="__Composition__", value=f"\u200b{clan_compo_send}", inline=False)
         embed.set_thumbnail(url=clan.badge.small)
-        embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.avatar.url)
         await message.edit(embed=embed)
 
     @commands.command(aliases=["c"])
@@ -400,7 +400,7 @@ class Clan(commands.Cog):
             description=f"```#️⃣  🏆  AW   DW    In Game Name\n{data}```", colour=colour, timestamp=datetime.utcnow()
         )
         embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-        embed.set_footer(icon_url=self.bot.user.avatar_url, text=f"Total Members - {clan.member_count}")
+        embed.set_footer(icon_url=self.bot.user.avatar.url, text=f"Total Members - {clan.member_count}")
         await msg.edit(embed=embed)
 
     @commands.command()

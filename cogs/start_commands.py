@@ -141,7 +141,7 @@ class StartCommands(commands.Cog, name="Start"):
             colour=colour,
             timestamp=datetime.utcnow(),
         )
-        embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar.url)
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
         return embed
 
@@ -352,7 +352,7 @@ class StartCommands(commands.Cog, name="Start"):
             description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=datetime.utcnow()
         )
         embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-        embed.set_footer(icon_url=self.bot.user.avatar_url, text="Last Updated")
+        embed.set_footer(icon_url=self.bot.user.avatar.url, text="Last Updated")
         message = await ctx.send(embed=embed)
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
         await self.start_message(ctx, clan, "Clan Trophies Board", "Per 30 Minutes")

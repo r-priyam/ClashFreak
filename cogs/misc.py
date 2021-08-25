@@ -58,9 +58,9 @@ class MyHelp(commands.HelpCommand):
         e.set_author(
             name="Clash Freak Help Commands",
             url="https://www.clashfreak.games",
-            icon_url=self.context.bot.user.avatar_url,
+            icon_url=self.context.bot.user.avatar.url,
         )
-        e.set_thumbnail(url=self.context.bot.user.avatar_url)
+        e.set_thumbnail(url=self.context.bot.user.avatar.url)
         e.set_footer(text=f'Use "{self.clean_prefix}help Category" for more info on a category')
         await self.send(embed=e)
 
@@ -187,7 +187,7 @@ class Misc(commands.Cog):
             f":slight_smile:\n\n**[Invite Bot](<{self.invite_link}>)**",
             colour=0x1FAAEA,
         )
-        e.set_author(name="Clash Freak Invite Link", icon_url=self.bot.user.avatar_url)
+        e.set_author(name="Clash Freak Invite Link", icon_url=self.bot.user.avatar.url)
         await ctx.send(embed=e)
 
     async def say_permissions(self, ctx, member, channel):
@@ -205,7 +205,7 @@ class Misc(commands.Cog):
         ]
         permissions = channel.permissions_for(member)
         e = discord.Embed(colour=0x1FAAEA, timestamp=datetime.datetime.utcnow())
-        e.set_author(name="Clash Freak Permissions", icon_url=self.bot.user.avatar_url)
+        e.set_author(name="Clash Freak Permissions", icon_url=self.bot.user.avatar.url)
         allowed, denied = [], []
         for name, value in permissions:
             name = name.replace("_", " ").replace("guild", "server").title()
@@ -263,7 +263,7 @@ class Misc(commands.Cog):
         )
         support_guild = self.bot.get_guild(788481959835729920)
         owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
-        embed.set_author(name=str(owner), icon_url=owner.avatar_url)
+        embed.set_author(name=str(owner), icon_url=owner.avatar.url)
         embed.add_field(name="Support Bot", value="**[Bot Patreon](https://www.patreon.com/clashfreak)**", inline=False)
         embed.add_field(
             name="Support Server", value="**[Official Bot Server](https://discord.gg/VmK3hQmysq)**", inline=False
@@ -276,7 +276,7 @@ class Misc(commands.Cog):
             "(https://www.supercell.com/fan-content-policy)**",
             inline=False,
         )
-        embed.set_footer(text="© Clash Freak 2021 | All rights reserved.", icon_url=self.bot.user.avatar_url)
+        embed.set_footer(text="© Clash Freak 2021 | All rights reserved.", icon_url=self.bot.user.avatar.url)
         await ctx.send(embed=embed)
 
     @commands.command(aliases=["si"])
@@ -541,7 +541,7 @@ class Misc(commands.Cog):
 
         url = ""
         if target.avatar:
-            url = target.avatar_url
+            url = target.avatar.url
 
         if not query_clan and not query_player:
             e = discord.Embed(description="No Clan or Base linked...try adding one first?", colour=0x007ACC)

@@ -362,7 +362,7 @@ class Config(commands.Cog):
                                SET time_zone = $2"""
         await ctx.db.execute(query, ctx.author.id, result)
         embed = discord.Embed(colour=0x53DDA4)
-        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar_url)
+        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         embed.description = "Timezone updated!."
         embed.add_field(name="Timezone", value=datetime.datetime.now(time).strftime("%Z"), inline=False)
         embed.add_field(name="UTC Offset", value=datetime.datetime.now(time).strftime("%z"), inline=False)
