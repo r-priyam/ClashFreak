@@ -104,7 +104,7 @@ class ClashFreak(commands.Bot):
         self.error_webhook = discord.Webhook.partial(
             id=config.error_hook_id,
             token=config.error_hook_token,
-            adapter=discord.AsyncWebhookAdapter(session=self.session),
+            session=self.session,
         )
 
         for extension in initial_extensions:

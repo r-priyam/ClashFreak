@@ -17,7 +17,7 @@ class EmbedWebhookLogger:
 
         self._session = aiohttp.ClientSession()
         self._webhook = discord.Webhook.from_url(
-            self._webhook_url, adapter=discord.AsyncWebhookAdapter(session=self._session)
+            self._webhook_url, session=self._session
         )
 
         # setup loop

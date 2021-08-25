@@ -41,7 +41,7 @@ class BotEvents(commands.Cog):
         return discord.Webhook.partial(
             id=wh_id,
             token=wh_token,
-            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+            session=self.bot.session
         )
 
     @discord.utils.cached_property
@@ -50,7 +50,7 @@ class BotEvents(commands.Cog):
         return discord.Webhook.partial(
             id=wh_id,
             token=wh_token,
-            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+            session=self.bot.session
         )
 
     @tasks.loop(minutes=30)
@@ -205,7 +205,7 @@ class BotEvents(commands.Cog):
         return discord.Webhook.partial(
             id=wh_id,
             token=wh_token,
-            adapter=discord.AsyncWebhookAdapter(self.bot.session),
+            session=self.bot.session,
         )
 
     async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
