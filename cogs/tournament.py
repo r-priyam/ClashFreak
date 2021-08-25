@@ -233,6 +233,7 @@ class Tournament(commands.Cog):
 
     @tournament.command()
     @checks.manage_guild()
+    @checks.text_channel_only()
     @commands.cooldown(3, 120, commands.BucketType.user)
     async def create(self, ctx, *, tournament_name=None):
         """Starts the process of creating a new Tournament.

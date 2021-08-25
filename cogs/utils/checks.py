@@ -102,3 +102,12 @@ def manage_profile():
         return True
 
     return commands.check(pred)
+
+
+def text_channel_only():
+    def predicate(ctx) -> bool:
+        if ctx.channel.type != "text":
+            raise commands.BadArgument("This command can only be used in Text Channel, Not in Thread.")
+        return True
+
+    return commands.check(predicate)
