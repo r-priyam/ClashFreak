@@ -116,8 +116,8 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         await self.register_command(ctx)
 
     @commands.Cog.listener()
-    async def on_socket_response(self, msg):
-        self.bot.socket_stats[msg.get("t")] += 1
+    async def on_socket_event_type(self, event_type):
+        self.bot.socket_stats[event_type] += 1
 
     def censor_object(self, obj):
         if not isinstance(obj, str) and obj.id in self.bot.blacklisted_guilds:

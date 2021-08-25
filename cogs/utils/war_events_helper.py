@@ -133,9 +133,7 @@ def war_attacks(war):
     one_attack = "".join(
         f"{green_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] == 1
     )
-    two_attack = "".join(
-        f"{red_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] != 1
-    )
+    two_attack = "".join(f"{red_numbers[member[0]]:<3}{member[1]:<16}\n" for member in missed_attacks if member[2] != 1)
     return one_attack, two_attack
 
 

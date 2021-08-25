@@ -52,7 +52,7 @@ class Pages:
 
     def get_page(self, page):
         base = (page - 1) * self.per_page
-        return self.entries[base: base + self.per_page]
+        return self.entries[base : base + self.per_page]
 
     async def get_content(self, entries, page, *, first=False):
         return None
@@ -351,7 +351,7 @@ class CWLPages:
 
     def get_page(self, page):
         base = (page - 1) * self.per_page
-        return self.entries[base: base + self.per_page]
+        return self.entries[base : base + self.per_page]
 
     async def get_content(self, entries, page, *, first=False):
         return None

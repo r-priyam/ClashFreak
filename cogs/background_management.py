@@ -12,8 +12,7 @@ from discord.ext import commands, tasks
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
-from cogs.utils.emojis import (heroes, labels, league, position,
-                               town_hall_emojis, town_hall_thumbnail)
+from cogs.utils.emojis import heroes, labels, league, position, town_hall_emojis, town_hall_thumbnail
 from cogs.utils.player_data import home_hero_max
 
 log = logging.getLogger(__name__)

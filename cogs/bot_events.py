@@ -38,20 +38,12 @@ class BotEvents(commands.Cog):
     @discord.utils.cached_property
     def webhook(self):
         wh_id, wh_token = config.stat_webhook
-        return discord.Webhook.partial(
-            id=wh_id,
-            token=wh_token,
-            session=self.bot.session
-        )
+        return discord.Webhook.partial(id=wh_id, token=wh_token, session=self.bot.session)
 
     @discord.utils.cached_property
     def maintenance_webhook(self):
         wh_id, wh_token = config.maintenance_webhook
-        return discord.Webhook.partial(
-            id=wh_id,
-            token=wh_token,
-            session=self.bot.session
-        )
+        return discord.Webhook.partial(id=wh_id, token=wh_token, session=self.bot.session)
 
     @tasks.loop(minutes=30)
     async def stats(self):

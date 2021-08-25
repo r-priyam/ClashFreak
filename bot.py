@@ -70,6 +70,7 @@ class ClashFreak(commands.Bot):
             strip_after_prefix=True,
             allowed_mentions=allowed_mentions,
             intents=intents,
+            enable_debug_events=True,
         )
         self.version = "v3.0"
         self.client_id = config.client_id
