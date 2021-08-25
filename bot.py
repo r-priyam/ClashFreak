@@ -40,13 +40,6 @@ initial_extensions = [
     "cogs.tournament",
 ]
 
-intents = discord.Intents.none()
-intents.guilds = True
-intents.guild_messages = True
-intents.guild_reactions = True
-intents.members = True
-intents.emojis = True
-
 
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
@@ -61,6 +54,13 @@ def _prefix_callable(bot, msg):
 class ClashFreak(commands.Bot):
     def __init__(self, **kwargs):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
+        intents = discord.Intents(
+            guilds=True,
+            guild_messages=True,
+            guild_reactions=True,
+            members=True,
+            emojis=True,
+        )
         super().__init__(
             command_prefix=_prefix_callable,
             case_insensitive=True,
