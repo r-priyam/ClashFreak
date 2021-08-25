@@ -172,7 +172,7 @@ class Misc(commands.Cog):
         perms.read_message_history = True
         perms.add_reactions = True
         perms.attach_files = True
-        return discord.utils.oauth_url(self.bot.client_id, perms)
+        return discord.utils.oauth_url(self.bot.client_id, permissions=perms)
 
     @commands.command()
     async def invite(self, ctx):
