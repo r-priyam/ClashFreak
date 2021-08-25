@@ -1,9 +1,54 @@
-import asyncio
+from __future__ import annotations
+
+from typing import Optional
 
 import discord
 from discord.ext import commands
 
 from cogs.utils import checks, converters, player_helper
+
+
+class PlayerInformation(discord.ui.View):
+    def __init__(self, author, player, player_clan, player_troops):
+        super().__init__(timeout=300)
+        self.user: Optional[discord.User] = author
+        self.message: Optional[discord.Message] = None
+        self.player_embed: Optional[discord.Embed] = player
+        self.clan_embed: Optional[discord.Embed] = player_clan
+        self.player_troops_embed: Optional[discord.Embed] = player_troops
+
+    async def on_timeout(self) -> None:
+        self.player_info.disabled = True
+        self.player_clan.disabled = True
+        self.player_troops.disabled = True
+        if self.message:
+            await self.message.edit(view=self)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if self.user == interaction.user:
+            return True
+        await interaction.response.send_message("This view is not for you.", ephemeral=True)
+        return False
+
+    @discord.ui.button(label="Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
+    async def player_info(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.clan_embed)
+
+    @discord.ui.button(label="Clan", style=discord.ButtonStyle.gray, emoji="<:clan_castle:761846013623009290>")
+    async def player_clan(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.clan_embed)
+
+    @discord.ui.button(label="Troops", style=discord.ButtonStyle.gray, emoji="<:barracks:773511808173473843>")
+    async def player_troops(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.player_troops_embed)
+
+    @classmethod
+    async def send_message(cls, ctx, player, player_clan, player_troops):
+        self = cls(ctx.author, player, player_clan, player_troops)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        self.message = await msg.edit(embed=player, view=self)
+        return self
 
 
 # noinspection PyBroadException
@@ -24,49 +69,6 @@ class Player(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
-
-    async def say_player(self, ctx, player):
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-        msg = await ctx.send(embed=embed)
-        data = await player_helper.command_player(player)
-        await msg.edit(embed=data)
-        reactions = ["<:barracks:773511808173473843>", "<:clan_castle:761846013623009290>"]
-        for reaction in reactions:
-            await msg.add_reaction(reaction)
-        while True:
-            try:
-                reaction, user = await self.bot.wait_for(
-                    "reaction_add",
-                    check=lambda r, u: r.message.id == msg.id and str(r) in reactions and u == ctx.author,
-                    timeout=80.0,
-                )
-
-                if str(reaction) == reactions[0]:
-                    a = await player_helper.player_troops(player)
-                    await msg.edit(embed=a)
-                    await msg.remove_reaction(reaction, user)
-                elif str(reaction) == reactions[1]:
-                    if not player.clan:
-                        embed = discord.Embed(title="**Oops**", description="Player isn't in a Clan!", colour=ctx.red)
-                        await msg.edit(embed=embed)
-                    else:
-                        clan = await self.bot.coc.get_clan(player.clan.tag)
-                        embed = discord.Embed(
-                            description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green
-                        )
-                        await msg.edit(embed=embed)
-                        a = await player_helper.player_clan_detail(clan)
-                        await msg.edit(embed=a)
-                    await msg.remove_reaction(reaction, user)
-                elif str(reaction) == "<:10:768856818361171968>":
-                    break
-            except asyncio.TimeoutError:
-                try:
-                    await msg.clear_reactions()
-                except:
-                    pass
-                finally:
-                    break
 
     @commands.command(aliases=["p"])
     @checks.start_required_perms()
@@ -94,7 +96,14 @@ class Player(commands.Cog):
         """
 
         player = await converters.UserPlayerConverter().convert(ctx, *args)
-        await self.say_player(ctx, player)
+        player_info = await player_helper.command_player(player)
+        player_troops = await player_helper.player_troops(player)
+        if player.clan:
+            clan = await self.bot.coc.get_clan(player.clan.tag)
+            player_clan = await player_helper.player_clan_detail(clan)
+        else:
+            player_clan = discord.Embed(title="**Oops**", description="Player isn't in a Clan!", colour=ctx.red)
+        await PlayerInformation.send_message(ctx, player_info, player_clan, player_troops)
 
     @commands.command(aliases=["t", "units"])
     async def troops(self, ctx, *args):
