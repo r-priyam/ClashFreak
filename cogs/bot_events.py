@@ -102,7 +102,7 @@ class BotEvents(commands.Cog):
         e.add_field(name="Bots", value=f"{bots} ({bots / total:.2%})")
 
         if guild.icon:
-            e.set_thumbnail(url=guild.icon_url)
+            e.set_thumbnail(url=guild.icon.url)
 
         if guild.me:
             e.timestamp = guild.me.joined_at

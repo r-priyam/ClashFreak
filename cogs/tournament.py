@@ -392,7 +392,7 @@ class Tournament(commands.Cog):
             f"Minimum Town Hall required: {min_town_hall}"
         )
         if ctx.guild.icon:
-            e.set_thumbnail(url=ctx.guild.icon_url)
+            e.set_thumbnail(url=ctx.guild.icon.url)
         await ctx.send(f"**Tournament Unique ID: {unique_id}**", embed=e)
 
     async def register_player(self, ctx, tournament, player):

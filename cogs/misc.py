@@ -337,7 +337,7 @@ class Misc(commands.Cog):
         e.title = f"Info For {ctx.guild.name}"
         e.description = f"**Owner**\n<:crown:783289641133801472>{ctx.guild.owner}\n**Guild id**\n{ctx.guild.id}"
         if ctx.guild.icon:
-            e.set_thumbnail(url=ctx.guild.icon_url)
+            e.set_thumbnail(url=ctx.guild.icon.url)
         channel_info = []
         key_to_emoji = {
             discord.TextChannel: "<:text_channel:836689730451669012>",
