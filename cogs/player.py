@@ -18,11 +18,8 @@ class PlayerInformation(discord.ui.View):
         self.player_troops_embed: Optional[discord.Embed] = player_troops
 
     async def on_timeout(self) -> None:
-        self.player_info.disabled = True
-        self.player_clan.disabled = True
-        self.player_troops.disabled = True
         if self.message:
-            await self.message.edit(view=self)
+            await self.message.edit(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if self.user == interaction.user:
