@@ -11,7 +11,7 @@ colours_list = [0x40E0D0, 0xDE3163, 0xDFFF00, 0x7FFFD4, 0xE4D00A, 0x83CE3B, 0x0F
 
 
 async def command_player(player):
-    embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
+    embed = discord.Embed(colour=random.choice(colours_list), timestamp=discord.utils.utcnow())
     embed.title = f"{player.name} {player.tag}"
     embed.url = player.share_link
     embed.description = (
@@ -282,7 +282,7 @@ class PlayerTroops:
 
 async def player_troops(player):
     troops = PlayerTroops(player)
-    embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
+    embed = discord.Embed(colour=random.choice(colours_list), timestamp=discord.utils.utcnow())
     fields = [
         ("Elixir Troops", troops.elixir_troops, False),
         ("Dark Troops", troops.dark_troops, False),
@@ -348,7 +348,7 @@ async def player_clan_detail(clan):
         f"**Clan Versus Trophies**\n<:builder_base_troops:783285680750723092> {clan.versus_points}\n"
         f"**Composition**\n{clan_compo_send}",
         colour=random.choice(colours_list),
-        timestamp=datetime.utcnow(),
+        timestamp=discord.utils.utcnow(),
     )
     e.set_thumbnail(url=clan.badge.url)
     e.set_footer(text=f"Total Members - {clan.member_count}/50", icon_url=url)
@@ -358,7 +358,7 @@ async def player_clan_detail(clan):
 # noinspection SpellCheckingInspection
 async def player_troops_checker(player):
     troops = PlayerTroops(player)
-    embed = discord.Embed(colour=random.choice(colours_list), timestamp=datetime.utcnow())
+    embed = discord.Embed(colour=random.choice(colours_list), timestamp=discord.utils.utcnow())
     fields = [
         ("Elixir Troops", troops.upgradable_elixir_troops, False),
         ("Dark Troops", troops.upgradable_dark_troops, False),

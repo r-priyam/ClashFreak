@@ -1,5 +1,4 @@
 import asyncio
-from datetime import datetime
 from time import time
 
 import coc
@@ -136,7 +135,7 @@ class Clan(commands.Cog):
             clan_type = "Open"
         colour = await clan_embed_colour(clan.level)
 
-        embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=colour, timestamp=discord.utils.utcnow())
         embed.title = f"{clan.name}({clan.tag})"
         embed.url = clan.share_link
 
@@ -397,7 +396,9 @@ class Clan(commands.Cog):
             defense_win = player.defense_wins
             data += f"{position + 1:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n"
         embed = discord.Embed(
-            description=f"```#️⃣  🏆  AW   DW    In Game Name\n{data}```", colour=colour, timestamp=datetime.utcnow()
+            description=f"```#️⃣  🏆  AW   DW    In Game Name\n{data}```",
+            colour=colour,
+            timestamp=discord.utils.utcnow(),
         )
         embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
         embed.set_footer(icon_url=self.bot.user.avatar.url, text=f"Total Members - {clan.member_count}")

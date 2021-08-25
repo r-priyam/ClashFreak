@@ -1,5 +1,4 @@
 import asyncio
-from datetime import datetime
 
 import coc
 import discord
@@ -72,7 +71,7 @@ class StartCommands(commands.Cog, name="Start"):
 
     @staticmethod
     async def start_message(ctx, clan, automation_type, update_time):
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.add_field(name="Type", value=automation_type, inline=False)
@@ -139,7 +138,7 @@ class StartCommands(commands.Cog, name="Start"):
         embed = discord.Embed(
             description=f"```Last Online  In Game Name\n{last_online_data}```",
             colour=colour,
-            timestamp=datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar.url)
         embed.set_author(name=clan.name, icon_url=clan.badge.url)
@@ -349,7 +348,7 @@ class StartCommands(commands.Cog, name="Start"):
         )
 
         embed = discord.Embed(
-            description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=datetime.utcnow()
+            description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=discord.utils.utcnow()
         )
         embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
         embed.set_footer(icon_url=self.bot.user.avatar.url, text="Last Updated")

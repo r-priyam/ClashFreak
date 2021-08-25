@@ -1,4 +1,3 @@
-import datetime
 import random
 
 import discord
@@ -25,7 +24,7 @@ After linking an account just run any start command again and it will verify aut
 class EmbedHelper:
     def __init__(self, bot):
         self.bot = bot
-        self.timestamp = datetime.datetime.utcnow()
+        self.timestamp = discord.utils.utcnow()
 
     @staticmethod
     def error_embed(description) -> discord.Embed:

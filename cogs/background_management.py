@@ -122,7 +122,9 @@ class BackgroundManagement(commands.Cog):
                 defense_win = player.defense_wins
                 e += f"{i + 1:<2} {player.trophies:<5} {attack_win:<4} {defense_win:<4} {name:<2} \n"
             embed = discord.Embed(
-                description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=datetime.utcnow()
+                description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```",
+                colour=colour,
+                timestamp=discord.utils.utcnow(),
             )
             embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
             embed.set_footer(icon_url=self.bot.user.avatar.url, text="Last Updated")
@@ -182,7 +184,7 @@ class BackgroundManagement(commands.Cog):
             f" `{player.trophies}` <:star:782926575578382386> `{player.war_stars}`\n\n"
             f"{home_heroes_levels}\n\n{player_labels}",
             colour=0x33CC33,
-            timestamp=datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         embed.set_thumbnail(url=town_hall_thumbnail[player.town_hall])
         embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
@@ -196,7 +198,7 @@ class BackgroundManagement(commands.Cog):
             return
 
         player = await self.bot.coc_events.get_player(member.tag)
-        embed = discord.Embed(colour=0xD52929, timestamp=datetime.utcnow())
+        embed = discord.Embed(colour=0xD52929, timestamp=discord.utils.utcnow())
         embed.description = (
             f"**[{member.name} - {member.tag}]({member.share_link})**\n"
             f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`"

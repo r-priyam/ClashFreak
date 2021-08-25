@@ -211,7 +211,7 @@ class BoardSyncer(commands.Cog):
                 embed = discord.Embed(
                     description=f"```Last Online  In Game Name\n{last_online_data}```",
                     colour=colour,
-                    timestamp=datetime.utcnow(),
+                    timestamp=discord.utils.utcnow(),
                 )
                 embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar.url)
                 embed.set_author(name=clan.name, icon_url=clan.badge.url)
@@ -257,7 +257,7 @@ class BoardSyncer(commands.Cog):
                     details[1] = min(details[1], 4000)
                     final_points += f"{idx + 1:<3}{details[1]:>5}  {details[0]}\n"
                     point += details[1]
-                embed = discord.Embed(colour=0x7289DA, timestamp=datetime.utcnow())
+                embed = discord.Embed(colour=0x7289DA, timestamp=discord.utils.utcnow())
                 embed.set_author(name=clan.name, icon_url=clan.badge.url)
                 embed.description = (
                     f"**Clan Games Scoreboard {datetime.now().strftime('%B %Y')}**\n"

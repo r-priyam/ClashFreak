@@ -42,7 +42,7 @@ async def embed_update(clan, requirements):
         clan_type = "Open"
     colour = await clan_embed_colour(clan.level)
 
-    embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    embed = discord.Embed(colour=colour, timestamp=discord.utils.utcnow())
     embed.title = f"{clan.name}({clan.tag})"
     embed.url = clan.share_link
     if clan.description:
@@ -70,7 +70,7 @@ async def embed_update(clan, requirements):
 
 async def donation_board(self, clan, toggle_type):
     details = []
-    e = discord.Embed(timestamp=datetime.utcnow())
+    e = discord.Embed(timestamp=discord.utils.utcnow())
     players = await clan.get_detailed_members().flatten()
     query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records
                     WHERE clan_tag = $1 GROUP BY player_tag"""
@@ -123,7 +123,7 @@ async def super_troops_board(clan):
             if troop.is_active:
                 super_troops[troop.name]["value"] += f"{member.name}\n"
 
-    embed = discord.Embed(colour=colour, timestamp=datetime.utcnow())
+    embed = discord.Embed(colour=colour, timestamp=discord.utils.utcnow())
     embed.set_author(name=clan.name, icon_url=clan.badge.url)
     embed.set_footer(text="Last Updated")
     for data in super_troops.values():

@@ -100,7 +100,7 @@ async def error_handler(ctx, error):
         e.add_field(name="Content", value=textwrap.shorten(ctx.message.content, width=512))
         exc = "".join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
         e.description = f"```py\n{exc}\n```"
-        e.timestamp = datetime.datetime.utcnow()
+        e.timestamp = discord.utils.utcnow()
         if not config.live:
             return await ctx.send(embed=e)
         await ctx.bot.error_webhook.send(embed=e)
@@ -118,7 +118,7 @@ async def discord_event_error(bot, event_method, *args, **kwargs):
     e = discord.Embed(title="Discord Event Error", colour=0xFF3333)
     e.add_field(name="Event", value=event_method)
     e.description = f"```py\n{traceback.format_exc()}\n```"
-    e.timestamp = datetime.datetime.utcnow()
+    e.timestamp = discord.utils.utcnow()
 
     args_str = ["```py"]
     for index, arg in enumerate(args):

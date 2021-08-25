@@ -141,6 +141,6 @@ async def get_detailed_log(coc_client, all_clan_events, raw_events: bool = False
             e.title = f"{clan.name} ({clan.tag})"
             e.url = clan.share_link
             e.set_thumbnail(url=clan.badge.small)
-            e.set_footer(text="Reported").timestamp = datetime.utcnow()
+            e.set_footer(text="Reported").timestamp = discord.utils.utcnow()
             embeds.append(e)
     return embeds

@@ -1,4 +1,3 @@
-import datetime
 import logging
 
 import discord
@@ -38,6 +37,6 @@ class WebhookHandler(logging.Handler):
                 colour=self._colours.get(record.levelno, discord.Embed.Empty),
                 title=record.name,
                 description=codeblock(message, language="py"),
-                timestamp=datetime.datetime.utcnow(),
+                timestamp=discord.utils.utcnow(),
             )
         )

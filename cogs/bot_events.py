@@ -1,5 +1,3 @@
-from datetime import datetime
-
 import coc
 import discord
 from discord.ext import commands, tasks
@@ -61,7 +59,7 @@ class BotEvents(commands.Cog):
         )
         players_track = await self.bot.db.fetchrow("SELECT COUNT(DISTINCT player_tag) FROM clan_activity_tracker")
 
-        embed = discord.Embed(color=0x1FAAEA, timestamp=datetime.utcnow())
+        embed = discord.Embed(color=0x1FAAEA, timestamp=discord.utils.utcnow())
         embed.set_author(name="Clash Freak Stats", icon_url=self.bot.user.avatar.url)
         embed.add_field(
             name="Total Link Stats",
@@ -202,7 +200,7 @@ class BotEvents(commands.Cog):
 
     async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
         clan_labels = "".join(f"{labels[x]} {x}\n" for x in raw_labels)
-        e.timestamp = datetime.utcnow()
+        e.timestamp = discord.utils.utcnow()
         e.add_field(name="Guild Name", value=ctx.guild.name)
         e.add_field(name="Guild ID", value=ctx.guild.id)
         e.add_field(name="Clan Name", value=clan.name)

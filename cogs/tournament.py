@@ -382,7 +382,7 @@ class Tournament(commands.Cog):
             end_time=converted_time.dt,
         )
 
-        e = discord.Embed(title="Tournament Created", colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        e = discord.Embed(title="Tournament Created", colour=ctx.green, timestamp=discord.utils.utcnow())
         e.description = (
             f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n"
             f"Requirements: {requirements}\nRegistration End Time: In "
@@ -619,7 +619,7 @@ class Tournament(commands.Cog):
         details_embed = []
         clan = await ctx.coc.get_clan(fetch["clan_tag"])
         embed = discord.Embed(
-            title=f'{fetch["tournament_name"]}', color=ctx.author.color, timestamp=datetime.datetime.utcnow()
+            title=f'{fetch["tournament_name"]}', color=ctx.author.color, timestamp=discord.utils.utcnow()
         )
         embed.description = (
             f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}"
@@ -681,7 +681,7 @@ class Tournament(commands.Cog):
             title="Success",
             description=f"Successfully cancelled `Tournament Id: {tournament_id}`",
             color=ctx.green,
-            timestamp=datetime.datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         await ctx.send(embed=embed)
 
@@ -691,7 +691,7 @@ class Tournament(commands.Cog):
         embed = discord.Embed(
             title=f'{data["tournament_name"]}(ID: {data["id"]})',
             color=ctx.author.color,
-            timestamp=datetime.datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         embed.description = (
             f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {data['requirements']}"
@@ -771,7 +771,7 @@ class Tournament(commands.Cog):
         embed = discord.Embed(
             title=f'{fetch["tournament_name"]}(ID: {fetch["id"]})',
             color=ctx.author.color,
-            timestamp=datetime.datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         embed.description = (
             f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {fetch['requirements']}"
@@ -814,7 +814,7 @@ class Tournament(commands.Cog):
 
     @commands.Cog.listener()
     async def on_registered_player(self, ctx, tournament, player):
-        embed = discord.Embed(color=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(color=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = f"{player.name}({player.tag})"
         embed.url = player.share_link
         embed.description = "Player Registration"
@@ -822,7 +822,7 @@ class Tournament(commands.Cog):
 
     @commands.Cog.listener()
     async def on_unregistered_player(self, ctx, tournament, player):
-        embed = discord.Embed(color=ctx.red, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(color=ctx.red, timestamp=discord.utils.utcnow())
         embed.title = f"{player.name}({player.tag})"
         embed.url = player.share_link
         embed.description = "Player Unregistered"

@@ -1,5 +1,4 @@
 import asyncio
-import datetime
 
 import asyncpg
 import coc
@@ -315,7 +314,7 @@ class ForceAdd(commands.Cog):
                 f" a mistake then contact the bot owner at support server."
             )
 
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = player.name
         embed.url = player.share_link
         embed.description = (
@@ -381,7 +380,7 @@ class ForceAdd(commands.Cog):
         query = """INSERT INTO clans(user_id, tag) VALUES ($1, $2)"""
         await ctx.db.execute(query, user.id, clan.tag)
 
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = (
@@ -454,7 +453,7 @@ class ForceRemove(commands.Cog):
             raise commands.BadArgument(f"**{player.name}({player.tag})** isn't linked to the user profile.")
 
         await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player.tag, user.id)
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = player.name
         embed.url = player.share_link
         embed.description = (
@@ -516,7 +515,7 @@ class ForceRemove(commands.Cog):
             raise commands.BadArgument(f"**{clan.name}({clan.tag})** isn't linked to the user profile.")
 
         await self.bot.db.execute("DELETE FROM clans where tag = $1 AND user_id = $2", clan.tag, user.id)
-        embed = discord.Embed(colour=ctx.green, timestamp=datetime.datetime.utcnow())
+        embed = discord.Embed(colour=ctx.green, timestamp=discord.utils.utcnow())
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = (

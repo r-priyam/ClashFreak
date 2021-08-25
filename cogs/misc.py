@@ -204,7 +204,7 @@ class Misc(commands.Cog):
             "Attach Files",
         ]
         permissions = channel.permissions_for(member)
-        e = discord.Embed(colour=0x1FAAEA, timestamp=datetime.datetime.utcnow())
+        e = discord.Embed(colour=0x1FAAEA, timestamp=discord.utils.utcnow())
         e.set_author(name="Clash Freak Permissions", icon_url=self.bot.user.avatar.url)
         allowed, denied = [], []
         for name, value in permissions:
@@ -333,7 +333,7 @@ class Misc(commands.Cog):
             elif isinstance(channel, discord.VoiceChannel) and (not perms.connect or not perms.speak):
                 secret[channel_type] += 1
 
-        e = discord.Embed(timestamp=datetime.datetime.utcnow(), colour=discord.Colour.greyple())
+        e = discord.Embed(timestamp=discord.utils.utcnow(), colour=discord.Colour.greyple())
         e.title = f"Info For {ctx.guild.name}"
         e.description = f"**Owner**\n<:crown:783289641133801472>{ctx.guild.owner}\n**Guild id**\n{ctx.guild.id}"
         if ctx.guild.icon:
@@ -379,7 +379,7 @@ class Misc(commands.Cog):
                 embed.url = clan.share_link
                 embed.set_thumbnail(url=clan.badge.url)
                 embed.colour = random.choice([0x3399FF, 0x66FFCC, 0x99CCFF, 0x00066CC, 0xFFFF99, 0x0099CC, 0x6666FF])
-                embed.timestamp = datetime.datetime.utcnow()
+                embed.timestamp = discord.utils.utcnow()
 
                 data_total = ""
                 for automation, channel_id in info.items():
@@ -501,7 +501,7 @@ class Misc(commands.Cog):
             }
             total_embeds = []
             for clan_tag, details in data.items():
-                embed = discord.Embed(colour=discord.Colour.red(), timestamp=datetime.datetime.utcnow())
+                embed = discord.Embed(colour=discord.Colour.red(), timestamp=discord.utils.utcnow())
                 embed.title = f"Flag info for {player.tag}"
                 desc = (
                     f"Flagged by - <@{details['flagged_by']}>\nClan Tag - {clan_tag}\nReason - "

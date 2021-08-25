@@ -413,7 +413,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             title=f'{datetime.now().strftime("%B")} CWL Clan Rankings',
             description=f"```#  🌟    🔥    Clan Tag   Clan Name\n{data_to_send}```",
             color=ctx.green,
-            timestamp=datetime.utcnow(),
+            timestamp=discord.utils.utcnow(),
         )
         await message.edit(embed=embed)
 

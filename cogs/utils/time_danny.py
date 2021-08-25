@@ -1,12 +1,10 @@
 import datetime
-import re
-
 import parsedatetime as pdt
 from dateutil.relativedelta import relativedelta
 from discord.ext import commands
+import re
 
 
-# noinspection PyShadowingNames,PyPep8Naming
 class plural:
     def __init__(self, value):
         self.value = value
@@ -20,7 +18,6 @@ class plural:
         return f"{v} {singular}"
 
 
-# noinspection SpellCheckingInspection
 def human_join(seq, delim=", ", final="or"):
     size = len(seq)
     if size == 0:
@@ -41,7 +38,6 @@ units["minutes"].append("mins")
 units["seconds"].append("secs")
 
 
-# noinspection PyTypeChecker
 class ShortTime:
     compiled = re.compile(
         """(?:(?P<years>[0-9])(?:years?|y))?             # e.g. 2y
@@ -61,7 +57,7 @@ class ShortTime:
             raise commands.BadArgument("invalid time provided")
 
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
-        now = now or datetime.datetime.utcnow()
+        now = now or datetime.datetime.now(datetime.timezone.utc)
         self.dt = now + relativedelta(**data)
 
     @classmethod
@@ -90,12 +86,11 @@ class HumanTime:
         return cls(argument, now=ctx.message.created_at)
 
 
-# noinspection PyBroadException
 class Time(HumanTime):
     def __init__(self, argument, *, now=None):
         try:
             o = ShortTime(argument, now=now)
-        except Exception:
+        except Exception as e:
             super().__init__(argument)
         else:
             self.dt = o.dt
@@ -110,7 +105,6 @@ class FutureTime(Time):
             raise commands.BadArgument("this time is in the past")
 
 
-# noinspection PyUnresolvedReferences,PyTypeChecker,PyUnboundLocalVariable,PyAttributeOutsideInit
 class UserFriendlyTime(commands.Converter):
     """That way quotes aren't absolutely necessary."""
 
@@ -134,7 +128,7 @@ class UserFriendlyTime(commands.Converter):
             remaining = self.default
 
         if self.converter is not None:
-            self.arg = await self.converter.convert(ctx, remaining)  # type: ignore
+            self.arg = await self.converter.convert(ctx, remaining)
         else:
             self.arg = remaining
         return self
@@ -158,7 +152,7 @@ class UserFriendlyTime(commands.Converter):
             match = regex.match(argument)
             if match is not None and match.group(0):
                 data = {k: int(v) for k, v in match.groupdict(default=0).items()}
-                remaining = argument[match.end():].strip()
+                remaining = argument[match.end() :].strip()
                 result.dt = now + relativedelta(**data)
                 return await result.check_constraints(ctx, now, remaining)
 
@@ -167,10 +161,12 @@ class UserFriendlyTime(commands.Converter):
             if argument.endswith("from now"):
                 argument = argument[:-8].strip()
 
-            if argument[0:2] == "me":
-                # starts with "me to", "me in", or "me at "
-                if argument[0:6] in ("me to ", "me in ", "me at "):
-                    argument = argument[6:]
+            if argument[0:2] == "me" and argument[0:6] in (
+                "me to ",
+                "me in ",
+                "me at ",
+            ):
+                argument = argument[6:]
 
             elements = calendar.nlp(argument, sourceTime=now)
             if elements is None or len(elements) == 0:
@@ -202,7 +198,7 @@ class UserFriendlyTime(commands.Converter):
             if status.accuracy == pdt.pdtContext.ACU_HALFDAY:
                 dt = dt.replace(day=now.day + 1)
 
-            result.dt = dt
+            result.dt = dt.replace(tzinfo=datetime.timezone.utc)
 
             if begin in (0, 1):
                 if begin == 1:
@@ -210,16 +206,16 @@ class UserFriendlyTime(commands.Converter):
                     if argument[0] != '"':
                         raise commands.BadArgument("Expected quote before time input...")
 
-                    if not (end < len(argument) and argument[end] == '"'):
+                    if end >= len(argument) or argument[end] != '"':
                         raise commands.BadArgument("If the time is quoted, you must unquote it.")
 
-                    remaining = argument[end + 1:].lstrip(" ,.!")
+                    remaining = argument[end + 1 :].lstrip(" ,.!")
                 else:
                     remaining = argument[end:].lstrip(" ,.!")
             elif len(argument) == end:
                 remaining = argument[:begin].strip()
 
-            return await result.check_constraints(ctx, now, remaining)  # type: ignore
+            return await result.check_constraints(ctx, now, remaining)
         except:
             import traceback
 
@@ -228,7 +224,13 @@ class UserFriendlyTime(commands.Converter):
 
 
 def human_timedelta(dt, *, source=None, accuracy=3, brief=False, suffix=True):
-    now = source or datetime.datetime.utcnow()
+    now = source or datetime.datetime.now(datetime.timezone.utc)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+
     # Microsecond free zone
     now = now.replace(microsecond=0)
     dt = dt.replace(microsecond=0)
@@ -282,8 +284,7 @@ def human_timedelta(dt, *, source=None, accuracy=3, brief=False, suffix=True):
 
     if len(output) == 0:
         return "now"
+    if not brief:
+        return human_join(output, final="and") + suffix
     else:
-        if not brief:
-            return human_join(output, final="and") + suffix
-        else:
-            return " ".join(output) + suffix
+        return " ".join(output) + suffix

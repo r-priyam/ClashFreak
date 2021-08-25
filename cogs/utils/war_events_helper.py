@@ -1,5 +1,3 @@
-from datetime import datetime
-
 import discord
 
 from cogs.utils.emojis import green_numbers, orange_numbers, red_numbers, town_hall_emojis, yellow_numbers
@@ -110,7 +108,7 @@ async def war_message(war, set_footer=False):
     e.add_field(name=war.opponent.name, value=f"\u200b{composition_format(war.opponent, war.status)}", inline=False)
 
     if set_footer:
-        e.timestamp = datetime.utcnow()
+        e.timestamp = discord.utils.utcnow()
         e.set_footer(text="Last Updated ")
     else:
         e.set_footer(text=f"{war.status.capitalize()} War", icon_url=url)
@@ -139,7 +137,7 @@ def war_attacks(war):
 
 async def cwl_prep_message(war, cwl_round):
     time = f"{human_timedelta(war.start_time.time, brief=True)} for Battle day"
-    e = discord.Embed(title="", colour=0xF2800F, timestamp=datetime.utcnow())
+    e = discord.Embed(title="", colour=0xF2800F, timestamp=discord.utils.utcnow())
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(name="War Against:", value=f"{war.opponent.name} - {war.opponent.tag}", inline=False)
     e.add_field(
@@ -164,7 +162,7 @@ async def cwl_war_message(war, cwl_round):
     size = f"{war.team_size} vs {war.team_size}"
     time = f"Ends in {human_timedelta(war.end_time.time, brief=True)}"
 
-    e = discord.Embed(title="", timestamp=datetime.utcnow())
+    e = discord.Embed(title="", timestamp=discord.utils.utcnow())
     e.colour = war_colours[war.status]
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(
@@ -198,7 +196,7 @@ async def cwl_end_message(war, cwl_round):
     time = f"{human_timedelta(war.end_time.time, suffix=False)} ago"
     war_clan_destruction = f"{war.clan.destruction:.2f}"
     war_oppo_destruction = f"{war.opponent.destruction:.2f}"
-    e = discord.Embed(title="", timestamp=datetime.utcnow())
+    e = discord.Embed(title="", timestamp=discord.utils.utcnow())
     e.colour = war_colours[war.status]
     e.set_author(name=f"{war.clan.name}", url=war.clan.share_link, icon_url=war.clan.badge.url)
     e.add_field(
