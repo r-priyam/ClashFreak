@@ -106,7 +106,7 @@ def manage_profile():
 
 def text_channel_only():
     def predicate(ctx) -> bool:
-        if ctx.channel.type != "text":
+        if ctx.channel.type in ("news_thread", "public_thread", "private_thread"):
             raise commands.BadArgument("This command can only be used in Text Channel, Not in Thread.")
         return True
 
