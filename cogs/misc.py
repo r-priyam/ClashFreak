@@ -89,8 +89,9 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
             return [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in cogs]
         raise commands.BadArgument("...")
 
-    def get_command_view(self, command, cog_name) -> CommandSelectMenu:
-        self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[cog_name])
+    async def get_command_view(self, commands: list, cog_name) -> CommandSelectMenu:
+        commands = sorted(list(filter(lambda c: not c.hidden, commands)), key=lambda c: c.name)
+        self.command_view = CommandSelectMenu(self.bot, commands, self.prefix, self.cog_emoji[cog_name])
         return self.command_view
 
     def __fill_options(self) -> None:
@@ -121,25 +122,25 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.view.add_item(self.get_command_view(command, value))
+            self.view.add_item(await self.get_command_view(command, value))
             await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
         elif value == "Profile":
             help_cogs = [self.bot.get_cog(cog) for cog in ("Profile", "Remove", "ForceAdd", "ForceRemove")]
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.view.add_item(self.get_command_view(command, value))
-            await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
+            self.view.add_item(await self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
         elif value == "Clan":
             help_cogs = [self.bot.get_cog(cog) for cog in ("Clan", "Summary")]
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.view.add_item(self.get_command_view(command, value))
-            await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
+            self.view.add_item(await self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
         else:
             command = [command for command in self.bot.get_cog(value).walk_commands()]  # type: ignore
-            self.view.add_item(self.get_command_view(command, value))
+            self.view.add_item(await self.get_command_view(command, value))
             await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
 
 

@@ -176,7 +176,7 @@ class Add(commands.Cog, name="Profile"):
         embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         await ctx.send(embed=embed)
 
-    @commands.command(help=database_message, hidden=True)
+    @commands.command(help=database_message)
     async def database(self, ctx):
         await ctx.send_help("database")
 
