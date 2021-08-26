@@ -29,7 +29,7 @@ help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+h
 
 
 class CommandSelectMenu(discord.ui.Select):
-    def __init__(self, bot: commands.Bot, commands: List[commands.Command], prefix, emoji):
+    def __init__(self, bot: commands.Bot, commands: List[commands.Command], prefix, emoji) -> None:
         super().__init__(
             placeholder="Select a command...",
             min_values=1,
@@ -46,7 +46,7 @@ class CommandSelectMenu(discord.ui.Select):
         for command in self.command:
             self.add_option(label=command.qualified_name, value=command.qualified_name, emoji=self.emoji)
 
-    async def callback(self, interaction: discord.Interaction):
+    async def callback(self, interaction: discord.Interaction) -> None:
         assert self.view is not None
         value = self.values[0]
         embed = discord.Embed(colour=0x2874A6)
@@ -66,8 +66,8 @@ class CommandSelectMenu(discord.ui.Select):
         await interaction.response.edit_message(embeds=[embed])
 
 
-class HelpSelectMenu(discord.ui.Select["DropdownView"]):
-    def __init__(self, bot: commands.Bot, cog: List[commands.Cog], prefix):
+class HelpSelectMenu(discord.ui.Select["HelpView"]):
+    def __init__(self, bot: commands.Bot, cog: List[commands.Cog], prefix) -> None:
         super().__init__(
             placeholder="Select a category...",
             min_values=1,
@@ -81,6 +81,18 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
         self.__fill_options()
         self.command_view: Optional[discord.ui.Select] = None
 
+    def category_embeds(self, value=None, cogs=None) -> List[discord.Embed]:
+        if value:
+            return [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
+        if cogs:
+            print(cogs)
+            return [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in cogs]
+        raise commands.BadArgument("...")
+
+    def get_command_view(self, command, cog_name) -> CommandSelectMenu:
+        self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[cog_name])
+        return self.command_view
+
     def __fill_options(self) -> None:
         self.add_option(
             label="Index",
@@ -92,61 +104,46 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
             description = cog.description.split("\n", 1)[0] or None
             emoji = getattr(cog, "display_emoji", None)
             self.cog_emoji[cog.qualified_name] = emoji
-            if not emoji:
-                continue
             self.add_option(label=cog.qualified_name, value=cog.qualified_name, description=description, emoji=emoji)
 
-    async def callback(self, interaction: discord.Interaction):
+    async def callback(self, interaction: discord.Interaction) -> None:
         assert self.view is not None
         value = self.values[0]
         if self.command_view:
             self.view.remove_item(self.command_view)
         if value == "__index":
             e = discord.Embed(description=help_message, colour=0x2874A6)
-            e.set_author(
-                name="Clash Freak Help Commands",
-                url="https://www.clashfreak.games",
-                icon_url=self.bot.user.avatar.url,  # type: ignore
-            )
+            e.set_author(name="Clash Freak Help Commands", icon_url=self.bot.user.avatar.url)  # type: ignore
             e.set_thumbnail(url=self.bot.user.avatar.url)  # type: ignore
-            e.set_footer(text=f'Use "{self.prefix}help Category" for more info on a category')
             await interaction.response.edit_message(embeds=[e], view=self.view)
         elif value == "Setup":
-            help_cogs = [self.bot.get_cog("Start"), self.bot.get_cog("Stop")]
-            embeds = [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in help_cogs]
+            help_cogs = [self.bot.get_cog(cog) for cog in ("Start", "Stop")]
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
-            self.view.add_item(self.command_view)
-            await interaction.response.edit_message(embeds=embeds, view=self.view)
+            self.view.add_item(self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
         elif value == "Profile":
             help_cogs = [self.bot.get_cog(cog) for cog in ("Profile", "Remove", "ForceAdd", "ForceRemove")]
-            embeds = [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
-            self.view.add_item(self.command_view)
-            await interaction.response.edit_message(embeds=embeds, view=self.view)
+            self.view.add_item(self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
         elif value == "Clan":
             help_cogs = [self.bot.get_cog(cog) for cog in ("Clan", "Summary")]
-            embeds = [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in help_cogs]
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
-            self.view.add_item(self.command_view)
-            await interaction.response.edit_message(embeds=embeds, view=self.view)
+            self.view.add_item(self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(cogs=help_cogs), view=self.view)
         else:
             command = [command for command in self.bot.get_cog(value).walk_commands()]  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])  # type: ignore
-            self.view.add_item(self.command_view)
-            embed = [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
-            await interaction.response.edit_message(embeds=embed, view=self.view)
+            self.view.add_item(self.get_command_view(command, value))
+            await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
 
 
-class DropdownView(discord.ui.View):
+class HelpView(discord.ui.View):
     def __init__(self, ctx, cogs, prefix):
         super().__init__(timeout=300)
         self.user: Optional[discord.User] = ctx.author
@@ -205,14 +202,9 @@ class MyHelp(commands.HelpCommand):
     async def send_bot_help(self, mapping):
         final_cogs = [self.context.bot.get_cog(cog) for cog in self.cogs_list]  # type: ignore
         e = discord.Embed(description=help_message, colour=0x2874A6)
-        e.set_author(
-            name="Clash Freak Help Commands",
-            url="https://www.clashfreak.games",
-            icon_url=self.context.bot.user.avatar.url,  # type: ignore
-        )
+        e.set_author(name="Clash Freak Help Commands", icon_url=self.context.bot.user.avatar.url)  # type: ignore
         e.set_thumbnail(url=self.context.bot.user.avatar.url)  # type: ignore
-        e.set_footer(text=f'Use "{self.context.clean_prefix}help Category" for more info on a category')  # type: ignore
-        await DropdownView.start(self.context, e, final_cogs, self.context.clean_prefix)  # type: ignore
+        await HelpView.start(self.context, e, final_cogs, self.context.clean_prefix)  # type: ignore
 
     async def send_command_help(self, command):
         embed = discord.Embed(colour=0x2874A6)
