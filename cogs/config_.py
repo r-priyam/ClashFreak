@@ -10,7 +10,7 @@ from cogs.utils.timezones import timezones
 
 
 class Config(commands.Cog):
-    """All commands related to bot configuration
+    """Handles the bot's configuration system.
 
     **`{prefix}disable`**
     Disables bot command in that channel where command was ran
@@ -48,6 +48,10 @@ class Config(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="\N{GEAR}\ufe0f")
 
     @commands.command()
     @checks.is_admin()

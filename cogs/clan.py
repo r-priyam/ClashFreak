@@ -12,9 +12,7 @@ from cogs.utils.tasks_helper import super_troops_board
 
 # noinspection SpellCheckingInspection,PyBroadException
 class Clan(commands.Cog):
-    #  All the classes in this cog, their commands are mentioned over here as
-    #  i am not intrested in overridding the default help very much.
-    """All the commands related to a clan.
+    """Clan related commands.
 
     **`{prefix}badge`**
     Gives the clan badge in the high quality image format
@@ -43,6 +41,10 @@ class Clan(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="clans", id=880316089165295647)
 
     @staticmethod
     def composition_format(town_hall: int, value: int) -> str:

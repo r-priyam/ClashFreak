@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 
 
 class Activity(commands.Cog):
-    """All commands related to activity graphs.
+    """Activity graph related commands to generate the graphs.
 
     **`{prefix}activity bar`**
     Get a bar graph showing the approximate activity recorded for a clan/member.
@@ -24,6 +24,10 @@ class Activity(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="\N{BAR CHART}")
 
     @commands.group()
     @commands.cooldown(2, 10, commands.BucketType.user)

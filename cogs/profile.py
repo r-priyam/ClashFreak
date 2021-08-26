@@ -37,9 +37,7 @@ Feel free to share it with your mates. Run `{prefix}invite` to get the invite li
 
 
 class Add(commands.Cog, name="Profile"):
-    #  All the classes in this cog, their commands are mentioned over here as
-    #  i am not intrested in overridding the default help very much.
-    """All commands related to user profile
+    """Commands related to user profile.
 
     **`{prefix}add base PlayerTag`**
     Links an account to user
@@ -68,6 +66,10 @@ class Add(commands.Cog, name="Profile"):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="members", id=782927495241662504)
 
     @commands.group()
     async def add(self, ctx):

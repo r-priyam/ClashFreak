@@ -16,9 +16,7 @@ from cogs.utils.time_danny import human_timedelta
 
 
 class ClanWarLeague(commands.Cog, name="Cwl"):
-    #  All the classes in this cog, their commands are mentioned over here as
-    #  i am not intrested in overridding the default help very much.
-    """All commands related to clan war league
+    """Clan War League relaeted commands.
 
     **`{prefix}cwl attacks`**
     Tells you about the attacks by a clan in all the rounds
@@ -50,6 +48,10 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="champion1", id=790904988574285854)
 
     @commands.group()
     @commands.cooldown(2, 5, commands.BucketType.user)

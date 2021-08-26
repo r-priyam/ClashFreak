@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 import asyncio
 import datetime
 import random
 from collections import Counter
+from typing import List, Optional
 
 import coc
 import discord
@@ -23,6 +26,79 @@ help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+h
 **[Misc](https://www.clashfreak.games/commands#misc)** : `+help Misc`\n
 **[Support Server](https://discord.gg/VmK3hQmysq)** | **[Support Bot Development](https://www.patreon.com/clashfreak)**
 """
+
+
+class HelpSelectMenu(discord.ui.Select["DropdownView"]):
+    def __init__(self, bot: commands.Bot, cog: List[commands.Cog], prefix):
+        super().__init__(
+            placeholder="Select a category...",
+            min_values=1,
+            max_values=1,
+            row=0,
+        )
+        self.cog = cog
+        self.bot = bot
+        self.prefix = prefix
+        self.__fill_options()
+
+    def __fill_options(self) -> None:
+        self.add_option(
+            label="Index",
+            emoji="\N{WAVING HAND SIGN}",
+            value="__index",
+            description="The bot help menu.",
+        )
+        for cog in self.cog:
+            description = cog.description.split("\n", 1)[0] or None
+            emoji = getattr(cog, "display_emoji", None)
+            if not emoji:
+                continue
+            self.add_option(label=cog.qualified_name, value=cog.qualified_name, description=description, emoji=emoji)
+
+    async def callback(self, interaction: discord.Interaction):
+        assert self.view is not None
+        value = self.values[0]
+        if value == "__index":
+            e = discord.Embed(description=help_message, colour=0x2874A6)
+            e.set_author(
+                name="Clash Freak Help Commands",
+                url="https://www.clashfreak.games",
+                icon_url=self.bot.user.avatar.url,  # type: ignore
+            )
+            e.set_thumbnail(url=self.bot.user.avatar.url)  # type: ignore
+            e.set_footer(text=f'Use "{self.prefix}help Category" for more info on a category')
+            await interaction.response.edit_message(embeds=[e])
+        elif value == "Setup":
+            help_cogs = [self.bot.get_cog("Start"), self.bot.get_cog("Stop")]
+            embeds = [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in help_cogs]
+            await interaction.response.edit_message(embeds=embeds)
+        else:
+            embed = [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
+            await interaction.response.edit_message(embeds=embed)
+
+
+class DropdownView(discord.ui.View):
+    def __init__(self, ctx, cogs, prefix):
+        super().__init__()
+        self.user: Optional[discord.User] = ctx.author
+        self.message: Optional[discord.Message] = None
+        self.add_item(HelpSelectMenu(bot=ctx.bot, cog=cogs, prefix=prefix))
+
+    async def on_timeout(self) -> None:
+        if self.message:
+            await self.message.edit(view=None)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if self.user == interaction.user:
+            return True
+        await interaction.response.send_message("This help menu can't be controlled by you, sorry!", ephemeral=True)
+        return False
+
+    @classmethod
+    async def start(cls, ctx, main_embed, cogs, prefix):
+        self = cls(ctx, cogs, prefix)
+        self.message = await ctx.send(embed=main_embed, view=self)
+        return self
 
 
 class GroupHelpPageSource:
@@ -50,32 +126,37 @@ class MyHelp(commands.HelpCommand):
             }
         )
 
+    @property
+    def cogs_list(self) -> List:
+        return ["Setup", "Activity", "Profile", "Player", "Clan", "War", "Cwl", "Tournament", "Config", "Misc"]
+
     async def send(self, **kwargs):
         await self.get_destination().send(**kwargs)
 
     async def send_bot_help(self, mapping):
+        final_cogs = [self.context.bot.get_cog(cog) for cog in self.cogs_list]  # type: ignore
         e = discord.Embed(description=help_message, colour=0x2874A6)
         e.set_author(
             name="Clash Freak Help Commands",
             url="https://www.clashfreak.games",
-            icon_url=self.context.bot.user.avatar.url,
+            icon_url=self.context.bot.user.avatar.url,  # type: ignore
         )
-        e.set_thumbnail(url=self.context.bot.user.avatar.url)
-        e.set_footer(text=f'Use "{self.context.clean_prefix}help Category" for more info on a category')
-        await self.send(embed=e)
+        e.set_thumbnail(url=self.context.bot.user.avatar.url)  # type: ignore
+        e.set_footer(text=f'Use "{self.context.clean_prefix}help Category" for more info on a category')  # type: ignore
+        await DropdownView.start(self.context, e, final_cogs, self.context.clean_prefix)  # type: ignore
 
     async def send_command_help(self, command):
         embed = discord.Embed(colour=0x2874A6)
         if command.full_parent_name:
-            embed.title = self.context.clean_prefix + command.full_parent_name + " " + command.name
+            embed.title = self.context.clean_prefix + command.full_parent_name + " " + command.name  # type: ignore
         else:
-            embed.title = self.context.clean_prefix + command.name
+            embed.title = self.context.clean_prefix + command.name  # type: ignore
 
         try:
             if command.description:
-                embed.description = f"{command.description}\n\n{command.help.format(prefix=self.context.clean_prefix)}"
+                embed.description = f"{command.description}\n\n" f"{command.help.format(prefix=self.context.clean_prefix)}"
             else:
-                embed.description = command.help.format(prefix=self.context.clean_prefix) or "No help found..."
+                embed.description = command.help.format(prefix=self.context.clean_prefix) or "No help"  # type: ignore
         except AttributeError:
             return
         await self.send(embed=embed)
@@ -90,46 +171,36 @@ class MyHelp(commands.HelpCommand):
             return await self.send_command_help(group)
 
         embed = discord.Embed(colour=0x2874A6)
-        embed.title = f"{self.context.clean_prefix}{group.qualified_name} commands"
-        embed.set_footer(text=f'Use "{self.context.clean_prefix}help command" for more info on a command.')
+        embed.title = f"{self.context.clean_prefix}{group.qualified_name} commands"  # type: ignore
+        text = f'Use "{self.context.clean_prefix}help command" for more info on a command.'  # type: ignore
+        embed.set_footer(text=text)
         if group.help:
             embed.description = group.help
         for command in entries:
             if command.full_parent_name:
-                name = self.context.clean_prefix + command.full_parent_name + " " + command.name
+                name = self.context.clean_prefix + command.full_parent_name + " " + command.name  # type: ignore
             else:
-                name = self.context.clean_prefix + command.name
+                name = self.context.clean_prefix + command.name  # type: ignore
 
             embed.add_field(name=name, value=command.short_doc or "No help given...", inline=False)
         await self.send(embed=embed)
 
     async def send_cog_help(self, cog):
-        if cog.qualified_name not in (
-            "Setup",
-            "Clan",
-            "Player",
-            "War",
-            "Cwl",
-            "Profile",
-            "Activity",
-            "Tournament",
-            "Config",
-            "Misc",
-        ):
+        if cog.qualified_name not in self.cogs_list:
             raise commands.BadArgument("No help found for the provided category.")
         if cog.qualified_name == "Setup":
-            cogs = [self.context.bot.get_cog("Start"), self.context.bot.get_cog("Stop")]
+            cogs = [self.context.bot.get_cog("Start"), self.context.bot.get_cog("Stop")]  # type: ignore
             for cog in cogs:
-                embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)
-                await self.context.send(embed=embed.format_page)
+                embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)  # type: ignore
+                await self.context.send(embed=embed.format_page)  # type: ignore
             return
 
-        embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)
+        embed = GroupHelpPageSource(cog, prefix=self.context.clean_prefix)  # type: ignore
         await self.send(embed=embed.format_page)
 
 
 class Misc(commands.Cog):
-    """All miscellaneous commands for bot
+    """All miscellaneous commands for bot.
 
     **`{prefix}about`**
     Information about the bot
@@ -159,6 +230,10 @@ class Misc(commands.Cog):
         self._original_help_command = bot.help_command
         bot.help_command = MyHelp()
         bot.help_command.cog = self
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="\N{WHITE QUESTION MARK ORNAMENT}")
 
     @property
     def invite_link(self):

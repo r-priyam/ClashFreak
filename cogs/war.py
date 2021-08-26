@@ -11,7 +11,7 @@ from cogs.utils.war_events_helper import war_attacks, war_message
 class War(commands.Cog):
     #  All the classes in this cog, their commands are mentioned over here as
     #  i am not intrested in overridding the default help very much.
-    """All commands related to a war
+    """Clan War related commands.
 
     **`{prefix}attacks`**
     Gives you the clan current war attack(s) information
@@ -25,6 +25,10 @@ class War(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="war", id=782890877000876073)
 
     @commands.command()
     @commands.cooldown(3, 10, commands.BucketType.user)

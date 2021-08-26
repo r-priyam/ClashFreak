@@ -81,7 +81,7 @@ Do you have cool ideas that can be implemented in tournaments? Feel free to cont
 
 # noinspection DuplicatedCode,PyBroadException
 class Tournament(commands.Cog):
-    """All commands related to the Tournament Management.
+    """Commands related to Events/Tournament management.
 
     **`{prefix}tournament create Name`**
     Starts the process of creating a new tournament
@@ -137,6 +137,10 @@ class Tournament(commands.Cog):
 
     def cog_unload(self):
         self._task.cancel()
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="\N{FIRST PLACE MEDAL}")
 
     async def get_active_timer(self, *, connection=None, days=7):
         query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY

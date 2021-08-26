@@ -14,8 +14,13 @@ from cogs.utils.time_danny import human_timedelta
 
 class Setup(commands.Cog):
     #  this is a fake cog to send the start and stop commands at once in help.
+    """Automation related commands to make things automatic."""
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="automation", id=880319875434840064)
 
 
 class StartCommands(commands.Cog, name="Start"):

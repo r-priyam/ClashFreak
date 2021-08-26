@@ -29,7 +29,7 @@ class PlayerInformation(discord.ui.View):
 
     @discord.ui.button(label="Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
     async def player_info(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.clan_embed)
+        await interaction.response.edit_message(embed=self.player_embed)
 
     @discord.ui.button(label="Clan", style=discord.ButtonStyle.gray, emoji="<:clan_castle:761846013623009290>")
     async def player_clan(self, _, interaction: discord.Interaction) -> None:
@@ -50,8 +50,6 @@ class PlayerInformation(discord.ui.View):
 
 # noinspection PyBroadException
 class Player(commands.Cog):
-    #  All the classes in this cog, their commands are mentioned over here as
-    #  i am not intrested in overridding the default help very much.
     """All the commands related to a player
 
     **`{prefix}player`**
@@ -66,6 +64,10 @@ class Player(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def display_emoji(self) -> discord.PartialEmoji:
+        return discord.PartialEmoji(name="Barbarian", id=763014679139581953)
 
     @commands.command(aliases=["p"])
     @checks.start_required_perms()
