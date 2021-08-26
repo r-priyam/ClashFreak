@@ -29,7 +29,7 @@ help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+h
 
 
 class CommandSelectMenu(discord.ui.Select):
-    def __init__(self, bot: commands.Bot, commands: List[commands.Command], prefix):
+    def __init__(self, bot: commands.Bot, commands: List[commands.Command], prefix, emoji):
         super().__init__(
             placeholder="Select a command...",
             min_values=1,
@@ -39,12 +39,12 @@ class CommandSelectMenu(discord.ui.Select):
         self.command = commands
         self.bot = bot
         self.prefix = prefix
+        self.emoji = emoji
         self.__fill_options()
 
     def __fill_options(self) -> None:
         for command in self.command:
-            description = command.description.split("\n", 1)[0] or None
-            self.add_option(label=command.qualified_name, value=command.qualified_name, description=description)
+            self.add_option(label=command.qualified_name, value=command.qualified_name, emoji=self.emoji)
 
     async def callback(self, interaction: discord.Interaction):
         assert self.view is not None
@@ -77,6 +77,7 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
         self.cog = cog
         self.bot = bot
         self.prefix = prefix
+        self.cog_emoji = {}
         self.__fill_options()
         self.command_view: Optional[discord.ui.Select] = None
 
@@ -90,6 +91,7 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
         for cog in self.cog:
             description = cog.description.split("\n", 1)[0] or None
             emoji = getattr(cog, "display_emoji", None)
+            self.cog_emoji[cog.qualified_name] = emoji
             if not emoji:
                 continue
             self.add_option(label=cog.qualified_name, value=cog.qualified_name, description=description, emoji=emoji)
@@ -115,7 +117,7 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix)
+            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
             self.view.add_item(self.command_view)
             await interaction.response.edit_message(embeds=embeds, view=self.view)
         elif value == "Profile":
@@ -123,9 +125,8 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
             embeds = [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
             command = []
             for cog in help_cogs:
-                print(cog)
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix)
+            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
             self.view.add_item(self.command_view)
             await interaction.response.edit_message(embeds=embeds, view=self.view)
         elif value == "Clan":
@@ -134,12 +135,12 @@ class HelpSelectMenu(discord.ui.Select["DropdownView"]):
             command = []
             for cog in help_cogs:
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix)
+            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])
             self.view.add_item(self.command_view)
             await interaction.response.edit_message(embeds=embeds, view=self.view)
         else:
             command = [command for command in self.bot.get_cog(value).walk_commands()]  # type: ignore
-            self.command_view = CommandSelectMenu(self.bot, command, self.prefix)  # type: ignore
+            self.command_view = CommandSelectMenu(self.bot, command, self.prefix, self.cog_emoji[value])  # type: ignore
             self.view.add_item(self.command_view)
             embed = [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
             await interaction.response.edit_message(embeds=embed, view=self.view)
