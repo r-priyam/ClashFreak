@@ -47,7 +47,7 @@ class ClanWarLeagueHelper:
     def opponent_tag(self) -> str:
         if self.war.opponent:
             return self.war.opponent.tag
-        raise commands.BadArguemt("Something is wrong on the API side. Please try after sometime!")
+        raise commands.BadArgument("Something is wrong on the API side. Please try after sometime!")
 
     @property
     def war_tags(self) -> list:
