@@ -22,7 +22,7 @@ class PlayerInformation(discord.ui.View):
             await self.message.edit(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if self.user and interaction.user and interaction.user.id in (self.ctx.bot.owner_ids, self.user.id):
+        if self.user == interaction.user:
             return True
         await interaction.response.send_message("This view is not for you.", ephemeral=True)
         return False
