@@ -37,6 +37,9 @@ class Clan(commands.Cog):
 
     **`{prefix}super troops`**
     Get a list of clan players with active super troops
+
+    **`{prefix}summary donations`**
+    Gives the top 10 donator/receiver for all the clans linked in a server.
     """
 
     def __init__(self, bot):
