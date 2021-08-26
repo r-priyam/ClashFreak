@@ -9,8 +9,6 @@ from cogs.utils.war_events_helper import war_attacks, war_message
 
 # noinspection PyBroadException
 class War(commands.Cog):
-    #  All the classes in this cog, their commands are mentioned over here as
-    #  i am not intrested in overridding the default help very much.
     """Clan War related commands.
 
     **`{prefix}attacks`**

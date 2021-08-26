@@ -181,7 +181,7 @@ class Add(commands.Cog, name="Profile"):
         await ctx.send_help("database")
 
 
-class Remove(commands.Cog):
+class Remove(commands.Cog, name="Remove"):
     def __init__(self, bot):
         self.bot = bot
 
@@ -247,7 +247,7 @@ class Remove(commands.Cog):
         await ctx.send(embed=embed)
 
 
-class ForceAdd(commands.Cog):
+class ForceAdd(commands.Cog, name="ForceAdd"):
     def __init__(self, bot):
         self.bot = bot
 
@@ -391,7 +391,7 @@ class ForceAdd(commands.Cog):
         await ctx.send(embed=embed)
 
 
-class ForceRemove(commands.Cog):
+class ForceRemove(commands.Cog, name="ForceRemove"):
     def __init__(self, bot):
         self.bot = bot
 
