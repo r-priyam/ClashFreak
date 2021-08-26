@@ -85,7 +85,6 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
         if value:
             return [GroupHelpPageSource(self.bot.get_cog(value), prefix=self.prefix).format_page]
         if cogs:
-            print(cogs)
             return [GroupHelpPageSource(_cog, prefix=self.prefix).format_page for _cog in cogs]
         raise commands.BadArgument("...")
 
@@ -177,11 +176,11 @@ class GroupHelpPageSource:
 
     @property
     def format_page(self):
-        embed = discord.Embed(
-            title=self.title, description=self.description.format(prefix=self.prefix), colour=0x2874A6
+        return discord.Embed(
+            title=self.title,
+            description=self.description.format(prefix=self.prefix),
+            colour=0x2874A6,
         )
-        embed.set_footer(text=f'Use "{self.prefix}help command" for more info on a command.')
-        return embed
 
 
 class MyHelp(commands.HelpCommand):
@@ -236,8 +235,6 @@ class MyHelp(commands.HelpCommand):
 
         embed = discord.Embed(colour=0x2874A6)
         embed.title = f"{self.context.clean_prefix}{group.qualified_name} commands"  # type: ignore
-        text = f'Use "{self.context.clean_prefix}help command" for more info on a command.'  # type: ignore
-        embed.set_footer(text=text)
         if group.help:
             embed.description = group.help
         for command in entries:
