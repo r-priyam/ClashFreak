@@ -163,7 +163,7 @@ class ClanGames(commands.Cog):
 
         query = """SELECT cg_point FROM clan_games_points WHERE player_tag=$1"""
         fetch = await self.bot.db.fetchrow(query, member.tag)
-        if query:
+        if fetch:
             try:
                 player = await self.bot.coc_events_imp.get_player(member.tag)
             except:
