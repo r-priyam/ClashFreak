@@ -26,7 +26,7 @@
       "emoji": ["04", 813839266861416448],
       "value": 4,
       "description": "Why i am not getting correct graph for activity?",
-      "answer":"Possible reasons that can lead to this:\n:small_orange_diamond:Clan Last Online board is not enabled\n:small_blue_diamond: Clan Last Online Board was enabled in the last 12 hours\n:small_orange_diamond: Player hasn't been in that clan which last online was enabled.\n\n**Activity graph is directly propotional to the Last Online**."
+      "answer": "Possible reasons that can lead to this:\n:small_orange_diamond:Clan Last Online board is not enabled\n:small_blue_diamond: Clan Last Online Board was enabled in the last 12 hours\n:small_orange_diamond: Player hasn't been in that clan which last online was enabled.\n\n**Activity graph is directly propotional to the Last Online**."
     },
     {
       "label": "Question 5",
@@ -87,49 +87,91 @@
       "label": "Question 13",
       "emoji": ["13", 813839267808673812],
       "value": 13,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 14",
       "emoji": ["14", 813839267159212042],
       "value": 14,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 15",
       "emoji": ["15", 813839267670786088],
       "value": 15,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 16",
       "emoji": ["16", 813839267393830932],
       "value": 16,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 17",
       "emoji": ["17", 813839267020144710],
       "value": 17,
       "description": ""
     },
     {
-      "label": "",
+      "label": "Question 18",
       "emoji": ["18", 813839267595550731],
       "value": 18,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 19",
       "emoji": ["19", 813839266912010242],
       "value": 19,
-      "description": ""
+      "description": "",
+      "answer": ""
     },
     {
-      "label": "",
+      "label": "Question 20",
       "emoji": ["20", 813839267361062949],
       "value": 20,
-      "description": ""
+      "description": "",
+      "answer": ""
+    },
+    {
+      "label": "Wuestion 21",
+      "emoji": ["21", 813839267382034512],
+      "value": 20,
+      "description": "",
+      "answer": ""
+    },
+    {
+      "label": "Question 22",
+      "emoji": ["22", 813839267439706154],
+      "value": 20,
+      "description": "",
+      "answer": ""
+    },
+    {
+      "label": "Question 23",
+      "emoji": ["23", 813839267116613692],
+      "value": 20,
+      "description": "",
+      "answer": ""
+    },
+    {
+      "label": "Question 24",
+      "emoji": ["24", 813839266714484778],
+      "value": 20,
+      "description": "",
+      "answer": ""
+    },
+    {
+      "label": "Question 25",
+      "emoji": ["25", 813839267255943168],
+      "value": 20,
+      "description": "",
+      "answer": ""
     }
   ]
 }
