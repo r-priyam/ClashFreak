@@ -60,11 +60,12 @@ class Support(commands.Cog):
 
     @commands.is_owner()
     @commands.command()
-    async def test(self, ctx):
+    async def faq(self, ctx):
         await FaqView.start(ctx)
 
 
 def setup(bot):
-    # if not bot.persistent_views_added:
-    bot.add_view(FaqView())
+    if not bot.persistent_views_added:
+        bot.add_view(FaqView())
+        bot.persistent_views_added = True
     bot.add_cog(Support(bot))
