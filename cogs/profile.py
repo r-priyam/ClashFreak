@@ -112,7 +112,7 @@ class Add(commands.Cog, name="Profile"):
             "**You have 2 minutes to complete this!**",
             colour=discord.Color.dark_theme(),
         )
-        image = discord.File("images/token.jpg", filename="image.jpg")
+        image = discord.File("data/images/token.jpg", filename="image.jpg")
         e.set_image(url="attachment://image.jpg")
         await ctx.send(file=image, embed=e)
 
