@@ -38,6 +38,7 @@ initial_extensions = [
     "cogs.war",
     "cogs.war_events",
     "cogs.tournament",
+    "cogs.support",
 ]
 
 
@@ -83,6 +84,7 @@ class ClashFreak(commands.Bot):
         self.blacklisted_guilds = kwargs.pop("blacklisted_guilds")
         self.maintenance = False
         self.clan_games = False
+        self.persistent_views_added = False
 
         self.coc = kwargs.pop("coc")
         self.coc_war = kwargs.pop("coc_war")

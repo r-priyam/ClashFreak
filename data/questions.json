@@ -1,0 +1,135 @@
+{
+  "faqs": [
+    {
+      "label": "Question 1",
+      "emoji": ["01", 813839265876148224],
+      "value": 1,
+      "description": "How does bot track last online activity?",
+      "answer": "Since Clash of Clans API doesn't provide the data that which player was when last online, So to get the **estimate last online** time bot tracks it based on some activities in clan. Please select Question 11 in dropdown menu to see which activites it tracks."
+    },
+    {
+      "label": "Question 2",
+      "emoji": ["02", 813839266630467604],
+      "value": 2,
+      "description": "How frequently live boards update?",
+      "answer": "Live boards update times are as follow:\n:small_orange_diamond: Clan Embed: Per 1 hour\n:small_blue_diamond: Clan Last Online Board: Per 30 minutes\n:small_orange_diamond: Clan Games Board: Per 30 minutes\n:small_blue_diamond: Clan Super Troops Board: Per 2 hours\nClan War Feed: Per 30 minutes\n:small_orange_diamond: Clan Donation Board: Per 1 hour."
+    },
+    {
+      "label": "Question 3",
+      "emoji": ["03", 813839266554970142],
+      "value": 3,
+      "description": "How can i get faster updates in boards?",
+      "answer": "There is no way to get that at the moment. Maybe in future? Possibly yes, but please keep in mind that it will shoot the load on bot server for which i pay solely so if this comes in future the it will be under **premium**."
+    },
+    {
+      "label": "Question 4",
+      "emoji": ["04", 813839266861416448],
+      "value": 4,
+      "description": "Why i am not getting correct graph for activity?",
+      "answer":"Possible reasons that can lead to this:\n:small_orange_diamond:Clan Last Online board is not enabled\n:small_blue_diamond: Clan Last Online Board was enabled in the last 12 hours\n:small_orange_diamond: Player hasn't been in that clan which last online was enabled.\n\n**Activity graph is directly propotional to the Last Online**."
+    },
+    {
+      "label": "Question 5",
+      "emoji": ["05", 813839267553476608],
+      "value": 5,
+      "description": "Is there any limit on any automation?",
+      "answer": "No there is no limit on any automation. You can start as much as automation you want. Just keep in mind that only one automation type can be enabled for the clan. From automation type i mean Embeds or other boards."
+    },
+    {
+      "label": "Question 6",
+      "emoji": ["06", 813839267369320478],
+      "value": 6,
+      "description": "Is there any limit on the allowed numbers of clans or account to link?",
+      "answer": "No, you can link as much you want. If you have 100 clash accounts then go ahead and add :man_shrugging: ."
+    },
+    {
+      "label": "Question 7",
+      "emoji": ["07", 813839267335241768],
+      "value": 7,
+      "description": "What is Clan Verification System?",
+      "answer": "It's a Verification System to protect the Bot from being abused. This Verification ensures that you are the Leader or Co-Leader of that clan for which any automation is being initiated in the server. **It's a one time process.**\n\nYou can verify yourself as a Leader or Co-Leader of a clan in 2 ways:\n:small_blue_diamond: Change the clan label to what bot has assigned for your Clan.\n:small_orange_diamond: Link that Player Account to your profile which is Leader or Co-Leader in that clan."
+    },
+    {
+      "label": "Question 8",
+      "emoji": ["08", 813839267465134081],
+      "value": 8,
+      "description": "Is Everything of this bot is Free?",
+      "answer": "Yes, Do you doubt? Maybe you shouldn't and go and enjoy any feature of this bot you want lol"
+    },
+    {
+      "label": "Question 9",
+      "emoji": ["09", 813839267641425931],
+      "value": 9,
+      "description": "Is bot affiliated with supercell or supports any illegal actions?",
+      "answer": "Any content of Bot is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it and it does not support any illegal actions."
+    },
+    {
+      "label": "Question 10",
+      "emoji": ["10", 813839267436036108],
+      "value": 10,
+      "description": "What is the default prefix of bot?",
+      "answer": "`+` is the deault prefix of bot. You can also tag bot to use it as a prefix. Example: `@ClashFreak help`."
+    },
+    {
+      "label": "Question 11",
+      "emoji": ["11", 813839267146629190],
+      "value": 11,
+      "description": "What activities does bot track for Last Online (For now)?",
+      "answer": ":small_orange_diamond: Donated troops. (No, bot doesn't track received troops)\n:small_blue_diamond: Change in player versus trophies.\n:small_orange_diamond: Change in player name.\n\n**Why bot doesn't track when player has received troops?**\n:small_orange_diamond: It's because after requesting for a troop player can go offline and then he can also receive the troop. So there are chances that he was offline when he has receive the troops."
+    },
+    {
+      "label": "Question 12",
+      "emoji": ["12", 813839267926245376],
+      "value": 12,
+      "description": ""
+    },
+    {
+      "label": "Question 13",
+      "emoji": ["13", 813839267808673812],
+      "value": 13,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["14", 813839267159212042],
+      "value": 14,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["15", 813839267670786088],
+      "value": 15,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["16", 813839267393830932],
+      "value": 16,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["17", 813839267020144710],
+      "value": 17,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["18", 813839267595550731],
+      "value": 18,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["19", 813839266912010242],
+      "value": 19,
+      "description": ""
+    },
+    {
+      "label": "",
+      "emoji": ["20", 813839267361062949],
+      "value": 20,
+      "description": ""
+    }
+  ]
+}
