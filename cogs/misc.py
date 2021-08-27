@@ -98,7 +98,7 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
             label="Index",
             emoji="\N{WAVING HAND SIGN}",
             value="__index",
-            description="The bot help menu.",
+            description="The bot main help menu.",
         )
         for cog in self.cog:
             description = cog.description.split("\n", 1)[0] or None
@@ -146,7 +146,7 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
 class HelpView(discord.ui.View):
     def __init__(self, ctx, cogs, prefix):
         super().__init__(timeout=300)
-        self.user: Optional[discord.User] = ctx.author
+        self.ctx: commands.Context = ctx
         self.message: Optional[discord.Message] = None
         self.add_item(HelpSelectMenu(bot=ctx.bot, cog=cogs, prefix=prefix))
 
@@ -155,7 +155,7 @@ class HelpView(discord.ui.View):
             await self.message.edit(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if self.user == interaction.user:
+        if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):
             return True
         await interaction.response.send_message("This help menu can't be controlled by you, sorry!", ephemeral=True)
         return False

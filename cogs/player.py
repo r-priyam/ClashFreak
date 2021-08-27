@@ -9,9 +9,9 @@ from cogs.utils import checks, converters, player_helper
 
 
 class PlayerInformation(discord.ui.View):
-    def __init__(self, author, player, player_clan, player_troops):
+    def __init__(self, ctx, player, player_clan, player_troops):
         super().__init__(timeout=300)
-        self.user: Optional[discord.User] = author
+        self.ctx: commands.Context = ctx
         self.message: Optional[discord.Message] = None
         self.player_embed: Optional[discord.Embed] = player
         self.clan_embed: Optional[discord.Embed] = player_clan
@@ -22,9 +22,9 @@ class PlayerInformation(discord.ui.View):
             await self.message.edit(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if self.user == interaction.user:
+        if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):
             return True
-        await interaction.response.send_message("This view is not for you.", ephemeral=True)
+        await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
         return False
 
     @discord.ui.button(label="Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
@@ -41,14 +41,13 @@ class PlayerInformation(discord.ui.View):
 
     @classmethod
     async def send_message(cls, ctx, player, player_clan, player_troops):
-        self = cls(ctx.author, player, player_clan, player_troops)
+        self = cls(ctx, player, player_clan, player_troops)
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
         msg = await ctx.send(embed=embed)
         self.message = await msg.edit(embed=player, view=self)
         return self
 
 
-# noinspection PyBroadException
 class Player(commands.Cog):
     """All the commands related to a player
 
