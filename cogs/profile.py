@@ -135,7 +135,8 @@ class Add(commands.Cog, name="Profile"):
             )
         embed = discord.Embed(colour=ctx.green)
         embed.description = f"Successfully Linked **{player.name}** to your account!"
-        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
+        if ctx.author.avatar:
+            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         await ctx.send(embed=embed)
 
     @add.command()
@@ -173,7 +174,8 @@ class Add(commands.Cog, name="Profile"):
         embed = discord.Embed(
             description=f"Successfully Linked **{clan.name}({clan.tag})** to your account", colour=ctx.green
         )
-        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
+        if ctx.author.avatar:
+            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         await ctx.send(embed=embed)
 
     @commands.command(help=database_message)
@@ -216,7 +218,8 @@ class Remove(commands.Cog, name="Remove"):
 
         await self.bot.db.execute("DELETE FROM players where tag = $1 AND user_id = $2", player.tag, ctx.author.id)
         embed = discord.Embed(description=f"Successfully Removed **{player.name}({player.tag})**", colour=ctx.green)
-        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
+        if ctx.author.avatar:
+            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         await ctx.send(embed=embed)
 
     @remove.command()
@@ -243,7 +246,8 @@ class Remove(commands.Cog, name="Remove"):
 
         await self.bot.db.execute("DELETE FROM clans where tag = $1 AND user_id = $2", clan.tag, ctx.author.id)
         embed = discord.Embed(description=f"Successfully Removed **{clan.name}({clan.tag})**", colour=ctx.green)
-        embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
+        if ctx.author.avatar:
+            embed.set_author(name=ctx.author, icon_url=ctx.author.avatar.url)
         await ctx.send(embed=embed)
 
 
