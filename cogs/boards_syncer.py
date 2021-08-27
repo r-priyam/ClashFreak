@@ -254,7 +254,7 @@ class BoardSyncer(commands.Cog):
                 point = 0
                 for idx, details in enumerate(games_data):
                     details = list(details)
-                    details[1] = min(details[1], 4000)
+                    details[1] = min(details[1], 5000)
                     final_points += f"{idx + 1:<3}{details[1]:>5}  {details[0]}\n"
                     point += details[1]
                 embed = discord.Embed(colour=0x7289DA, timestamp=discord.utils.utcnow())
