@@ -9,6 +9,7 @@ from cogs.utils.time_danny import human_timedelta
 WELCOME_MESSAGE = """
 Hello there 👋! I am Clash Freak, Developer by: Nick_.
 Thanks for giving me a small place in your Server 😃
+**Please note that due to DISCORD LIMITATIONS bot prefix will be only `@ClashFreak` starting April 2022 and will also have slash commands in respect of the current commands. IE Normal commands and slash commands both will be available if all goes well. I CAN'T GUARENTEE!!**
 • My prefix is `+`. To change the prefix please check `+help prefix`
 • Help Command is: `+help`. Each category and command has the detailed help command.
 • Example: `+help Setup`, It will give the help for the Bot automations.
@@ -20,7 +21,7 @@ Thanks for giving me a small place in your Server 😃
 If you want to help me with the hosting cost:
 [Support Clash Freak On Patreon](https://www.patreon.com/clashfreak) Starting with $1 only 😊.
 • Feel free to share the bot with your friends if you like it! [Bot Invite]({invite})
-"""
+"""  # noqa
 
 
 class BotEvents(commands.Cog):
