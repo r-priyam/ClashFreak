@@ -95,7 +95,6 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
 
         command = ctx.command.qualified_name
         self.bot.command_stats[command] += 1
-        message = ctx.message
         guild_id = None if ctx.guild is None else ctx.guild.id
         async with self._batch_lock:
             self._data_batch.append(
@@ -103,16 +102,21 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
                     "guild": guild_id,
                     "channel": ctx.channel.id,
                     "author": ctx.author.id,
-                    "used": message.created_at.isoformat(),
+                    "used": datetime.datetime.utcnow().isoformat(),
                     "prefix": ctx.prefix,
                     "command": command,
-                    "failed": ctx.command_failed,
+                    "failed": ctx.command_failed if hasattr(ctx, "command_failed") else False,
                 }
             )
-        # log.info(f'{IST}: {message.author}({message.author.id}) in {destination}: {message.content}')
+
+            print(self._data_batch)
 
     @commands.Cog.listener()
     async def on_command_completion(self, ctx):
+        await self.register_command(ctx)
+
+    @commands.Cog.listener()
+    async def on_slash_command_completion(self, ctx):
         await self.register_command(ctx)
 
     @commands.Cog.listener()

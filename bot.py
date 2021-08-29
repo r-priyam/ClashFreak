@@ -12,6 +12,7 @@ from discord.ext import commands
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
+from cogs.utils.slash_context import SlashContext
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -116,6 +117,25 @@ class ClashFreak(commands.Bot):
             except Exception:
                 traceback.print_exc()
 
+    async def on_interaction(self, interaction):
+        if interaction.type is not discord.InteractionType.application_command:
+            return
+
+        await interaction.response.defer()
+        command_name = interaction.data.get("name")
+        command = self.get_command(command_name)
+        if command:
+            ctx = SlashContext(self, interaction, command)
+            if ctx.author and ctx.author.id in self.blacklisted:
+                return
+
+            try:
+                await command.callback(self, ctx, *ctx.args)  # type: ignore
+            except Exception as e:
+                await error_handler(ctx, e)
+            else:
+                self.dispatch("slash_command_completion", ctx)
+
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
         member = guild.get_member(member_id)
@@ -171,6 +191,12 @@ class ClashFreak(commands.Bot):
         return await discord_event_error(self, event_method, *args, **kwargs)
 
     async def on_ready(self):
+        # import orjson
+        # with open("data/commands/player_commands.json", "r") as command:
+        #     player_commands = orjson.loads(command.read())["playerCommands"]
+        # if self.application_id:
+        #     return await self.http.bulk_upsert_global_commands(self.application_id, player_commands)
+        # print("slash done")
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
     async def run(self, *args):
