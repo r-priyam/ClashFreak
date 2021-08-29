@@ -1,0 +1,73 @@
+{
+    "cwl_commands": [
+        {
+            "name": "cwl",
+            "type": 1,
+            "description": "Clan war league related commands.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available command types.",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "CWL Attacks",
+                            "value": "attacks"
+                        },
+                        {
+                            "name": "CWL Export",
+                            "value": "export"
+                        },
+                        {
+                            "name": "CWL Players",
+                            "value": "players"
+                        },
+                        {
+                            "name": "CWL Ranks",
+                            "value": "ranks"
+                        },
+                        {
+                            "name": "CWL Roster",
+                            "value": "roster"
+                        },
+                        {
+                            "name": "CWL Rounds",
+                            "value": "rounds"
+                        },
+                        {
+                            "name": "CWL Squad",
+                            "value": "squad"
+                        },
+                        {
+                            "name": "CWL Stars",
+                            "value": "stars"
+                        },
+                        {
+                            "name": "CWL War",
+                            "value": "war"
+                        }
+                    ]
+                },
+                {
+                    "name": "tag",
+                    "description": "Clan Tag",
+                    "type": 3,
+                    "required": false
+                },
+                {
+                    "name": "position",
+                    "description": "Database Position",
+                    "type": 4,
+                    "required": false
+                },
+                {
+                    "name": "user",
+                    "description": "Discord User",
+                    "type": 6,
+                    "required": false
+                }
+            ]
+        }
+    ]
+}

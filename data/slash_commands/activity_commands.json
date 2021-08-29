@@ -1,0 +1,45 @@
+{
+    "activity_commands": [
+        {
+            "name": "activity",
+            "type": 1,
+            "description": "Activity graphs related commands",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available command types",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "Activity Bar",
+                            "value": "bar"
+                        },
+                        {
+                            "name": "Activity Line",
+                            "value": "line"
+                        }
+                    ]
+                },
+                {
+                    "name": "tag",
+                    "description": "Tag",
+                    "type": 3,
+                    "required": false
+                },
+                {
+                    "name": "position",
+                    "description": "Database Position",
+                    "type": 4,
+                    "required": false
+                },
+                {
+                    "name": "user",
+                    "description": "Discord User",
+                    "type": 6,
+                    "required": false
+                }
+            ]
+        }
+    ]
+}
