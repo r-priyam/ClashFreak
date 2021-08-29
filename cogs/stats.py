@@ -109,8 +109,6 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
                 }
             )
 
-            print(self._data_batch)
-
     @commands.Cog.listener()
     async def on_command_completion(self, ctx):
         await self.register_command(ctx)
