@@ -1,9 +1,11 @@
 import datetime
 import logging
 import traceback
+from pathlib import Path
 
 import aiohttp
 import discord
+import orjson
 import pytz  # type: ignore
 import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -86,6 +88,7 @@ class ClashFreak(commands.Bot):
         self.maintenance = False
         self.clan_games = False
         self.persistent_views_added = False
+        self.slash_commands_ready = False
 
         self.coc = kwargs.pop("coc")
         self.coc_war = kwargs.pop("coc_war")
@@ -169,25 +172,11 @@ class ClashFreak(commands.Bot):
         finally:
             await ctx.release()
 
-    async def on_command_error(self, ctx, exception):
-        try:
-            return await error_handler(ctx, exception)
-        except Exception as exc:
-            log.exception("exception when logging command error", exc_info=exc)
-
-    async def on_error(self, event_method, *args, **kwargs):
-        return await discord_event_error(self, event_method, *args, **kwargs)
-
-    async def on_ready(self):
-        # import orjson
-        # with open("data/commands/player_commands.json", "r") as command:
-        #     player_commands = orjson.loads(command.read())["playerCommands"]
-        # if self.application_id:
-        #     return await self.http.bulk_upsert_global_commands(self.application_id, player_commands)
-        # print("slash done")
-        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
-
     #  slash commands stuff
+    async def bulk_upsert_slash_commands(self, payload):
+        if self.application_id:
+            return await self.http.bulk_upsert_global_commands(self.application_id, payload)
+
     async def process_slash_commands(self, interaction, command):
         ctx = SlashContext(self, interaction, command)
         if await Cooldown(self, ctx, command).apply_cooldown(ctx) is False:
@@ -211,6 +200,32 @@ class ClashFreak(commands.Bot):
         command = self.get_command(interaction.data.get("name"))
         if command:
             await self.process_slash_commands(interaction, command)
+
+    async def on_connect(self):
+        if self.slash_commands_ready:
+            return
+
+        command_files = [p.stem for p in Path(".").glob("data/slash_commands/*.json")]
+        total_commands = []
+        for file in command_files:
+            with open(f"data/slash_commands/{file}.json", "r") as command_file:
+                total_commands.extend(orjson.loads(command_file.read())["commands"])
+
+        payload = orjson.loads(orjson.dumps(total_commands, option=orjson.OPT_INDENT_2).decode("utf-8"))
+        await self.bulk_upsert_slash_commands(payload)
+        print(f"Successfully synced {len(payload)} global slash commands.")
+
+    async def on_ready(self):
+        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+
+    async def on_command_error(self, ctx, exception):
+        try:
+            return await error_handler(ctx, exception)
+        except Exception as exc:
+            log.exception("exception when logging command error", exc_info=exc)
+
+    async def on_error(self, event_method, *args, **kwargs):
+        return await discord_event_error(self, event_method, *args, **kwargs)
 
     async def run(self, *args):
         try:
