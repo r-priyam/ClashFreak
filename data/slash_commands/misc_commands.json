@@ -1,0 +1,35 @@
+{
+    "commands": [
+        {
+            "name": "misc",
+            "type": 1,
+            "description": "All miscellaneous commands for bot.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "About Bot",
+                            "value": "about"
+                        },
+                        {
+                            "name": "Bot Invite Link",
+                            "value": "invite"
+                        },
+                        {
+                            "name": "Permissions",
+                            "value": "permissions"
+                        },
+                        {
+                            "name": "Server Info",
+                            "value": "serverinfo"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

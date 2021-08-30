@@ -1,0 +1,69 @@
+{
+    "commands": [
+        {
+            "name": "disable",
+            "type": 1,
+            "description": "Disables bot command in that channel where command was ran."
+        },
+        {
+            "name": "enable",
+            "type": 1,
+            "description": "Enables the bot commands in a channel if disabled previously."
+        },
+        {
+            "name": "link",
+            "type": 1,
+            "description": "Links a clan in the channel.",
+            "options": [
+                {
+                    "name": "tag",
+                    "description": "Clan Tag",
+                    "type": 3,
+                    "required": true
+                }
+            ]
+        },
+        {
+            "name": "unlink",
+            "type": 1,
+            "description": "Unlinks a clan from the channel where command was ran if linked.",
+            "options": [
+                {
+                    "name": "tag",
+                    "description": "Clan Tag",
+                    "type": 3,
+                    "required": true
+                }
+            ]
+        },
+        {
+            "name": "profilerole",
+            "type": 1,
+            "description": "All commands related to giving a certain role the specific permission to use force commands.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "Add Role",
+                            "value": "addrole"
+                        },
+                        {
+                            "name": "Remove Role",
+                            "value": "removerole"
+                        }
+                    ]
+                },
+                {
+                    "name": "role",
+                    "description": "Discord Role to give permissions to.",
+                    "type": 9,
+                    "required": false
+                }
+            ]
+        }
+    ]
+}

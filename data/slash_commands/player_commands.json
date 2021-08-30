@@ -1,5 +1,5 @@
 {
-    "player_commands": [
+    "commands": [
         {
             "name": "player",
             "type": 1,

@@ -1,5 +1,5 @@
 {
-    "cwl_commands": [
+    "commands": [
         {
             "name": "cwl",
             "type": 1,

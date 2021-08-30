@@ -1,0 +1,65 @@
+{
+    "commands": [
+        {
+            "name": "tournamentcreate",
+            "type": 1,
+            "description": "All commands related to the tournament and it's registration/information.",
+            "options": [
+                {
+                    "name": "name",
+                    "description": "Tournament name.",
+                    "type": 3,
+                    "required": true
+                },
+                {
+                    "name": "tag",
+                    "description": "Clan Tag of the clan for which to make the tournament.",
+                    "type": 3,
+                    "required": true
+                },
+                {
+                    "name": "requirements",
+                    "description": "Requirements.",
+                    "type": 3,
+                    "required": true
+                },
+                {
+                    "name": "time",
+                    "description": "Tournament stop time.",
+                    "type": 3,
+                    "required": true
+                },
+                {
+                    "name": "applications",
+                    "description": "Maximum number of applications.",
+                    "type": 4,
+                    "required": true
+                },
+                {
+                    "name": "channel",
+                    "description": "Tournament feed channel.",
+                    "type": 7,
+                    "required": true
+                },
+                {
+                    "name": "applicationschannel",
+                    "description": "Channel where applications will be accepted.",
+                    "type": 7,
+                    "required": true
+                },
+                {
+                    "name": "role",
+                    "description": "Managing role.",
+                    "type": 9,
+                    "required": true
+                },
+                {
+                    "name": "townhall",
+                    "description": "Required minimum Townhall.",
+                    "type": 4,
+                    "required": false
+                }
+            ]
+        }
+    ]
+}

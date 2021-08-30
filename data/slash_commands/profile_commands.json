@@ -1,0 +1,84 @@
+{
+    "commands": [
+        {
+            "name": "add",
+            "type": 1,
+            "description": "User profile related commands.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "Add Account",
+                            "value": "base"
+                        },
+                        {
+                            "name": "Add Clan",
+                            "value": "clan"
+                        },
+                        {
+                            "name": "Remove Account",
+                            "value": "base"
+                        },
+                        {
+                            "name": "Remove clan",
+                            "value": "clan"
+                        }
+                    ]
+                },
+                {
+                    "name": "tag",
+                    "description": "Tag",
+                    "type": 3,
+                    "required": true
+                }
+            ]
+        },
+        {
+            "name": "force",
+            "type": 1,
+            "description": "User profile related commands to be used forcefully.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "Add Account",
+                            "value": "base"
+                        },
+                        {
+                            "name": "Add Clan",
+                            "value": "clan"
+                        },
+                        {
+                            "name": "Remove Account",
+                            "value": "base"
+                        },
+                        {
+                            "name": "Remove clan",
+                            "value": "clan"
+                        }
+                    ]
+                },
+                {
+                    "name": "tag",
+                    "description": "Tag",
+                    "type": 3,
+                    "required": true
+                },
+                {
+                    "name": "user",
+                    "description": "Discord User",
+                    "type": 9,
+                    "required": true
+                }
+            ]
+        }
+    ]
+}

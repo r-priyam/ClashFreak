@@ -1,5 +1,5 @@
 {
-    "clan_commands": [
+    "commands": [
         {
             "name": "clan",
             "type": 1,
@@ -79,31 +79,6 @@
             "name": "heroes",
             "type": 1,
             "description": "Gives clan members heroes detail.",
-            "options": [
-                {
-                    "name": "tag",
-                    "description": "Clan Tag",
-                    "type": 3,
-                    "required": false
-                },
-                {
-                    "name": "position",
-                    "description": "Database Position",
-                    "type": 4,
-                    "required": false
-                },
-                {
-                    "name": "user",
-                    "description": "Discord User",
-                    "type": 6,
-                    "required": false
-                }
-            ]
-        },
-        {
-            "name": "donations",
-            "type": 1,
-            "description": "Returns clan members donations/receives table.",
             "options": [
                 {
                     "name": "tag",
