@@ -177,15 +177,15 @@ class ClashFreak(commands.Bot):
         if self.application_id:
             return await self.http.bulk_upsert_global_commands(self.application_id, payload)
 
-    async def process_slash_commands(self, interaction, command):
-        ctx = SlashContext(self, interaction, command)
-        if await Cooldown(self, ctx, command).apply_cooldown(ctx) is False:
+    async def process_slash_commands(self, interaction):
+        ctx = SlashContext(self, interaction)
+        if await Cooldown(self, ctx, ctx.command).apply_cooldown(ctx) is False:
             return
 
         if ctx.author.id in self.blacklisted:
             return
 
-        cmd = SlashCommand(self, command)
+        cmd = SlashCommand(self, ctx.command)
         await cmd.__call__(ctx)
 
     async def on_interaction(self, interaction):
@@ -197,10 +197,7 @@ class ClashFreak(commands.Bot):
             return
 
         await interaction.response.defer()
-        print(interaction.data.get("name"), interaction.data)
-        # command = self.get_command(interaction.data.get("name"))
-        # if command:
-        #     await self.process_slash_commands(interaction, command)
+        await self.process_slash_commands(interaction)
 
     async def on_connect(self):
         if self.slash_commands_ready:

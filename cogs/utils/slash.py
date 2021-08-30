@@ -8,6 +8,7 @@ from discord.ext import commands
 
 from cogs.utils.error_handler import error_handler
 from cogs.utils.helper_classes import EmbedHelper
+from cogs.utils.slash_converters import UserArgumentParser
 
 
 class Cooldown:
@@ -38,7 +39,7 @@ class SlashCommand(commands.Command):
         try:
             if await self.command.can_run(ctx):
                 try:
-                    await self.command.callback(self.bot, ctx, None)
+                    await self.command.callback(self.bot, ctx, *ctx.args or ())
                 except Exception as e:
                     await error_handler(ctx, e)
                 else:
@@ -75,7 +76,7 @@ class SlashMessage(discord.Message):
         return discord.utils.snowflake_time(self.id)
 
 
-class SlashContext:
+class SlashContext(UserArgumentParser):
     """Helper context class for slash commands, Feel free to explore my noobness!"""
 
     __slots__ = (
@@ -83,6 +84,7 @@ class SlashContext:
         "author",
         "bot",
         "command",
+        "command_type",
         "cog",
         "channel",
         "interaction",
@@ -92,12 +94,12 @@ class SlashContext:
         "message",
     )
 
-    def __init__(self, bot, interaction, command: commands.Command) -> None:
+    def __init__(self, bot, interaction) -> None:
+        super().__init__(bot=bot, interaction=interaction)
         self.prefix = "/"
         self.bot = bot
-        self.command = command
-        self.cog = command.cog
         self.interaction = interaction
+        self.command_type = "slash"
         self._from_data(interaction)
 
     def _from_data(self, data) -> None:
@@ -107,14 +109,6 @@ class SlashContext:
         self.message = SlashMessage(self.bot, self.interaction)
         self.admin: bool = data.permissions.administrator
         self.manage_guild: bool = data.permissions.manage_guild
-
-    @property
-    def args(self):
-        #  it's gonna need a good rework
-        arguments = self.interaction.data.get("options", None)
-        if not arguments:
-            return None
-        return [n["value"] for n in arguments]
 
     @property
     def db(self):
