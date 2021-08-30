@@ -44,7 +44,7 @@ class SlashCommand(commands.Command):
                 else:
                     self.bot.dispatch("slash_command_completion", ctx)
         except commands.CommandError as exc:
-            await ctx.edit(embed=ctx.error_helper.error_embed(str(exc)))
+            await ctx.send(embed=ctx.error_helper.error_embed(str(exc)))
 
 
 class SlashMessage(discord.Message):
@@ -137,10 +137,7 @@ class SlashContext:
         return 0xFF3333
 
     async def send(self, **kwargs):
-        if not self.interaction.response.is_done:
-            await self.interaction.response.send_message(**kwargs)
-            return
-        await self.interaction.followup.send(**kwargs)
-
-    async def edit(self, **kwargs):
         await self.interaction.edit_original_message(**kwargs)
+
+    async def send_multiples(self, **kwargs):
+        await self.interaction.followup.send(**kwargs)
