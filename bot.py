@@ -12,7 +12,7 @@ from discord.ext import commands
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-from cogs.utils.slash_context import SlashContext
+from cogs.utils.slash_context import Cooldown, SlashCommand, SlashContext
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -111,30 +111,17 @@ class ClashFreak(commands.Bot):
             session=self.session,
         )
 
+        self.setup_cooldown = commands.CooldownMapping.from_cooldown(3, 20.0, commands.BucketType.guild)
+        self.activity_cooldown = commands.CooldownMapping.from_cooldown(2, 12.0, commands.BucketType.user)
+        self.cwl_cooldown = commands.CooldownMapping.from_cooldown(4, 40.0, commands.BucketType.user)
+        self.tournament_cooldown = commands.CooldownMapping.from_cooldown(4, 120.0, commands.BucketType.user)
+        self.global_cooldown = commands.CooldownMapping.from_cooldown(3, 12.0, commands.BucketType.user)
+
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
             except Exception:
                 traceback.print_exc()
-
-    async def on_interaction(self, interaction):
-        if interaction.type is not discord.InteractionType.application_command:
-            return
-
-        await interaction.response.defer()
-        command_name = interaction.data.get("name")
-        command = self.get_command(command_name)
-        if command:
-            ctx = SlashContext(self, interaction, command)
-            if ctx.author and ctx.author.id in self.blacklisted:
-                return
-
-            try:
-                await command.callback(self, ctx, *ctx.args)  # type: ignore
-            except Exception as e:
-                await error_handler(ctx, e)
-            else:
-                self.dispatch("slash_command_completion", ctx)
 
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
@@ -146,6 +133,7 @@ class ClashFreak(commands.Bot):
             return None
         return members[0]
 
+    # Normal commands stuff
     async def on_message(self, message):
         if message.author.bot:
             return
@@ -198,6 +186,31 @@ class ClashFreak(commands.Bot):
         #     return await self.http.bulk_upsert_global_commands(self.application_id, player_commands)
         # print("slash done")
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+
+    #  slash commands stuff
+    async def process_slash_commands(self, interaction, command):
+        ctx = SlashContext(self, interaction, command)
+        if await Cooldown(self, ctx, command).apply_cooldown(ctx) is False:
+            return
+
+        if ctx.author.id in self.blacklisted:
+            return
+
+        cmd = SlashCommand(self, command)
+        await cmd.__call__(ctx)
+
+    async def on_interaction(self, interaction):
+        if interaction.type != discord.InteractionType.application_command:
+            return
+
+        if str(interaction.channel.type) == "private":
+            await interaction.response.send_message(content="Bot commands can't be used in DMs!", ephemeral=True)
+            return
+
+        await interaction.response.defer()
+        command = self.get_command(interaction.data.get("name"))
+        if command:
+            await self.process_slash_commands(interaction, command)
 
     async def run(self, *args):
         try:
