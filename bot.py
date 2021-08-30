@@ -14,7 +14,7 @@ from discord.ext import commands
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-from cogs.utils.slash_context import Cooldown, SlashCommand, SlashContext
+from cogs.utils.slash import Cooldown, SlashCommand, SlashContext
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -197,9 +197,10 @@ class ClashFreak(commands.Bot):
             return
 
         await interaction.response.defer()
-        command = self.get_command(interaction.data.get("name"))
-        if command:
-            await self.process_slash_commands(interaction, command)
+        print(interaction.data.get("name"), interaction.data)
+        # command = self.get_command(interaction.data.get("name"))
+        # if command:
+        #     await self.process_slash_commands(interaction, command)
 
     async def on_connect(self):
         if self.slash_commands_ready:
