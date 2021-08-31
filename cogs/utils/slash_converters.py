@@ -99,3 +99,59 @@ class UserPlayer:
         except coc.NotFound:
             raise commands.BadArgument("I can't find a player with the provided tag! Please check your tag.")
         return player
+
+
+class ClanTagConverter:
+    @staticmethod
+    async def convert(ctx, data):
+        type, value = data
+
+        if not type and not value:
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetchrow(query, ctx.author.id)
+            query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
+            fetch_channel = await ctx.bot.db.fetchrow(query_channel, ctx.channel.id)
+            if not fetch and not fetch_channel:
+                raise commands.BadArgument(
+                    f"No clan is linked to your profile or to this channel. To link one "
+                    f"please check `{ctx.prefix}help add clan` or `{ctx.prefix}help link`."
+                    f"To look for an individual clan please run `{ctx.prefix}"
+                    f"{ctx.command.qualified_name} #ClanTag`"
+                )
+            return fetch["tag"] if fetch_channel is None else fetch_channel["clan_tag"]
+
+        if type == "tag":
+            if tag_validator.match(str(value.upper())):
+                return value
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
+
+        if type == "position":
+            if int(value) == 0:
+                raise commands.BadArgument("Positions start from 1 not from 0")
+            if negative_regex.match(str(value)):
+                raise commands.BadArgument("Please provide the position in positive integer.")
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetch(query, ctx.author.id)
+            try:
+                clan_tag = [n[0] for n in fetch][int(value) - 1]
+            except IndexError:
+                raise commands.BadArgument(f"No account is linked at position {value} in your profile.")
+            return clan_tag
+
+        if type == "user":
+            query = """SELECT tag FROM clans WHERE user_id = $1"""
+            fetch = await ctx.db.fetchrow(query, int(value))
+            if not fetch:
+                raise commands.BadArgument("No clan is linked to the member.")
+            return fetch["tag"]
+
+
+class UserClan:
+    @staticmethod
+    async def convert(ctx, data):
+        clan_tag = await ClanTagConverter().convert(ctx, data)
+        try:
+            clan = await ctx.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
+        return clan
