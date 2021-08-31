@@ -173,7 +173,7 @@ class ClanTagConverter(commands.Converter):
 
 
 class UserPlayerConverter(commands.Converter):
-    async def convert(self, ctx, *args) -> coc.Player:
+    async def convert(self, ctx, *args):
         player_tag = await PlayerTagConverter().convert(ctx, *args)
         try:
             player = await ctx.coc.get_player(player_tag)
@@ -185,7 +185,7 @@ class UserPlayerConverter(commands.Converter):
 
 
 class UserClanConverter(commands.Converter):
-    async def convert(self, ctx, *args) -> coc.Clan:
+    async def convert(self, ctx, *args):
         clan_tag = await ClanTagConverter().convert(ctx, *args)
         try:
             clan = await ctx.coc.get_clan(clan_tag)
@@ -376,7 +376,7 @@ class ClanWarLeagueWar(commands.Converter):
 
 
 class UserWarConverter(commands.Converter):
-    async def convert(self, ctx, *args) -> coc.wars.ClanWar:
+    async def convert(self, ctx, *args):
         clan_tag = await ClanTagConverter().convert(ctx, *args)
 
         try:
