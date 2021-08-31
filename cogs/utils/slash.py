@@ -34,7 +34,7 @@ class Cooldown:
         bucket = cooldown_object.get_bucket(self.ctx.message)
         current = self.ctx.message.created_at.timestamp()
         retry_after = bucket.update_rate_limit(current)
-        print(retry_after, current, bucket, cooldown_object)
+
         if retry_after:
             time = humanize.naturaldelta(datetime.timedelta(seconds=retry_after))
             text = f"You're on cool down. Try running command again in: {time}"
