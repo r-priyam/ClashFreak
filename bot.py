@@ -181,14 +181,17 @@ class ClashFreak(commands.Bot):
 
     async def process_slash_commands(self, interaction):
         ctx = SlashContext(self, interaction)
+        if not ctx.command:
+            return
+
         if await Cooldown(self, ctx, ctx.command).apply_cooldown(ctx) is False:
             return
 
         if ctx.author.id in self.blacklisted:
             return
 
-        cmd = SlashCommand(self)
-        await cmd.__call__(ctx)
+        command = SlashCommand(self)
+        await command.__call__(ctx)
 
     async def on_interaction(self, interaction):
         log.debug(interaction.data)
