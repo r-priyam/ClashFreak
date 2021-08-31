@@ -3,7 +3,7 @@
         {
             "name": "add",
             "type": 1,
-            "description": "User profile related commands.",
+            "description": "Commands related to linking an account or clan in bot database.",
             "options": [
                 {
                     "name": "options",
@@ -18,7 +18,28 @@
                         {
                             "name": "Add Clan",
                             "value": "clan"
-                        },
+                        }
+                    ]
+                },
+                {
+                    "name": "tag",
+                    "description": "Tag",
+                    "type": 3,
+                    "required": true
+                }
+            ]
+        },
+        {
+            "name": "remove",
+            "type": 1,
+            "description": "Commands related to removing an account or clan from the bot database",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
                         {
                             "name": "Remove Account",
                             "value": "base"
@@ -38,9 +59,9 @@
             ]
         },
         {
-            "name": "force",
+            "name": "forcelink",
             "type": 1,
-            "description": "User profile related commands to be used forcefully.",
+            "description": "Commands related to linking an account or clan forcefully to an user.",
             "options": [
                 {
                     "name": "options",
@@ -49,33 +70,60 @@
                     "required": true,
                     "choices": [
                         {
-                            "name": "Add Account",
+                            "name": "Account",
                             "value": "base"
                         },
                         {
-                            "name": "Add Clan",
-                            "value": "clan"
-                        },
-                        {
-                            "name": "Remove Account",
-                            "value": "base"
-                        },
-                        {
-                            "name": "Remove clan",
+                            "name": "Clan",
                             "value": "clan"
                         }
                     ]
+                },
+                {
+                    "name": "user",
+                    "description": "Discord User",
+                    "type": 9,
+                    "required": true
                 },
                 {
                     "name": "tag",
                     "description": "Tag",
                     "type": 3,
                     "required": true
+                }
+            ]
+        },
+        {
+            "name": "forceremove",
+            "type": 1,
+            "description": "Commands related to removing an account or clan forcefully from an user.",
+            "options": [
+                {
+                    "name": "options",
+                    "description": "Available options",
+                    "type": 3,
+                    "required": true,
+                    "choices": [
+                        {
+                            "name": "Account",
+                            "value": "base"
+                        },
+                        {
+                            "name": "Clan",
+                            "value": "clan"
+                        }
+                    ]
                 },
                 {
                     "name": "user",
                     "description": "Discord User",
                     "type": 9,
+                    "required": true
+                },
+                {
+                    "name": "tag",
+                    "description": "Tag",
+                    "type": 3,
                     "required": true
                 }
             ]
