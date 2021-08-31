@@ -48,7 +48,7 @@ class Add(commands.Cog, name="Profile"):
     **`{prefix}forcelink base User PlayerTag`**
     Force links an account to user
 
-    **`{prefix}forcelink User ClanTag`**
+    **`{prefix}forcelink clan User ClanTag`**
     Force links a clan to user
 
     **`{prefix}forceremove base User PlayerTag`**
