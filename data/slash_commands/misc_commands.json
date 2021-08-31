@@ -1,6 +1,19 @@
 {
     "commands": [
         {
+            "name": "help",
+            "type": 1,
+            "description": "Bot help command",
+            "options": [
+                {
+                    "name": "name",
+                    "description": "Command name or Category name",
+                    "type": 3,
+                    "required": false
+                }
+            ]
+        },
+        {
             "name": "about",
             "type": 1,
             "description": "Some basic information about the bot."
