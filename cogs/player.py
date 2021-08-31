@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+import coc
 import discord
 from discord.ext import commands
 
@@ -44,7 +45,6 @@ class PlayerInformation(discord.ui.View):
     async def send_message(cls, ctx, player, player_clan, player_troops):
         self = cls(ctx, player, player_clan, player_troops)
         if ctx.command_type != "slash":
-            self = cls(ctx, player, player_clan, player_troops)
             embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
             msg = await ctx.send(embed=embed)
             self.message = await msg.edit(embed=player, view=self)
@@ -102,6 +102,8 @@ class Player(commands.Cog):
             player = await converters.UserPlayerConverter().convert(ctx, *args)
         else:
             player = await UserPlayer().convert(ctx, args[0])
+        if not isinstance(player, coc.Player):
+            return
 
         player_info = await player_helper.command_player(player)
         player_troops = await player_helper.player_troops(player)
