@@ -190,8 +190,8 @@ class Tournament(commands.Cog):
             connection = kwargs.pop("connection")
         except KeyError:
             connection = self.bot.db
-
-        delta = (kwargs.get("end_time") - datetime.datetime.utcnow()).total_seconds()
+        end = kwargs.pop("end_time")
+        delta = (end.astimezone(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.utcnow())
 
         query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
                    requirements, active, reporting_channel, applications, role_id, minimum_town_hall, end_time) VALUES
@@ -200,10 +200,10 @@ class Tournament(commands.Cog):
 
         row = await connection.fetchrow(query, *args, kwargs.get("end_time"))
 
-        if delta <= (86400 * 40):  # 40 days
+        if delta.total_seconds() <= (86400 * 40):  # 40 days
             self._have_data.set()
 
-        if self._current_timer and kwargs.get("end_time") < self._current_timer.expires:
+        if self._current_timer and kwargs.pop("end_time") < self._current_timer.expires:
             self._task.cancel()
             self._task = self.bot.loop.create_task(self.dispatch_timers())
 
@@ -305,7 +305,7 @@ class Tournament(commands.Cog):
         if stop_time is None:
             return
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
-        delta = (converted_time.dt - datetime.datetime.utcnow()).total_seconds()
+        delta = (converted_time.dt.astimezone(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.utcnow()).total_seconds()
         if delta <= 1750:
             raise commands.BadArgument("End time must be greater than 30 minutes")
 
