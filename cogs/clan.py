@@ -14,6 +14,19 @@ from cogs.utils.slash_converters import UserClan
 from cogs.utils.tasks_helper import super_troops_board
 
 
+async def players_data(clan):
+    colour = await clan_embed_colour(clan.level)
+    e = discord.Embed(description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n", colour=colour)
+    if clan.badge:
+        e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
+    async for player in clan.get_detailed_members():
+        e.description += (
+            f"{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} "
+            f"{player.name:<15} {player.tag:<11}`\n"
+        )
+    return e
+
+
 def composition_format(town_hall: int, value: int) -> str:
     emojis_config = {
         9: emojis.black_numbers,
@@ -26,6 +39,45 @@ def composition_format(town_hall: int, value: int) -> str:
 
     emoji = emojis_config.get(town_hall, emojis.peach_numbers)
     return f"{emojis.town_hall_emojis[town_hall]} {emoji[value]}"
+
+
+class ClanView(discord.ui.View):
+    def __init__(self, ctx, info, players):
+        super().__init__(timeout=300)
+        self.ctx: commands.Context = ctx
+        self.message: Optional[discord.Message] = None
+        self.info: Optional[discord.Embed] = info
+        self.players: Optional[discord.Embed] = players
+
+    async def on_timeout(self) -> None:
+        if self.message:
+            await self.message.edit(view=None)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):
+            return True
+        await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
+        return False
+
+    @discord.ui.button(label="Clan Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
+    async def player_info(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.info)
+
+    @discord.ui.button(label="Players", style=discord.ButtonStyle.gray, emoji="<:member:836318997154627674>")
+    async def player_clan(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.players)
+
+    @classmethod
+    async def send_message(cls, ctx, info, players):
+        self = cls(ctx, info, players)
+        if ctx.command_type != "slash":
+            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+            msg = await ctx.send(embed=embed)
+            self.message = await msg.edit(embed=info, view=self)
+            return self
+
+        self.message = await ctx.send(embed=info, view=self)
+        return self
 
 
 class DonationView(discord.ui.View):
@@ -246,13 +298,10 @@ class Clan(commands.Cog):
 
         if ctx.command_type != "slash":
             clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=await clan_data(clan))
-            return
+            await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
 
         clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=await clan_data(clan))
+        await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
 
     @commands.command()
     @checks.bot_required_perms()
@@ -277,21 +326,6 @@ class Clan(commands.Cog):
 
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
-
-        async def players_data(clan):
-            colour = await clan_embed_colour(clan.level)
-            e = discord.Embed(
-                description="<:trophy:776154919114768395> `TH XP  In Game Name       TAG     `\n", colour=colour
-            )
-            if clan.badge:
-                e.set_author(name=clan.name, icon_url=clan.badge.url, url=clan.share_link)
-            async for player in clan.get_detailed_members():
-                e.description += (
-                    f"{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} "
-                    f"{player.name:<15} {player.tag:<11}`\n"
-                )
-            return e
-
         if ctx.command_type != "slash":
             clan = await converters.UserClanConverter().convert(ctx, *args)
             embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
