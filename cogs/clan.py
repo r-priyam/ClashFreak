@@ -292,10 +292,6 @@ class Clan(commands.Cog):
                 )
             return e
 
-        clan = await converters.UserClanConverter().convert(ctx, *args)
-        if not isinstance(clan, coc.Clan):
-            return
-
         if ctx.command_type != "slash":
             clan = await converters.UserClanConverter().convert(ctx, *args)
             embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -331,9 +327,10 @@ class Clan(commands.Cog):
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
-        clan = await converters.UserClanConverter().convert(ctx, *args)
-        if not isinstance(clan, coc.Clan):
-            return
+        if ctx.command_type != "slash":
+            clan = await converters.UserClanConverter().convert(ctx, *args)
+        else:
+            clan = await UserClan.convert(ctx, args[0])
 
         colour = await clan_embed_colour(clan.level)
         players = await clan.get_detailed_members().flatten()  # type: ignore
