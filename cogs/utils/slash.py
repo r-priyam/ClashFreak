@@ -23,25 +23,23 @@ class Cooldown:
         retry_after = bucket.update_rate_limit(current)
         if retry_after:
             time = humanize.naturaldelta(datetime.timedelta(seconds=retry_after))
-            await self.ctx.edit(
-                embed=ctx.error_helper.error_embed(f"You're on cool down. Try running command again in: {time}")
-            )
+            text = f"You're on cool down. Try running command again in: {time}"
+            await self.ctx.edit(embed=ctx.error_helper.error_embed(text), ephemeral=True)
             return False
         return True
 
 
 class SlashCommand(commands.Command):
-    def __init__(self, bot, command):
+    def __init__(self, bot):
         self.bot = bot
-        self.command = command
 
     async def __call__(self, ctx: SlashContext):
         try:
-            if await self.command.can_run(ctx):
+            if await ctx.command.can_run(ctx):
                 try:
-                    await self.command.callback(self.bot, ctx, *ctx.args or ())
-                except Exception as e:
-                    await error_handler(ctx, e)
+                    await ctx.command.callback(self.bot, ctx, ctx.args or ())
+                except Exception as exc:
+                    await error_handler(ctx, exc)
                 else:
                     self.bot.dispatch("slash_command_completion", ctx)
         except commands.CommandError as exc:
@@ -98,6 +96,8 @@ class SlashContext(UserArgumentParser):
         super().__init__(bot=bot, interaction=interaction)
         self.prefix = "/"
         self.bot = bot
+        self.command = bot.get_command(self.command_name)
+        self.cog = self.command.cog
         self.interaction = interaction
         self.command_type = "slash"
         self._from_data(interaction)
@@ -129,6 +129,10 @@ class SlashContext(UserArgumentParser):
     @property
     def red(self):
         return 0xFF3333
+
+    @property
+    def args(self):
+        return self._args
 
     async def send(self, **kwargs):
         await self.interaction.edit_original_message(**kwargs)
