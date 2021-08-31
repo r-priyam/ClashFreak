@@ -326,7 +326,19 @@ class Misc(commands.Cog):
         e.set_author(name="Clash Freak Invite Link", icon_url=self.bot.user.avatar.url)
         await ctx.send(embed=e)
 
-    async def say_permissions(self, ctx, member, channel):
+    @commands.command()
+    async def permissions(self, ctx, channel: discord.TextChannel = None):
+        """Lists bot permissions for the channel
+
+        **Argument**
+        <:don:822863655267074068>`Channel` - **Optional**
+
+        **Example**
+        <:bluearrow:783289640945713192>`{prefix}permissions`
+        """
+
+        channel = channel or ctx.channel
+        member = ctx.guild.me
         bot_perms = [
             "Manage Server",
             "Read Messages",
@@ -365,21 +377,6 @@ class Misc(commands.Cog):
         if len(not_allowed) != 0:
             e.add_field(name="Not Allowed Permissions", value=f"{not_allowed}", inline=False)
         await ctx.send(embed=e)
-
-    @commands.command()
-    async def permissions(self, ctx, channel: discord.TextChannel = None):
-        """Lists bot permissions for the channel
-
-        **Argument**
-        <:don:822863655267074068>`Channel` - **Optional**
-
-        **Example**
-        <:bluearrow:783289640945713192>`{prefix}permissions`
-        """
-
-        channel = channel or ctx.channel
-        member = ctx.guild.me
-        await self.say_permissions(ctx, member, channel)
 
     @commands.command()
     async def about(self, ctx):

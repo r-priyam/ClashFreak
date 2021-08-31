@@ -37,7 +37,10 @@ class SlashCommand(commands.Command):
         try:
             if await ctx.command.can_run(ctx):
                 try:
-                    await ctx.command.callback(self.bot, ctx, ctx.args or ())
+                    if ctx.command.clean_params:
+                        await ctx.command.callback(self.bot, ctx, ctx.args or None)
+                    else:
+                        await ctx.command.callback(self.bot, ctx)
                 except Exception as exc:
                     await error_handler(ctx, exc)
                 else:
@@ -132,6 +135,7 @@ class SlashContext(UserArgumentParser):
 
     @property
     def args(self):
+        print(self._args)
         return self._args
 
     async def send(self, **kwargs):

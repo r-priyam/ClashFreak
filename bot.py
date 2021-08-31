@@ -77,6 +77,8 @@ class ClashFreak(commands.Bot):
             enable_debug_events=True,
         )
         self.version = "v3.0"
+        self.bot = self
+        # trust me my slash commands setup is a mess...
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
