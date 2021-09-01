@@ -10,8 +10,10 @@ import time
 import traceback
 from contextlib import redirect_stdout
 from datetime import datetime
+from pathlib import Path
 
 import discord
+import orjson
 from discord.ext import commands
 from discord.utils import _string_width
 
@@ -71,56 +73,6 @@ class TabularData:
         return "\n".join(to_draw)
 
 
-class PerformanceMocker:
-    """A mock object that can also be used in await expressions."""
-
-    def __init__(self):
-        self.loop = asyncio.get_event_loop()
-
-    def __getattr__(self, attr):
-        return self
-
-    def __call__(self, *args, **kwargs):
-        return self
-
-    def __repr__(self):
-        return "<PerformanceMocker>"
-
-    def __await__(self):
-        future = self.loop.create_future()
-        future.set_result(self)
-        return future.__await__()
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *args):
-        return self
-
-    def __len__(self):
-        return 0
-
-    def __bool__(self):
-        return False
-
-
-class GlobalChannel(commands.Converter):
-    async def convert(self, ctx, argument):
-        try:
-            return await commands.TextChannelConverter().convert(ctx, argument)
-        except commands.BadArgument:
-            try:
-                channel_id = int(argument, base=10)
-            except ValueError:
-                raise commands.BadArgument(f"Could not find a channel by ID {argument!r}.")
-            else:
-                channel = ctx.bot.get_channel(channel_id)
-                if channel is None:
-                    raise commands.BadArgument(f"Could not find a channel by ID {argument!r}.")
-                return channel
-
-
-# noinspection SpellCheckingInspection,PyBroadException
 class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     """Admin-only commands that make the bot dynamic."""
 
@@ -336,12 +288,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
 
     async def execute_sql(self, ctx, query: str):
         query = self.cleanup_code(query)
-        is_multistatement = query.count(";") > 1
-        if is_multistatement:
-            strategy = ctx.db.fetch
-        else:
-            strategy = ctx.db.fetch
-
+        strategy = ctx.db.fetch
         try:
             start = time.perf_counter()
             results = await strategy(query)
@@ -372,7 +319,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         return await self.safe_send(ctx, fmt)
 
     @commands.is_owner()
-    @commands.command(name="master_reset")
+    @commands.command()
     async def master_reset(self, ctx):
         await ctx.send("Started")
         start = time.perf_counter()
@@ -413,6 +360,23 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
                 await self.bot.db.execute(query, player.clan.name, player.clan.tag, player.name, player.tag)
         await ctx.send("Success!")
 
+    @commands.command()
+    @commands.is_owner()
+    async def pm(self, ctx, user_id: int, *, content: str):
+        user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
+
+        fmt = (
+            f"{content}\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you "
+            "ran earlier!**\n**I do not monitor this DM**"
+        )
+
+        try:
+            await user.send(fmt)
+        except:
+            await ctx.send(f"Could not PM user by ID {user_id}.")
+        else:
+            await ctx.send("PM successfully sent.")
+
     @commands.is_owner()
     @commands.group(invoke_without_command=True)
     async def ban(self, ctx):
@@ -437,50 +401,51 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
             pass
         await ctx.send(f"Banned Guild id - {guild_id} from bot")
 
-
-# noinspection PyBroadException
-class Unban(commands.Cog, command_attrs=dict(hidden=True)):
-    def __init__(self, bot):
-        self.bot = bot
-
-    @commands.group(name="unban")
     @commands.is_owner()
+    @commands.group()
     async def unban(self, ctx):
         await ctx.send("Please specify unban what?")
 
-    @unban.command()
-    @commands.is_owner()
-    async def user(self, ctx, x: int):
+    @unban.command("user")
+    async def _user(self, ctx, x: int):
         self.bot.blacklisted.remove(x)
         query = "DELETE FROM blacklisted_users WHERE user_id=$1"
         await self.bot.db.execute(query, x)
         await ctx.send("Success")
 
-    @unban.command()
-    @commands.is_owner()
-    async def guild(self, ctx, guild_id: int):
+    @unban.command(name="guild")
+    async def _guild(self, ctx, guild_id: int):
         self.bot.blacklisted_guilds.remove(guild_id)
         query = "DELETE FROM blacklisted_guilds WHERE guild_id = $1"
         await self.bot.db.execute(query, guild_id)
         await ctx.send("Success")
 
-    @commands.command()
     @commands.is_owner()
-    async def pm(self, ctx, user_id: int, *, content: str):
-        user = self.bot.get_user(user_id) or (await self.bot.fetch_user(user_id))
+    @commands.group(invoke_without_command=True)
+    async def slashcommands(self, ctx):
+        slash_commands = await self.bot.get_slash_commands()
+        table = TabularData()
+        table.set_columns(["Command ID", "Command Name"])
+        table.add_rows([command.get("id"), command.get("name")] for command in slash_commands)
+        await ctx.send(f"```\n{table.render()}```")
 
-        fmt = (
-            content + "\n\n**This is a DM sent from BOT OWNER because i have found a bug in a command which you ran"
-            " ran earlier!**\n**I do not monitor this DM**"
-        )
+    @slashcommands.command()
+    async def sync(self, ctx):
+        command_files = [p.stem for p in Path(".").glob("data/slash_commands/*.json")]
+        total_commands = []
+        for file in command_files:
+            with open(f"data/slash_commands/{file}.json", "r") as command_file:
+                total_commands.extend(orjson.loads(command_file.read())["commands"])
+
+        payload = orjson.loads(orjson.dumps(total_commands, option=orjson.OPT_INDENT_2).decode("utf-8"))
         try:
-            await user.send(fmt)
-        except:
-            await ctx.send(f"Could not PM user by ID {user_id}.")
+            await self.bot.bulk_upsert_slash_commands(payload)
+        except Exception as exc:
+            error = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+            await ctx.send(error)
         else:
-            await ctx.send("PM successfully sent.")
+            await ctx.send(f"Successfully synced {len(payload)} global slash commands.")
 
 
 def setup(bot):
-    bot.add_cog(Unban(bot))
     bot.add_cog(Admin(bot))

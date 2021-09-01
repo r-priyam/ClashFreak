@@ -1,11 +1,9 @@
 import datetime
 import logging
 import traceback
-from pathlib import Path
 
 import aiohttp
 import discord
-import orjson
 import pytz  # type: ignore
 import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -175,6 +173,10 @@ class ClashFreak(commands.Bot):
             await ctx.release()
 
     #  slash commands stuff
+    async def get_slash_commands(self):
+        assert self.application_id
+        return await self.http.get_global_commands(self.application_id)
+
     async def bulk_upsert_slash_commands(self, payload):
         if self.application_id:
             return await self.http.bulk_upsert_global_commands(self.application_id, payload)
@@ -204,20 +206,6 @@ class ClashFreak(commands.Bot):
 
         await interaction.response.defer()
         await self.process_slash_commands(interaction)
-
-    async def on_connect(self):
-        if self.slash_commands_ready:
-            return
-
-        command_files = [p.stem for p in Path(".").glob("data/slash_commands/*.json")]
-        total_commands = []
-        for file in command_files:
-            with open(f"data/slash_commands/{file}.json", "r") as command_file:
-                total_commands.extend(orjson.loads(command_file.read())["commands"])
-
-        payload = orjson.loads(orjson.dumps(total_commands, option=orjson.OPT_INDENT_2).decode("utf-8"))
-        await self.bulk_upsert_slash_commands(payload)
-        print(f"Successfully synced {len(payload)} global slash commands.")
 
     async def on_ready(self):
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
