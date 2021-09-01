@@ -190,7 +190,7 @@ class Tournament(commands.Cog):
             connection = kwargs.pop("connection")
         except KeyError:
             connection = self.bot.db
-        end = kwargs.pop("end_time")
+        end = kwargs["end_time"]
         delta = (end.astimezone(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.utcnow())
 
         query = """INSERT INTO tournaments (clan_tag, tournament_name, start_time, guild_id, channel_id, author_id,
@@ -198,12 +198,12 @@ class Tournament(commands.Cog):
                    ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id;
                 """
 
-        row = await connection.fetchrow(query, *args, kwargs.get("end_time"))
+        row = await connection.fetchrow(query, *args, kwargs["end_time"].astimezone(datetime.timezone.utc).replace(tzinfo=None))  # noqa
 
         if delta.total_seconds() <= (86400 * 40):  # 40 days
             self._have_data.set()
 
-        if self._current_timer and kwargs.pop("end_time") < self._current_timer.expires:
+        if self._current_timer and kwargs.pop("end_time").astimezone(datetime.timezone.utc).replace(tzinfo=None) < self._current_timer.expires:  # noqa
             self._task.cancel()
             self._task = self.bot.loop.create_task(self.dispatch_timers())
 
@@ -305,8 +305,8 @@ class Tournament(commands.Cog):
         if stop_time is None:
             return
         converted_time = await time_danny.UserFriendlyTime().convert(ctx, stop_time)
-        delta = (converted_time.dt.astimezone(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.utcnow()).total_seconds()
-        if delta <= 1750:
+        delta = (converted_time.dt.astimezone(datetime.timezone.utc).replace(tzinfo=None) - datetime.datetime.utcnow())
+        if delta.total_seconds() <= 1750:
             raise commands.BadArgument("End time must be greater than 30 minutes")
 
         title = "Question 4"
@@ -391,7 +391,7 @@ class Tournament(commands.Cog):
         e.description = (
             f"Clan Details: {clan.name} ({clan.tag})\nTournament Name: {tournament_name}\n"
             f"Requirements: {requirements}\nRegistration End Time: In "
-            f"{time_danny.human_timedelta(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n"
+            f"{time_danny.format_relative(converted_time.dt)}\nApply Channel: {apply_channel.mention}\n"
             f"Application Feed: {feed_channel.mention}\n Role Managing: {role.mention}\n"
             f"Minimum Town Hall required: {min_town_hall}"
         )
@@ -535,6 +535,7 @@ class Tournament(commands.Cog):
                 f"ID: {ctx.author.id}",
                 color=ctx.green,
             )
+         
             await ctx.send(embed=embed)
             self.bot.dispatch("unregistered_player", ctx, fetch, player)
             return
@@ -577,7 +578,7 @@ class Tournament(commands.Cog):
         embed.add_field(
             name="Registration Details",
             value=f"Discord Details: <@{discord_details}>(ID: {discord_details})\n"
-            f"Registration Time: {time_danny.human_timedelta(registered_at)}",
+            f"Registration Time: {time_danny.format_relative(registered_at)}",
         )
         embed.set_thumbnail(url=f"{emojis.town_hall_thumbnail[player.town_hall]}")
         return embed
@@ -631,8 +632,8 @@ class Tournament(commands.Cog):
             f"\nRegistration Channel: <#{fetch['channel_id']}>\nFeed Channel: "
             f"<#{fetch['reporting_channel']}>\nMaximum Applications: {fetch['applications']}\n"
             f"Players Registered: {'0' if fetch['total'] is None else fetch['total']}\n"
-            f"Started: {time_danny.human_timedelta(fetch['start_time'])}\nEnds In: "
-            f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing: <@&{fetch['role_id']}>"
+            f"Started: {time_danny.format_relative(fetch['start_time'])}\nEnds: "
+            f"{time_danny.format_relative(fetch['end_time'])}\nRole Managing: <@&{fetch['role_id']}>"
         )
         details_embed.append(embed)
 
@@ -702,8 +703,8 @@ class Tournament(commands.Cog):
             f"Clan Details: [{clan}]({clan.share_link})\nRequirements: {data['requirements']}"
             f"\nRegistration Channel: <#{data['channel_id']}>\nFeed Channel: "
             f"<#{data['reporting_channel']}>\nMaximum Applications: {data['applications']}\n"
-            f"Started: {time_danny.human_timedelta(data['start_time'])}"
-            f"\nEnded/Ends In: {time_danny.human_timedelta(data['end_time'])}\nRole Managing: "
+            f"Started: {time_danny.format_relative(data['start_time'])}"
+            f"\nEnded/Ends: {time_danny.format_relative(data['end_time'])}\nRole Managing: "
             f"<@&{data['role_id']}>\nMinimum Town Hall Level: {data['minimum_town_hall']}"
         )
         return embed
@@ -784,8 +785,8 @@ class Tournament(commands.Cog):
             f"<#{fetch['reporting_channel']}>\n"
             f"Maximum Applications: {fetch['applications']}\nPlayers Registered: "
             f"{0 if fetch['total'] is None else fetch['total']}\nStarted: "
-            f"{time_danny.human_timedelta(fetch['start_time'])}\nEnds In: "
-            f"{time_danny.human_timedelta(fetch['end_time'])}\nRole Managing:"
+            f"{time_danny.format_relative(fetch['start_time'])}\nEnds: "
+            f"{time_danny.format_relative(fetch['end_time'])}\nRole Managing:"
             f"<@&{fetch['role_id']}>\n"
             f"Minimum Town Hall Level: {fetch['minimum_town_hall']}"
         )
@@ -796,7 +797,7 @@ class Tournament(commands.Cog):
             name="Tournament Details",
             value=f"Tournament Name: {tournament['tournament_name']}\n"
             f"Unique ID: {tournament['id']}\n"
-            f"Registration Ends In: {time_danny.human_timedelta(tournament['end_time'])}",
+            f"Registration Ends: {time_danny.format_relative(tournament['end_time'])}",
             inline=False,
         )
         embed.add_field(
