@@ -1,7 +1,11 @@
+from __future__ import annotations
+
 import random
 from datetime import datetime
+from typing import Optional
 
 import discord
+import inflect
 from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -11,8 +15,123 @@ from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanWarLeagueConverter, UserClanWarLeagueGroupConverter
 from cogs.utils.emojis import town_hall_emojis
 from cogs.utils.helper_classes import ClanWarLeagueHelper
-from cogs.utils.paginator import RoundsPage
 from cogs.utils.time_danny import human_timedelta
+
+
+class CwlView(discord.ui.View):
+    def __init__(self, ctx, **kwargs):
+        super().__init__(timeout=300)
+        self.ctx: commands.Context = ctx
+        embed = kwargs["embeds"].get
+        status = kwargs["status"].get
+
+        self.message: Optional[discord.Message] = None
+        self.one = {"embed": embed("round_one"), "status": status("round_one")}
+        self.two = {"embed": embed("round_two"), "status": status("round_two")}
+        self.three = {"embed": embed("round_three"), "status": status("round_three")}
+        self.four = {"embed": embed("round_four"), "status": status("round_four")}
+        self.five = {"embed": embed("round_five"), "status": status("round_five")}
+        self.six = {"embed": embed("round_six"), "status": status("round_six")}
+        self.seven = {"embed": embed("round_seven"), "status": status("round_seven")}
+
+    def _button_colour(self, state) -> discord.ButtonStyle:
+        colour = {
+            "winning": discord.ButtonStyle.green,
+            "losing": discord.ButtonStyle.red,
+            "tied": discord.ButtonStyle.blurple,
+            "won": discord.ButtonStyle.green,
+            "lost": discord.ButtonStyle.red,
+            "tie": discord.ButtonStyle.blurple,
+            "preparation": discord.ButtonStyle.gray,
+        }
+        return colour.get(state) or discord.ButtonStyle.gray
+
+    def _button_emoji(self, state) -> discord.PartialEmoji:
+        emoji = {
+            "winning": discord.PartialEmoji(name="war", id=882715448188227635),
+            "losing": discord.PartialEmoji(name="lost", id=882701258635509851),
+            "tied": discord.PartialEmoji(name="tie", id=882701426449580072),
+            "won": discord.PartialEmoji(name="win", id=882701330035114067),
+            "lost": discord.PartialEmoji(name="lost", id=882701258635509851),
+            "tie": discord.PartialEmoji(name="tie", id=882701426449580072),
+            "preparation": discord.PartialEmoji(name="trophy", animated=True, id=836314665184133120),
+        }
+        return emoji.get(state) or discord.PartialEmoji(name='timer', animated=True, id=882710793878126612)
+
+    def disable_button(self) -> None:
+        self._round_two.disabled = not self.two["embed"]
+        self._round_three.disabled = not self.three["embed"]
+        self._round_four.disabled = not self.four["embed"]
+        self._round_five.disabled = not self.five["embed"]
+        self._round_six.disabled = not self.six["embed"]
+        self._round_seven.disabled = not self.seven["embed"]
+
+    def button_colour(self) -> None:
+        self._round_one.style = self._button_colour(self.one["status"])
+        self._round_two.style = self._button_colour(self.two["status"])
+        self._round_three.style = self._button_colour(self.three["status"])
+        self._round_four.style = self._button_colour(self.four["status"])
+        self._round_five.style = self._button_colour(self.five["status"])
+        self._round_six.style = self._button_colour(self.six["status"])
+        self._round_seven.style = self._button_colour(self.seven["status"])
+
+    def button_emoji(self) -> None:
+        self._round_one.emoji = self._button_emoji(self.one["status"])
+        self._round_two.emoji = self._button_emoji(self.two["status"])
+        self._round_three.emoji = self._button_emoji(self.three["status"])
+        self._round_four.emoji = self._button_emoji(self.four["status"])
+        self._round_five.emoji = self._button_emoji(self.five["status"])
+        self._round_six.emoji = self._button_emoji(self.six["status"])
+        self._round_seven.emoji = self._button_emoji(self.seven["status"])
+
+    async def on_timeout(self) -> None:
+        if self.message:
+            await self.message.edit(view=None)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):
+            return True
+        await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
+        return False
+
+    @discord.ui.button(label="Round 1", style=discord.ButtonStyle.gray)
+    async def _round_one(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.one["embed"])
+
+    @discord.ui.button(label="Round 2", style=discord.ButtonStyle.gray)
+    async def _round_two(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.two["embed"])
+
+    @discord.ui.button(label="Round 3", style=discord.ButtonStyle.gray)
+    async def _round_three(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.three["embed"])
+
+    @discord.ui.button(label="Round 4", style=discord.ButtonStyle.gray)
+    async def _round_four(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.four["embed"])
+
+    @discord.ui.button(label="Round 5", style=discord.ButtonStyle.gray)
+    async def _round_five(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.five["embed"])
+
+    @discord.ui.button(label="Round 6", style=discord.ButtonStyle.gray)
+    async def _round_six(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.six["embed"])
+
+    @discord.ui.button(label="Round 7", style=discord.ButtonStyle.gray)
+    async def _round_seven(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.seven["embed"])
+
+    @classmethod
+    async def send_message(cls, ctx, default, **kwargs):
+        self = cls(ctx, **kwargs)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        self.disable_button()
+        self.button_colour()
+        self.button_emoji()
+        self.message = await msg.edit(embed=default, view=self)
+        return self
 
 
 class ClanWarLeague(commands.Cog, name="Cwl"):
@@ -269,22 +388,21 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
-        embeds = []
-        last_war = False
+        p = inflect.engine()
+        embeds = {}
+        status = {}
+        last_war = True
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
             attack = await self.cwl_attacks(ctx, _league_war, data.war_tags)
-            embeds.append(attack)
-            if wars == 6 and _league_war.state == "warEnded":
-                last_war = True
+            embeds[f"round_{p.number_to_words(wars)}"] = attack
+            status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
+            if wars == 6 and _league_war.state != "warEnded":
+                last_war = False
 
-        if wars == 1:
-            await ctx.send(embed=embeds[0])
-            return
-
-        pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
-        await pagination.paginate()
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     async def cwl_total_stars(self, ctx, group, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -536,23 +654,22 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
-        embeds = []
-        last_war = False
+        p = inflect.engine()
+        embeds = {}
+        status = {}
+        last_war = True
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
             data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
             members_details = await self.war_players(war, data_for_war)
-            embeds.append(members_details)
-            if wars == 6 and _league_war.state == "warEnded":
-                last_war = True
+            embeds[f"round_{p.number_to_words(wars)}"] = members_details
+            status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
+            if wars == 6 and _league_war.state != "warEnded":
+                last_war = False
 
-        if wars == 1:
-            await ctx.send(embed=embeds[0])
-            return
-
-        pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
-        await pagination.paginate()
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     @cwl.command()
     async def rounds(self, ctx, *args):
@@ -579,23 +696,22 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
-        embeds = []
-        last_war = False
+        p = inflect.engine()
+        embeds = {}
+        status = {}
+        last_war = True
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
             data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
             round_details = await self.cwl_war(_league_war, data_for_war)
-            embeds.append(round_details)
-            if wars == 6 and _league_war.state == "warEnded":
-                last_war = True
+            embeds[f"round_{p.number_to_words(wars)}"] = round_details
+            status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
+            if wars == 6 and _league_war.state != "warEnded":
+                last_war = False
 
-        if wars == 1:
-            await ctx.send(embed=embeds[0])
-            return
-
-        pagination = RoundsPage(ctx, entries=embeds, war_status=last_war)
-        await pagination.paginate()
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)
@@ -770,7 +886,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
 
-        for row in ws[1 : ws.max_row]:
+        for row in ws[1: ws.max_row]:
             for cell_number in range(15):
                 cell = row[cell_number]
                 cell.alignment = Alignment(horizontal="center")
