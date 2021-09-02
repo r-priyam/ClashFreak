@@ -299,6 +299,7 @@ class Clan(commands.Cog):
         if ctx.command_type != "slash":
             clan = await converters.UserClanConverter().convert(ctx, *args)
             await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
+            return
 
         clan = await UserClan.convert(ctx, args[0])
         await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
