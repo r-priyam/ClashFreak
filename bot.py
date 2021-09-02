@@ -74,7 +74,7 @@ class ClashFreak(commands.Bot):
             intents=intents,
             enable_debug_events=True,
         )
-        self.version = "v3.0"
+        self.version = "v3.5"
         self.bot = self
         # trust me my slash commands setup is a mess...
         self.client_id = config.client_id
