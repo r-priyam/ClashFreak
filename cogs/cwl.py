@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import random
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Tuple
 
 import discord
 import inflect
@@ -19,20 +19,20 @@ from cogs.utils.time_danny import human_timedelta
 
 
 class CwlView(discord.ui.View):
-    def __init__(self, ctx, **kwargs):
+    def __init__(self, ctx, **kwargs) -> None:
         super().__init__(timeout=300)
         self.ctx: commands.Context = ctx
         embed = kwargs["embeds"].get
         status = kwargs["status"].get
 
         self.message: Optional[discord.Message] = None
-        self.one = {"embed": embed("round_one"), "status": status("round_one")}
-        self.two = {"embed": embed("round_two"), "status": status("round_two")}
-        self.three = {"embed": embed("round_three"), "status": status("round_three")}
-        self.four = {"embed": embed("round_four"), "status": status("round_four")}
-        self.five = {"embed": embed("round_five"), "status": status("round_five")}
-        self.six = {"embed": embed("round_six"), "status": status("round_six")}
-        self.seven = {"embed": embed("round_seven"), "status": status("round_seven")}
+        self.one: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_one"), status("round_one"))
+        self.two: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_two"), status("round_two"))
+        self.three: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_three"), status("round_three"))
+        self.four: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_four"), status("round_four"))
+        self.five: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_five"), status("round_five"))
+        self.six: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_six"), status("round_six"))
+        self.seven: Tuple[Optional[discord.Embed], Optional[str]] = (embed("round_seven"), status("round_seven"))
 
     def _button_colour(self, state) -> discord.ButtonStyle:
         colour = {
@@ -49,40 +49,53 @@ class CwlView(discord.ui.View):
     def _button_emoji(self, state) -> discord.PartialEmoji:
         emoji = {
             "winning": discord.PartialEmoji(name="war", id=882715448188227635),
-            "losing": discord.PartialEmoji(name="lost", id=882701258635509851),
-            "tied": discord.PartialEmoji(name="tie", id=882701426449580072),
+            "losing": discord.PartialEmoji(name="war", id=882715448188227635),
+            "tied": discord.PartialEmoji(name="war", id=882715448188227635),
             "won": discord.PartialEmoji(name="win", id=882701330035114067),
             "lost": discord.PartialEmoji(name="lost", id=882701258635509851),
-            "tie": discord.PartialEmoji(name="tie", id=882701426449580072),
-            "preparation": discord.PartialEmoji(name="trophy", animated=True, id=836314665184133120),
+            "tie": discord.PartialEmoji(name="draw", id=882860602186412033),
+            "preparation": discord.PartialEmoji(name="prep", animated=True, id=882849225602392074),
         }
-        return emoji.get(state) or discord.PartialEmoji(name='timer', animated=True, id=882710793878126612)
+        return emoji.get(state) or discord.PartialEmoji(name="timer", animated=True, id=882710793878126612)
+
+    def _button_label(self, state) -> str:
+        label = {"winning": "B", "losing": "B", "tied": "B", "won": "W", "lost": "L", "tie": "T", "preparation": "P"}
+        return label.get(state) or "N"
+
+    def button_label(self) -> None:
+        self._round_one.label = f"Round 1 \u2009\u2009({self._button_label(self.one[1])})"
+        self._round_two.label = f"Round 2 \u2009({self._button_label(self.two[1])})"
+        self._round_three.label = f"Round 3 ({self._button_label(self.three[1])})"
+        self._round_four.label = f"Round 4 ({self._button_label(self.four[1])})"
+        self._round_five.label = f"Round 5 ({self._button_label(self.five[1])})"
+        self._round_six.label = f"Round 6 ({self._button_label(self.six[1])})"
+        self._round_seven.label = f"Round 7 ({self._button_label(self.seven[1])})"
 
     def disable_button(self) -> None:
-        self._round_two.disabled = not self.two["embed"]
-        self._round_three.disabled = not self.three["embed"]
-        self._round_four.disabled = not self.four["embed"]
-        self._round_five.disabled = not self.five["embed"]
-        self._round_six.disabled = not self.six["embed"]
-        self._round_seven.disabled = not self.seven["embed"]
+        self._round_two.disabled = not self.two[0]
+        self._round_three.disabled = not self.three[0]
+        self._round_four.disabled = not self.four[0]
+        self._round_five.disabled = not self.five[0]
+        self._round_six.disabled = not self.six[0]
+        self._round_seven.disabled = not self.seven[0]
 
     def button_colour(self) -> None:
-        self._round_one.style = self._button_colour(self.one["status"])
-        self._round_two.style = self._button_colour(self.two["status"])
-        self._round_three.style = self._button_colour(self.three["status"])
-        self._round_four.style = self._button_colour(self.four["status"])
-        self._round_five.style = self._button_colour(self.five["status"])
-        self._round_six.style = self._button_colour(self.six["status"])
-        self._round_seven.style = self._button_colour(self.seven["status"])
+        self._round_one.style = self._button_colour(self.one[1])
+        self._round_two.style = self._button_colour(self.two[1])
+        self._round_three.style = self._button_colour(self.three[1])
+        self._round_four.style = self._button_colour(self.four[1])
+        self._round_five.style = self._button_colour(self.five[1])
+        self._round_six.style = self._button_colour(self.six[1])
+        self._round_seven.style = self._button_colour(self.seven[1])
 
     def button_emoji(self) -> None:
-        self._round_one.emoji = self._button_emoji(self.one["status"])
-        self._round_two.emoji = self._button_emoji(self.two["status"])
-        self._round_three.emoji = self._button_emoji(self.three["status"])
-        self._round_four.emoji = self._button_emoji(self.four["status"])
-        self._round_five.emoji = self._button_emoji(self.five["status"])
-        self._round_six.emoji = self._button_emoji(self.six["status"])
-        self._round_seven.emoji = self._button_emoji(self.seven["status"])
+        self._round_one.emoji = self._button_emoji(self.one[1])
+        self._round_two.emoji = self._button_emoji(self.two[1])
+        self._round_three.emoji = self._button_emoji(self.three[1])
+        self._round_four.emoji = self._button_emoji(self.four[1])
+        self._round_five.emoji = self._button_emoji(self.five[1])
+        self._round_six.emoji = self._button_emoji(self.six[1])
+        self._round_seven.emoji = self._button_emoji(self.seven[1])
 
     async def on_timeout(self) -> None:
         if self.message:
@@ -94,39 +107,71 @@ class CwlView(discord.ui.View):
         await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
         return False
 
-    @discord.ui.button(label="Round 1", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 1 - P", style=discord.ButtonStyle.gray, row=1)
     async def _round_one(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.one["embed"])
+        await interaction.response.edit_message(embed=self.one[0])
 
-    @discord.ui.button(label="Round 2", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 2 - N", style=discord.ButtonStyle.gray, row=1)
     async def _round_two(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.two["embed"])
+        await interaction.response.edit_message(embed=self.two[0])
 
-    @discord.ui.button(label="Round 3", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 3", style=discord.ButtonStyle.gray, row=2)
     async def _round_three(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.three["embed"])
+        await interaction.response.edit_message(embed=self.three[0])
 
-    @discord.ui.button(label="Round 4", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 4", style=discord.ButtonStyle.gray, row=2)
     async def _round_four(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.four["embed"])
+        await interaction.response.edit_message(embed=self.four[0])
 
-    @discord.ui.button(label="Round 5", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 5", style=discord.ButtonStyle.gray, row=3)
     async def _round_five(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.five["embed"])
+        await interaction.response.edit_message(embed=self.five[0])
 
-    @discord.ui.button(label="Round 6", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 6 (N)", style=discord.ButtonStyle.gray, row=3)
     async def _round_six(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.six["embed"])
+        await interaction.response.edit_message(embed=self.six[0])
 
-    @discord.ui.button(label="Round 7", style=discord.ButtonStyle.gray)
+    @discord.ui.button(label="Round 7", style=discord.ButtonStyle.gray, row=4)
     async def _round_seven(self, _, interaction: discord.Interaction) -> None:
-        await interaction.response.edit_message(embed=self.seven["embed"])
+        await interaction.response.edit_message(embed=self.seven[0])
+
+    @discord.ui.button(
+        label="Confused\u2800\u2009\u2009\u2009\u2009",
+        style=discord.ButtonStyle.gray,
+        row=4,
+        emoji="\N{WHITE QUESTION MARK ORNAMENT}",
+    )
+    async def info(self, _, interaction: discord.Interaction) -> None:
+        button = """**Buttons Explanation**
+
+                    `Disabled Button` and <a:timer:882710793878126612>: No round data available.
+
+                    **Enabled Buttons**
+
+                    <a:prep:882849225602392074> and Grey colour: Preparation day.
+                    <a:war:882715448188227635> and Green colour: Battle day and winning war.
+                    <a:war:882715448188227635> and Blurple colour: Battle day and War tied.
+                    <a:war:882715448188227635> and Red colour: Battle day and losing war.
+                    <:win:882701330035114067> and Green colour: War won.
+                    <:lost:882701258635509851> and Red colour: War lost.
+                    <:draw:882860602186412033> and Blurple colour: War tie.
+
+                    **Abbreviations**
+
+                    `P`: Preparation day.
+                    `B`: Battle day.
+                    `W`: War won.
+                    `L`: War lost.
+                    `T`: War tie.
+                    `N`: Round data not available.
+                """
+        embed = discord.Embed(title="Rounds Pagination Information", description=button)
+        await interaction.response.edit_message(embed=embed)
 
     @classmethod
-    async def send_message(cls, ctx, default, **kwargs):
+    async def send_message(cls, ctx, msg, default, **kwargs):
         self = cls(ctx, **kwargs)
-        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-        msg = await ctx.send(embed=embed)
+        self.button_label()
         self.disable_button()
         self.button_colour()
         self.button_emoji()
@@ -388,6 +433,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
         p = inflect.engine()
         embeds = {}
         status = {}
@@ -402,7 +449,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     async def cwl_total_stars(self, ctx, group, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -654,6 +701,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         """
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
         p = inflect.engine()
         embeds = {}
         status = {}
@@ -669,7 +718,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     @cwl.command()
     async def rounds(self, ctx, *args):
@@ -696,6 +745,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
 
         war = await UserClanWarLeagueConverter().convert(ctx, *args)
         data = ClanWarLeagueHelper.cwl_data(ctx, war)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
         p = inflect.engine()
         embeds = {}
         status = {}
@@ -711,7 +762,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
 
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)
