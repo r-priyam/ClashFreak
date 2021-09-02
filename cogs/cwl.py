@@ -439,7 +439,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = True
+        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
@@ -447,9 +447,9 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds[f"round_{p.number_to_words(wars)}"] = attack
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
             if wars == 6 and _league_war.state != "warEnded":
-                last_war = False
+                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
         await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
@@ -708,7 +708,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = True
+        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
@@ -717,9 +717,9 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds[f"round_{p.number_to_words(wars)}"] = members_details
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
             if wars == 6 and _league_war.state != "warEnded":
-                last_war = False
+                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
         await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
@@ -753,7 +753,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = True
+        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
@@ -762,9 +762,9 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             embeds[f"round_{p.number_to_words(wars)}"] = round_details
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
             if wars == 6 and _league_war.state != "warEnded":
-                last_war = False
+                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
+        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
         await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
