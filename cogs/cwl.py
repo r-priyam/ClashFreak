@@ -450,7 +450,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        kwargs = {"embeds": embeds, "status": status}
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
     async def cwl_total_stars(self, ctx, group, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -719,7 +720,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        kwargs = {"embeds": embeds, "status": status}
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
     @cwl.command()
     async def rounds(self, ctx, *args):
@@ -763,7 +765,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
                 last_war = False
 
         round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds))
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **{"embeds": embeds, "status": status})
+        kwargs = {"embeds": embeds, "status": status}
+        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number}"), **kwargs)
 
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)

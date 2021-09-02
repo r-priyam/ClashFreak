@@ -535,7 +535,7 @@ class Tournament(commands.Cog):
                 f"ID: {ctx.author.id}",
                 color=ctx.green,
             )
-         
+
             await ctx.send(embed=embed)
             self.bot.dispatch("unregistered_player", ctx, fetch, player)
             return

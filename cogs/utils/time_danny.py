@@ -90,7 +90,7 @@ class Time(HumanTime):
     def __init__(self, argument, *, now=None):
         try:
             o = ShortTime(argument, now=now)
-        except Exception as e:
+        except Exception:
             super().__init__(argument)
         else:
             self.dt = o.dt
@@ -152,7 +152,7 @@ class UserFriendlyTime(commands.Converter):
             match = regex.match(argument)
             if match is not None and match.group(0):
                 data = {k: int(v) for k, v in match.groupdict(default=0).items()}
-                remaining = argument[match.end() :].strip()
+                remaining = argument[match.end():].strip()
                 result.dt = now + relativedelta(**data)
                 return await result.check_constraints(ctx, now, remaining)
 
@@ -209,7 +209,7 @@ class UserFriendlyTime(commands.Converter):
                     if end >= len(argument) or argument[end] != '"':
                         raise commands.BadArgument("If the time is quoted, you must unquote it.")
 
-                    remaining = argument[end + 1 :].lstrip(" ,.!")
+                    remaining = argument[end + 1:].lstrip(" ,.!")
                 else:
                     remaining = argument[end:].lstrip(" ,.!")
             elif len(argument) == end:
