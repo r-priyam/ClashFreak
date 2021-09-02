@@ -967,7 +967,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         ws["A1"].alignment = Alignment(horizontal="center")
 
         wb.save(f"data/cwl_excel_files/{default_clan.name}.xlsx")
-        await ctx.send(file=discord.File(f"cwl_excel_files/{default_clan.name}.xlsx"))
+        await ctx.send(file=discord.File(f"data/cwl_excel_files/{default_clan.name}.xlsx"))
         embed = discord.Embed()
         embed.title = default_clan.name
         embed.url = default_clan.share_link
