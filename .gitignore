@@ -141,6 +141,4 @@ cython_debug/
 .vscode
 .idea
 config.py
-cogs/test.py
-cwl_excel_files
-keys.json
+cwl_excel_files/*
