@@ -165,7 +165,8 @@ class CwlView(discord.ui.View):
                     `T`: War tie.
                     `N`: Round data not available.
                 """
-        embed = discord.Embed(title="Rounds Pagination Information", description=button)
+        button_help = "".join(f"{line.strip()}\n" for line in button.splitlines())
+        embed = discord.Embed(title="Rounds Pagination Information", description=button_help)
         await interaction.response.edit_message(embed=embed)
 
     @classmethod
