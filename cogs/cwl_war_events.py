@@ -87,7 +87,7 @@ class CwlWarEvents(commands.Cog):
                 war = await self.bot.coc.get_current_war(x, cwl_round=coc.WarRound.current_preparation)
             except (coc.PrivateWarLog, IndexError):
                 continue
-            if war and war.is_cwl:
+            if war and war.is_cwl and war.opponent.tag:
                 tags_list = [item for elem in war.league_group.rounds for item in elem]
                 clan_tags = []
                 async for y in self.bot.coc.get_league_wars(war_tags=tags_list, clan_tag=x):
