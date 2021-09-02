@@ -141,4 +141,3 @@ cython_debug/
 .vscode
 .idea
 config.py
-cwl_excel_files/*
