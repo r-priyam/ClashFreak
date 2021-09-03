@@ -259,15 +259,10 @@ class Clan(commands.Cog):
                     clan_compo[member.town_hall] = 0
                 clan_compo[member.town_hall] += 1
             for town_hall, value in clan_compo.items():
+
                 clan_compo_send += f"{composition_format(town_hall, value)}\n"
 
-            clan_type = ""
-            if clan.type == "closed":
-                clan_type = "Closed"
-            elif clan.type == "inviteOnly":
-                clan_type = "Invite Only"
-            elif clan.type == "open":
-                clan_type = "Open"
+            clan_type = "Closed" if clan.type == "closed" else "Invite Only" if clan.type == "inviteOnly" else "Open"
             colour = await clan_embed_colour(clan.level)
 
             embed = discord.Embed(colour=colour, timestamp=discord.utils.utcnow())
@@ -275,7 +270,7 @@ class Clan(commands.Cog):
             embed.url = clan.share_link
 
             if clan.description:
-                embed.description = f"{clan.description}"
+                embed.description = clan.description
             embed.add_field(
                 name="__General__",
                 value=f"**Leader**\n<:crown:783289641133801472>{clan.get_member_by(role=coc.Role.leader)}\n"
@@ -288,7 +283,6 @@ class Clan(commands.Cog):
             )
             if clan.labels:
                 labels = "".join(f"{emojis.labels[label.name]} {label.name}\n" for label in clan.labels)
-
                 embed.add_field(name="__Clan Labels__", value=labels, inline=False)
             if clan.member_count > 0:
                 embed.add_field(name="__Composition__", value=f"\u200b{clan_compo_send}", inline=False)
@@ -367,7 +361,7 @@ class Clan(commands.Cog):
         else:
             clan = await UserClan.convert(ctx, args[0])
 
-        colour = await clan_embed_colour(clan.level)
+        colour = await clan_embed_colour(clan.level)  # type: ignore
         players = await clan.get_detailed_members().flatten()  # type: ignore
 
         async def default(clan):
@@ -578,12 +572,7 @@ class Clan(commands.Cog):
         msg = await ctx.send(embed=embed)
         data = await super_troops_board(clan)
         await msg.edit(embed=data)
-
-
-class Summary(commands.Cog):
-    def __init__(self, bot):
-        self.bot = bot
-
+    
     @commands.group()
     async def summary(self, ctx):
         """All commands related to summary"""
@@ -591,9 +580,9 @@ class Summary(commands.Cog):
         if ctx.invoked_subcommand is None:
             await ctx.send_help("summary")
 
-    @summary.command()
+    @summary.command(name="donations")
     @commands.cooldown(1, 300, commands.BucketType.user)
-    async def donations(self, ctx):
+    async def _donations(self, ctx):
         """Gives the top 10 donator/receiver for all the clans linked
         in a server.
 
@@ -653,4 +642,3 @@ class Summary(commands.Cog):
 
 def setup(bot):
     bot.add_cog(Clan(bot))
-    bot.add_cog(Summary(bot))
