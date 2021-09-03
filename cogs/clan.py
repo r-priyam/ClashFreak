@@ -256,7 +256,7 @@ class Clan(commands.Cog):
             players = await clan.get_detailed_members().flatten()
             for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
                 if member.town_hall not in clan_compo:
-                    clan_compo[member.town_hall] = 0
+                    # clan_compo[member.town_hall] = 0
                 clan_compo[member.town_hall] += 1
             for town_hall, value in clan_compo.items():
 
