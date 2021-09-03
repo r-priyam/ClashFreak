@@ -5,7 +5,7 @@
       "emoji": ["01", 813839265876148224],
       "value": 1,
       "description": "How does bot track last online activity?",
-      "answer": "Since Clash of Clans API doesn't provide the data that which player was when last online, So to get the **estimate last online** time bot tracks it based on some activities in clan. Please select Question 11 in dropdown menu to see which activites it tracks."
+      "answer": "Since Clash of Clans API doesn't provide the data that which player was when last online, So to get the **estimate last online** time bot tracks it based on some activities in clan. Please select Question 11 in dropdown menu to see which activities it tracks."
     },
     {
       "label": "Question 2",
@@ -26,7 +26,7 @@
       "emoji": ["04", 813839266861416448],
       "value": 4,
       "description": "Why i am not getting correct graph for activity?",
-      "answer": "Possible reasons that can lead to this:\n:small_orange_diamond:Clan Last Online board is not enabled\n:small_blue_diamond: Clan Last Online Board was enabled in the last 12 hours\n:small_orange_diamond: Player hasn't been in that clan which last online was enabled.\n\n**Activity graph is directly propotional to the Last Online**."
+      "answer": "Possible reasons that can lead to this:\n:small_orange_diamond:Clan Last Online board is not enabled\n:small_blue_diamond: Clan Last Online Board was enabled in the last 12 hours\n:small_orange_diamond: Player hasn't been in that clan which last online was enabled.\n\n**Activity graph is directly proportional to the Last Online**."
     },
     {
       "label": "Question 5",
