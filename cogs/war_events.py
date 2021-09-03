@@ -51,8 +51,8 @@ class WarSyncer:
 
         try:
             if edit:
-                messsage = await channel.fetch_message(self.message_id)
-                await messsage.edit(embed=await self.war_message())
+                message = await channel.fetch_message(self.message_id)
+                await message.edit(embed=await self.war_message())
                 return
             try:
                 message = await channel.send(embed=await self.war_message())

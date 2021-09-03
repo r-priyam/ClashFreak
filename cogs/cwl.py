@@ -187,7 +187,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
     Tells you about the attacks by a clan in all the rounds
 
     **`{prefix}cwl export`**
-    Export all the players performace in the Excel spreadsheet for the clan in league
+    Export all the players performance in the Excel spreadsheet for the clan in league
 
     **`{prefix}cwl players`**
     Tells you about the players selected for all the available rounds of clan and opponent
@@ -771,7 +771,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)
     async def export(self, ctx, *args):
-        """Export all the players performace in the Excel spreadsheet for the clan in league.
+        """Export all the players performance in the Excel spreadsheet for the clan in league.
         This fetches all the league wars and then writes it in excel sheet so it's a bit slow process.
 
         **Arguments**
