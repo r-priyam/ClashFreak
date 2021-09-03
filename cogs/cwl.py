@@ -713,7 +713,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         for _league_war in await data.league_wars:
             wars += 1
             data_for_war = ClanWarLeagueHelper.cwl_data(ctx, _league_war, data.war_tags)
-            members_details = await self.war_players(war, data_for_war)
+            members_details = await self.war_players(_league_war, data_for_war)
             embeds[f"round_{p.number_to_words(wars)}"] = members_details
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
             if wars == 6 and _league_war.state != "warEnded":
