@@ -92,23 +92,6 @@ class SlashMessage(discord.Message):
 
 
 class SlashContext(UserArgumentParser):
-    """Helper context class for slash commands, Feel free to explore my noobness!"""
-
-    __slots__ = (
-        "admin",
-        "author",
-        "bot",
-        "command",
-        "command_type",
-        "cog",
-        "channel",
-        "interaction",
-        "guild",
-        "manage_guild",
-        "prefix",
-        "message",
-    )
-
     def __init__(self, bot, interaction) -> None:
         super().__init__(bot=bot, interaction=interaction)
         self.prefix = "/"
@@ -117,6 +100,8 @@ class SlashContext(UserArgumentParser):
         self.cog = self.command.cog
         self.interaction = interaction
         self.command_type = "slash"
+        self.green = 0x4C9A48
+        self.red = 0xFF3333
         self._from_data(interaction)
 
     def _from_data(self, data) -> None:
@@ -138,14 +123,6 @@ class SlashContext(UserArgumentParser):
     @property
     def error_helper(self):
         return EmbedHelper(self.bot)
-
-    @property
-    def green(self):
-        return 0x4C9A48
-
-    @property
-    def red(self):
-        return 0xFF3333
 
     @property
     def args(self):
