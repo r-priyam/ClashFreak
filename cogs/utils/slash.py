@@ -149,11 +149,11 @@ class SlashContext(UserArgumentParser):
 
     @property
     def args(self):
-        print(self._args)
         return self._args
 
     async def send(self, **kwargs):
         await self.interaction.edit_original_message(**kwargs)
+        return await self.interaction.original_message()
 
     async def send_multiples(self, **kwargs):
         await self.interaction.followup.send(**kwargs)
