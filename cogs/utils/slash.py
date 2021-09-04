@@ -43,22 +43,19 @@ class Cooldown:
         return True
 
 
-class SlashCommand(commands.Command):
-    def __init__(self, bot):
-        self.bot = bot
-
+class SlashCommand:
     async def __call__(self, ctx: SlashContext):
         try:
             if await ctx.command.can_run(ctx):
                 try:
                     if ctx.command.clean_params:
-                        await ctx.command.callback(self.bot, ctx, ctx.args or None)
+                        await ctx.command.callback(ctx.command.cog, ctx, ctx.args or None)
                     else:
-                        await ctx.command.callback(self.bot, ctx)
+                        await ctx.command.callback(ctx.command.cog, ctx)
                 except Exception as exc:
                     await error_handler(ctx, exc)
                 else:
-                    self.bot.dispatch("slash_command_completion", ctx)
+                    ctx.bot.dispatch("slash_command_completion", ctx)
         except commands.CommandError as exc:
             await ctx.send(embed=ctx.error_helper.error_embed(str(exc)))
 
