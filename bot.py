@@ -183,25 +183,26 @@ class ClashFreak(commands.Bot):
 
     async def process_slash_commands(self, interaction):
         ctx = SlashContext(self, interaction)
+
         if not ctx.command:
             return
 
         if await Cooldown(self, ctx, ctx.command).apply_cooldown(ctx) is False:
             return
 
-        if ctx.author.id in self.blacklisted:
-            return
-
         command = SlashCommand(self)
         await command.__call__(ctx)
 
     async def on_interaction(self, interaction):
-        log.debug(interaction.data)
         if interaction.type != discord.InteractionType.application_command:
             return
 
         if str(interaction.channel.type) == "private":
             await interaction.response.send_message(content="Bot commands can't be used in DMs!", ephemeral=True)
+            return
+        
+        if interaction.user.id in self.blacklisted:
+            await interaction.response.send_message(content="You are blocked from using bot commands!", ephemeral=True)
             return
 
         await interaction.response.defer()
