@@ -5,6 +5,7 @@ from typing import Optional
 import coc
 import discord
 from discord.ext import commands
+from discord.slash import slash_commands
 
 from cogs.utils import checks, converters, player_helper
 from cogs.utils.slash_converters import UserPlayer
@@ -77,7 +78,7 @@ class Player(commands.Cog):
     @commands.command(aliases=["p"])
     @checks.start_required_perms()
     @commands.cooldown(2, 5, commands.BucketType.user)
-    async def player(self, ctx, *args):
+    async def player(self, ctx, *args, **kwargs):
         """Tells you about the player, player clan and player troops.
         React on bot reactions to get the player clan and troops information respectively.
 
@@ -101,21 +102,21 @@ class Player(commands.Cog):
         if ctx.command_type != "slash":
             player = await converters.UserPlayerConverter().convert(ctx, *args)
         else:
-            player = await UserPlayer().convert(ctx, args[0])
+            player = await UserPlayer().convert(ctx, **kwargs)
         if not isinstance(player, coc.Player):
             return
 
         player_info = await player_helper.command_player(player)
         player_troops = await player_helper.player_troops(player)
-        if player.clan:
-            clan = await self.bot.coc.get_clan(player.clan.tag)
+        if player.clan:  # type: ignore
+            clan = await self.bot.coc.get_clan(player.clan.tag)  # type: ignore
             player_clan = await player_helper.player_clan_detail(clan)
         else:
             player_clan = discord.Embed(title="**Oops**", description="Player isn't in a Clan!", colour=ctx.red)
         await PlayerInformation.send_message(ctx, player_info, player_clan, player_troops)
 
     @commands.command(aliases=["t", "units"])
-    async def troops(self, ctx, *args):
+    async def troops(self, ctx, *args, **kwargs):
         """Tells you about the player all laboratory items and heroes.
 
         **Arguments**
@@ -143,12 +144,12 @@ class Player(commands.Cog):
             await message.edit(embed=data)
             return
 
-        player = await UserPlayer().convert(ctx, args[0])
+        player = await UserPlayer().convert(ctx, **kwargs)
         data = await player_helper.player_troops(player)
         await ctx.send(embed=data)
 
     @commands.command(aliases=["u"])
-    async def upgrades(self, ctx, *args):
+    async def upgrades(self, ctx, *args, **kwargs):
         """Tells you about the upgradable laboratory items and heroes.
 
         **Arguments**
@@ -176,9 +177,21 @@ class Player(commands.Cog):
             await message.edit(embed=data)
             return
 
-        player = await UserPlayer().convert(ctx, args[0])
+        player = await UserPlayer().convert(ctx, **kwargs)
         data = await player_helper.player_troops_checker(player)
         await ctx.send(embed=data)
+
+    @slash_commands.slash(name="player")
+    async def _player(self, ctx, **kwargs):
+        await self.player(ctx, **kwargs)
+
+    @slash_commands.slash(name="troops")
+    async def _troops(self, ctx, **kwargs):
+        await self.troops(ctx, **kwargs)
+
+    @slash_commands.slash(name="upgrades")
+    async def _upgrades(self, ctx, **kwargs):
+        await self.upgrades(ctx, **kwargs)
 
 
 def setup(bot):
