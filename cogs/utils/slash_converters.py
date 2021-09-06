@@ -52,8 +52,11 @@ class UserArgumentParser:
 
 class PlayerTagConverter:
     @staticmethod
-    async def convert(ctx, data):
-        type, value = data
+    async def convert(ctx, **kwargs):
+        if len(kwargs) > 1:
+            raise commands.BadArgument("Please give only one parameter. Not multiples!")
+
+        type, value = list(kwargs.items())[0]
 
         if not type and not value:
             query = """SELECT tag FROM players WHERE user_id = $1"""
@@ -92,8 +95,8 @@ class PlayerTagConverter:
 
 class UserPlayer:
     @staticmethod
-    async def convert(ctx, data):
-        player_tag = await PlayerTagConverter().convert(ctx, data)
+    async def convert(ctx, **kwargs):
+        player_tag = await PlayerTagConverter().convert(ctx, **kwargs)
         try:
             player = await ctx.coc.get_player(player_tag)
         except coc.NotFound:

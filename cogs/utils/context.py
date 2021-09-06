@@ -164,7 +164,6 @@ class SlashContext(context.InteractionContext):
         self._db = None
         self.green = 0x4C9A48
         self.red = 0xFF3333
-        self.command_type = "slash"
         self.error_helper = EmbedHelper(self.bot)
 
     @property
