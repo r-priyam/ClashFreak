@@ -4,15 +4,15 @@ import traceback
 
 import aiohttp
 import discord
-import pytz  # type: ignore
+import pytz
 import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
+from discord.slash import core
 
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-from cogs.utils.slash import Cooldown, SlashCommand, SlashContext
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -75,8 +75,7 @@ class ClashFreak(commands.Bot):
             enable_debug_events=True,
         )
         self.version = "v3.5"
-        self.bot = self
-        # trust me my slash commands setup is a mess...
+        self.slash_commands = core.SlashCommand(self)
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
@@ -123,6 +122,7 @@ class ClashFreak(commands.Bot):
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
+                self.slash_commands.get_cog(extension)
             except Exception:
                 traceback.print_exc()
 
@@ -181,22 +181,14 @@ class ClashFreak(commands.Bot):
         if self.application_id:
             return await self.http.bulk_upsert_global_commands(self.application_id, payload)
 
-    async def process_slash_commands(self, interaction):
-        ctx = SlashContext(self, interaction)
-        if not ctx.command:
-            return
-
-        if await Cooldown(self, ctx, ctx.command).apply_cooldown(ctx) is False:
-            return
-
+    async def process_slash_commands(self, interaction, ctx):
+        # TODO: implement cooldowns
         if ctx.author.id in self.blacklisted:
             return
 
-        command = SlashCommand(self)
-        await command.__call__(ctx)
+        await self.slash_commands.process_slash_command(interaction, ctx)
 
     async def on_interaction(self, interaction):
-        log.debug(interaction.data)
         if interaction.type != discord.InteractionType.application_command:
             return
 
@@ -205,7 +197,8 @@ class ClashFreak(commands.Bot):
             return
 
         await interaction.response.defer()
-        await self.process_slash_commands(interaction)
+        ctx = await self.slash_commands.get_context(interaction=interaction, cls=context.SlashContext)
+        await self.process_slash_commands(interaction, ctx)
 
     async def on_ready(self):
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")

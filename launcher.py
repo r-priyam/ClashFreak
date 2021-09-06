@@ -215,7 +215,7 @@ def setup_log():
             "username": {"color": "yellow"},
         }
         coloredlogs.install(
-            level="DEBUG",
+            level="INFO",
             fmt="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
             level_styles=level_styles,
             datefmt=dt_fmt,
