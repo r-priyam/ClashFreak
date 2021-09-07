@@ -180,6 +180,10 @@ class ClashFreak(commands.Bot):
     async def bulk_upsert_slash_commands(self, payload):
         if self.application_id:
             return await self.http.bulk_upsert_global_commands(self.application_id, payload)
+    
+    async def edit_slash_command(self, command_id, payload):
+        if self.application_id:
+            return await self.http.edit_global_command(self.application_id, command_id, payload)
 
     async def process_slash_commands(self, interaction, ctx):
         # TODO: implement cooldowns

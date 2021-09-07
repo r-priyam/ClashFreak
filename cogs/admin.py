@@ -313,10 +313,10 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         if rows == 0:
             return await ctx.send(f"`{timer:.2f}ms: {results}`")
 
-        headers = list(results[0].keys())
+        headers = list(results[0].keys())  # type: ignore
         table = TabularData()
         table.set_columns(headers)
-        table.add_rows(list(r.values()) for r in results)
+        table.add_rows(list(r.values()) for r in results)  # type: ignore
         render = table.render()
 
         fmt = f"```\n{render}\n```\n*Returned {rows} rows in {timer:.2f}ms*"
@@ -449,6 +449,24 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
             await ctx.send(error)
         else:
             await ctx.send(f"Successfully synced {len(payload)} global slash commands.")
+
+    @slashcommands.command()
+    async def edit(self, ctx, command_id, command_name, file):
+        with open(f"data/slash_commands/{file}.json", "r") as command_file:
+            cmd = orjson.loads(command_file.read())["commands"]
+
+        for x in cmd:
+            if x["name"] == command_name:
+                try:
+                    await self.bot.edit_slash_command(command_id, x)
+                except Exception as exc:
+                    error = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+                    await ctx.send(error)
+                else:
+                    await ctx.send(f"Successfully synced {x['name']} command")
+                    break
+        else:
+            await ctx.send(f"Can't fine any command with the name {command_name}")
 
 
 def setup(bot):

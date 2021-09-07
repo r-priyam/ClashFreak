@@ -95,7 +95,6 @@ async def error_handler(ctx, error):
         )
 
     if error:
-        print(ctx.command.qualified_name, ctx.args)
         e = discord.Embed(title="Command Error", colour=ctx.red)
         e.add_field(name="Name", value=ctx.command.qualified_name)
         e.add_field(name="Author", value=f"{ctx.author} (ID: {ctx.author.id})")
