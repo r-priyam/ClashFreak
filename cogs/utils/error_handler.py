@@ -88,6 +88,7 @@ async def error_handler(ctx, error):
         )
 
     if error:
+        print(ctx.command.qualified_name, ctx.args)
         e = discord.Embed(title="Command Error", colour=ctx.red)
         e.add_field(name="Name", value=ctx.command.qualified_name)
         e.add_field(name="Author", value=f"{ctx.author} (ID: {ctx.author.id})")
@@ -97,7 +98,11 @@ async def error_handler(ctx, error):
             fmt = f"{fmt}\nGuild: {ctx.guild} (ID: {ctx.guild.id})"
 
         e.add_field(name="Location", value=fmt, inline=False)
-        e.add_field(name="Content", value=textwrap.shorten(ctx.message.content, width=512))
+        try:
+            e.add_field(name="Content", value=textwrap.shorten(ctx.message.content, width=512))
+        except AttributeError:
+            message = f"{ctx.command.qualified_name}{ctx.args}"
+            e.add_field(name="Content", value=textwrap.shorten(message, width=512))
         exc = "".join(traceback.format_exception(type(error), error, error.__traceback__, chain=False))
         e.description = f"```py\n{exc}\n```"
         e.timestamp = discord.utils.utcnow()
