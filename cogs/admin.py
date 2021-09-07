@@ -118,6 +118,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     async def load(self, ctx, *, module):
         try:
             self.bot.load_extension(module)
+            self.bot.slash_commands.get_cog(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
@@ -128,6 +129,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     async def unload(self, ctx, *, module):
         try:
             self.bot.unload_extension(module)
+            self.bot.slash_commands.remove_cog_slash_command(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
@@ -137,9 +139,11 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     async def _reload(self, ctx, *, module):
         try:
             self.bot.reload_extension(module)
+            self.bot.slash_commands.remove_cog_slash_command(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
+            self.bot.slash_commands.get_cog(module)
             await ctx.send("\N{OK HAND SIGN}")
 
     _GIT_PULL_REGEX = re.compile(r"\s*(?P<filename>.+?)\s*\|\s*[0-9]+\s*[+-]+")
