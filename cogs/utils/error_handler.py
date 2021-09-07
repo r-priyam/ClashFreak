@@ -10,6 +10,7 @@ from discord.ext import commands
 
 import config
 from cogs.utils import paginator
+from discord.slash import errors
 
 log = logging.getLogger()
 
@@ -21,6 +22,12 @@ async def error_handler(ctx, error):
 
     if ctx.cog and ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None:
         return
+
+    if isinstance(error, errors.CommandNotFound):
+        return await ctx.send(
+            "I can't find any return value for this command. Due to discord limitations it takes a while for "
+            "commands to sync. Please wait before running again, You can visit support server for further help."
+        )
 
     if isinstance(error, (discord.NotFound, commands.CommandNotFound, commands.CheckFailure)):
         return
