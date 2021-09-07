@@ -15,23 +15,23 @@ class PlayerTagConverter:
         if len(kwargs) > 1:
             raise commands.BadArgument("Please give only one parameter. Not multiples!")
 
-        type, value = list(kwargs.items())[0]
-
-        if not type and not value:
+        if not kwargs:
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
             if not fetch:
                 raise commands.BadArgument(
-                    f"No account is linked to your profile. To link one please check `{ctx.prefix}help add base`."
+                    "No account is linked to your profile. To link one please check `/help add base`."
                 )
             return fetch["tag"]
 
-        if type == "tag":
+        arg_type, value = list(kwargs.items())[0]
+
+        if arg_type == "tag":
             if tag_validator.match(str(value.upper())):
                 return value
             raise commands.BadArgument("I can't find a player with the provided tag! Please check your tag.")
 
-        if type == "position":
+        if arg_type == "position":
             if int(value) == 0:
                 raise commands.BadArgument("Positions start from 1 not from 0")
             if negative_regex.match(str(value)):
@@ -44,7 +44,7 @@ class PlayerTagConverter:
                 raise commands.BadArgument(f"No account is linked at position {value} in your profile.")
             return player_tag
 
-        if type == "user":
+        if arg_type == "user":
             query = """SELECT tag FROM players WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, int(value))
             if not fetch:
@@ -66,9 +66,9 @@ class UserPlayer:
 class ClanTagConverter:
     @staticmethod
     async def convert(ctx, data):
-        type, value = data
+        arg_type, value = data
 
-        if not type and not value:
+        if not arg_type and not value:
             query = """SELECT tag FROM clans WHERE user_id = $1"""
             fetch = await ctx.db.fetchrow(query, ctx.author.id)
             query_channel = """SELECT clan_tag FROM channel_link WHERE channel_id = $1"""
@@ -82,12 +82,12 @@ class ClanTagConverter:
                 )
             return fetch["tag"] if fetch_channel is None else fetch_channel["clan_tag"]
 
-        if type == "tag":
+        if arg_type == "tag":
             if tag_validator.match(str(value.upper())):
                 return value
             raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
 
-        if type == "position":
+        if arg_type == "position":
             if int(value) == 0:
                 raise commands.BadArgument("Positions start from 1 not from 0")
             if negative_regex.match(str(value)):
