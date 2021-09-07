@@ -191,9 +191,13 @@ class ClashFreak(commands.Bot):
     async def on_interaction(self, interaction):
         if interaction.type != discord.InteractionType.application_command:
             return
-
+        print(interaction.data)
         if str(interaction.channel.type) == "private":
             await interaction.response.send_message(content="Bot commands can't be used in DMs!", ephemeral=True)
+            return
+
+        if interaction.user.id in self.blacklisted:
+            await interaction.response.send_message(content="You are blocked from using bot commands!", ephemeral=True)
             return
 
         await interaction.response.defer()
