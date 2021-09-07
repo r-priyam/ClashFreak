@@ -200,6 +200,12 @@ class ClashFreak(commands.Bot):
         ctx = await self.slash_commands.get_context(interaction=interaction, cls=context.SlashContext)
         await self.process_slash_commands(interaction, ctx)
 
+    async def on_slash_command_error(self, ctx, exception):
+        try:
+            return await error_handler(ctx, exception)
+        except Exception as exc:
+            log.exception("exception when logging command error", exc_info=exc)
+
     async def on_ready(self):
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
