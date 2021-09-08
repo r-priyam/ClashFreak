@@ -79,10 +79,10 @@ class WarSelect(discord.ui.Select['WarView']):
 
     async def first_message(self):
         assert self.view is not None
-        query = """SELECT opponent_tag, end_time FROM war_records WHERE clan_tag = $1 AND opponent_tag = $2"""
+        query = """SELECT opponent_tag, end_time FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2"""
         fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.opponent_tag)
         embed = discord.Embed(colour=discord.Colour.light_gray())
-        embed.add_field(name="War Against", value=f"{fetch['opponent_tag']}{fetch['end_time']}")
+        embed.add_field(name="War Against", value=f"{fetch['opponent_tag']} {fetch['end_time']}")
         return embed
 
     async def callback(self, interaction: discord.Interaction):
@@ -116,7 +116,7 @@ class WarView(discord.ui.View):
 
     @classmethod
     async def start(cls, ctx, clan_tag, embed):
-        query = "SELECT opponent_tag FROM war_records WHERE clan_tag = $1 LIMIT 25"
+        query = "SELECT opponent_tag FROM war_records WHERE clan_tag=$1 ORDER BY end_time DESC LIMIT 25"
         fetch = await ctx.db.fetch(query, clan_tag)
         self = cls(ctx, clan_tag, [n[0] for n in fetch])
         self.message = await ctx.send(embed=embed, view=self)
