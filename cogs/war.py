@@ -8,7 +8,7 @@ from discord.ext import commands
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanConverter, UserWarConverter
-from cogs.utils.time_danny import human_timedelta
+from cogs.utils.time_danny import format_relative, human_timedelta
 from cogs.utils.war_events_helper import war_attacks, war_message
 
 
@@ -53,7 +53,7 @@ class WarButton(discord.ui.Button):
             await interaction.response.edit_message(embed=await self.get_attacks(), view=self.view)
 
 
-class WarSelect(discord.ui.Select['WarView']):
+class WarSelect(discord.ui.Select["WarView"]):
     def __init__(self, clan_tags) -> None:
         super().__init__(placeholder="Select War..", row=1)
         self.buttons_added = False
@@ -82,7 +82,10 @@ class WarSelect(discord.ui.Select['WarView']):
         query = """SELECT opponent_tag, end_time FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2"""
         fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.opponent_tag)
         embed = discord.Embed(colour=discord.Colour.light_gray())
-        embed.add_field(name="War Against", value=f"{fetch['opponent_tag']} {fetch['end_time']}")
+        embed.add_field(
+            name="War Against",
+            value=f"Opponent Tag: {fetch['opponent_tag']}\nEnded: {format_relative(fetch['end_time'])}",
+        )
         return embed
 
     async def callback(self, interaction: discord.Interaction):
