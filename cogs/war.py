@@ -90,7 +90,7 @@ class WarSelect(discord.ui.Select['WarView']):
         if not self.buttons_added:
             self.add_button()
         self.view.opponent_tag = self.values[0][2:]
-        if self.view.opponent_tag != self.values[0]:
+        if self.view.opponent_tag != self.values[0][2:]:
             self.handle_select()
         await interaction.response.edit_message(embed=await self.first_message(), view=self.view)
 
