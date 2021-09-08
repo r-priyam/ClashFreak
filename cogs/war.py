@@ -61,8 +61,8 @@ class WarSelect(discord.ui.Select['WarView']):
         self.__fill_options()
 
     def __fill_options(self) -> None:
-        for x in self.clan_tags:
-            self.add_option(label=f"War against: {x}", value=x)
+        for counter, x in enumerate(self.clan_tags, start=10):
+            self.add_option(label=f"War against: {x}", value=f"{counter}{x}")
 
     def add_button(self):
         assert self.view is not None
@@ -89,7 +89,7 @@ class WarSelect(discord.ui.Select['WarView']):
         assert self.view is not None
         if not self.buttons_added:
             self.add_button()
-        self.view.opponent_tag = self.values[0]
+        self.view.opponent_tag = self.values[0][2:]
         if self.view.opponent_tag != self.values[0]:
             self.handle_select()
         await interaction.response.edit_message(embed=await self.first_message(), view=self.view)
