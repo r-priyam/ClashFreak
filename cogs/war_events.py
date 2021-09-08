@@ -224,9 +224,9 @@ class WarEvents(commands.Cog):
             result = await self.bot.db.fetch(query, missed_attacks)
             log.info("saving %s missed attacks for %s clan because war ended.", len(result), new_war.clan_tag)
             self.war_tasks.pop(new_war.clan_tag)
-            query = """INSERT INTO war_records (clan_tag, opponent_tag) VALUES ($1, $2) ON CONFLICT
+            query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time) VALUES ($1, $2, $3) ON CONFLICT
                        DO NOTHING """
-            await self.bot.db.execute(query, new_war.clan_tag, new_war.opponent.tag)
+            await self.bot.db.execute(query, new_war.clan_tag, new_war.opponent.tag, new_war.end_time.time)
             return
 
     async def load_war(self, war):
@@ -288,7 +288,8 @@ class WarEvents(commands.Cog):
                 records.append(
                     {
                         "clan_tag": war.clan_tag,
-                        "opponent_tag": war.opponent.tag
+                        "opponent_tag": war.opponent.tag,
+                        "end_time": war.end_time.time.isoformat(),
                     }
                 )
 
@@ -308,9 +309,9 @@ class WarEvents(commands.Cog):
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
 
-            query = """INSERT INTO war_records (clan_tag, opponent_tag) SELECT x.clan_tag, x.opponent_tag,
-                       FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT) ON CONFLICT
-                       (clan_tag, opponent_tag) DO NOTHING
+            query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time) SELECT x.clan_tag, x.opponent_tag,
+                       x.end_time FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT,
+                       end_time TIMESTAMP) ON CONFLICT (clan_tag, opponent_tag, end_time) DO NOTHING
                     """
             await self.bot.db.execute(query, records)
             log.debug("saving %s missed attacks for %s clan because war ended.", len(result), war.clan.tag)
