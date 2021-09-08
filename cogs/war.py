@@ -26,9 +26,9 @@ class WarButton(discord.ui.Button):
             embed.description = "No attack missed"
             return embed
         missed = [(n["player_tag"], n["attacks_missed"]) for n in fetch]
-        for data in missed:
-            embed.description += f"{data[0]:<16} --> {data[1]:>4}"
-            return embed
+        st = "".join(f"{data[0]:<16} --> {data[1]:>4}\n" for data in missed)
+        embed.description = st
+        return embed
 
     async def get_attacks(self):
         assert self.view is not None
@@ -37,9 +37,9 @@ class WarButton(discord.ui.Button):
         fetch = await self.view.ctx.db.fetch(query, self.view.clan_tag, self.view.opponent_tag)
         attacks = [(n["player_tag"], n["sum"]) for n in fetch]
         embed = discord.Embed()
-        for data in attacks:
-            embed.description += f"{data[0]:<16} --> {data[1]:>4}"
-            return embed
+        st = "".join(f"{data[0]:<16} --> {data[1]:>4}\n" for data in attacks)
+        embed.description = st
+        return embed
 
     async def callback(self, interaction: discord.Interaction):
         assert self.view is not None
@@ -348,7 +348,7 @@ class War(commands.Cog):
         except:
             return
 
-    @commands.command()
+    @commands.command(hidden=True)
     async def wardata(self, ctx, *args):
         clan = await UserClanConverter().convert(ctx, *args)
         if not isinstance(clan, coc.Clan):
