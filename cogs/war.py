@@ -17,6 +17,7 @@ class WarButton(discord.ui.Button):
         super().__init__(label=label, style=style, row=0)
 
     async def get_missed(self):
+        print("Triggered")
         assert self.view is not None
         query = """SELECT player_tag, attacks_missed FROM war_missed_attacks WHERE clan_tag = $1
                    and opponent_tag = $2"""
