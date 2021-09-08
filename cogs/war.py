@@ -1,13 +1,128 @@
+from __future__ import annotations
+
+from typing import Optional
+
+import coc
 import discord
 from discord.ext import commands
 
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.converters import UserWarConverter
+from cogs.utils.converters import UserClanConverter, UserWarConverter
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_attacks, war_message
 
 
-# noinspection PyBroadException
+class WarButton(discord.ui.Button):
+    def __init__(self, label, style):
+        super().__init__(label=label, style=style, row=0)
+
+    async def get_missed(self):
+        assert self.view is not None
+        query = """SELECT player_tag, attacks_missed FROM war_missed_attacks WHERE clan_tag = $1
+                   and opponent_tag = $2"""
+        fetch = await self.view.ctx.db.fetch(query, self.view.clan_tag, self.view.opponent_tag)
+        embed = discord.Embed()
+        if not fetch:
+            embed.description = "No attack missed"
+            return embed
+        missed = [(n["player_tag"], n["attacks_missed"]) for n in fetch]
+        for data in missed:
+            embed.description += f"{data[0]:<16} --> {data[1]:>4}"
+            return embed
+
+    async def get_attacks(self):
+        assert self.view is not None
+        query = """SELECT SUM(stars), player_tag FROM war_attacks where clan_tag=$1 and opponent_tag=$2 GROUP BY
+                   player_tag ORDER BY player_tag"""
+        fetch = await self.view.ctx.db.fetch(query, self.view.clan_tag, self.view.opponent_tag)
+        attacks = [(n["player_tag"], n["sum"]) for n in fetch]
+        embed = discord.Embed()
+        for data in attacks:
+            embed.description += f"{data[0]:<16} --> {data[1]:>4}"
+            return embed
+
+    async def callback(self, interaction: discord.Interaction):
+        assert self.view is not None
+        for item in self.view.children:
+            if isinstance(item, discord.ui.Button):
+                item.disabled = False
+        self.disabled = True
+        if self.label == "Attacks Missed":
+            await interaction.response.edit_message(embed=await self.get_missed(), view=self.view)
+        else:
+            await interaction.response.edit_message(embed=await self.get_attacks(), view=self.view)
+
+
+class WarSelect(discord.ui.Select['WarView']):
+    def __init__(self, clan_tags) -> None:
+        super().__init__(placeholder="Select War..", row=1)
+        self.buttons_added = False
+        self.clan_tags = clan_tags
+        self.__fill_options()
+
+    def __fill_options(self) -> None:
+        for x in self.clan_tags:
+            self.add_option(label=f"War against: {x}", value=x)
+
+    def add_button(self):
+        assert self.view is not None
+        buttons = [("Attacks", discord.ButtonStyle.green), ("Missed Attacks", discord.ButtonStyle.red)]
+        for button in buttons:
+            self.view.add_item(WarButton(button[0], button[1]))
+        self.buttons_added = True
+
+    def handle_select(self):
+        assert self.view is not None
+        for item in self.view.children:
+            if isinstance(item, discord.ui.Button):
+                item.disabled = False
+
+    async def first_message(self):
+        assert self.view is not None
+        query = """SELECT opponent_tag, end_time FROM war_records WHERE clan_tag = $1 AND opponent_tag = $2"""
+        fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.opponent_tag)
+        embed = discord.Embed(colour=discord.Colour.light_gray())
+        embed.add_field(name="War Against", value=f"{fetch['opponent_tag']}{fetch['end_time']}")
+        return embed
+
+    async def callback(self, interaction: discord.Interaction):
+        assert self.view is not None
+        if not self.buttons_added:
+            self.add_button()
+        self.view.opponent_tag = self.values[0]
+        if self.view.opponent_tag != self.values[0]:
+            self.handle_select()
+        await interaction.response.edit_message(embed=await self.first_message(), view=self.view)
+
+
+class WarView(discord.ui.View):
+    def __init__(self, ctx, clan_tag, clan_tags):
+        super().__init__(timeout=300)
+        self.add_item(WarSelect(clan_tags))
+        self.ctx = ctx
+        self.message: Optional[discord.Message] = None
+        self.clan_tag = clan_tag
+        self.opponent_tag: Optional[str] = None
+
+    async def on_timeout(self) -> None:
+        if self.message:
+            await self.message.edit(view=None)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):
+            return True
+        await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
+        return False
+
+    @classmethod
+    async def start(cls, ctx, clan_tag, embed):
+        query = "SELECT opponent_tag FROM war_records WHERE clan_tag = $1 LIMIT 25"
+        fetch = await ctx.db.fetch(query, clan_tag)
+        self = cls(ctx, clan_tag, [n[0] for n in fetch])
+        self.message = await ctx.send(embed=embed, view=self)
+        return self
+
+
 class War(commands.Cog):
     """Clan War related commands.
 
@@ -232,6 +347,18 @@ class War(commands.Cog):
             await ctx.trigger_typing()
         except:
             return
+
+    @commands.command()
+    async def wardata(self, ctx, *args):
+        clan = await UserClanConverter().convert(ctx, *args)
+        if not isinstance(clan, coc.Clan):
+            return
+        embed = discord.Embed(color=discord.Colour.green())
+        embed.title = clan.name
+        embed.url = clan.share_link
+        if clan.badge:
+            embed.set_thumbnail(url=clan.badge.url)
+        await WarView.start(ctx, clan.tag, embed)
 
 
 def setup(bot):
