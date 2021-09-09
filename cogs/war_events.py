@@ -264,8 +264,8 @@ class WarEvents(commands.Cog):
                     war.opponent.name,
                     war.preparation_start_time.time,
                 )
-                log.debug("creating war task for %s clan tag", war.clan_tag)
-                self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id))
+                log.info("creating war task for %s clan tag Id:", war.clan_tag, war_id["war_id"])
+                self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id["war_id"]))
                 return
 
             query = """SELECT war_id FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2 AND prep_time=$3"""
