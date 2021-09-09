@@ -189,17 +189,17 @@ class WarEvents(commands.Cog):
                     "stars": attack.stars,
                     "destruction": attack.destruction,
                     "load_time": datetime.datetime.utcnow().isoformat(),
-                    "unique_id": war_id,
+                    "war_id": war_id,
                 }
                 for attack in new_war.clan.attacks
             ]
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
-                       attack_order, stars, destruction, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag,
+                       attack_order, stars, destruction, load_time, war_id) SELECT x.clan_tag, x.opponent_tag,
                        x.prep_start_time, x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction,
-                       x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                       x.load_time, x.war_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
                        opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT, defender_tag TEXT,
-                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, unique_id BIGINT)
+                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, war_id BIGINT)
                        RETURNING 1
                     """
             result = await self.bot.db.fetch(query, attacks_to_load)
@@ -214,17 +214,17 @@ class WarEvents(commands.Cog):
                     "player_tag": member.tag,
                     "attacks_missed": max_attacks - len(member.attacks),
                     "load_time": datetime.datetime.utcnow().isoformat(),
-                    "unique_id": war_id,
+                    "war_id": war_id,
                 }
                 for member in new_war.clan.members
                 if len(member.attacks) != max_attacks
             ]
 
             query = """INSERT INTO war_missed_attacks (clan_tag, opponent_tag, prep_start_time, player_tag,
-                       attacks_missed, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
-                       x.player_tag, x.attacks_missed, x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb)
+                       attacks_missed, load_time, war_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
+                       x.player_tag, x.attacks_missed, x.load_time, x.war_id FROM jsonb_to_recordset($1::jsonb)
                        AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT,
-                       attacks_missed INTEGER, load_time TIMESTAMP, unique_id BIGINT)
+                       attacks_missed INTEGER, load_time TIMESTAMP, war_id BIGINT)
                        ON CONFLICT (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
@@ -309,7 +309,7 @@ class WarEvents(commands.Cog):
                             "stars": attack.stars,
                             "destruction": attack.destruction,
                             "load_time": datetime.datetime.utcnow().isoformat(),
-                            "unique_id": war_id,
+                            "war_id": war_id,
                         }
                     )
 
@@ -322,7 +322,7 @@ class WarEvents(commands.Cog):
                         "player_tag": member.tag,
                         "attacks_missed": max_attacks - len(member.attacks),
                         "load_time": datetime.datetime.utcnow().isoformat(),
-                        "unique_id": war_id,
+                        "war_id": war_id,
                     }
                     for member in war.clan.members
                     if len(member.attacks) != max_attacks
@@ -332,19 +332,19 @@ class WarEvents(commands.Cog):
             await self.bot.db.execute(query, war.end_time.time, war.status, war_id)
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
-                       attack_order, stars, destruction, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag,
+                       attack_order, stars, destruction, load_time, war_id) SELECT x.clan_tag, x.opponent_tag,
                        x.prep_start_time, x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction,
-                       x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                       x.load_time, x.war_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
                        opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT, defender_tag TEXT,
-                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, unique_id BIGINT)
+                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, war_id BIGINT)
                     """
             await self.bot.db.execute(query, attacks_to_load)
 
             query = """INSERT INTO war_missed_attacks (clan_tag, opponent_tag, prep_start_time, player_tag,
-                       attacks_missed, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
-                       x.player_tag, x.attacks_missed, x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb)
+                       attacks_missed, load_time, war_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
+                       x.player_tag, x.attacks_missed, x.load_time, x.war_id FROM jsonb_to_recordset($1::jsonb)
                        AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT,
-                       attacks_missed INTEGER, load_time TIMESTAMP, unique_id BIGINT)
+                       attacks_missed INTEGER, load_time TIMESTAMP, war_id BIGINT)
                        ON CONFLICT (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
