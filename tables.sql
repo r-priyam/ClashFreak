@@ -491,102 +491,62 @@ ALTER TABLE public.users_config OWNER TO postgres;
 --
 
 CREATE TABLE public.war_attacks (
-    id integer NOT NULL,
     clan_tag text,
     opponent_tag text,
     prep_start_time timestamp without time zone,
-    load_time timestamp without time zone DEFAULT now(),
+    load_time timestamp with time zone DEFAULT now(),
     player_tag text,
     defender_tag text,
     attack_order integer,
     stars integer,
-    destruction numeric
+    destruction numeric,
+    player_name character varying(18),
+    unique_id bigint
 );
 
 
 ALTER TABLE public.war_attacks OWNER TO postgres;
 
 --
--- Name: war_attacks_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
-
-CREATE SEQUENCE public.war_attacks_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER TABLE public.war_attacks_id_seq OWNER TO postgres;
-
---
--- Name: war_attacks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.war_attacks_id_seq OWNED BY public.war_attacks.id;
-
-
---
 -- Name: war_missed_attacks; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.war_missed_attacks (
-    id integer NOT NULL,
     clan_tag text,
     opponent_tag text,
     prep_start_time timestamp without time zone,
-    load_time timestamp without time zone DEFAULT now(),
+    load_time timestamp with time zone DEFAULT now(),
     player_tag text,
-    attacks_missed integer
+    attacks_missed integer,
+    player_name character varying(18),
+    unique_id bigint
 );
 
 
 ALTER TABLE public.war_missed_attacks OWNER TO postgres;
 
 --
--- Name: war_missed_attacks_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
-
-CREATE SEQUENCE public.war_missed_attacks_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER TABLE public.war_missed_attacks_id_seq OWNER TO postgres;
-
---
--- Name: war_missed_attacks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.war_missed_attacks_id_seq OWNED BY public.war_missed_attacks.id;
-
-
---
 -- Name: war_records; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.war_records (
-    id integer NOT NULL,
     clan_tag character varying(17),
     opponent_tag character varying(17),
-    end_time timestamp without time zone
+    end_time timestamp without time zone DEFAULT timezone('utc'::text, now()),
+    opponent_name character varying(18),
+    result character varying(5),
+    war_id bigint NOT NULL,
+    prep_time timestamp without time zone
 );
 
 
 ALTER TABLE public.war_records OWNER TO postgres;
 
 --
--- Name: war_records_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: war_records_war_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public.war_records_id_seq
-    AS integer
+CREATE SEQUENCE public.war_records_war_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -594,13 +554,13 @@ CREATE SEQUENCE public.war_records_id_seq
     CACHE 1;
 
 
-ALTER TABLE public.war_records_id_seq OWNER TO postgres;
+ALTER TABLE public.war_records_war_id_seq OWNER TO postgres;
 
 --
--- Name: war_records_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: war_records_war_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public.war_records_id_seq OWNED BY public.war_records.id;
+ALTER SEQUENCE public.war_records_war_id_seq OWNED BY public.war_records.war_id;
 
 
 --
@@ -623,24 +583,10 @@ ALTER TABLE ONLY public.tournaments ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
--- Name: war_attacks id; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: war_records war_id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.war_attacks ALTER COLUMN id SET DEFAULT nextval('public.war_attacks_id_seq'::regclass);
-
-
---
--- Name: war_missed_attacks id; Type: DEFAULT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.war_missed_attacks ALTER COLUMN id SET DEFAULT nextval('public.war_missed_attacks_id_seq'::regclass);
-
-
---
--- Name: war_records id; Type: DEFAULT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.war_records ALTER COLUMN id SET DEFAULT nextval('public.war_records_id_seq'::regclass);
+ALTER TABLE ONLY public.war_records ALTER COLUMN war_id SET DEFAULT nextval('public.war_records_war_id_seq'::regclass);
 
 
 --
@@ -788,14 +734,6 @@ ALTER TABLE ONLY public.users_config
 
 
 --
--- Name: war_attacks war_attacks_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.war_attacks
-    ADD CONSTRAINT war_attacks_pkey PRIMARY KEY (id);
-
-
---
 -- Name: war_attacks war_attacks_prep_start_time_clan_tag_attack_order_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -812,27 +750,19 @@ ALTER TABLE ONLY public.war_missed_attacks
 
 
 --
--- Name: war_missed_attacks war_missed_attacks_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.war_missed_attacks
-    ADD CONSTRAINT war_missed_attacks_pkey PRIMARY KEY (id);
-
-
---
 -- Name: war_records war_records_clan_tag_opponent_tag_end_time_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.war_records
-    ADD CONSTRAINT war_records_clan_tag_opponent_tag_end_time_key UNIQUE (clan_tag, opponent_tag, end_time);
+    ADD CONSTRAINT war_records_clan_tag_opponent_tag_end_time_key UNIQUE (clan_tag, opponent_tag, end_time, prep_time);
 
 
 --
--- Name: war_records war_records_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+-- Name: war_records war_records_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.war_records
-    ADD CONSTRAINT war_records_pk PRIMARY KEY (id);
+    ADD CONSTRAINT war_records_pkey PRIMARY KEY (war_id);
 
 
 --
@@ -841,6 +771,20 @@ ALTER TABLE ONLY public.war_records
 
 ALTER TABLE ONLY public.war_tags
     ADD CONSTRAINT war_tags_pk PRIMARY KEY (clan_tag);
+
+
+--
+-- Name: idx_clan_data; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_clan_data ON public.war_records USING btree (clan_tag, opponent_tag);
+
+
+--
+-- Name: player_tag_idx; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX player_tag_idx ON public.war_attacks USING btree (player_tag);
 
 
 --
