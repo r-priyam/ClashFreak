@@ -158,11 +158,12 @@ class WarEvents(commands.Cog):
                    message_5 = NULL, message_6 = NULL, message_7 = NULL WHERE clan_tag IS NOT NULL"""
         await self.bot.db.execute(query)
 
-    async def sleep_for_war_end(self, war):
+    async def sleep_for_war_end(self, war, war_id):
         await asyncio.sleep(war.end_time.seconds_until - 600)
         while True:
             try:
                 new_war = await self.bot.coc_events.get_clan_war(war.clan_tag)
+                unique_id = war_id
             except Exception as exc:
                 log.info("exception occurred trying to fetch war for %s, exc: %s", war.clan_tag, exc)
                 self.war_tasks.pop(war.clan_tag)
@@ -188,15 +189,18 @@ class WarEvents(commands.Cog):
                     "attack_order": attack.order,
                     "stars": attack.stars,
                     "destruction": attack.destruction,
+                    "load_time": datetime.datetime.utcnow().isoformat(),
+                    "unique_id": unique_id
                 }
                 for attack in new_war.clan.attacks
             ]
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
-                       attack_order, stars, destruction) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
-                       x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction FROM
-                       jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP,
-                       player_tag TEXT, defender_tag TEXT, attack_order INTEGER, stars INTEGER, destruction DECIMAL)
+                       attack_order, stars, destruction, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag,
+                       x.prep_start_time, x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction,
+                       x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                       opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT, defender_tag TEXT,
+                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, unique_id BIGINT)
                        RETURNING 1
                     """
             result = await self.bot.db.fetch(query, attacks_to_load)
@@ -210,23 +214,25 @@ class WarEvents(commands.Cog):
                     "prep_start_time": new_war.preparation_start_time.time.isoformat(),
                     "player_tag": member.tag,
                     "attacks_missed": max_attacks - len(member.attacks),
+                    "load_time": datetime.datetime.utcnow().isoformat(),
+                    "unique_id": unique_id
                 }
                 for member in new_war.clan.members
                 if len(member.attacks) != max_attacks
             ]
 
             query = """INSERT INTO war_missed_attacks (clan_tag, opponent_tag, prep_start_time, player_tag,
-                       attacks_missed) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time, x.player_tag,
-                       x.attacks_missed FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT,
-                       prep_start_time TIMESTAMP, player_tag TEXT, attacks_missed INTEGER) ON CONFLICT
-                       (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
+                       attacks_missed, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
+                       x.player_tag, x.attacks_missed, x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb)
+                       AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT,
+                       attacks_missed INTEGER, load_time TIMESTAMP, unique_id BIGINT)
+                       ON CONFLICT (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
             log.info("saving %s missed attacks for %s clan because war ended.", len(result), new_war.clan_tag)
             self.war_tasks.pop(new_war.clan_tag)
-            query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time) VALUES ($1, $2, $3) ON CONFLICT
-                       DO NOTHING """
-            await self.bot.db.execute(query, new_war.clan_tag, new_war.opponent.tag, new_war.end_time.time)
+            query = """UPDATE war_records SET end_time=$1 WHERE war_id=$2"""
+            await self.bot.db.execute(query, new_war.end_time.time, war_id)
             return
 
     async def load_war(self, war):
@@ -235,14 +241,36 @@ class WarEvents(commands.Cog):
         if not (war and war.end_time):
             log.info("skipping war %s, clan_tag %s", war, war.clan_tag)
             return
-        maybe_load = []
+
         try:
             now = datetime.datetime.utcnow()
             maybe_load = []
             if war.end_time.time > now:
+                # create task to execute when war ends.
+                # inserting the data in war records at this time only so to make easy insert.
+                query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
+                           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
+                           DO NOTHING RETURNING war_id
+                        """
+                war_id = await self.bot.db.fetchrow(query, war.clan_tag, war.opponent.tag, war.end_time.time,
+                                                    war.opponent.name, war.preparation_start_time.time)
                 log.debug("creating war task for %s clan tag", war.clan_tag)
-                self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war))
+                self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id))
                 return
+
+            query = """SELECT war_id FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2 AND
+                        prep_time=$3"""
+            fetch = await self.bot.db.fetchrow(query, war.clan.tag, war.opponent.tag, war.preparation_start_time.time)
+            if not fetch:
+                query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
+                           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
+                           DO NOTHING RETURNING war_id
+                        """
+                fetch = await self.bot.db.fetchrow(query, war.clan_tag, war.opponent.tag, war.end_time.time,
+                                                   war.opponent.name, war.preparation_start_time.time)
+                war_id = fetch["war_id"]
+            else:
+                war_id = fetch["war_id"]
 
             log.debug("starting war end loop for %s clan tag", war.clan_tag)
             query = """SELECT MAX(attack_order) as max FROM war_attacks WHERE prep_start_time = $1 AND
@@ -253,7 +281,6 @@ class WarEvents(commands.Cog):
 
             attacks_to_load = []
             missed_attacks = []
-            records = []
             for war, fetch in maybe_load:
                 for attack in war.clan.attacks:
                     if attack.order <= (fetch[0]["max"] or 0):
@@ -269,6 +296,8 @@ class WarEvents(commands.Cog):
                             "attack_order": attack.order,
                             "stars": attack.stars,
                             "destruction": attack.destruction,
+                            "load_time": datetime.datetime.utcnow().isoformat(),
+                            "unique_id": war_id
                         }
                     )
 
@@ -280,40 +309,33 @@ class WarEvents(commands.Cog):
                         "prep_start_time": war.preparation_start_time.time.isoformat(),
                         "player_tag": member.tag,
                         "attacks_missed": max_attacks - len(member.attacks),
+                        "load_time": datetime.datetime.utcnow().isoformat(),
+                        "unique_id": war_id
                     }
                     for member in war.clan.members
                     if len(member.attacks) != max_attacks
                 )
-
-                records.append(
-                    {
-                        "clan_tag": war.clan_tag,
-                        "opponent_tag": war.opponent.tag,
-                        "end_time": war.end_time.time.isoformat(),
-                    }
-                )
+            
+            query = """UPDATE war_records SET end_time=$1 WHERE war_id=$2"""
+            await self.bot.db.execute(query, war.end_time.time, war_id)
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
-                       attack_order, stars, destruction) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
-                       x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction FROM
-                       jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP,
-                       player_tag TEXT, defender_tag TEXT, attack_order INTEGER, stars INTEGER, destruction DECIMAL)
+                       attack_order, stars, destruction, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag,
+                       x.prep_start_time, x.player_tag, x.defender_tag, x.attack_order, x.stars, x.destruction,
+                       x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT,
+                       opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT, defender_tag TEXT,
+                       attack_order INTEGER, stars INTEGER, destruction DECIMAL, load_time TIMESTAMP, unique_id BIGINT)
                     """
             await self.bot.db.execute(query, attacks_to_load)
 
             query = """INSERT INTO war_missed_attacks (clan_tag, opponent_tag, prep_start_time, player_tag,
-                       attacks_missed) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time, x.player_tag,
-                       x.attacks_missed FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT,
-                       prep_start_time TIMESTAMP, player_tag TEXT, attacks_missed INTEGER) ON CONFLICT
-                       (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
+                       attacks_missed, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag, x.prep_start_time,
+                       x.player_tag, x.attacks_missed, x.load_time, x.unique_id FROM jsonb_to_recordset($1::jsonb)
+                       AS x(clan_tag TEXT, opponent_tag TEXT, prep_start_time TIMESTAMP, player_tag TEXT,
+                       attacks_missed INTEGER, load_time TIMESTAMP, unique_id BIGINT)
+                       ON CONFLICT (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
-
-            query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time) SELECT x.clan_tag, x.opponent_tag,
-                       x.end_time FROM jsonb_to_recordset($1::jsonb) AS x(clan_tag TEXT, opponent_tag TEXT,
-                       end_time TIMESTAMP) ON CONFLICT (clan_tag, opponent_tag, end_time) DO NOTHING
-                    """
-            await self.bot.db.execute(query, records)
             log.debug("saving %s missed attacks for %s clan because war ended.", len(result), war.clan.tag)
         except Exception as exc:
             log.exception("failed to run war syncer.", exc)
