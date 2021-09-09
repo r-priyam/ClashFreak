@@ -163,7 +163,6 @@ class WarEvents(commands.Cog):
         while True:
             try:
                 new_war = await self.bot.coc_events.get_clan_war(war.clan_tag)
-                unique_id = war_id
             except Exception as exc:
                 log.info("exception occurred trying to fetch war for %s, exc: %s", war.clan_tag, exc)
                 self.war_tasks.pop(war.clan_tag)
@@ -190,7 +189,7 @@ class WarEvents(commands.Cog):
                     "stars": attack.stars,
                     "destruction": attack.destruction,
                     "load_time": datetime.datetime.utcnow().isoformat(),
-                    "unique_id": unique_id
+                    "unique_id": war_id,
                 }
                 for attack in new_war.clan.attacks
             ]
@@ -215,7 +214,7 @@ class WarEvents(commands.Cog):
                     "player_tag": member.tag,
                     "attacks_missed": max_attacks - len(member.attacks),
                     "load_time": datetime.datetime.utcnow().isoformat(),
-                    "unique_id": unique_id
+                    "unique_id": war_id,
                 }
                 for member in new_war.clan.members
                 if len(member.attacks) != max_attacks
@@ -229,10 +228,15 @@ class WarEvents(commands.Cog):
                        ON CONFLICT (prep_start_time, clan_tag, player_tag) DO NOTHING RETURNING 1
                     """
             result = await self.bot.db.fetch(query, missed_attacks)
-            log.info("saving %s missed attacks for %s clan because war ended.", len(result), new_war.clan_tag)
+            log.info(
+                "saving %s missed attacks for %s clan because war ended. Unique id %s",
+                len(result),
+                new_war.clan_tag,
+                war_id,
+            )
             self.war_tasks.pop(new_war.clan_tag)
-            query = """UPDATE war_records SET end_time=$1 WHERE war_id=$2"""
-            await self.bot.db.execute(query, new_war.end_time.time, war_id)
+            query = """UPDATE war_records SET end_time=$1 result=$2 WHERE war_id=$3"""
+            await self.bot.db.execute(query, new_war.end_time.time, war.status, war_id)
             return
 
     async def load_war(self, war):
@@ -252,26 +256,34 @@ class WarEvents(commands.Cog):
                            VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
                            DO NOTHING RETURNING war_id
                         """
-                war_id = await self.bot.db.fetchrow(query, war.clan_tag, war.opponent.tag, war.end_time.time,
-                                                    war.opponent.name, war.preparation_start_time.time)
+                war_id = await self.bot.db.fetchrow(
+                    query,
+                    war.clan_tag,
+                    war.opponent.tag,
+                    war.end_time.time,
+                    war.opponent.name,
+                    war.preparation_start_time.time,
+                )
                 log.debug("creating war task for %s clan tag", war.clan_tag)
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id))
                 return
 
-            query = """SELECT war_id FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2 AND
-                        prep_time=$3"""
+            query = """SELECT war_id FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2 AND prep_time=$3"""
             fetch = await self.bot.db.fetchrow(query, war.clan.tag, war.opponent.tag, war.preparation_start_time.time)
             if not fetch:
                 query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
                            VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
                            DO NOTHING RETURNING war_id
                         """
-                fetch = await self.bot.db.fetchrow(query, war.clan_tag, war.opponent.tag, war.end_time.time,
-                                                   war.opponent.name, war.preparation_start_time.time)
-                war_id = fetch["war_id"]
-            else:
-                war_id = fetch["war_id"]
-
+                fetch = await self.bot.db.fetchrow(
+                    query,
+                    war.clan_tag,
+                    war.opponent.tag,
+                    war.end_time.time,
+                    war.opponent.name,
+                    war.preparation_start_time.time,
+                )
+            war_id = fetch["war_id"]
             log.debug("starting war end loop for %s clan tag", war.clan_tag)
             query = """SELECT MAX(attack_order) as max FROM war_attacks WHERE prep_start_time = $1 AND
                 clan_tag = $2"""
@@ -297,7 +309,7 @@ class WarEvents(commands.Cog):
                             "stars": attack.stars,
                             "destruction": attack.destruction,
                             "load_time": datetime.datetime.utcnow().isoformat(),
-                            "unique_id": war_id
+                            "unique_id": war_id,
                         }
                     )
 
@@ -310,14 +322,14 @@ class WarEvents(commands.Cog):
                         "player_tag": member.tag,
                         "attacks_missed": max_attacks - len(member.attacks),
                         "load_time": datetime.datetime.utcnow().isoformat(),
-                        "unique_id": war_id
+                        "unique_id": war_id,
                     }
                     for member in war.clan.members
                     if len(member.attacks) != max_attacks
                 )
-            
-            query = """UPDATE war_records SET end_time=$1 WHERE war_id=$2"""
-            await self.bot.db.execute(query, war.end_time.time, war_id)
+
+            query = """UPDATE war_records SET end_time=$1 result=$2 WHERE war_id=$3"""
+            await self.bot.db.execute(query, war.end_time.time, war.status, war_id)
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
                        attack_order, stars, destruction, load_time, unique_id) SELECT x.clan_tag, x.opponent_tag,
