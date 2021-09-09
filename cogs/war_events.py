@@ -254,7 +254,7 @@ class WarEvents(commands.Cog):
                 # inserting the data in war records at this time only so to make easy insert.
                 query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
                            VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
-                           DO NOTHING RETURNING war_id
+                           DO UPDATE SET war_id = war_records.war_id RETURNING war_id
                         """
                 war_id = await self.bot.db.fetchrow(
                     query,
@@ -264,7 +264,7 @@ class WarEvents(commands.Cog):
                     war.opponent.name,
                     war.preparation_start_time.time,
                 )
-                log.info("creating war task for %s clan tag Id:", war.clan_tag, war_id["war_id"])
+                log.info("creating war task for %s clan tag Id: %s", war.clan_tag, war_id["war_id"])
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id["war_id"]))
                 return
 
