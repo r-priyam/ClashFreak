@@ -235,7 +235,7 @@ class WarEvents(commands.Cog):
                 war_id,
             )
             self.war_tasks.pop(new_war.clan_tag)
-            query = """UPDATE war_records SET end_time=$1 result=$2 WHERE war_id=$3"""
+            query = """UPDATE war_records SET end_time=$1, result=$2 WHERE war_id=$3"""
             await self.bot.db.execute(query, new_war.end_time.time, war.status, war_id)
             return
 
@@ -328,7 +328,7 @@ class WarEvents(commands.Cog):
                     if len(member.attacks) != max_attacks
                 )
 
-            query = """UPDATE war_records SET end_time=$1 result=$2 WHERE war_id=$3"""
+            query = """UPDATE war_records SET end_time=$1, result=$2 WHERE war_id=$3"""
             await self.bot.db.execute(query, war.end_time.time, war.status, war_id)
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
