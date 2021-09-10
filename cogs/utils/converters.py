@@ -1,4 +1,5 @@
 import re
+from typing import NewType
 
 import coc
 import pytz
@@ -11,6 +12,8 @@ zero_regex = re.compile(r"^0")
 position_regex = re.compile(r"\b(0*(?:[1-9][0-9]?|100))\b")
 tag_validator = re.compile("^#?([PYLQGRJCUV0289]{2,})+$")
 user_regex = re.compile(r"([0-9]{15,20})$|<@!?\d{15,21}?>")
+
+TypedClan = NewType("Clan", coc.Clan)
 
 
 class PlayerTagConverter(commands.Converter):
@@ -316,6 +319,18 @@ class ActivityLineConverter(commands.Converter):
 
 
 class ClanConverter(commands.Converter):
+    async def convert(self, ctx, clan_tag) -> coc.Clan:
+        try:
+            clan = await ctx.coc.get_clan(clan_tag)
+        except coc.NotFound:
+            raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
+
+        if clan:
+            return clan
+        raise commands.BadArgument("I can't find a clan with the provided tag! Please check your tag.")
+
+
+class SetupClan(commands.Converter, TypedClan):
     async def convert(self, ctx, clan_tag) -> coc.Clan:
         try:
             clan = await ctx.coc.get_clan(clan_tag)

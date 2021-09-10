@@ -5,7 +5,7 @@ import pytz
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.converters import ClanConverter
+from cogs.utils.converters import SetupClan
 from cogs.utils.timezones import timezones
 
 
@@ -244,7 +244,7 @@ class Config(commands.Cog):
 
     @checks.manage_guild()
     @edit.command()
-    async def requirements(self, ctx, clan: ClanConverter = None, *, requirements: str = None):
+    async def requirements(self, ctx, clan: SetupClan = None, *, requirements: str = None):
         """Edits the clan requirements for `Clan Promotional Embed` if enabled in the server.
 
         **Argument**
@@ -288,7 +288,7 @@ class Config(commands.Cog):
 
     @checks.manage_guild()
     @edit.command()
-    async def donationboard(self, ctx, clan: ClanConverter = None, toggle_type: int = None):
+    async def donationboard(self, ctx, clan: SetupClan = None, toggle_type: int = None):
         """Edits the view of Clan Donation Board. By default it's view is as same as it appears in game.
 
         **Argument**
@@ -377,7 +377,7 @@ class Config(commands.Cog):
     @commands.command()
     @checks.manage_guild()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def link(self, ctx, clan: ClanConverter, channel: discord.TextChannel = None):
+    async def link(self, ctx, clan: SetupClan, channel: discord.TextChannel = None):
         """Links a clan in the channel.
         **This will overwrites the user 1st clan linked to profile**
 
@@ -407,13 +407,13 @@ class Config(commands.Cog):
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Successfully Linked {clan.name} to {channel.mention}"
-        embed.set_thumbnail(url=clan.badge.small)
+        embed.set_thumbnail(url=clan.badge.small)  # type: ignore
         await ctx.send(embed=embed)
 
     @commands.command()
     @checks.manage_guild()
     @commands.cooldown(3, 10, commands.BucketType.user)
-    async def unlink(self, ctx, clan: ClanConverter, channel: discord.TextChannel = None):
+    async def unlink(self, ctx, clan: SetupClan, channel: discord.TextChannel = None):
         """Unlinks a clan from the channel where command was ran.
 
         **Argument**
@@ -441,7 +441,7 @@ class Config(commands.Cog):
         embed.title = clan.name
         embed.url = clan.share_link
         embed.description = f"Successfully Removed {clan.name} from {channel.mention}"
-        embed.set_thumbnail(url=clan.badge.small)
+        embed.set_thumbnail(url=clan.badge.small)  # type: ignore
         await ctx.send(embed=embed)
 
 

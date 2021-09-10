@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.converters import ClanConverter, PlayerConverter
+from cogs.utils.converters import SetupClan, PlayerConverter
 
 database_message = """Unlike all the other Clash Bots <@!761457566169300992> comes with a feature to run the commands without providing the Player/Clan tags always if you have linked multiple Accounts/Clans with bot. You don't have to enter the tags always.
 
@@ -140,7 +140,7 @@ class Add(commands.Cog, name="Profile"):
         await ctx.send(embed=embed)
 
     @add.command()
-    async def clan(self, ctx, clan: ClanConverter):
+    async def clan(self, ctx, clan: SetupClan = None):
         """Links a Clan in the bot database for the easy use around while running any clan, war, cwl commands.
 
         **Argument**
@@ -223,7 +223,7 @@ class Remove(commands.Cog, name="Remove"):
         await ctx.send(embed=embed)
 
     @remove.command()
-    async def clan(self, ctx, clan: ClanConverter):
+    async def clan(self, ctx, clan: SetupClan = None):
         """UnLinks a clan from the bot database.
 
         **Argument**

@@ -6,7 +6,7 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.converters import ClanConverter
+from cogs.utils.converters import SetupClan
 from cogs.utils.helper_classes import Verification
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
@@ -15,6 +15,7 @@ from cogs.utils.time_danny import human_timedelta
 class Setup(commands.Cog):
     #  this is a fake cog to send the start and stop commands at once in help.
     """Automation related commands to make things automatic."""
+
     def __init__(self, bot):
         self.bot = bot
 
@@ -57,7 +58,7 @@ class StartCommands(commands.Cog, name="Start"):
     @staticmethod
     async def already_running_error(ctx, check: int, clan: coc.Clan, detail: str) -> None:
         embed = discord.Embed(colour=ctx.red)
-        embed.set_author(name=clan.name, icon_url=clan.badge.small)
+        embed.set_author(name=clan.name, icon_url=clan.badge.small)  # type: ignore
         if check == 1:
             embed.description = (
                 f"{detail} is already running in {ctx.channel.mention} for the clan "
@@ -146,7 +147,7 @@ class StartCommands(commands.Cog, name="Start"):
             timestamp=discord.utils.utcnow(),
         )
         embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar.url)
-        embed.set_author(name=clan.name, icon_url=clan.badge.url)
+        embed.set_author(name=clan.name, icon_url=clan.badge.url)  # type: ignore
         return embed
 
     @commands.group()
@@ -160,7 +161,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def embed(self, ctx, clan: ClanConverter = None):
+    async def embed(self, ctx, clan: SetupClan = None):
         """Starts the live updating clan promotional embed in the channel where command was ran.
 
         **Key Features**
@@ -246,7 +247,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def clanlog(self, ctx, clan: ClanConverter = None):
+    async def clanlog(self, ctx, clan: SetupClan = None):
         """Starts the clan member logs in the channel where command was ran.
 
         **Key Feature**
@@ -287,7 +288,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def lastonline(self, ctx, clan: ClanConverter = None):
+    async def lastonline(self, ctx, clan: SetupClan = None):
         """Starts the clan estimated last online board in the channel where command was ran.
 
         **Key Features**
@@ -331,7 +332,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command(hidden=True)
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def trophies(self, ctx, clan: ClanConverter = None):
+    async def trophies(self, ctx, clan: SetupClan = None):
         if clan is None:
             raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
@@ -350,7 +351,7 @@ class StartCommands(commands.Cog, name="Start"):
             return
 
         colour = await clan_embed_colour(clan.level)
-        data = await clan.get_detailed_members().flatten()
+        data = await clan.get_detailed_members().flatten()  # type: ignore
         e = "".join(
             f"{i:<2} {player.trophies:<5} {player.attack_wins:<4} {player.defense_wins:<4} {player.name:<2} \n"
             for i, player in enumerate(data, start=1)
@@ -359,7 +360,7 @@ class StartCommands(commands.Cog, name="Start"):
         embed = discord.Embed(
             description=f"```#️⃣  🏆  AW   DW    In Game Name\n{e}```", colour=colour, timestamp=discord.utils.utcnow()
         )
-        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+        embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)  # type: ignore
         embed.set_footer(icon_url=self.bot.user.avatar.url, text="Last Updated")
         message = await ctx.send(embed=embed)
         await ctx.db.execute(query, ctx.guild.id, ctx.channel.id, clan.tag, message.id)
@@ -368,7 +369,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donationboard(self, ctx, clan: ClanConverter = None):
+    async def donationboard(self, ctx, clan: SetupClan = None):
         """Starts the clan donation board in the channel where command was ran.
 
         **Key Features**
@@ -414,7 +415,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def cgboard(self, ctx, clan: ClanConverter = None):
+    async def cgboard(self, ctx, clan: SetupClan = None):
         """Starts the clan games board in the channel where command was ran.
 
         **Key Features**
@@ -457,7 +458,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def warfeed(self, ctx, clan: ClanConverter = None):
+    async def warfeed(self, ctx, clan: SetupClan = None):
         """Starts the clan war feed in the channel where command was ran.
 
         **Key Features**
@@ -499,7 +500,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donation(self, ctx, clan: ClanConverter = None):
+    async def donation(self, ctx, clan: SetupClan = None):
         """Starts the clan donation logs in the channel where command was ran.
 
         **Key Feature**
@@ -541,7 +542,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def boost(self, ctx, clan: ClanConverter = None):
+    async def boost(self, ctx, clan: SetupClan = None):
         """Starts the clan super troops board in the channel where command was ran.
 
         **Key Features**
