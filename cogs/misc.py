@@ -130,13 +130,6 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
                 command.extend([command for command in cog.walk_commands()])  # type: ignore
             self.view.add_item(await self.get_command_view(command, value))
             await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
-        elif value == "Clan":
-            help_cogs = [self.bot.get_cog(cog) for cog in ("Clan", "Summary")]
-            command = []
-            for cog in help_cogs:
-                command.extend([command for command in cog.walk_commands()])  # type: ignore
-            self.view.add_item(await self.get_command_view(command, value))
-            await interaction.response.edit_message(embeds=self.category_embeds(value), view=self.view)
         else:
             command = [command for command in self.bot.get_cog(value).walk_commands()]  # type: ignore
             self.view.add_item(await self.get_command_view(command, value))
