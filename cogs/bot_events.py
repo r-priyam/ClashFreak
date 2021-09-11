@@ -61,7 +61,7 @@ class BotEvents(commands.Cog):
         players_track = await self.bot.db.fetchrow("SELECT COUNT(DISTINCT player_tag) FROM clan_activity_tracker")
 
         embed = discord.Embed(color=0x1FAAEA, timestamp=discord.utils.utcnow())
-        embed.set_author(name="Clash Freak Stats", icon_url=self.bot.user.avatar.url)
+        embed.set_author(name="Clash Freak Stats", icon_url=self.bot.user.display_avatar.url)
         embed.add_field(
             name="Total Link Stats",
             value=f"<:01:813801187727245422> Player Accounts Linked: {players['count']}\n"

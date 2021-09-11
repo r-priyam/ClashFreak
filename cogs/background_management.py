@@ -127,7 +127,7 @@ class BackgroundManagement(commands.Cog):
                 timestamp=discord.utils.utcnow(),
             )
             embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
-            embed.set_footer(icon_url=self.bot.user.avatar.url, text="Last Updated")
+            embed.set_footer(icon_url=self.bot.user.display_avatar.url, text="Last Updated")
             try:
                 await asyncio.sleep(2)
                 channel = self.bot.get_channel(*[n[0] for n in query])

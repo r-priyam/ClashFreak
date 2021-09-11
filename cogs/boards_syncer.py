@@ -213,7 +213,7 @@ class BoardSyncer(commands.Cog):
                     colour=colour,
                     timestamp=discord.utils.utcnow(),
                 )
-                embed.set_footer(text="Last updated", icon_url=self.bot.user.avatar.url)
+                embed.set_footer(text="Last updated", icon_url=self.bot.user.display_avatar.url)
                 embed.set_author(name=clan.name, icon_url=clan.badge.url)
                 syncer = SyncerHelper(
                     self.bot,

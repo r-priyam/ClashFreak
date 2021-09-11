@@ -113,8 +113,8 @@ class HelpSelectMenu(discord.ui.Select["HelpView"]):
             self.view.remove_item(self.command_view)
         if value == "__index":
             e = discord.Embed(description=help_message, colour=0x2874A6)
-            e.set_author(name="Clash Freak Help Commands", icon_url=self.bot.user.avatar.url)  # type: ignore
-            e.set_thumbnail(url=self.bot.user.avatar.url)  # type: ignore
+            e.set_author(name="Clash Freak Help Commands", icon_url=self.bot.user.display_avatar.url)  # type: ignore
+            e.set_thumbnail(url=self.bot.user.display_avatar.url)  # type: ignore
             await interaction.response.edit_message(embeds=[e], view=self.view)
         elif value == "Setup":
             help_cogs = [self.bot.get_cog(cog) for cog in ("Start", "Stop")]
@@ -195,8 +195,8 @@ class MyHelp(commands.HelpCommand):
     async def send_bot_help(self, mapping):
         final_cogs = [self.context.bot.get_cog(cog) for cog in self.cogs_list]  # type: ignore
         e = discord.Embed(description=help_message, colour=0x2874A6)
-        e.set_author(name="Clash Freak Help Commands", icon_url=self.context.bot.user.avatar.url)  # type: ignore
-        e.set_thumbnail(url=self.context.bot.user.avatar.url)  # type: ignore
+        e.set_author(name="Clash Freak Help Commands", icon_url=self.context.bot.user.display_avatar.url)  # type: ignore
+        e.set_thumbnail(url=self.context.bot.user.display_avatar.url)  # type: ignore
         await HelpView.start(self.context, e, final_cogs, self.context.clean_prefix)  # type: ignore
 
     async def send_command_help(self, command):
@@ -316,7 +316,7 @@ class Misc(commands.Cog):
             f":slight_smile:\n\n**[Invite Bot](<{self.invite_link}>)**",
             colour=0x1FAAEA,
         )
-        e.set_author(name="Clash Freak Invite Link", icon_url=self.bot.user.avatar.url)
+        e.set_author(name="Clash Freak Invite Link", icon_url=self.bot.user.display_avatar.url)
         await ctx.send(embed=e)
 
     @commands.command()
@@ -346,7 +346,7 @@ class Misc(commands.Cog):
         ]
         permissions = channel.permissions_for(member)
         e = discord.Embed(colour=0x1FAAEA, timestamp=discord.utils.utcnow())
-        e.set_author(name="Clash Freak Permissions", icon_url=self.bot.user.avatar.url)
+        e.set_author(name="Clash Freak Permissions", icon_url=self.bot.user.display_avatar.url)
         allowed, denied = [], []
         for name, value in permissions:
             name = name.replace("_", " ").replace("guild", "server").title()
@@ -389,7 +389,7 @@ class Misc(commands.Cog):
         )
         support_guild = self.bot.get_guild(788481959835729920)
         owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
-        embed.set_author(name=str(owner), icon_url=owner.avatar.url)
+        embed.set_author(name=str(owner), icon_url=owner.display_avatar.url)
         embed.add_field(name="Support Bot", value="**[Bot Patreon](https://www.patreon.com/clashfreak)**", inline=False)
         embed.add_field(
             name="Support Server", value="**[Official Bot Server](https://discord.gg/VmK3hQmysq)**", inline=False
@@ -402,7 +402,7 @@ class Misc(commands.Cog):
             "(https://www.supercell.com/fan-content-policy)**",
             inline=False,
         )
-        embed.set_footer(text="© Clash Freak 2021 | All rights reserved.", icon_url=self.bot.user.avatar.url)
+        embed.set_footer(text="© Clash Freak 2021 | All rights reserved.", icon_url=self.bot.user.display_avatar.url)
         await ctx.send(embed=embed)
 
     @commands.command(aliases=["si"])
@@ -667,7 +667,7 @@ class Misc(commands.Cog):
 
         url = ""
         if target.avatar:
-            url = target.avatar.url
+            url = target.display_avatar.url
 
         if not query_clan and not query_player:
             e = discord.Embed(description="No Clan or Base linked...try adding one first?", colour=0x007ACC)
