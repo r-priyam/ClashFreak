@@ -17,13 +17,15 @@ class WarSyncer:
         self.db = db
         self.war = war
         self.opponent_tag: str = fetch["opponent_tag"]
+        self.prep_time = fetch["prep_time"]
         self._channel_id: int = fetch["channel_id"]
         self.message_id: int = fetch["message_id"]
         self.update = fetch["update"]
         self.missed_message = fetch["missed_message"]
 
+    @property
     def war_check(self) -> bool:
-        return self.war.opponent.tag == self.opponent_tag
+        return (self.war.opponent.tag == self.opponent_tag and self.war.preparation_start_time.time == self.prep_time)
 
     async def war_message(self) -> discord.Embed:
         return await war_message(self.war, set_footer=True)
@@ -38,9 +40,10 @@ class WarSyncer:
         await self.db.execute(query, self.war.opponent.tag, self.war.clan.tag)
 
     async def send_message(self, db_insert=True, stop_feed=False, edit=False) -> None:
-        query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id, missed_message)
-                   VALUES ($1, $2, $3, $4, $5) ON CONFLICT(clan_tag) DO UPDATE SET opponent_tag = excluded.opponent_tag,
-                   update = excluded.update, message_id = excluded.message_id, missed_message = excluded.missed_message
+        query = """INSERT INTO clan_war_feed (clan_tag, opponent_tag, update, message_id, missed_message, prep_time)
+                   VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(clan_tag) DO UPDATE SET
+                   opponent_tag = excluded.opponent_tag, update = excluded.update, message_id = excluded.message_id,
+                   missed_message = excluded.missed_message, prep_time = excluded.prep_time
                 """
         try:
             channel = self.bot.get_channel(self._channel_id)
@@ -68,6 +71,7 @@ class WarSyncer:
                     self.war.state == "inWar",
                     message.id,
                     self.war.state not in ("preparation", "inWar"),
+                    self.war.preparation_start_time.time,
                 )
         except (discord.Forbidden, discord.NotFound):
             if stop_feed:
@@ -99,15 +103,18 @@ class WarSyncer:
     @classmethod
     async def war_data(cls, **kwargs):
         db = kwargs.pop("db")
-        query = """SELECT clan_tag, opponent_tag, channel_id, message_id, missed_message, update FROM clan_war_feed
-                   WHERE clan_tag= $1"""
+        query = """SELECT clan_tag, prep_time, opponent_tag, channel_id, message_id, missed_message, update FROM
+                   clan_war_feed WHERE clan_tag= $1"""
         war = kwargs.pop("war")
         fetch = await db.fetchrow(query, war.clan.tag)
         return cls(fetch, kwargs.pop("bot"), war, db)
 
     async def war_syncer(self) -> None:
-        if self.war_check():
+        if self.war_check:
             if self.war.state == "inWar":
+                if self.update:
+                    # return as update row in db is already updated, No false db calls.
+                    return
                 query = """UPDATE clan_war_feed SET update = TRUE WHERE clan_tag = $1"""
                 await self.db.execute(query, self.war.clan.tag)
                 return
@@ -126,7 +133,7 @@ class WarSyncer:
                 await self.send_message(db_insert=True, stop_feed=True)
                 return
 
-            await self.send_message(db_insert=False)
+            await self.send_message(db_insert=True)  # insert prep time of ended war in the database for the check.
             await self.send_attacks()
             await self.war_end_updater()
 
