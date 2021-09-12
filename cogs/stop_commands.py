@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import checks
-from cogs.utils.converters import SetupClan
+from cogs.utils.converters import ClanConverter
 
 
 class StopCommands(commands.Cog, name="Stop"):
@@ -59,7 +59,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def clanlog(self, ctx, clan: SetupClan = None):
+    async def clanlog(self, ctx, clan: ClanConverter = None):
         """Stops the clan member logs in the server if enabled for the clan.
 
         **Argument**
@@ -92,7 +92,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def lastonline(self, ctx, clan: SetupClan = None):
+    async def lastonline(self, ctx, clan: ClanConverter = None):
         """Stops the last online board in the server if enabled for the clan.
 
         **Argument**
@@ -124,7 +124,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def cgboard(self, ctx, clan: SetupClan):
+    async def cgboard(self, ctx, clan: ClanConverter):
         """Stops the clan games board in the server if enabled for the clan.
 
         **Argument**
@@ -158,7 +158,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def embed(self, ctx, clan: SetupClan = None):
+    async def embed(self, ctx, clan: ClanConverter = None):
         """Stops the clan promotional embed in the server if enabled for the clan.
 
         **Argument**
@@ -189,7 +189,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donationboard(self, ctx, clan: SetupClan = None):
+    async def donationboard(self, ctx, clan: ClanConverter = None):
         """Stops the donation board in the server if enabled for the clan.
 
         **Argument**
@@ -222,7 +222,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command(hidden=True)
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def trophies(self, ctx, clan: SetupClan = None):
+    async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
@@ -241,7 +241,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def warfeed(self, ctx, clan: SetupClan = None):
+    async def warfeed(self, ctx, clan: ClanConverter = None):
         """Stops the war feed in the server if enabled for the clan.
 
         **Argument**
@@ -272,7 +272,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donation(self, ctx, clan: SetupClan = None):
+    async def donation(self, ctx, clan: ClanConverter = None):
         """Stops the donation logs in the server if enabled for the clan.
 
         **Argument**
@@ -305,7 +305,7 @@ class StopCommands(commands.Cog, name="Stop"):
     @stop.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def boost(self, ctx, clan: SetupClan = None):
+    async def boost(self, ctx, clan: ClanConverter = None):
         """Stops the super troops board in the server if enabled for the clan.
 
         **Argument**

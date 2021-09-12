@@ -6,7 +6,7 @@ from discord.ext import commands
 
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.converters import SetupClan
+from cogs.utils.converters import ClanConverter
 from cogs.utils.helper_classes import Verification
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
@@ -161,7 +161,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def embed(self, ctx, clan: SetupClan = None):
+    async def embed(self, ctx, clan: ClanConverter = None):
         """Starts the live updating clan promotional embed in the channel where command was ran.
 
         **Key Features**
@@ -247,7 +247,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def clanlog(self, ctx, clan: SetupClan = None):
+    async def clanlog(self, ctx, clan: ClanConverter = None):
         """Starts the clan member logs in the channel where command was ran.
 
         **Key Feature**
@@ -288,7 +288,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def lastonline(self, ctx, clan: SetupClan = None):
+    async def lastonline(self, ctx, clan: ClanConverter = None):
         """Starts the clan estimated last online board in the channel where command was ran.
 
         **Key Features**
@@ -332,7 +332,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command(hidden=True)
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def trophies(self, ctx, clan: SetupClan = None):
+    async def trophies(self, ctx, clan: ClanConverter = None):
         if clan is None:
             raise commands.BadArgument("Clan Tag is a required argument which is missing. Run the command with it.")
 
@@ -369,7 +369,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donationboard(self, ctx, clan: SetupClan = None):
+    async def donationboard(self, ctx, clan: ClanConverter = None):
         """Starts the clan donation board in the channel where command was ran.
 
         **Key Features**
@@ -415,7 +415,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def cgboard(self, ctx, clan: SetupClan = None):
+    async def cgboard(self, ctx, clan: ClanConverter = None):
         """Starts the clan games board in the channel where command was ran.
 
         **Key Features**
@@ -458,7 +458,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def warfeed(self, ctx, clan: SetupClan = None):
+    async def warfeed(self, ctx, clan: ClanConverter = None):
         """Starts the clan war feed in the channel where command was ran.
 
         **Key Features**
@@ -500,7 +500,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def donation(self, ctx, clan: SetupClan = None):
+    async def donation(self, ctx, clan: ClanConverter = None):
         """Starts the clan donation logs in the channel where command was ran.
 
         **Key Feature**
@@ -542,7 +542,7 @@ class StartCommands(commands.Cog, name="Start"):
     @start.command()
     @checks.manage_guild()
     @checks.text_channel_only()
-    async def boost(self, ctx, clan: SetupClan = None):
+    async def boost(self, ctx, clan: ClanConverter = None):
         """Starts the clan super troops board in the channel where command was ran.
 
         **Key Features**
