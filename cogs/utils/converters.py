@@ -42,6 +42,11 @@ class PlayerTagConverter(commands.Converter):
                     f"No account is linked at position {args[0]} in your profile. "
                     f"Run `{ctx.prefix}userinfo` to check the linked accounts position."
                 )
+            except:
+                raise commands.BadArgument(
+                    f"The given argument seems to be an invalid argument. Please run `{ctx.prefix}help "
+                    f"{ctx.command.qualified_name}` to see how to use this command."
+                )
             return player_tag
 
         if tag_validator.match(args[0].upper()):
@@ -149,6 +154,11 @@ class ClanTagConverter(commands.Converter):
                 raise commands.BadArgument(
                     f"No clan is linked at position {position} in user profile. "
                     f"Run `{ctx.prefix}userinfo` to check the linked clans position."
+                )
+            except:
+                raise commands.BadArgument(
+                    f"The given argument seems to be an invalid argument. Please run `{ctx.prefix}help "
+                    f"{ctx.command.qualified_name}` to see how to use this command."
                 )
 
             return clan_tag
