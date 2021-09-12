@@ -9,7 +9,7 @@ from discord.ext import commands
 from cogs.utils import checks, emojis, player_data, time_danny
 from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
 from cogs.utils.helper_classes import Verification
-from cogs.utils.paginator import EmbedPages
+from cogs.utils.paginator import Pages, SimplePageSource
 
 log = logging.getLogger(__name__)
 
@@ -644,8 +644,8 @@ class Tournament(commands.Cog):
             player = await ctx.coc.get_player(player_tag)
             data = await self.player_details(player, user_id, registered_at)
             details_embed.append(data)
-            pages = EmbedPages(ctx, entries=details_embed, per_page=1)
-            await pages.paginate()
+            pages = Pages(SimplePageSource(details_embed), ctx=ctx)
+            await pages.start()
 
     @tournament.command()
     async def cancel(self, ctx, tournament_id=None):
@@ -725,8 +725,8 @@ class Tournament(commands.Cog):
         for data in fetch:
             page_data = await self.tournament_embed_helper(ctx, data)
             pages.append(page_data)
-        pages = EmbedPages(ctx, entries=pages, per_page=1)
-        await pages.paginate()
+        pages = Pages(SimplePageSource(pages), ctx=ctx)
+        await pages.start()
 
     @tournament.command()
     async def stats(self, ctx):
@@ -744,8 +744,8 @@ class Tournament(commands.Cog):
         for data in fetch:
             page_data = await self.tournament_embed_helper(ctx, data)
             pages.append(page_data)
-        pages = EmbedPages(ctx, entries=pages, per_page=1)
-        await pages.paginate()
+        pages = Pages(SimplePageSource(pages), ctx=ctx)
+        await pages.start()
 
     @tournament.command()
     async def info(self, ctx, tournament_id=None):

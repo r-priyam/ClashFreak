@@ -11,7 +11,7 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import emojis
-from cogs.utils.paginator import EmbedPages
+from cogs.utils.paginator import Pages, SimplePageSource
 from cogs.utils.time_danny import human_timedelta
 
 help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+help Setup`\n
@@ -522,8 +522,8 @@ class Misc(commands.Cog):
                     f"<:bbt:783285680750723092>{clan.versus_points}\n\n**Automations**\n{data_total}"
                 )
                 total_embeds.append(embed)
-        p = EmbedPages(ctx, entries=total_embeds, per_page=1)
-        await p.paginate()
+        pages = Pages(SimplePageSource(total_embeds), ctx=ctx)
+        await pages.start()
 
     @commands.group(invoke_without_command=True)
     @commands.cooldown(3, 5, commands.BucketType.user)
@@ -635,8 +635,8 @@ class Misc(commands.Cog):
                 )
                 embed.description = desc
                 total_embeds.append(embed)
-            p = EmbedPages(ctx, entries=total_embeds, per_page=1)
-            await p.paginate()
+            page = Pages(SimplePageSource(total_embeds), ctx=ctx)
+            await page.start()
 
     @commands.command(aliases=["ui"])
     async def userinfo(self, ctx, target: discord.Member = None):

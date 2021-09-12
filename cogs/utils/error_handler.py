@@ -9,7 +9,6 @@ import humanize
 from discord.ext import commands
 
 import config
-from cogs.utils import paginator
 
 log = logging.getLogger()
 
@@ -45,9 +44,6 @@ async def error_handler(ctx, error):
 
     ctx.command.reset_cooldown(ctx)
     # reset the cooldown for all the error after this because i have some bad error handling..
-
-    if isinstance(error, paginator.CannotPaginate):
-        return await ctx.send(str(error))
 
     if isinstance(error, (commands.BadArgument, commands.BadUnionArgument)) and str(error):
         return await ctx.send(embed=ctx.error_helper.error_embed(str(error)))
