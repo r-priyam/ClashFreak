@@ -58,19 +58,6 @@ class CwlView(discord.ui.View):
         }
         return emoji.get(state) or discord.PartialEmoji(name="timer", animated=True, id=882710793878126612)
 
-    def _button_label(self, state) -> str:
-        label = {"winning": "B", "losing": "B", "tied": "B", "won": "W", "lost": "L", "tie": "T", "preparation": "P"}
-        return label.get(state) or "N"
-
-    def button_label(self) -> None:
-        self._round_one.label = f"Round 1 \u2009\u2009({self._button_label(self.one[1])})"
-        self._round_two.label = f"Round 2 \u2009({self._button_label(self.two[1])})"
-        self._round_three.label = f"Round 3 ({self._button_label(self.three[1])})"
-        self._round_four.label = f"Round 4 ({self._button_label(self.four[1])})"
-        self._round_five.label = f"Round 5 ({self._button_label(self.five[1])})"
-        self._round_six.label = f"Round 6 ({self._button_label(self.six[1])})"
-        self._round_seven.label = f"Round 7 ({self._button_label(self.seven[1])})"
-
     def disable_button(self) -> None:
         self._round_two.disabled = not self.two[0]
         self._round_three.disabled = not self.three[0]
@@ -107,36 +94,36 @@ class CwlView(discord.ui.View):
         await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
         return False
 
-    @discord.ui.button(label="Round 1 - P", style=discord.ButtonStyle.gray, row=1)
+    @discord.ui.button(label="Round 01\u2009", style=discord.ButtonStyle.gray, row=1)
     async def _round_one(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.one[0])
 
-    @discord.ui.button(label="Round 2 - N", style=discord.ButtonStyle.gray, row=1)
+    @discord.ui.button(label="Round 02\u2009", style=discord.ButtonStyle.gray, row=1)
     async def _round_two(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.two[0])
 
-    @discord.ui.button(label="Round 3", style=discord.ButtonStyle.gray, row=2)
+    @discord.ui.button(label="Round 03", style=discord.ButtonStyle.gray, row=2)
     async def _round_three(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.three[0])
 
-    @discord.ui.button(label="Round 4", style=discord.ButtonStyle.gray, row=2)
+    @discord.ui.button(label="Round 04", style=discord.ButtonStyle.gray, row=2)
     async def _round_four(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.four[0])
 
-    @discord.ui.button(label="Round 5", style=discord.ButtonStyle.gray, row=3)
+    @discord.ui.button(label="Round 05", style=discord.ButtonStyle.gray, row=3)
     async def _round_five(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.five[0])
 
-    @discord.ui.button(label="Round 6 (N)", style=discord.ButtonStyle.gray, row=3)
+    @discord.ui.button(label="Round 06", style=discord.ButtonStyle.gray, row=3)
     async def _round_six(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.six[0])
 
-    @discord.ui.button(label="Round 7", style=discord.ButtonStyle.gray, row=4)
+    @discord.ui.button(label="Round 07", style=discord.ButtonStyle.gray, row=4)
     async def _round_seven(self, _, interaction: discord.Interaction) -> None:
         await interaction.response.edit_message(embed=self.seven[0])
 
     @discord.ui.button(
-        label="Confused\u2800\u2009\u2009\u2009\u2009",
+        label="Confused\u2009",
         style=discord.ButtonStyle.gray,
         row=4,
         emoji="\N{WHITE QUESTION MARK ORNAMENT}",
@@ -155,15 +142,6 @@ class CwlView(discord.ui.View):
                     <:win:882701330035114067> and Green colour: War won.
                     <:lost:882701258635509851> and Red colour: War lost.
                     <:draw:882860602186412033> and Blurple colour: War tie.
-
-                    **Abbreviations**
-
-                    `P`: Preparation day.
-                    `B`: Battle day.
-                    `W`: War won.
-                    `L`: War lost.
-                    `T`: War tie.
-                    `N`: Round data not available.
                 """
         button_help = "".join(f"{line.strip()}\n" for line in button.splitlines())
         embed = discord.Embed(title="Rounds Pagination Information", description=button_help)
@@ -172,7 +150,6 @@ class CwlView(discord.ui.View):
     @classmethod
     async def send_message(cls, ctx, msg, default, **kwargs):
         self = cls(ctx, **kwargs)
-        self.button_label()
         self.disable_button()
         self.button_colour()
         self.button_emoji()
