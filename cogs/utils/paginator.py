@@ -177,5 +177,5 @@ class SimplePageSource(menus.ListPageSource):
         maximum = self.get_max_pages()
         current_page = menu.current_page
         if maximum > 1:
-            embed.set_footer(text=f"Page {current_page}/{maximum}")
+            embed.set_footer(text=f"Page {current_page + 1}/{maximum}")
         return embed
