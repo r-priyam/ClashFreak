@@ -672,6 +672,7 @@ class Clan(commands.Cog):
             donation_data.append((player.name, self.calculate_point(donation)))
 
         table = TabularData()
+        donation_data.sort(key=lambda x: x[1], reverse=True)
         table.set_columns(["Name", "Points"])
         table.add_rows([x[0], x[1]] for x in donation_data)
         await ctx.send(f"```\n{table.render()}```")
