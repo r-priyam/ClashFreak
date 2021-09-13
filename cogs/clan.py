@@ -8,6 +8,7 @@ import coc
 import discord
 from discord.ext import commands
 
+from cogs.admin import TabularData
 from cogs.utils import checks, converters, emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.slash_converters import UserClan
@@ -638,6 +639,42 @@ class Clan(commands.Cog):
             embed.add_field(name="Top 10 Receives", value=data, inline=False)
         await ctx.send(embed=embed)
         total_data.clear()
+
+    @staticmethod
+    def calculate_point(donations):
+        points = 0
+        if donations < 1500:
+            points = 0
+        elif donations > 1499 and donations < 4500:
+            points = (donations - 500) // 1000
+        elif donations > 4499 and donations < 16500:
+            points = ((donations - 500) // 2000) + 2
+        return points
+
+    @commands.group(hidden=True)
+    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
+    async def giveaway(self, ctx):
+        return
+
+    @giveaway.command(hidden=True)
+    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
+    async def points(self, ctx):
+        donation_data = []
+        clan = await converters.UserClanConverter().convert(ctx, "#2PG9CGRP2")
+        players = await clan.get_detailed_members().flatten()  # type: ignore
+        query = """SELECT player_tag, SUM(donations) AS "don", SUM(receives) AS "rec" FROM donation_records WHERE
+                   clan_tag = $1 GROUP BY player_tag"""
+        for player in players:
+            fetch = await ctx.db.fetch(query, clan.tag)  # type: ignore
+            saved_donations = {n["player_tag"]: {"don": n["don"], "rec": n["rec"]} for n in fetch}
+            data = saved_donations.get(player.tag, {"don": 0, "rec": 0})
+            donation = player.donations + data["don"]
+            donation_data.append((player.name, self.calculate_point(donation)))
+
+        table = TabularData()
+        table.set_columns(["Name", "Points"])
+        table.add_rows([x[0], x[1]] for x in donation_data)
+        await ctx.send(f"```\n{table.render()}```")
 
 
 def setup(bot):
