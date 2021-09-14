@@ -213,7 +213,9 @@ class Clan(commands.Cog):
                     f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> "
                     f"**`[Average - {average:.2f}]`**"
                 )
-                embed.set_footer(text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.display_avatar.url)
+                embed.set_footer(
+                    text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.display_avatar.url
+                )
             except KeyError:
                 embed.description = "Clan is having 0 members!"
             return embed
@@ -573,7 +575,7 @@ class Clan(commands.Cog):
         msg = await ctx.send(embed=embed)
         data = await super_troops_board(clan)
         await msg.edit(embed=data)
-    
+
     @commands.group()
     async def summary(self, ctx):
         """All commands related to summary"""
@@ -640,6 +642,7 @@ class Clan(commands.Cog):
         await ctx.send(embed=embed)
         total_data.clear()
 
+    # Some custom commands for one person. Didn't had any reason to decline so i implemented. No harm
     @staticmethod
     def calculate_point(donations):
         points = 0
@@ -657,6 +660,7 @@ class Clan(commands.Cog):
         return
 
     @giveaway.command(hidden=True)
+    @commands.cooldown(2, 60 * 60 * 3, commands.BucketType.guild)
     @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
     async def points(self, ctx):
         donation_data = []
