@@ -137,6 +137,10 @@ class WarView(discord.ui.View):
     async def start(cls, ctx, clan_tag, embed):
         query = """SELECT opponent_name, war_id FROM war_records WHERE clan_tag = $1 ORDER BY end_time DESC LIMIT 11"""
         fetch = await ctx.db.fetch(query, clan_tag)
+        if not fetch or len(fetch) <= 1:
+            raise commands.BadArgument(
+                "You must have the war feed enabled to run this command and bot should have tracked at least one war."
+            )
         self = cls(ctx, clan_tag, [(n["war_id"], n["opponent_name"]) for n in fetch])
         self.message = await ctx.send(embed=embed, view=self)
         return self
