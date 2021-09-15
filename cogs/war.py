@@ -21,6 +21,7 @@ class WarButton(discord.ui.Button):
         query = """SELECT player_tag, attacks_missed FROM war_missed_attacks WHERE war_id = $1"""
         fetch = await self.view.ctx.db.fetch(query, self.view.war_id)
         embed = discord.Embed()
+        embed.color = self.view.ctx.red
         if not fetch:
             embed.description = "No attack missed"
             return embed
@@ -30,8 +31,8 @@ class WarButton(discord.ui.Button):
         async for player in self.view.ctx.coc.get_players(missed.keys()):
             names[player.tag] = player.name
 
-        data = "".join(f"{attacks}  {names.get(player_tag)}\n" for player_tag, attacks in missed.items())
-        embed.description = f"```\n{data}```"
+        data = "".join(f"  {attacks}      {names.get(player_tag)}\n" for player_tag, attacks in missed.items())
+        embed.description = f"```\nMissed   In game name\n{data}```"
         return embed
 
     async def get_attacks(self):
@@ -46,8 +47,9 @@ class WarButton(discord.ui.Button):
             names[player.tag] = player.name
 
         embed = discord.Embed()
-        data = "".join(f"{attacks}  {names.get(player_tag)}\n" for player_tag, attacks in attacks.items())
-        embed.description = f"```\n{data}```"
+        embed.color = self.view.ctx.green
+        data = "".join(f"  {attacks}     {names.get(player_tag)}\n" for player_tag, attacks in attacks.items())
+        embed.description = f"```\nStars   In game name\n{data}```"
         return embed
 
     async def callback(self, interaction: discord.Interaction):
@@ -97,8 +99,8 @@ class WarSelect(discord.ui.Select["WarView"]):
         fetch = await self.view.ctx.db.fetchrow(query, self.view.war_id)
         embed = discord.Embed(colour=discord.Colour.light_gray())
         embed.add_field(
-            name="War Against",
-            value=f"Opponent Tag: {fetch['opponent_name']}\nEnded: {format_relative(fetch['end_time'])}",
+            name="War Ended Against",
+            value=f"Opponent Name: {fetch['opponent_name']}\nEnded: {format_relative(fetch['end_time'])}",
         )
         return embed
 
@@ -151,6 +153,9 @@ class War(commands.Cog):
 
     **`{prefix}war`**
     Gives you the clan current war information with the basic statistics
+
+    **`{prefix}wardata`**
+    Gives you the war attacks information for last 10 wars.
     """
 
     def __init__(self, bot):
@@ -365,11 +370,34 @@ class War(commands.Cog):
         except:
             return
 
-    @commands.command(hidden=True)
+    @commands.command()
     async def wardata(self, ctx, *args):
+        """Gives you the war attacks information for last 10 wars.
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}wardata`
+        <:02:813801187992141824>`{prefix}wardata #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}wardata Nick_`
+        <:04:813801188809375764>`{prefix}wardata @Nick_#8044`
+        <:05:813801189417156638>`{prefix}wardata 2`
+
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
+        """
+
         clan = await UserClanConverter().convert(ctx, *args)
         if not isinstance(clan, coc.Clan):
             return
+
+        if not clan:
+            raise commands.BadArgument("I can't find the clan for the provided data.")
 
         embed = discord.Embed(color=discord.Colour.green())
         embed.title = clan.name
