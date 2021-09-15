@@ -54,15 +54,15 @@ class WarButton(discord.ui.Button):
 
 
 class WarSelect(discord.ui.Select["WarView"]):
-    def __init__(self) -> None:
+    def __init__(self, war_data) -> None:
         super().__init__(placeholder="Select War..", row=1)
         self.buttons_added = False
+        self.war_data = war_data
         self.__fill_options()
 
     def __fill_options(self) -> None:
-        assert self.view is not None
-        self.view.war_data.pop(0)
-        for data in self.view.war_data:
+        self.war_data.pop(0)
+        for data in self.war_data:
             self.add_option(label=f"War against: {data[1]}", value=str(data[0]))
 
     def add_button(self):
@@ -102,8 +102,7 @@ class WarSelect(discord.ui.Select["WarView"]):
 class WarView(discord.ui.View):
     def __init__(self, ctx, clan_tag, war_data):
         super().__init__(timeout=300)
-        self.war_data = war_data
-        self.add_item(WarSelect())
+        self.add_item(WarSelect(war_data))
         self.ctx = ctx
         self.clan_tag = clan_tag
         self.message: Optional[discord.Message] = None
