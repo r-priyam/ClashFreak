@@ -18,9 +18,8 @@ class WarButton(discord.ui.Button):
 
     async def get_missed(self):
         assert self.view is not None
-        query = """SELECT player_tag, attacks_missed FROM war_missed_attacks WHERE clan_tag = $1
-                   and opponent_tag = $2"""
-        fetch = await self.view.ctx.db.fetch(query, self.view.clan_tag, self.view.opponent_tag)
+        query = """SELECT player_tag, attacks_missed FROM war_missed_attacks WHERE war_id = $1"""
+        fetch = await self.view.ctx.db.fetch(query, self.view.war_id)
         embed = discord.Embed()
         if not fetch:
             embed.description = "No attack missed"
@@ -32,9 +31,10 @@ class WarButton(discord.ui.Button):
 
     async def get_attacks(self):
         assert self.view is not None
-        query = """SELECT SUM(stars), player_tag FROM war_attacks where clan_tag=$1 and opponent_tag=$2 GROUP BY
-                   player_tag ORDER BY player_tag"""
-        fetch = await self.view.ctx.db.fetch(query, self.view.clan_tag, self.view.opponent_tag)
+        query = """SELECT SUM(stars), player_tag FROM war_attacks where war_id = $1 GROUP BY player_tag ORDER BY
+                   player_tag
+                """
+        fetch = await self.view.ctx.db.fetch(query, self.view.war_id)
         attacks = [(n["player_tag"], n["sum"]) for n in fetch]
         embed = discord.Embed()
         st = "".join(f"{data[0]:<16} --> {data[1]:>4}\n" for data in attacks)
@@ -54,15 +54,16 @@ class WarButton(discord.ui.Button):
 
 
 class WarSelect(discord.ui.Select["WarView"]):
-    def __init__(self, clan_tags) -> None:
+    def __init__(self) -> None:
         super().__init__(placeholder="Select War..", row=1)
         self.buttons_added = False
-        self.clan_tags = clan_tags
         self.__fill_options()
 
     def __fill_options(self) -> None:
-        for counter, x in enumerate(self.clan_tags, start=10):
-            self.add_option(label=f"War against: {x}", value=f"{counter}{x}")
+        assert self.view is not None
+        self.view.war_data.pop(0)
+        for data in self.view.war_data:
+            self.add_option(label=f"War against: {data[1]}", value=str(data[0]))
 
     def add_button(self):
         assert self.view is not None
@@ -77,10 +78,10 @@ class WarSelect(discord.ui.Select["WarView"]):
             if isinstance(item, discord.ui.Button):
                 item.disabled = False
 
-    async def first_message(self):
+    async def war_message(self):
         assert self.view is not None
-        query = """SELECT opponent_tag, end_time FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2"""
-        fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.opponent_tag)
+        query = """SELECT opponent_tag, end_time FROM war_records WHERE war_id = $1"""
+        fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.war_id)
         embed = discord.Embed(colour=discord.Colour.light_gray())
         embed.add_field(
             name="War Against",
@@ -92,20 +93,21 @@ class WarSelect(discord.ui.Select["WarView"]):
         assert self.view is not None
         if not self.buttons_added:
             self.add_button()
-        self.view.opponent_tag = self.values[0][2:]
-        if self.view.opponent_tag != self.values[0][2:]:
+        self.view.war_id = int(self.values[0])
+        if self.view.war_id != int(self.values[0]):
             self.handle_select()
-        await interaction.response.edit_message(embed=await self.first_message(), view=self.view)
+        await interaction.response.edit_message(embed=await self.war_message(), view=self.view)
 
 
 class WarView(discord.ui.View):
-    def __init__(self, ctx, clan_tag, clan_tags):
+    def __init__(self, ctx, clan_tag, war_data):
         super().__init__(timeout=300)
-        self.add_item(WarSelect(clan_tags))
+        self.war_data = war_data
+        self.add_item(WarSelect())
         self.ctx = ctx
-        self.message: Optional[discord.Message] = None
         self.clan_tag = clan_tag
-        self.opponent_tag: Optional[str] = None
+        self.message: Optional[discord.Message] = None
+        self.war_id: Optional[int] = None
 
     async def on_timeout(self) -> None:
         if self.message:
@@ -119,9 +121,9 @@ class WarView(discord.ui.View):
 
     @classmethod
     async def start(cls, ctx, clan_tag, embed):
-        query = "SELECT opponent_tag FROM war_records WHERE clan_tag=$1 ORDER BY end_time DESC LIMIT 25"
+        query = """SELECT opponent_name, war_id FROM war_records WHERE clan_tag = $1 ORDER BY end_time DESC LIMIT 11"""
         fetch = await ctx.db.fetch(query, clan_tag)
-        self = cls(ctx, clan_tag, [n[0] for n in fetch])
+        self = cls(ctx, clan_tag, [(n["war_id"], n["opponent_name"]) for n in fetch])
         self.message = await ctx.send(embed=embed, view=self)
         return self
 
