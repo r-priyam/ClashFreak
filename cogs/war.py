@@ -30,7 +30,7 @@ class WarButton(discord.ui.Button):
         async for player in self.view.ctx.coc.get_players(missed.keys()):
             names[player.tag] = player.name
 
-        data = "".join(f"{attacks:>4}  {names.get(player_tag)}\n" for player_tag, attacks in missed.items())
+        data = "".join(f"{attacks}  {names.get(player_tag)}\n" for player_tag, attacks in missed.items())
         embed.description = f"```\n{data}```"
         return embed
 
@@ -46,7 +46,7 @@ class WarButton(discord.ui.Button):
             names[player.tag] = player.name
 
         embed = discord.Embed()
-        data = "".join(f"{attacks:>4}  {names.get(player_tag)}\n" for player_tag, attacks in attacks.items())
+        data = "".join(f"{attacks}  {names.get(player_tag)}\n" for player_tag, attacks in attacks.items())
         embed.description = f"```\n{data}```"
         return embed
 
@@ -83,9 +83,10 @@ class WarSelect(discord.ui.Select["WarView"]):
 
     def handle_select(self):
         assert self.view is not None
-        for item in self.view.children:
-            if isinstance(item, discord.ui.Button):
-                item.disabled = False
+        if self.view.war_id != int(self.values[0]):
+            for item in self.view.children:
+                if isinstance(item, discord.ui.Button):
+                    item.disabled = False
 
     async def war_message(self):
         assert self.view is not None
@@ -104,8 +105,7 @@ class WarSelect(discord.ui.Select["WarView"]):
             self.add_button()
 
         self.view.war_id = int(self.values[0])
-        if self.view.war_id != int(self.values[0]):
-            self.handle_select()
+        self.handle_select()
         await interaction.response.edit_message(embed=await self.war_message(), view=self.view)
 
 
