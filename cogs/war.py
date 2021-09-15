@@ -24,9 +24,14 @@ class WarButton(discord.ui.Button):
         if not fetch:
             embed.description = "No attack missed"
             return embed
-        missed = [(n["player_tag"], n["attacks_missed"]) for n in fetch]
-        st = "".join(f"{data[0]:<16} --> {data[1]:>4}\n" for data in missed)
-        embed.description = st
+
+        missed = {n["player_tag"]: n["attacks_missed"] for n in fetch}
+        names = {}
+        async for player in self.view.ctx.coc.get_players(missed.keys()):
+            names[player.tag] = player.name
+
+        data = "".join(f"{attacks:>4}  {names.get(player_tag)}\n" for player_tag, attacks in missed.items())
+        embed.description = f"```\n{data}```"
         return embed
 
     async def get_attacks(self):
@@ -35,10 +40,14 @@ class WarButton(discord.ui.Button):
                    player_tag
                 """
         fetch = await self.view.ctx.db.fetch(query, self.view.war_id)
-        attacks = [(n["player_tag"], n["sum"]) for n in fetch]
+        names = {}
+        attacks = {n["player_tag"]: n["sum"] for n in fetch}
+        async for player in self.view.ctx.coc.get_players(attacks.keys()):
+            names[player.tag] = player.name
+
         embed = discord.Embed()
-        st = "".join(f"{data[0]:<16} --> {data[1]:>4}\n" for data in attacks)
-        embed.description = st
+        data = "".join(f"{attacks:>4}  {names.get(player_tag)}\n" for player_tag, attacks in attacks.items())
+        embed.description = f"```\n{data}```"
         return embed
 
     async def callback(self, interaction: discord.Interaction):
@@ -80,12 +89,12 @@ class WarSelect(discord.ui.Select["WarView"]):
 
     async def war_message(self):
         assert self.view is not None
-        query = """SELECT opponent_tag, end_time FROM war_records WHERE war_id = $1"""
+        query = """SELECT opponent_name, end_time FROM war_records WHERE war_id = $1"""
         fetch = await self.view.ctx.db.fetchrow(query, self.view.war_id)
         embed = discord.Embed(colour=discord.Colour.light_gray())
         embed.add_field(
             name="War Against",
-            value=f"Opponent Tag: {fetch['opponent_tag']}\nEnded: {format_relative(fetch['end_time'])}",
+            value=f"Opponent Tag: {fetch['opponent_name']}\nEnded: {format_relative(fetch['end_time'])}",
         )
         return embed
 
@@ -93,6 +102,7 @@ class WarSelect(discord.ui.Select["WarView"]):
         assert self.view is not None
         if not self.buttons_added:
             self.add_button()
+
         self.view.war_id = int(self.values[0])
         if self.view.war_id != int(self.values[0]):
             self.handle_select()
@@ -357,6 +367,7 @@ class War(commands.Cog):
         clan = await UserClanConverter().convert(ctx, *args)
         if not isinstance(clan, coc.Clan):
             return
+
         embed = discord.Embed(color=discord.Colour.green())
         embed.title = clan.name
         embed.url = clan.share_link
