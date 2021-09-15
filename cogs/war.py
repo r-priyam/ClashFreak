@@ -58,10 +58,11 @@ class WarButton(discord.ui.Button):
         self.disabled = True
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=self.view.ctx.green)
         await interaction.response.edit_message(embed=embed)
+
         if self.label == "Missed Attacks":
-            await interaction.response.edit_message(embed=await self.get_missed(), view=self.view)
+            await interaction.edit_original_message(embed=await self.get_missed(), view=self.view)
         else:
-            await interaction.response.edit_message(embed=await self.get_attacks(), view=self.view)
+            await interaction.edit_original_message(embed=await self.get_attacks(), view=self.view)
 
 
 class WarSelect(discord.ui.Select["WarView"]):
