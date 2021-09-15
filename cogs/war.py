@@ -83,9 +83,10 @@ class WarSelect(discord.ui.Select["WarView"]):
 
     def handle_select(self):
         assert self.view is not None
-        for item in self.view.children:
-            if isinstance(item, discord.ui.Button):
-                item.disabled = False
+        if int(self.values[0]) != self.view.war_id:
+            for item in self.view.children:
+                if isinstance(item, discord.ui.Button):
+                    item.disabled = False
 
     async def war_message(self):
         assert self.view is not None
@@ -102,8 +103,9 @@ class WarSelect(discord.ui.Select["WarView"]):
         assert self.view is not None
         if not self.buttons_added:
             self.add_button()
-        self.view.war_id = int(self.values[0])
+
         self.handle_select()
+        self.view.war_id = int(self.values[0])
         await interaction.response.edit_message(embed=await self.war_message(), view=self.view)
 
 
