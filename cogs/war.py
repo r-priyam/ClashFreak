@@ -103,7 +103,6 @@ class WarSelect(discord.ui.Select["WarView"]):
         assert self.view is not None
         if not self.buttons_added:
             self.add_button()
-
         self.view.war_id = int(self.values[0])
         self.handle_select()
         await interaction.response.edit_message(embed=await self.war_message(), view=self.view)
