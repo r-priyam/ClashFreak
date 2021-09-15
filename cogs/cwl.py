@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import random
 from datetime import datetime
 from typing import Optional, Tuple
@@ -86,7 +87,8 @@ class CwlView(discord.ui.View):
 
     async def on_timeout(self) -> None:
         if self.message:
-            await self.message.edit(view=None)
+            with contextlib.suppress(discord.HTTPException):
+                await self.message.edit(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user and interaction.user.id in (*self.ctx.bot.owner_ids, self.ctx.author.id):

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from typing import Any, Dict, Optional
+
 import discord
-from discord.ext import commands
-from discord.ext import menus
+from discord.ext import commands, menus
 
 
 class EmbedPaginator(discord.ui.View):
@@ -54,9 +55,9 @@ class Pages(discord.ui.View):
         if isinstance(value, dict):
             return value
         elif isinstance(value, str):
-            return {'content': value, 'embed': None}
+            return {"content": value, "embed": None}
         elif isinstance(value, discord.Embed):
-            return {'embed': value, 'content': None}
+            return {"embed": value, "content": None}
         else:
             return {}
 
@@ -93,10 +94,10 @@ class Pages(discord.ui.View):
             self.go_to_last_page.disabled = (page_number + 1) >= max_pages
             if (page_number + 1) >= max_pages:
                 self.go_to_next_page.disabled = True
-                self.go_to_next_page.label = '…'
+                self.go_to_next_page.label = "…"
             if page_number == 0:
                 self.go_to_previous_page.disabled = True
-                self.go_to_previous_page.label = '…'
+                self.go_to_previous_page.label = "…"
 
     async def show_checked_page(self, interaction: discord.Interaction, page_number: int) -> None:
         max_pages = self.source.get_max_pages()
@@ -111,22 +112,25 @@ class Pages(discord.ui.View):
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user and interaction.user.id in (self.ctx.bot.owner_id, self.ctx.author.id):
             return True
-        await interaction.response.send_message('This pagination menu cannot be controlled by you, sorry!', ephemeral=True)  # noqa
+        await interaction.response.send_message(
+            "This pagination menu cannot be controlled by you, sorry!", ephemeral=True
+        )  # noqa
         return False
 
     async def on_timeout(self) -> None:
         if self.message:
-            await self.message.edit(view=None)
+            with contextlib.suppress(discord.HTTPException):
+                await self.message.edit(view=None)
 
     async def on_error(self, error: Exception, item: discord.ui.Item, interaction: discord.Interaction) -> None:
         if interaction.response.is_done():
-            await interaction.followup.send('An unknown error occurred, sorry', ephemeral=True)
+            await interaction.followup.send("An unknown error occurred, sorry", ephemeral=True)
         else:
-            await interaction.response.send_message('An unknown error occurred, sorry', ephemeral=True)
+            await interaction.response.send_message("An unknown error occurred, sorry", ephemeral=True)
 
     async def start(self) -> None:
         if self.check_embeds and not self.ctx.channel.permissions_for(self.ctx.me).embed_links:  # type: ignore
-            await self.ctx.send('Bot does not have embed links permission in this channel.')
+            await self.ctx.send("Bot does not have embed links permission in this channel.")
             return
 
         await self.source._prepare_once()
@@ -135,32 +139,32 @@ class Pages(discord.ui.View):
         self._update_labels(0)
         self.message = await self.ctx.send(**kwargs, view=self)
 
-    @discord.ui.button(label='≪', style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="≪", style=discord.ButtonStyle.grey)
     async def go_to_first_page(self, _, interaction: discord.Interaction):
         """go to the first page"""
         await self.show_page(interaction, 0)
 
-    @discord.ui.button(label='Back', style=discord.ButtonStyle.blurple)
+    @discord.ui.button(label="Back", style=discord.ButtonStyle.blurple)
     async def go_to_previous_page(self, _, interaction: discord.Interaction):
         """go to the previous page"""
         await self.show_checked_page(interaction, self.current_page - 1)
 
-    @discord.ui.button(label='Current', style=discord.ButtonStyle.grey, disabled=True)
+    @discord.ui.button(label="Current", style=discord.ButtonStyle.grey, disabled=True)
     async def go_to_current_page(self, _, interaction: discord.Interaction):
         pass
 
-    @discord.ui.button(label='Next', style=discord.ButtonStyle.blurple)
+    @discord.ui.button(label="Next", style=discord.ButtonStyle.blurple)
     async def go_to_next_page(self, _, interaction: discord.Interaction):
         """go to the next page"""
         await self.show_checked_page(interaction, self.current_page + 1)
 
-    @discord.ui.button(label='≫', style=discord.ButtonStyle.grey)
+    @discord.ui.button(label="≫", style=discord.ButtonStyle.grey)
     async def go_to_last_page(self, _, interaction: discord.Interaction):
         """go to the last page"""
         # The call here is safe because it's guarded by skip_if
         await self.show_page(interaction, self.source.get_max_pages() - 1)
 
-    @discord.ui.button(label='Quit', style=discord.ButtonStyle.red)
+    @discord.ui.button(label="Quit", style=discord.ButtonStyle.red)
     async def stop_pages(self, _, interaction: discord.Interaction):
         """stops the pagination session."""
         await interaction.response.defer()
