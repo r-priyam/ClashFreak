@@ -81,7 +81,7 @@ class WarSelect(discord.ui.Select["WarView"]):
     async def war_message(self):
         assert self.view is not None
         query = """SELECT opponent_tag, end_time FROM war_records WHERE war_id = $1"""
-        fetch = await self.view.ctx.db.fetchrow(query, self.view.clan_tag, self.view.war_id)
+        fetch = await self.view.ctx.db.fetchrow(query, self.view.war_id)
         embed = discord.Embed(colour=discord.Colour.light_gray())
         embed.add_field(
             name="War Against",
