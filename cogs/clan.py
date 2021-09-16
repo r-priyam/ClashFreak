@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from time import time
 from typing import Optional
 
 import coc
@@ -190,7 +189,6 @@ class Clan(commands.Cog):
         """
 
         async def clan_compo(clan):
-            start = time()
             clan_compo, clan_compo_send, average = {}, "", ""
             players = await clan.get_detailed_members().flatten()  # type: ignore
             for member in sorted(players, key=lambda p: p.town_hall, reverse=True):
@@ -203,7 +201,7 @@ class Clan(commands.Cog):
                 clan_compo_send += f"{composition_format(town_hall, value)}\n"
                 average_compo += town_hall * value
                 average = average_compo / clan.member_count
-            end = time()
+
             embed = discord.Embed()
             embed.title = f"{clan.name}({clan.tag})"
             embed.url = clan.share_link
@@ -215,9 +213,6 @@ class Clan(commands.Cog):
                     f"{clan_compo_send}\n<:members:782927495241662504> "
                     f"{emojis.blue_numbers[clan.member_count]} `OF` <:50:813801189258035210> "
                     f"**`[Average - {average:.2f}]`**"
-                )
-                embed.set_footer(
-                    text=f"Fetched in {(end - start) * 1000:.2f} ms", icon_url=self.bot.user.display_avatar.url
                 )
             except KeyError:
                 embed.description = "Clan is having 0 members!"
