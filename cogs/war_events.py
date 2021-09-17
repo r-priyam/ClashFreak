@@ -25,7 +25,7 @@ class WarSyncer:
 
     @property
     def war_check(self) -> bool:
-        return (self.war.opponent.tag == self.opponent_tag and self.war.preparation_start_time.time == self.prep_time)
+        return self.war.opponent.tag == self.opponent_tag and self.war.preparation_start_time.time == self.prep_time
 
     async def war_message(self) -> discord.Embed:
         return await war_message(self.war, set_footer=True)
@@ -242,7 +242,7 @@ class WarEvents(commands.Cog):
                 war_id,
             )
             self.war_tasks.pop(new_war.clan_tag)
-            query = """UPDATE war_records SET end_time=$1, result=$2 WHERE war_id=$3"""
+            query = """UPDATE war_records SET end_time = $1, result = $2 WHERE war_id = $3"""
             await self.bot.db.execute(query, new_war.end_time.time, war.status, war_id)
             return
 
@@ -259,15 +259,14 @@ class WarEvents(commands.Cog):
             if war.end_time.time > now:
                 # create task to execute when war ends.
                 # inserting the data in war records at this time only so to make easy insert.
-                query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
-                           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
+                query = """INSERT INTO war_records (clan_tag, opponent_tag, opponent_name, prep_time)
+                           VALUES ($1, $2, $3, $4) ON CONFLICT (clan_tag, opponent_tag, prep_time)
                            DO UPDATE SET war_id = war_records.war_id RETURNING war_id
                         """
                 war_id = await self.bot.db.fetchrow(
                     query,
                     war.clan_tag,
                     war.opponent.tag,
-                    war.end_time.time,
                     war.opponent.name,
                     war.preparation_start_time.time,
                 )
@@ -275,18 +274,17 @@ class WarEvents(commands.Cog):
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id["war_id"]))
                 return
 
-            query = """SELECT war_id FROM war_records WHERE clan_tag=$1 AND opponent_tag=$2 AND prep_time=$3"""
+            query = """SELECT war_id FROM war_records WHERE clan_tag = $1 AND opponent_tag = $2 AND prep_time = $3"""
             fetch = await self.bot.db.fetchrow(query, war.clan.tag, war.opponent.tag, war.preparation_start_time.time)
             if not fetch:
-                query = """INSERT INTO war_records (clan_tag, opponent_tag, end_time, opponent_name, prep_time)
-                           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (clan_tag, opponent_tag, end_time, prep_time)
+                query = """INSERT INTO war_records (clan_tag, opponent_tag, opponent_name, prep_time)
+                           VALUES ($1, $2, $3, $4) ON CONFLICT (clan_tag, opponent_tag, prep_time)
                            DO NOTHING RETURNING war_id
                         """
                 fetch = await self.bot.db.fetchrow(
                     query,
                     war.clan_tag,
                     war.opponent.tag,
-                    war.end_time.time,
                     war.opponent.name,
                     war.preparation_start_time.time,
                 )
@@ -335,7 +333,7 @@ class WarEvents(commands.Cog):
                     if len(member.attacks) != max_attacks
                 )
 
-            query = """UPDATE war_records SET end_time=$1, result=$2 WHERE war_id=$3"""
+            query = """UPDATE war_records SET end_time = $1, result = $2 WHERE war_id = $3"""
             await self.bot.db.execute(query, war.end_time.time, war.status, war_id)
 
             query = """INSERT INTO war_attacks (clan_tag, opponent_tag, prep_start_time, player_tag, defender_tag,
