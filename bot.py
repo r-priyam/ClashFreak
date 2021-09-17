@@ -20,6 +20,7 @@ sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[Keyboa
 initial_extensions = [
     "cogs.activity",
     "cogs.admin",
+    "cogs.api_reporter",
     "cogs.background_management",
     "cogs.boards_syncer",
     "cogs.bot_events",
@@ -199,7 +200,7 @@ class ClashFreak(commands.Bot):
         if str(interaction.channel.type) == "private":
             await interaction.response.send_message(content="Bot commands can't be used in DMs!", ephemeral=True)
             return
-        
+
         if interaction.user.id in self.blacklisted:
             await interaction.response.send_message(content="You are blocked from using bot commands!", ephemeral=True)
             return
