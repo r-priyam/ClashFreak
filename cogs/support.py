@@ -48,9 +48,11 @@ class FaqView(discord.ui.View):
     async def start(cls, ctx):
         self = cls()
         embed = discord.Embed()
-        embed.description = "Frequently asked questions regarding bot and it's functionality. Please select your " \
-                            "question in the drop down menu below and you will get your answer. If it doesn't solve " \
-                            "your query then feel free to ask your question in <#788487485968744448>"
+        embed.description = (
+            "Frequently asked questions regarding bot and it's functionality. Please select your "
+            "question in the drop down menu below and you will get your answer. If it doesn't solve "
+            "your query then feel free to ask your question in <#788487485968744448>"
+        )
         embed.title = "FAQ's"
         embed.color = 0x2874A6
         await ctx.send(embed=embed, view=self)
