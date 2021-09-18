@@ -180,6 +180,8 @@ def setup_log():
     logging.getLogger("coc").setLevel(logging.INFO)
     logging.getLogger("coc.events").setLevel(logging.INFO)
     logging.getLogger("coc.http").setLevel(logging.INFO)
+    logging.getLogger("matplotlib").setLevel(logging.ERROR)
+    logging.getLogger("matplotlib.category").setLevel(logging.ERROR)
 
     global_log = logging.getLogger()
     global_log.setLevel(logging.INFO)
