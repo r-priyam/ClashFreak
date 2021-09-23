@@ -675,13 +675,11 @@ class Clan(commands.Cog):
         final_data = []
         for x in data:
             if x[1] > 0:
-                await ctx.send(x[1])
                 d = list(repeat(x[0], int(x[1])))
-                final_data.extend([d])
-        await ctx.send(final_data)
-        shuffled = random.shuffle(final_data)
-        winner = random.randint(0, len(shuffled) - 1)  # type: ignore
-        await ctx.send(f"Winner is: {shuffled[winner]}")  # type: ignore
+                final_data.extend(d)
+        random.shuffle(final_data)
+        winner = random.randint(0, len(final_data) - 1)  # type: ignore
+        await ctx.send(f"Winner is: {final_data[winner]}")  # type: ignore
 
     @giveaway.command(hidden=True)
     @commands.cooldown(2, 60 * 60 * 3, commands.BucketType.guild)
