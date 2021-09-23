@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import random
+from itertools import repeat
 from typing import Optional
 
 import coc
@@ -652,15 +654,7 @@ class Clan(commands.Cog):
             points = ((donations - 500) // 2000) + 2
         return points
 
-    @commands.group(hidden=True)
-    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
-    async def giveaway(self, ctx):
-        return
-
-    @giveaway.command(hidden=True)
-    @commands.cooldown(2, 60 * 60 * 3, commands.BucketType.guild)
-    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
-    async def points(self, ctx):
+    async def donation_data(self, ctx):
         donation_data = []
         clan = await converters.UserClanConverter().convert(ctx, "#2PG9CGRP2")
         players = await clan.get_detailed_members().flatten()  # type: ignore
@@ -672,11 +666,29 @@ class Clan(commands.Cog):
             data = saved_donations.get(player.tag, {"don": 0, "rec": 0})
             donation = player.donations + data["don"]
             donation_data.append((player.name, self.calculate_point(donation)))
+        return donation_data
 
+    @commands.group(hidden=True)
+    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
+    async def giveaway(self, ctx):
+        data = await self.donation_data(ctx)
+        final_data = []
+        for x in data:
+            if x[1] > 0:
+                final_data.extend([repeat(x[0], x[1])])
+        shuffled = random.shuffle(final_data)
+        winner = random.randint(0, len(shuffled) - 1)  # type: ignore
+        await ctx.send(f"Winner is: {shuffled[winner]}")  # type: ignore
+
+    @giveaway.command(hidden=True)
+    @commands.cooldown(2, 60 * 60 * 3, commands.BucketType.guild)
+    @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
+    async def points(self, ctx):
+        data = await self.donation_data(ctx)
         table = TabularData()
-        donation_data.sort(key=lambda x: x[1], reverse=True)
+        data.sort(key=lambda x: x[1], reverse=True)
         table.set_columns(["Name", "Points"])
-        table.add_rows([x[0], x[1]] for x in donation_data)
+        table.add_rows([x[0], x[1]] for x in data)
         await ctx.send(f"```\n{table.render()}```")
 
 
