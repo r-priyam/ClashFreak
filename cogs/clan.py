@@ -668,7 +668,7 @@ class Clan(commands.Cog):
             donation_data.append((player.name, self.calculate_point(donation)))
         return donation_data
 
-    @commands.group(hidden=True)
+    @commands.group(hidden=True, invoke_without_command=True)
     @commands.check(lambda ctx: ctx.guild.id in (762636759997349888, 761282970983596072))  # type: ignore
     async def giveaway(self, ctx):
         data = await self.donation_data(ctx)
