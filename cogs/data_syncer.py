@@ -37,6 +37,7 @@ class DataSyncer(commands.Cog):
         except discord.HTTPException:
             query = """UPDATE clan_cg_board SET channel_id = NULL WHERE channel_id = $1"""
             await self.bot.db.execute(query, channel_id)
+            log.info(f"stopping clan games board for clan tag: {clan_tag}. Failed to get channel.")
             return
         try:
             message = await channel.send(embed=embed)
@@ -45,6 +46,7 @@ class DataSyncer(commands.Cog):
         except discord.HTTPException:
             query = """UPDATE clan_cg_board SET channel_id = NULL WHERE channel_id = $1"""
             await self.bot.db.execute(query, channel_id)
+            log.info(f"stopping clan games board for clan tag: {clan_tag}. Failed to send message.")
             return
 
     async def clan_games_new_board(self):
