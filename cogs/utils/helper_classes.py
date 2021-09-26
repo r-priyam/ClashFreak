@@ -289,5 +289,5 @@ class Verification:
         query = """SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"""
         fetch = await ctx.db.fetchrow(query, clan.tag)
         if clan.member_count == 0:
-            raise commands.BadArgument("...")
+            raise commands.BadArgument("Clan has 0 members. Please check your tag!")
         return cls(ctx, clan, dict(fetch) if fetch else {})
