@@ -87,7 +87,7 @@ class BoardSyncer(commands.Cog):
         self.bot = bot
         self.check_clan_games_time.start()
         self.bot.scheduler.add_job(self.clan_embed_update, CronTrigger(minute="59", timezone=self.bot.time_zone))
-        self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute="59", timezone=self.bot.time_zone))
+        # self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute="59", timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(
             self.last_online_board_update, CronTrigger(minute="59, 30", timezone=self.bot.time_zone)
         )
