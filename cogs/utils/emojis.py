@@ -798,4 +798,5 @@ super_troops = {
     "Super Wall Breaker": "<:superwb:833578104651120680>",
     "Super Witch": "<:superwitch:833578104344805397>",
     "Super Wizard": "<:superwizard:833578104798576660>",
+    "Super Bowler": "<:bowler:892097915915485268>",
 }
