@@ -76,10 +76,10 @@ class SyncerHelper:
     async def update_super_troops(self):
         try:
             await self.edit_message()
-        except (discord.Forbidden, discord.NotFound):
+        except (discord.Forbidden, discord.NotFound) as exc:
             query = """UPDATE clan_super_troops_board SET toggle = False WHERE clan_tag = $1"""
             await self.stop_board(query)
-            log.info(f"Stopping super troops board for {self.clan.name}({self.clan.tag})")
+            log.info(f"Stopping super troops board for {self.clan.name}({self.clan.tag}) Reason: {exc}")
 
 
 class BoardSyncer(commands.Cog):
