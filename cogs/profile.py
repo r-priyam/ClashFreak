@@ -125,14 +125,10 @@ class Add(commands.Cog, name="Profile"):
         if not verify:
             raise commands.BadArgument("Verification failed! Please cross check your account API token!")
 
-        query = """INSERT INTO players (guild_id, user_id, tag, player_name) VALUES($1, $2, $3, $4)"""
-        try:
-            await ctx.db.execute(query, ctx.guild.id, ctx.author.id, player.tag, player.name)
-        except asyncpg.exceptions.UniqueViolationError:
-            raise commands.BadArgument(
-                f"Player Tag: {player.tag} is already linked to an user. Double check your tag, "
-                "If you think that it's a mistake then contact the bot owner at support server."
-            )
+        query = """INSERT INTO players (guild_id, user_id, tag, player_name) VALUES($1, $2, $3, $4)
+                   ON CONFLICT (tag) DO UPDATE SET user_id = excluded.user_id"""
+        await ctx.db.execute(query, ctx.guild.id, ctx.author.id, player.tag, player.name)
+
         embed = discord.Embed(colour=ctx.green)
         embed.description = f"Successfully Linked **{player.name}** to your account!"
         embed.set_author(name=ctx.author, icon_url=ctx.author.display_avatar.url)
