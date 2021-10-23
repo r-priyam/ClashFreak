@@ -62,9 +62,9 @@ def player_troop_max(town_hall: int):
             "Dragon": 9,
             "P.E.K.K.A": 9,
             "Baby Dragon": 8,
-            "Miner": 7,
+            "Miner": 8,
             "Electro Dragon": 5,
-            "Yeti": 3,
+            "Yeti": 4,
             "Dragon Rider": 3,
         }
     elif town_hall == 13:
@@ -333,12 +333,12 @@ def dark_troops_max(town_hall: int):
     if town_hall == 14:
         levels = {
             "Minion": 10,
-            "Hog Rider": 10,
+            "Hog Rider": 11,
             "Valkyrie": 9,
-            "Golem": 10,
+            "Golem": 11,
             "Witch": 5,
             "Lava Hound": 6,
-            "Bowler": 5,
+            "Bowler": 6,
             "Ice Golem": 6,
             "Headhunter": 3,
         }
