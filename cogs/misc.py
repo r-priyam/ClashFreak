@@ -423,13 +423,10 @@ class Misc(commands.Cog):
         clan_member_log.channel_id AS member_log, clan_cg_board.channel_id AS clan_games, clan_war_feed.channel_id AS
         war_feed, clan_last_online_board.channel_id AS last_online, clan_donation_board.channel_id AS donation_board,
         clan_donation_logs.channel_id AS donation_logs, clan_super_troops_board.channel_id AS super_troops FROM
-        clan_ver_conf LEFT JOIN clan_embed on clan_ver_conf.clan_tag = clan_embed.clan_tag LEFT JOIN clan_member_log
-        on clan_ver_conf.clan_tag = clan_member_log.clan_tag LEFT JOIN clan_cg_board on clan_ver_conf.clan_tag =
-        clan_cg_board.clan_tag LEFT JOIN clan_war_feed on clan_ver_conf.clan_tag = clan_war_feed.clan_tag LEFT JOIN
-        clan_last_online_board on clan_ver_conf.clan_tag = clan_last_online_board.clan_tag LEFT JOIN clan_donation_board
-        on clan_ver_conf.clan_tag = clan_donation_board.clan_tag LEFT JOIN clan_super_troops_board on
-        clan_ver_conf.clan_tag = clan_super_troops_board.clan_tag LEFT JOIN clan_donation_logs on
-        clan_ver_conf.clan_tag = clan_donation_logs.clan_tag WHERE clan_ver_conf.guild_id = $1"""
+        clan_ver_conf LEFT JOIN clan_embed USING (clan_tag) LEFT JOIN clan_member_log USING (clan_tag) LEFT JOIN 
+        clan_cg_board USING (clan_tag) LEFT JOIN clan_war_feed USING (clan_tag) LEFT JOIN clan_last_online_board 
+        USING (clan_tag) LEFT JOIN clan_donation_board USING (clan_tag) LEFT JOIN clan_super_troops_board USING 
+        (clan_tag) LEFT JOIN clan_donation_logs USING (clan_tag) WHERE clan_ver_conf.guild_id = $1"""
         fetch = await ctx.bot.db.fetch(query, ctx.guild.id)
 
         data = {
