@@ -7,7 +7,7 @@ APScheduler == 3.7.0
 coloredlogs == 15.0.1
 parsedatetime == 2.6
 tabulate == 0.8.9
-openpyxl == 3.0.7
+openpyxl ==3.0.9
 psutil
 orjson == 3.6.3
 git+https://github.com/Rapptz/discord-ext-menus@fbb8803779373357e274e1540b368365fd9d8074
