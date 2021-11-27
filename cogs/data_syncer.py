@@ -27,7 +27,7 @@ class DataSyncer(commands.Cog):
         )
         self.bot.scheduler.add_job(
             self.donation_board_reset,
-            CronTrigger(day="25", hour="10", minute="15", second="00", timezone=self.bot.time_zone),
+            CronTrigger(day="29", hour="10", minute="15", second="00", timezone=self.bot.time_zone),
         )
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
