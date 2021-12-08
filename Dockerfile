@@ -1,4 +1,4 @@
-FROM python:3.9.6
+FROM python:3.10.1
 
 ENV LANG C.UTF-8
 ENV TZ=etc/UTC
