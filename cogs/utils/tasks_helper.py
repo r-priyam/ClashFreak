@@ -103,7 +103,7 @@ async def super_troops_board(clan):
     colour = await clan_embed_colour(clan.level)
     super_barbarian, super_archer, super_giant, super_goblin, super_wall_breaker, super_wizard = "", "", "", "", "", ""
     inferno_dragon, super_minion, super_valkyrie, super_witch, ice_hound, rocket_balloon = "", "", "", "", "", ""
-    super_bowler = ""
+    super_bowler, super_dragon = "", ""
 
     super_troops = {
         "Super Barbarian": {"name": "<:superbarb:833578104828067860> Super Barbarian", "value": super_barbarian},
@@ -119,6 +119,7 @@ async def super_troops_board(clan):
         "Ice Hound": {"name": "<:superice:833578104399593492> Ice Hound", "value": ice_hound},
         "Rocket Balloon": {"name": "<:rocketbslloon:855442320768892948> Rocket Balloon", "value": rocket_balloon},
         "Super Bowler": {"name": "<:bowler:892097915915485268> Super Bowler", "value": super_bowler},
+        "Super Dragon": {"name": "<:superdragon:918563209567428628>", "value": super_dragon}
     }
     async for member in clan.get_detailed_members():
         for troop in member.troops:

@@ -48,6 +48,7 @@ siege_machines = {
     "Stone Slammer": "<:ss:790938570302947378>",
     "Siege Barracks": "<:sb:790938570704945162>",
     "Log Launcher": "<:loglauncher:790926868814626846>",
+    "Flame Flinger": "<:flameflinger:918563262327582751>"
 }
 
 # noinspection SpellCheckingInspection
@@ -799,4 +800,5 @@ super_troops = {
     "Super Witch": "<:superwitch:833578104344805397>",
     "Super Wizard": "<:superwizard:833578104798576660>",
     "Super Bowler": "<:bowler:892097915915485268>",
+    "Super Dragon": "<:superdragon:918563209567428628>",
 }

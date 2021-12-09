@@ -68,7 +68,7 @@ dark_troops_names = [
     "Ice Golem",
     "Headhunter",
 ]
-siege_machines_names = ["Wall Wrecker", "Battle Blimp", "Stone Slammer", "Siege Barracks", "Log Launcher"]
+siege_machines_names = ["Wall Wrecker", "Battle Blimp", "Stone Slammer", "Siege Barracks", "Log Launcher", "Flame Flinger"]
 home_hero_names = ["Barbarian King", "Archer Queen", "Grand Warden", "Royal Champion"]
 
 
