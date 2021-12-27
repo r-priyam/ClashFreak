@@ -279,39 +279,40 @@ class BoardSyncer(commands.Cog):
         log.info(f"Finished games board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
     async def safe_edit_war_message(self, details: SyncerHelper) -> None:
-        if details.clan and details.content:
+        if not details.clan or not details.content:
+            return
+        try:
+            await self.bot.http.edit_message(
+                details.channel_id, details.message_id, content=None, embed=details.content.to_dict()
+            )
+        except discord.HTTPException:
+            log.exception(f"Not updating war message for {details.clan.name}({details.clan.tag})")
+            return
+
+        if details.missed_one and details.missed_two and details.opponent is not None:
             try:
-                await self.bot.http.edit_message(
-                    details.channel_id, details.message_id, content=None, embed=details.content.to_dict()
-                )
+                embed = discord.Embed()
+                embed.title = details.clan.name
+                embed.url = details.clan.share_link
+                embed.set_thumbnail(url=details.clan.badge.small)
+                if len(details.missed_one) > 3:
+                    embed.description = (
+                        f"War Ended Against: {details.opponent.name}\n\n**One Attack Missed:**\n"
+                        f"{details.missed_one}"
+                    )
+                    await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
+
+                if len(details.missed_two) > 3:
+                    embed.description = (
+                        f"War Ended Against: {details.opponent.name}\n\n**Two Attacks Missed:**\n"
+                        f"{details.missed_two}"
+                    )
+                    await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
             except discord.HTTPException:
                 log.exception(f"Not updating war message for {details.clan.name}({details.clan.tag})")
                 return
-
-            if details.missed_one and details.missed_two and details.opponent is not None:
-                try:
-                    embed = discord.Embed()
-                    embed.title = details.clan.name
-                    embed.url = details.clan.share_link
-                    embed.set_thumbnail(url=details.clan.badge.small)
-                    if len(details.missed_one) > 3:
-                        embed.description = (
-                            f"War Ended Against: {details.opponent.name}\n\n**One Attack Missed:**\n"
-                            f"{details.missed_one}"
-                        )
-                        await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
-
-                    if len(details.missed_two) > 3:
-                        embed.description = (
-                            f"War Ended Against: {details.opponent.name}\n\n**Two Attacks Missed:**\n"
-                            f"{details.missed_two}"
-                        )
-                        await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
-                except discord.HTTPException:
-                    log.exception(f"Not updating war message for {details.clan.name}({details.clan.tag})")
-                    return
-                except IndexError:
-                    pass
+            except IndexError:
+                pass
 
     async def war_message_update(self):
         query = """SELECT clan_tag, channel_id, message_id, missed_message FROM clan_war_feed WHERE update IS TRUE AND
