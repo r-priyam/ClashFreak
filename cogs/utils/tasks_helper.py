@@ -133,5 +133,4 @@ async def super_troops_board(clan):
         if len(data["value"]) == 0:
             continue
         embed.add_field(name=data["name"], value=f'```\n{data["value"]}```', inline=False)
-        print(data)
     return embed
