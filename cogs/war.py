@@ -422,9 +422,8 @@ class War(commands.Cog):
     async def seasonattacks(self, ctx):
         date_one, date_two = self.previous_season_dates()
         query = """SELECT opponent_name FROM war_records WHERE end_time BETWEEN $1 AND $2 AND clan_tag = $3"""
-        fetch = await ctx.db.fetch(query, date_one, date_two, '#8UQC2RVY')
+        fetch = await ctx.db.fetch(query, date_one, date_two, '#LVLY9CCY')
         await ctx.send(fetch)
-
 
 def setup(bot):
     bot.add_cog(War(bot))
