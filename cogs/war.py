@@ -410,6 +410,21 @@ class War(commands.Cog):
             embed.set_thumbnail(url=clan.badge.url)
         await WarView.start(ctx, clan.tag, embed)
 
+    @staticmethod
+    def previous_season_dates():
+        c_season_start = coc.utils.get_season_start()
+        month = int(c_season_start.strftime("%m")) - 1 if int(c_season_start.strftime("%m")) != int("01") else 12
+        year = c_season_start.strftime("%Y") if int(c_season_start.strftime("%m")) != int("01") else int(c_season_start.strftime("%Y")) - 1
+        p_season_start = coc.utils.get_season_start(month=int(month), year=int(year))
+        return p_season_start, c_season_start
+
+    @commands.command()
+    async def seasonattacks(self, ctx):
+        date_one, date_two = self.previous_season_dates()
+        query = """SELECT opponent_name FROM war_records WHERE end_time BETWEEN $1 AND $2 AND clan_tag = $3"""
+        fetch = await ctx.db.fetch(query, date_one, date_two, '#8UQC2RVY')
+        await ctx.send(fetch)
+
 
 def setup(bot):
     bot.add_cog(War(bot))
