@@ -419,10 +419,10 @@ class War(commands.Cog):
         return p_season_start, c_season_start
 
     @commands.command(hideen=True)
-    async def seasonas(self, ctx):
+    async def seasonas(self, ctx, clan_tag):
         date_one, date_two = self.previous_season_dates()
         query = """SELECT opponent_name FROM war_records WHERE end_time BETWEEN $1 AND $2 AND clan_tag = $3"""
-        fetch = await ctx.db.fetch(query, date_one, date_two, '#LVLY9CCY')
+        fetch = await ctx.db.fetch(query, date_one, date_two, clan_tag)
         await ctx.send(fetch)
 
 def setup(bot):
