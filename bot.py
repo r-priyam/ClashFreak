@@ -54,7 +54,7 @@ def _prefix_callable(bot, msg):
     return prefix
 
 
-class ClashFreak(commands.Bot):
+class ClashFreak(commands.AutoShardedBot):
     def __init__(self, **kwargs):
         allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
         intents = discord.Intents(
