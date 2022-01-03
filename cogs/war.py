@@ -427,6 +427,25 @@ class War(commands.Cog):
 
     @commands.command()
     async def seasonattacks(self, ctx, *args):
+        """Gives you the previous season war data in excel sheet format
+
+        **Arguments**
+        <:01:813758721908932619>`No argument (If you have linked a clan).`
+        <:02:813758669677658182>`Clan Tag`
+        <:03:813757506664136766>`User Name`
+        <:04:813745302690988042>`User Mention`
+        <:05:813745275503640646>`Database Position`
+        **Any of the above mentioned is a valid argument.**
+
+        **Example**
+        <:01:813801187727245422>`{prefix}seasonattacks`
+        <:02:813801187992141824>`{prefix}seasonattacks #2RUYVJVU`
+        <:03:813801187882172466>`{prefix}seasonattacks Nick_`
+        <:04:813801188809375764>`{prefix}seasonattacks @Nick_#8044`
+        <:05:813801189417156638>`{prefix}seasonattacks 2`
+
+        Wondering what's `Database Position`? Run `{prefix}help database` for the help.
+        """
         clan = await UserClanConverter().convert(ctx, *args)
         if not isinstance(clan, coc.Clan):
             return
