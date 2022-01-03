@@ -495,10 +495,10 @@ class War(commands.Cog):
         columns = [
             ("A", 19),
             ("B", 17),
-            ("C", 10),
-            ("D", 13),
+            ("C", 17),
+            ("D", 17),
             ("E", 13),
-            ("F", 13),
+            ("F", 20),
         ]
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
@@ -523,9 +523,9 @@ class War(commands.Cog):
                     cell.fill = PatternFill(start_color="ffffff", end_color="ffffff", fill_type="solid")
                 cell.border = thin_border
         ws.insert_rows(1, amount=2)
-        ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
+        ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=6)
         ws["A1"].value = f"{clan.name} Previous Season War Export"
-        ws["A1"].font = Font(size=25, bold=True, underline="single", color=colours)
+        ws["A1"].font = Font(size=20, bold=True, underline="single", color=colours)
         ws["A1"].alignment = Alignment(horizontal="center")
 
         wb.save(f"data/war_excel_files/{clan.name}.xlsx")
@@ -533,7 +533,7 @@ class War(commands.Cog):
         embed = discord.Embed()
         embed.title = clan.name
         embed.url = clan.share_link
-        embed.set_thumbnail(url=default_clan.badge.url)  # type: ignore
+        embed.set_thumbnail(url=clan.badge.url)  # type: ignore
         await message.edit(embed=embed)
 
 
