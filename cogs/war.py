@@ -475,7 +475,7 @@ class War(commands.Cog):
         }
 
         final_data = [
-            ["Name", "Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Avg. Destruction"],
+            ["Name", "Player Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Avg. Destruction"],
         ]
         async for player in ctx.coc.get_players(players_data.keys()):
             data = players_data.get(player.tag)
@@ -503,10 +503,10 @@ class War(commands.Cog):
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
 
-        # for row in ws[1 : ws.max_row]:
-        #     for cell_number in range(len(final_data) + 1):
-        #         cell = row[cell_number]
-        #         cell.alignment = Alignment(horizontal="center")
+        for row in ws[1 : ws.max_row]:
+            for cell_number in range(len(final_data) + 1):
+                cell = row[cell_number]
+                cell.alignment = Alignment(horizontal="center")
 
         thin_border = Border(
             left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin")
@@ -514,7 +514,7 @@ class War(commands.Cog):
 
         colours = random.choice(["CD6155", "EC7063", "AF7AC5", "5DADE2", "48C9B0", "EB984E"])
         for row_count, rows in enumerate(
-            ws.iter_rows(min_row=1, max_row=len(final_data) + 1, min_col=1, max_col=6), start=1
+            ws.iter_rows(min_row=1, max_row=len(final_data), min_col=1, max_col=6), start=1
         ):
             for cell in rows:
                 if row_count % 2 != 0:
