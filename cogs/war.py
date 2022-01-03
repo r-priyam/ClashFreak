@@ -475,7 +475,7 @@ class War(commands.Cog):
         }
 
         final_data = [
-            ["Name", "Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Total Destruction"],
+            ["Name", "Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Avg. Destruction"],
         ]
         async for player in ctx.coc.get_players(players_data.keys()):
             data = players_data.get(player.tag)
@@ -498,7 +498,7 @@ class War(commands.Cog):
             ("C", 17),
             ("D", 17),
             ("E", 13),
-            ("F", 20),
+            ("F", 17),
         ]
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
