@@ -5,6 +5,7 @@ from datetime import datetime
 
 import discord
 from apscheduler.triggers.cron import CronTrigger
+from coc import utils
 from discord.ext import commands
 
 log = logging.getLogger(__name__)
@@ -27,7 +28,15 @@ class DataSyncer(commands.Cog):
         )
         self.bot.scheduler.add_job(
             self.donation_board_reset,
-            CronTrigger(day="29", hour="10", minute="15", second="00", timezone=self.bot.time_zone),
+            CronTrigger(
+                month=utils.get_season_end().strftime("%m"),
+                day=utils.get_season_end().strftime("%d"),
+                hour="10",
+                minute="15",
+                second="00",
+                timezone=self.bot.time_zone,
+            ),
+            id="01",
         )
 
     async def safe_send_clan_games_board(self, clan_tag, channel_id, embed):
