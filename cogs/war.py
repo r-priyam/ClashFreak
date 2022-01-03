@@ -482,60 +482,59 @@ class War(commands.Cog):
             if data:
                 data.insert(0, player.name)
                 final_data.append(data)
-        print(final_data)
-        # wb = Workbook()
-        # ws = wb.active
 
-        # for row_data in final_data:
-        #     ws.append(row_data)
+        wb = Workbook()
+        ws = wb.active
 
-        # for cell in ["A1", "B1", "C1", "D1", "E1", "F1"]:
-        #     ws[cell].font = Font(bold=True)
+        for row_data in final_data:
+            ws.append(row_data)
 
-        # columns = [
-        #     ("A", 19),
-        #     ("B", 17),
-        #     ("C", 10),
-        #     ("D", 13),
-        #     ("E", 13),
-        #     ("F", 13),
-        # ]
-        # for column_name, column_width in columns:
-        #     ws.column_dimensions[column_name].width = column_width
+        for cell in ["A1", "B1", "C1", "D1", "E1", "F1"]:
+            ws[cell].font = Font(bold=True)
 
-        # for row in ws[1 : ws.max_row]:
-        #     for cell_number in range(15):
-        #         cell = row[cell_number]
-        #         cell.alignment = Alignment(horizontal="center")
+        columns = [
+            ("A", 19),
+            ("B", 17),
+            ("C", 10),
+            ("D", 13),
+            ("E", 13),
+            ("F", 13),
+        ]
+        for column_name, column_width in columns:
+            ws.column_dimensions[column_name].width = column_width
 
-        # thin_border = Border(
-        #     left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin")
-        # )
+        for row in ws[1 : ws.max_row]:
+            for cell_number in range(15):
+                cell = row[cell_number]
+                cell.alignment = Alignment(horizontal="center")
 
-        # colours = random.choice(["CD6155", "EC7063", "AF7AC5", "5DADE2", "48C9B0", "EB984E"])
-        # for row_count, rows in enumerate(
-        #     ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15), start=1
-        # ):
-        #     for cell in rows:
-        #         if row_count % 2 != 0:
-        #             cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type="lightDown")
-        #         else:
-        #             cell.fill = PatternFill(start_color="ffffff", end_color="ffffff", fill_type="solid")
-        #         cell.border = thin_border
-        # ws.insert_rows(1, amount=2)
-        # ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
-        # ws["A1"].value = f"{clan.name} Previous Season War Export"
-        # ws["A1"].font = Font(size=25, bold=True, underline="single", color=colours)
-        # ws["A1"].alignment = Alignment(horizontal="center")
+        thin_border = Border(
+            left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin")
+        )
 
-        # wb.save(f"data/war_excel_files/{clan.name}.xlsx")
-        # await ctx.send(file=discord.File(f"data/war_excel_files/{clan.name}.xlsx"))
-        # embed = discord.Embed()
-        # embed.title = clan.name
-        # embed.url = clan.share_link
-        # embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"  # type: ignore
-        # embed.set_thumbnail(url=default_clan.badge.url)  # type: ignore
-        # await message.edit(embed=embed)
+        colours = random.choice(["CD6155", "EC7063", "AF7AC5", "5DADE2", "48C9B0", "EB984E"])
+        for row_count, rows in enumerate(
+            ws.iter_rows(min_row=1, max_row=len(final_data) + 1, min_col=1, max_col=6), start=1
+        ):
+            for cell in rows:
+                if row_count % 2 != 0:
+                    cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type="lightDown")
+                else:
+                    cell.fill = PatternFill(start_color="ffffff", end_color="ffffff", fill_type="solid")
+                cell.border = thin_border
+        ws.insert_rows(1, amount=2)
+        ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
+        ws["A1"].value = f"{clan.name} Previous Season War Export"
+        ws["A1"].font = Font(size=25, bold=True, underline="single", color=colours)
+        ws["A1"].alignment = Alignment(horizontal="center")
+
+        wb.save(f"data/war_excel_files/{clan.name}.xlsx")
+        await ctx.send(file=discord.File(f"data/war_excel_files/{clan.name}.xlsx"))
+        embed = discord.Embed()
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.set_thumbnail(url=default_clan.badge.url)  # type: ignore
+        await message.edit(embed=embed)
 
 
 def setup(bot):
