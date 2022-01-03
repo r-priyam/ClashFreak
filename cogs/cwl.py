@@ -950,8 +950,8 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         embed = discord.Embed()
         embed.title = default_clan.name
         embed.url = default_clan.share_link
-        embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"
-        embed.set_thumbnail(url=default_clan.badge.url)
+        embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"  # type: ignore
+        embed.set_thumbnail(url=default_clan.badge.url)  # type: ignore
         await message.edit(embed=embed)
 
     @cwl.before_invoke
