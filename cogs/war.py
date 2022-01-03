@@ -473,6 +473,7 @@ class War(commands.Cog):
             ]
             for n in fetch
         }
+        print(data)
 
         final_data = [
             ["Name", "Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Total Destruction"],
