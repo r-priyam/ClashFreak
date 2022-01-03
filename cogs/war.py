@@ -503,10 +503,10 @@ class War(commands.Cog):
         for column_name, column_width in columns:
             ws.column_dimensions[column_name].width = column_width
 
-        for row in ws[1 : ws.max_row]:
-            for cell_number in range(len(final_data) + 1):
-                cell = row[cell_number]
-                cell.alignment = Alignment(horizontal="center")
+        # for row in ws[1 : ws.max_row]:
+        #     for cell_number in range(len(final_data) + 1):
+        #         cell = row[cell_number]
+        #         cell.alignment = Alignment(horizontal="center")
 
         thin_border = Border(
             left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin")
