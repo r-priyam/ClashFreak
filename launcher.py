@@ -135,12 +135,6 @@ class Cache:
         return [n[0] for n in fetch]
 
     @property
-    async def guilds_prefixes(self) -> Dict[int, str]:
-        query = """SELECT guild_id, guild_prefix FROM guilds_config WHERE guild_prefix IS NOT NULL"""
-        fetch = await self.pool.fetch(query)
-        return {n["guild_id"]: n["guild_prefix"] for n in fetch}
-
-    @property
     async def don_board_tags(self) -> List[int]:
         query = """SELECT clan_tag FROM clan_donation_board WHERE channel_id IS NOT NULL"""
         fetch = await self.pool.fetch(query)
@@ -244,7 +238,6 @@ async def run_bot():
         "coc_last_online": coc_last_online,
         "coc_events": coc_client_events,
         "disable": await cache.disabled_channels,
-        "prefixes": await cache.guilds_prefixes,
         "blacklisted": await cache.banned_users,
         "blacklisted_guilds": await cache.banned_guilds,
         "clan_games_tags": await cache.clan_games_tags,

@@ -46,12 +46,7 @@ initial_extensions = [
 
 def _prefix_callable(bot, msg):
     user_id = bot.user.id
-    prefix = [f"<@!{user_id}> ", f"<@{user_id}>"]
-    if config.prefix is None:
-        prefix.extend([bot.prefixes.get(msg.guild.id, "+")])
-    else:
-        prefix.extend([bot.prefixes.get(msg.guild.id, "++")])
-    return prefix
+    return [f"<@!{user_id}> ", f"<@{user_id}>", "+" if config.prefix is None else "++"]
 
 
 class ClashFreak(commands.AutoShardedBot):
@@ -82,7 +77,6 @@ class ClashFreak(commands.AutoShardedBot):
         self.owner_ids = (554882868091027456, 753235286066200596)
 
         self.db = kwargs.pop("db")
-        self.prefixes = kwargs.pop("prefixes")
         self.disable = kwargs.pop("disable")
         self.blacklisted = kwargs.pop("blacklisted")
         self.blacklisted_guilds = kwargs.pop("blacklisted_guilds")
@@ -160,10 +154,8 @@ class ClashFreak(commands.AutoShardedBot):
         if ctx.command is None:
             if message.reference is None and self.user in message.mentions:
                 try:
-                    await ctx.send(
-                        f"My Prefix for this server is `{self.prefixes.get(message.guild.id, '+')}`. "
-                        f"Run **`{self.prefixes.get(message.guild.id, '+')}help`** to see my commands."
-                    )
+                    await ctx.send("My Prefix for this server is `+`. Run **`+help`** to see my commands.")
+
                 except discord.HTTPException:
                     return
             return

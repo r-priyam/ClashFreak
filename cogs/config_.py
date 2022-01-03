@@ -21,17 +21,11 @@ class Config(commands.Cog):
     **`{prefix}link ClanTag`**
     Links a Clan to the Channel
 
-    **`{prefix}prefix NewPrefix`**
-    Changes the bot default prefix for the server
-
     **`{prefix}profilerole add @Role`**
     Gives a role the power to use the bot forcelink and forceremove commands.
 
     **`{prefix}profilerole remove`**
     Removes the role from the Permissions list of using forcelink/forceremove command if configured previously
-
-    **`{prefix}resetprefix`**
-    Changes the custom prefix for server and reverts to default
 
     **`{prefix}edit requirements ClanTag Requirements`**
     Changes the clan requirements for `Clan Promotional Embed` if enabled in the server
@@ -52,62 +46,6 @@ class Config(commands.Cog):
     @property
     def display_emoji(self) -> discord.PartialEmoji:
         return discord.PartialEmoji(name="\N{GEAR}\ufe0f")
-
-    @commands.command()
-    @checks.is_admin()
-    async def prefix(self, ctx, new_prefix=None):
-        """Changes the bot default prefix for the server.
-
-        **Argument**
-        <:don:822863655267074068>`New Prefix` - **Required**
-
-        **Example**
-        <:bluearrow:783289640945713192>`{prefix}prefix !`
-
-        **Required Permission**
-        <:rec:783289641515089951>Administrator
-        """
-
-        if not new_prefix:
-            raise commands.BadArgument("You haven't provided me any Prefix to change. Run the command with it.")
-
-        if new_prefix == ctx.prefix:
-            raise commands.BadArgument("Bot prefix for this guild is already {ctx.prefix}")
-
-        if len(new_prefix) > 10:
-            raise commands.BadArgument("Prefix length must be 10 or less than 10. Try to choose a shorter prefix!")
-
-        await ctx.db.execute(
-            """INSERT INTO guilds_config (guild_id, guild_prefix) VALUES ($1, $2) ON CONFLICT
-                                 (guild_id) DO UPDATE SET guild_prefix = excluded.guild_prefix""",
-            ctx.guild.id,
-            new_prefix,
-        )
-        self.bot.prefixes[ctx.guild.id] = new_prefix
-        e = discord.Embed(description=f"The prefix for the bot has been changed to `{new_prefix}`.", colour=ctx.green)
-        await ctx.send(embed=e)
-
-    @commands.command()
-    @checks.is_admin()
-    async def resetprefix(self, ctx):
-        """Changes the custom prefix for server and reverts to default.
-
-        **Example**
-        <:bluearrow:783289640945713192>`{prefix}resetprefix`
-
-        **Required Permission**
-        <:rec:783289641515089951>Administrator
-        """
-
-        try:
-            del self.bot.prefixes[ctx.guild.id]
-            await self.bot.db.execute(
-                "UPDATE guilds_config SET guild_prefix = $1 WHERE guild_id = $2", None, ctx.guild.id
-            )
-            e = discord.Embed(description="The prefix for the bot has been changed to default `+`", colour=ctx.green)
-            await ctx.send(embed=e)
-        except KeyError:
-            raise commands.BadArgument("Prefix for this guild is already set to default")
 
     @checks.is_admin()
     @commands.group(invoke_without_command=True)
