@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from typing import Optional
+import random
 
 import coc
 import discord
 from discord.ext import commands
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanConverter, UserWarConverter
@@ -414,16 +417,121 @@ class War(commands.Cog):
     def previous_season_dates():
         c_season_start = coc.utils.get_season_start()
         month = int(c_season_start.strftime("%m")) - 1 if int(c_season_start.strftime("%m")) != int("01") else 12
-        year = c_season_start.strftime("%Y") if int(c_season_start.strftime("%m")) != int("01") else int(c_season_start.strftime("%Y")) - 1
+        year = (
+            c_season_start.strftime("%Y")
+            if int(c_season_start.strftime("%m")) != int("01")
+            else int(c_season_start.strftime("%Y")) - 1
+        )
         p_season_start = coc.utils.get_season_start(month=int(month), year=int(year))
         return p_season_start, c_season_start
 
-    @commands.command(hideen=True)
-    async def seasonas(self, ctx, clan_tag):
+    @commands.command()
+    async def seasonattacks(self, ctx, *args):
+        clan = await UserClanConverter().convert(ctx, *args)
+        if not isinstance(clan, coc.Clan):
+            return
+
+        if not clan:
+            raise commands.BadArgument("I can't find the clan for the provided data.")
+
+        query = """SELECT EXISTS(SELECT 1 FROM clan_war_feed WHERE clan_tag = $1)"""
+        fetch = await ctx.db.fetchrow(query, clan.tag)
+
+        if fetch["exists"] == False:
+            raise commands.BadArgument(
+                "You must have the war feed enabled to run this command and bot should have tracked at "
+                "least one war for the last season."
+            )
+
         date_one, date_two = self.previous_season_dates()
-        query = """SELECT opponent_name FROM war_records WHERE end_time BETWEEN $1 AND $2 AND clan_tag = $3"""
-        fetch = await ctx.db.fetch(query, date_one, date_two, clan_tag)
-        await ctx.send(fetch)
+        query = """WITH cte AS
+                   (SELECT player_tag, COUNT(player_tag) as attacks_used, SUM(stars) AS total_stars, AVG(destruction)
+                   AS average_destruction FROM war_attacks WHERE load_time BETWEEN $1 AND $2 AND clan_tag = $3 GROUP BY
+                   player_tag ORDER BY total_stars DESC),
+                   cte2 AS (SELECT player_tag AS tag, SUM(attacks_missed) AS attacks_missed FROM war_missed_attacks
+                   WHERE load_time BETWEEN $1 AND $2 AND clan_tag = $3 GROUP BY player_tag)
+                   SELECT * FROM cte c1 INNER JOIN cte2 c2 ON c1.player_tag = c2.tag
+                """
+        fetch = await ctx.db.fetch(query, date_one, date_two, clan.tag)
+        if not fetch:
+            raise commands.BadArgument(
+                "No data found for the clan tag for last season. Please make sure you have war feed enabled and bot "
+                "has tracked at least one war of last season"
+            )
+
+        message = await ctx.send(
+            embed=discord.Embed(description="Generating Excel Data <a:loading:784651381419409408>")
+        )
+
+        data = {
+            n["player_tag"]: [
+                n["player_tag"],
+                n["attacks_used"],
+                n["attacks_missed"],
+                n["total_stars"],
+                n["average_destruction"],
+            ]
+            for n in fetch
+        }
+
+        final_data = [[], ]
+        async for player in ctx.coc.get_players(data.keys()):
+            final_data.append(data.pop(player.tag).insert(0, player.name))  # type: ignore
+
+        wb = Workbook()
+        ws = wb.active
+
+        for row_data in final_data:
+            ws.append(row_data)
+
+        for cell in ["A1", "B1", "C1", "D1", "E1", "F1"]:
+            ws[cell].font = Font(bold=True)
+
+        columns = [
+            ("A", 19),
+            ("B", 17),
+            ("C", 10),
+            ("D", 13),
+            ("E", 13),
+            ("F", 13),
+        ]
+        for column_name, column_width in columns:
+            ws.column_dimensions[column_name].width = column_width
+
+        for row in ws[1 : ws.max_row]:
+            for cell_number in range(15):
+                cell = row[cell_number]
+                cell.alignment = Alignment(horizontal="center")
+
+        thin_border = Border(
+            left=Side(style="thin"), right=Side(style="thin"), top=Side(style="thin"), bottom=Side(style="thin")
+        )
+
+        colours = random.choice(["CD6155", "EC7063", "AF7AC5", "5DADE2", "48C9B0", "EB984E"])
+        for row_count, rows in enumerate(
+            ws.iter_rows(min_row=1, max_row=len(data) + 1, min_col=1, max_col=15), start=1
+        ):
+            for cell in rows:
+                if row_count % 2 != 0:
+                    cell.fill = PatternFill(start_color=colours, end_color=colours, fill_type="lightDown")
+                else:
+                    cell.fill = PatternFill(start_color="ffffff", end_color="ffffff", fill_type="solid")
+                cell.border = thin_border
+        ws.insert_rows(1, amount=2)
+        ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=15)
+        ws["A1"].value = f'{clan.name} Previous Season War Export'
+        ws["A1"].font = Font(size=25, bold=True, underline="single", color=colours)
+        ws["A1"].alignment = Alignment(horizontal="center")
+
+        wb.save(f"data/war_excel_files/{clan.name}.xlsx")
+        await ctx.send(file=discord.File(f"data/war_excel_files/{clan.name}.xlsx"))
+        embed = discord.Embed()
+        embed.title = clan.name
+        embed.url = clan.share_link
+        embed.description = f"{emojis.cwl_badge[default_clan.war_league.name]} {default_clan.war_league.name}"  # type: ignore
+        embed.set_thumbnail(url=default_clan.badge.url)  # type: ignore
+        await message.edit(embed=embed)
+
 
 def setup(bot):
     bot.add_cog(War(bot))
