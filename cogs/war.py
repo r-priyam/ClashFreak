@@ -463,7 +463,7 @@ class War(commands.Cog):
             embed=discord.Embed(description="Generating Excel Data <a:loading:784651381419409408>")
         )
 
-        data = {
+        players_data = {
             n["player_tag"]: [
                 n["player_tag"],
                 n["attacks_used"],
@@ -473,13 +473,15 @@ class War(commands.Cog):
             ]
             for n in fetch
         }
-        print(data)
 
         final_data = [
             ["Name", "Tag", "Attacks Used", "Attacks Missed", "Total Stars", "Total Destruction"],
         ]
-        async for player in ctx.coc.get_players(data.keys()):
-            final_data.append(data.pop(player.tag).insert(0, player.name))  # type: ignore
+        async for player in ctx.coc.get_players(players_data.keys()):
+            data = players_data.get(player.tag)
+            if data:
+                data.insert(0, player.name)
+                final_data.append(data)
         print(final_data)
         # wb = Workbook()
         # ws = wb.active
