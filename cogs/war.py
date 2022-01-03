@@ -504,7 +504,7 @@ class War(commands.Cog):
             ws.column_dimensions[column_name].width = column_width
 
         for row in ws[1 : ws.max_row]:
-            for cell_number in range(15):
+            for cell_number in range(len(final_data) + 1):
                 cell = row[cell_number]
                 cell.alignment = Alignment(horizontal="center")
 
