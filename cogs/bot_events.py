@@ -178,10 +178,7 @@ class BotEvents(commands.Cog):
         ]
         for x in queries:
             await self.bot.db.execute(x, guild.id)
-        try:
-            del self.bot.prefixes[guild.id]
-        except KeyError:
-            pass
+
         channel = self.bot.get_channel(845912737744945162)
         await channel.send(
             f"<:server_left:845913220186112000> Left Server: {guild.name}({guild.id}).\n"
