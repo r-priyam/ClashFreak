@@ -533,7 +533,6 @@ class War(commands.Cog):
         embed = discord.Embed()
         embed.title = clan.name
         embed.url = clan.share_link
-        embed.set_thumbnail(url=clan.badge.url)  # type: ignore
         await message.edit(embed=embed)
 
 
