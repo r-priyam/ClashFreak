@@ -9,8 +9,11 @@ from cogs.utils.time_danny import human_timedelta
 WELCOME_MESSAGE = """
 Hello there 👋! I am Clash Freak, Developer by: Nick_.
 Thanks for giving me a small place in your Server 😃
-**Please note that due to DISCORD LIMITATIONS bot prefix will be only `@ClashFreak` starting April 2022 and will also have slash commands in respect of the current commands. IE Normal commands and slash commands both will be available if all goes well. I CAN'T GUARANTEE!!**
-• My prefix is `+`. To change the prefix please check `+help prefix`
+
+**As of 3 Jan 2022, I stopped working on this bot. Bot will remain active with all the current features.**
+
+**Please note that due to DISCORD LIMITATIONS bot prefix will be only `@ClashFreak` starting April 2022. No slash commands will be added.
+• My prefix is `+`. This can't be changed since custom prefix option has been removed.
 • Help Command is: `+help`. Each category and command has the detailed help command.
 • Example: `+help Setup`, It will give the help for the Bot automations.
 
