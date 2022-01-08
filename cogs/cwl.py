@@ -418,19 +418,15 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
             attack = await self.cwl_attacks(ctx, _league_war, data.war_tags)
             embeds[f"round_{p.number_to_words(wars)}"] = attack
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
-            if wars == 6 and _league_war.state != "warEnded":
-                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number if round_number != 'eight' else 'six'}"), **kwargs)
+        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
 
     async def cwl_total_stars(self, ctx, group, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -687,7 +683,6 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
@@ -695,12 +690,9 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             members_details = await self.war_players(_league_war, data_for_war)
             embeds[f"round_{p.number_to_words(wars)}"] = members_details
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
-            if wars == 6 and _league_war.state != "warEnded":
-                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number if round_number != 'eight' else 'six'}"), **kwargs)
+        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
 
     @cwl.command()
     async def rounds(self, ctx, *args):
@@ -732,7 +724,6 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         p = inflect.engine()
         embeds = {}
         status = {}
-        last_war = False
         wars = 0
         for _league_war in await data.league_wars:
             wars += 1
@@ -740,12 +731,9 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             round_details = await self.cwl_war(_league_war, data_for_war)
             embeds[f"round_{p.number_to_words(wars)}"] = round_details
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
-            if wars == 6 and _league_war.state != "warEnded":
-                last_war = True
 
-        round_number = p.number_to_words(len(embeds) - 1 if not last_war else len(embeds) + 1)
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds.get(f"round_{round_number if round_number != 'eight' else 'six'}"), **kwargs)
+        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
 
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)
