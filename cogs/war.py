@@ -547,8 +547,8 @@ class War(commands.Cog):
         ws["A1"].font = Font(size=20, bold=True, underline="single", color=colours)
         ws["A1"].alignment = Alignment(horizontal="center")
 
-        wb.save(f"data/war_excel_files/{clan.name}.xlsx")
-        await ctx.send(file=discord.File(f"data/war_excel_files/{clan.name}.xlsx"))
+        wb.save(f"data/war_excel_files/{clan.name.replace('/', '_')}.xlsx")
+        await ctx.send(file=discord.File(f"data/war_excel_files/{clan.name.replace('/', '_')}.xlsx"))
         embed = discord.Embed()
         embed.title = clan.name
         embed.url = clan.share_link
