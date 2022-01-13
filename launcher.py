@@ -171,9 +171,9 @@ def setup_log():
     logging.getLogger("discord.http").setLevel(logging.WARNING)
     logging.getLogger("discord.state").setLevel(logging.WARNING)
     logging.getLogger("websockets.protocol").setLevel(logging.WARNING)
-    logging.getLogger("coc").setLevel(logging.INFO)
-    logging.getLogger("coc.events").setLevel(logging.INFO)
-    logging.getLogger("coc.http").setLevel(logging.INFO)
+    logging.getLogger("coc").setLevel(logging.ERROR)
+    logging.getLogger("coc.events").setLevel(logging.ERROR)
+    logging.getLogger("coc.http").setLevel(logging.ERROR)
     logging.getLogger("matplotlib").setLevel(logging.ERROR)
     logging.getLogger("matplotlib.category").setLevel(logging.ERROR)
 
