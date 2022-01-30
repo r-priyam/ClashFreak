@@ -1,3 +1,4 @@
+import asyncio
 import datetime as dt
 import logging
 import time
@@ -36,10 +37,9 @@ class SyncerHelper:
             await self.bot.db.execute(query, self.clan.tag)
 
     async def edit_message(self):
-        if self.clan and self.content:
-            await self.bot.http.edit_message(
-                self.channel_id, self.message_id, content=None, embed=self.content.to_dict()
-            )
+        await asyncio.sleep(1.5)
+        assert self.clan and self.content
+        await self.bot.http.edit_message(self.channel_id, self.message_id, content=None, embed=self.content.to_dict())
 
     async def update_clan_embed(self):
         try:
@@ -120,10 +120,7 @@ class BoardSyncer(commands.Cog):
             if current_date == "22" and current_time > "11:42":
                 self.bot.clan_games = True
             elif current_date in ["23", "24", "25", "26", "27", "28"]:
-                if current_date == "28" and current_time > "14:59":
-                    self.bot.clan_games = False
-                else:
-                    self.bot.clan_games = True
+                self.bot.clan_games = current_date != "28" or current_time <= "14:59"
 
     async def clan_embed_update(self):
         query = """SELECT clan_tag, channel_id, message_id, requirements FROM clan_embed WHERE toggle IS TRUE"""
