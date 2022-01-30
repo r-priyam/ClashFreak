@@ -115,6 +115,8 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_join(self, guild):
+        if guild.unavailable:
+            return
         if guild.id in self.bot.blacklisted_guilds:
             if guild.system_channel:
                 try:
@@ -167,6 +169,8 @@ class BotEvents(commands.Cog):
 
     @commands.Cog.listener()
     async def on_guild_remove(self, guild):
+        if guild.unavailable:
+            return
         queries = [
             "UPDATE clan_embed SET toggle = FALSE WHERE guild_id = $1",
             "UPDATE clan_member_log SET channel_id = NULL WHERE guild_id = $1",
