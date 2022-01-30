@@ -95,26 +95,23 @@ class BotEvents(commands.Cog):
         await message.edit(embed=embed)
 
     async def send_guild_stats(self, e, guild):
-        try:
-            e.add_field(name="Name", value=guild.name)
-            e.add_field(name="ID", value=guild.id)
-            e.add_field(name="Shard ID", value=guild.shard_id or "N/A")
-            e.add_field(name="Owner", value=f"{guild.owner} (ID: {guild.owner_id})")
+        e.add_field(name="Name", value=guild.name)
+        e.add_field(name="ID", value=guild.id)
+        e.add_field(name="Shard ID", value=guild.shard_id or "N/A")
+        e.add_field(name="Owner", value=f"{guild.owner} (ID: {guild.owner_id})")
 
-            bots = sum(m.bot for m in guild.members)
-            total = guild.member_count
-            e.add_field(name="Members", value=str(total))
-            e.add_field(name="Bots", value=f"{bots} ({bots / total:.2%})")
+        bots = sum(m.bot for m in guild.members)
+        total = guild.member_count
+        e.add_field(name="Members", value=str(total))
+        e.add_field(name="Bots", value=f"{bots} ({bots / total:.2%})")
 
-            if guild.icon:
-                e.set_thumbnail(url=guild.icon.url)
+        if guild.icon:
+            e.set_thumbnail(url=guild.icon.url)
 
-            if guild.me:
-                e.timestamp = guild.me.joined_at
+        if guild.me:
+            e.timestamp = guild.me.joined_at
 
-            await self.webhook.send(embed=e)
-        except:
-            return
+        await self.webhook.send(embed=e)
 
     @commands.Cog.listener()
     async def on_guild_join(self, guild):
