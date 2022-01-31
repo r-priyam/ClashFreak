@@ -328,7 +328,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
             embed.add_field(name="Bot Version", value=self.bot.version)
             embed.add_field(name="Total Servers", value=f"{server_count}")
 
-            memory_usage = self.process.memory_full_info().uss / 1024 ** 2
+            memory_usage = self.process.memory_full_info().uss / 1024**2
             embed.add_field(name="RAM Usage", value=f"{memory_usage:.2f} MB")
             embed.add_field(name="Uptime", value=f"{self.get_bot_uptime()}")
             embed.set_footer(text="Made with discord.py and coc.py", icon_url="http://i.imgur.com/5BFecvA.png")
@@ -763,7 +763,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         is_locked = self._batch_lock.locked()
         description.append(f"Commands Waiting: {command_waiters}, Batch Locked: {is_locked}")
 
-        memory_usage = self.process.memory_full_info().uss / 1024 ** 2
+        memory_usage = self.process.memory_full_info().uss / 1024**2
         cpu_usage = self.process.cpu_percent() / psutil.cpu_count()
         embed.add_field(name="Process", value=f"{memory_usage:.2f} MiB\n{cpu_usage:.2f}% CPU", inline=False)
 
