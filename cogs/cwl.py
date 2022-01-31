@@ -426,7 +426,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
 
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
+        await CwlView.send_message(ctx, msg, embeds["round_one"], **kwargs)
 
     async def cwl_total_stars(self, ctx, group, clan):
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
@@ -692,7 +692,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
 
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
+        await CwlView.send_message(ctx, msg, embeds["round_one"], **kwargs)
 
     @cwl.command()
     async def rounds(self, ctx, *args):
@@ -733,7 +733,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             status[f"round_{p.number_to_words(wars)}"] = _league_war.status or "preparation"
 
         kwargs = {"embeds": embeds, "status": status}
-        await CwlView.send_message(ctx, msg, embeds['round_one'], **kwargs)
+        await CwlView.send_message(ctx, msg, embeds["round_one"], **kwargs)
 
     @cwl.command()
     @commands.cooldown(3, 300, commands.BucketType.user)

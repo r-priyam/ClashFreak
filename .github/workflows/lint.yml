@@ -1,24 +1,25 @@
-name: Lint
+name: Fomat-Linter
 
-on:
-  push:
-    branches:
-      - master
-  pull_request:
-    branches:
-      - master
+on: [push]
 
 jobs:
-  job:
-    name: Lint
+  lint:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
+      - name: checkout
+        uses: actions/checkout@v2
 
-    - name: Lint
-      uses: github/super-linter@v4
-      env:
-        GITHUB_TOKEN: ${{ secrets.LINT_TOKEN }}
-        VALIDATE_PYTHON_FLAKE8: true
+      - name: Setup Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: 3.9
+
+      - name: install black
+        run: pip install black
+
+      - name: run linter
+        uses: wearerequired/lint-action@v1
+        with:
+          black: true
+          black_args: ". --line-length 120 --target-version=py39"
+          auto_fix: true

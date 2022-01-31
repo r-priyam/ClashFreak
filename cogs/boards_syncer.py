@@ -97,8 +97,7 @@ class BoardSyncer(commands.Cog):
         self.bot.scheduler.add_job(self.war_message_update, CronTrigger(minute="40", timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(
             self.super_troops_board_update,
-            CronTrigger(hour="1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23",
-            timezone=self.bot.time_zone)
+            CronTrigger(hour="1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23", timezone=self.bot.time_zone),
         )
 
     def cog_unload(self):

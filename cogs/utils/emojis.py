@@ -48,7 +48,7 @@ siege_machines = {
     "Stone Slammer": "<:ss:790938570302947378>",
     "Siege Barracks": "<:sb:790938570704945162>",
     "Log Launcher": "<:loglauncher:790926868814626846>",
-    "Flame Flinger": "<:flameflinger:918563262327582751>"
+    "Flame Flinger": "<:flameflinger:918563262327582751>",
 }
 
 # noinspection SpellCheckingInspection

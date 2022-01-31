@@ -36,3 +36,4 @@ target-version = ["py39"]
 
 [tool.taskipy.tasks]
 start = 'python launcher.py'
+format = 'black . --line-length=120 --target-version=py39'

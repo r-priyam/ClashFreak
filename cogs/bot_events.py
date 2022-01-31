@@ -132,7 +132,7 @@ class BotEvents(commands.Cog):
             for c in guild.channels:
                 if not isinstance(c, discord.TextChannel):
                     continue
-                if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
+                if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:  # type: ignore
                     try:
                         await c.send(
                             "Your server is banned from the bot for because of whatever reason(s)."
@@ -160,7 +160,7 @@ class BotEvents(commands.Cog):
         for c in guild.channels:
             if not isinstance(c, discord.TextChannel):
                 continue
-            if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:
+            if c.permissions_for(c.guild.get_member(self.bot.user.id)).send_messages:  # type: ignore
                 try:
                     await c.send(embed=e)
                 except (discord.Forbidden, discord.HTTPException):

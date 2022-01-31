@@ -119,7 +119,7 @@ async def super_troops_board(clan):
         "Ice Hound": {"name": "<:superice:833578104399593492> Ice Hound", "value": ice_hound},
         "Rocket Balloon": {"name": "<:rocketbslloon:855442320768892948> Rocket Balloon", "value": rocket_balloon},
         "Super Bowler": {"name": "<:bowler:892097915915485268> Super Bowler", "value": super_bowler},
-        "Super Dragon": {"name": "<:superdragon:918563209567428628> Super Dragon", "value": super_dragon}
+        "Super Dragon": {"name": "<:superdragon:918563209567428628> Super Dragon", "value": super_dragon},
     }
     async for member in clan.get_detailed_members():
         for troop in member.troops:
