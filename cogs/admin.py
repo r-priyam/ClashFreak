@@ -309,10 +309,10 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         if rows == 0:
             return await ctx.send(f"`{timer:.2f}ms: {results}`")
 
-        headers = list(results[0].keys())
+        headers = list(results[0].keys())  # type: ignore
         table = TabularData()
         table.set_columns(headers)
-        table.add_rows(list(r.values()) for r in results)
+        table.add_rows(list(r.values()) for r in results)  # type: ignore
         render = table.render()
 
         fmt = f"```\n{render}\n```\n*Returned {rows} rows in {timer:.2f}ms*"

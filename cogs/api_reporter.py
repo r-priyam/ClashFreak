@@ -17,7 +17,7 @@ API_KEY = (
 class ApiReporter(commands.Cog):
     def __init__(self, bot) -> None:
         self.bot = bot
-        self.response_check.start()
+        # self.response_check.start()
 
     def cog_unload(self):
         self.response_check.cancel()
@@ -53,7 +53,7 @@ class ApiReporter(commands.Cog):
             session=self.bot.session,
         )
 
-    @tasks.loop(minutes=10.0)
+    # @tasks.loop(minutes=10.0)
     async def response_check(self):
         if not config.live:
             return
