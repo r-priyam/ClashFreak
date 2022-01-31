@@ -763,7 +763,7 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         is_locked = self._batch_lock.locked()
         description.append(f"Commands Waiting: {command_waiters}, Batch Locked: {is_locked}")
 
-        memory_usage = self.process.memory_full_info().uss / 1024 ** 2
+        memory_usage = self.process.memory_full_info().uss / 1024**2
         cpu_usage = self.process.cpu_percent() / psutil.cpu_count()
         embed.add_field(name="Process", value=f"{memory_usage:.2f} MiB\n{cpu_usage:.2f}% CPU", inline=False)
 
