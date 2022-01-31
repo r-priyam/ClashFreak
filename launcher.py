@@ -2,11 +2,13 @@ import asyncio
 import contextlib
 import json
 import logging
-from typing import Dict, List
+from typing import List
 
 import asyncpg
 import coc
 import coloredlogs
+from coc.enums import UNRANKED_LEAGUE_DATA
+from coc.miscmodels import try_enum
 
 import config
 from bot import ClashFreak
@@ -18,6 +20,33 @@ except ImportError:
     pass
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+
+
+class CustomClanMember(coc.ClanMember):
+    def __init__(self, data, client):
+        self._client = client
+        self._from_data(data)
+
+    def _from_data(self, data):
+        self.tag = data["tag"]
+        self.name = data["name"]
+        self.role = data.get("role") and coc.Role(value=data["role"])
+        self.donations = data["donations"]
+        self.received = data["donationsReceived"]
+        self.trophies = data["trophies"]
+        self.versus_trophies = data["versusTrophies"]
+        self.league = try_enum(coc.League, data=data.get("league") or UNRANKED_LEAGUE_DATA, client=self._client)
+
+
+class CustomClan(coc.Clan):
+    def _from_data(self, data: dict) -> None:
+        client = self._client
+        self._members = {m["tag"]: CustomClanMember(data=m, client=client) for m in data.get("memberList", [])}
+
+    @coc.utils.cached_property("_cs_members")
+    def members(self):
+        return list(self._members.values())  # type: ignore
+
 
 coc_client = coc.login(
     config.coc_email,
@@ -39,6 +68,7 @@ coc_last_online = coc.login(
     throttler=coc.BatchThrottler,
     cache_max_size=100,
 )
+
 
 coc_client_events = coc.login(
     config.coc_email,
@@ -82,6 +112,10 @@ coc_donations = coc.login(
     throttler=coc.BatchThrottler,
     cache_max_size=None,
 )
+
+coc_last_online.clan_cls = CustomClan  # type: ignore
+coc_client_events.clan_cls = CustomClan  # type: ignore
+coc_donations.clan_cls = CustomClan  # type: ignore
 
 
 class DatabasePool:

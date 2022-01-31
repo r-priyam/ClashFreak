@@ -141,7 +141,7 @@ class LastOnline(commands.Cog):
             await self.bulk_insert_activity_donation()
 
     @coc.ClanEvents.member_name()
-    @coc.ClanEvents.member_versus_trophies()
+    @coc.ClanEvents.member_versus_trophies()  # type: ignore
     async def on_clan_member_update(self, old_member, new_member):
         async with self.update_batch_lock:
             log.debug(f"Received event for {old_member.name}")
@@ -162,7 +162,7 @@ class LastOnline(commands.Cog):
                 }
             )
 
-    @coc.ClanEvents.member_donations()
+    @coc.ClanEvents.member_donations()  # type: ignore
     async def on_clan_member_donation(self, old_member, new_member):
         if new_member.donations != 0:
             async with self.donation_batch_lock:
@@ -184,15 +184,15 @@ class LastOnline(commands.Cog):
                     }
                 )
 
-    @coc.ClanEvents.member_join()
+    @coc.ClanEvents.member_join()  # type: ignore
     async def on_clan_member_join(self, member, clan):
         async with self.join_batch_lock:
             log.debug(f"Received event for {member.name}")
             self.join_batch_data.append({"clan_tag": clan.tag, "player_name": member.name, "player_tag": member.tag})
 
     # noinspection PyUnusedLocal
-    @coc.ClanEvents.member_leave()
-    async def on_clan_member_leave(self, member, clan):
+    @coc.ClanEvents.member_leave()  # type: ignore
+    async def on_clan_member_leave(self, member, _):
         async with self.leave_batch_lock:
             log.debug(f"Received event for {member.name}")
             self.leave_batch_data.append({"player_tag": member.tag})

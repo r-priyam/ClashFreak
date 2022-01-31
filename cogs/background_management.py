@@ -46,17 +46,6 @@ class LogConfig:
         return self.interval.total_seconds()
 
 
-class CustomClanMember(coc.ClanMember):
-    def _from_data(self, data: dict) -> None:
-        data_get = data.get
-        self.exp_level: Optional[int] = data_get("expLevel")
-        self.trophies: Optional[int] = data_get("trophies")
-        self.versus_trophies: Optional[int] = data_get("versusTrophies")
-        self.donations: Optional[int] = data_get("donations")
-        self.received: Optional[int] = data_get("donationsReceived")
-        self.league_id: Optional[int] = data_get("league", {}).get("id", None)
-
-
 class BackgroundManagement(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -146,7 +135,7 @@ class BackgroundManagement(commands.Cog):
         except Exception as e:
             log.exception(f"{channel_id} failed to send {embed} {e}")
 
-    @coc.ClanEvents.member_join()
+    @coc.ClanEvents.member_join()  # type: ignore
     async def on_clan_member_join(self, member, clan):
         home_heroes_levels = ""
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
@@ -171,13 +160,12 @@ class BackgroundManagement(commands.Cog):
             home_heroes_levels = "**No Heroes**"
 
         player_labels = ""
-        raw_labels = [label.name for label in player.labels]
-        if not raw_labels:
-            player_labels = "**No Labels**"
-        else:
+        if raw_labels := [label.name for label in player.labels]:
             for label_name in raw_labels:
                 player_labels += f"{labels[label_name]} `{label_name}`\n"
 
+        else:
+            player_labels = "**No Labels**"
         embed = discord.Embed(
             description=f"**[{player.name} - {player.tag}]({player.share_link})**\n"
             f"<:xp:771745710739423242> `{player.exp_level}` {league[player.league.name]}"
@@ -190,7 +178,7 @@ class BackgroundManagement(commands.Cog):
         embed.set_footer(text=f"Joined {clan.name}", icon_url=clan.badge.small)
         await self.safe_send_member_logs(log_channel_id[0], embed=embed)
 
-    @coc.ClanEvents.member_leave()
+    @coc.ClanEvents.member_leave()  # type: ignore
     async def on_clan_member_leave(self, member, clan):
         query = """SELECT channel_id FROM clan_member_log WHERE clan_tag = $1"""
         fetch = await self.bot.db.fetch(query, clan.tag)
@@ -199,13 +187,8 @@ class BackgroundManagement(commands.Cog):
 
         player = await self.bot.coc_events.get_player(member.tag)
         embed = discord.Embed(colour=0xD52929, timestamp=discord.utils.utcnow())
-        embed.description = (
-            f"**[{member.name} - {member.tag}]({member.share_link})**\n"
-            f"{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`"
-            f"{position[str(member.role)]} {str(member.role)} <:donations:787725299721961472> "
-            f"<:donated:787717758762745916> {member.donations} | "
-            f"{member.received} <:received:787717758959091763>"
-        )
+        embed.description = f"**[{member.name} - {member.tag}]({member.share_link})**\n{town_hall_emojis[player.town_hall]} {league[member.league.name]} `{member.trophies}`{position[str(member.role)]} {member.role} <:donations:787725299721961472> <:donated:787717758762745916> {member.donations} | {member.received} <:received:787717758959091763>"
+
         embed.set_footer(text=f"Left {clan.name}", icon_url=clan.badge.small)
         await self.safe_send_member_logs([n[0] for n in fetch][0], embed=embed)
 
@@ -242,8 +225,8 @@ class BackgroundManagement(commands.Cog):
                     player_tag = ANY($1::TEXT[]) AND clan_donation_logs.toggle = True AND clan_donation_logs.type =
                     'donation' """
 
-        clan_tags = list(set(n["clan_tag"] for n in self.donation_log_batch_data))
-        player_tags = list(set(p["player_tag"] for p in self.donation_log_batch_data))
+        clan_tags = list({n["clan_tag"] for n in self.donation_log_batch_data})
+        player_tags = list({p["player_tag"] for p in self.donation_log_batch_data})
 
         log.debug(f"clan tags: {clan_tags}")
         fetch = await self.bot.db.fetch(query, clan_tags)
@@ -306,13 +289,13 @@ class BackgroundManagement(commands.Cog):
                     log.debug(f"Dispatching a log to channel (ID {channel_id}), {x}")
                     await self.safe_send(channel_id, embed=x)
 
-    @coc.ClanEvents.member_donations()
-    async def on_clan_member_donation(self, old_player: CustomClanMember, player: CustomClanMember):
+    @coc.ClanEvents.member_donations()  # type: ignore
+    async def on_clan_member_donation(self, old_player, player):
         log.debug(f"Received on_clan_member_donation event for player {player} of clan {player.clan}")
-        if old_player.donations > player.donations:
+        if old_player.donations > player.donations:  # type: ignore
             donations = player.donations
         else:
-            donations = player.donations - old_player.donations
+            donations = player.donations - old_player.donations  # type: ignore
 
         async with self.donation_log_batch_lock:
             self.donation_log_batch_data.append(
@@ -327,7 +310,7 @@ class BackgroundManagement(commands.Cog):
                 }
             )
 
-    @coc.ClanEvents.member_received()
+    @coc.ClanEvents.member_received()  # type: ignore
     async def on_clan_member_received(self, old_player, player):
         old_received = old_player.received
         new_received = player.received
@@ -364,7 +347,7 @@ class BackgroundManagement(commands.Cog):
         async with self.donation_data_batch_lock:
             await self.insert_donation_data_data()
 
-    @coc.ClanEvents.member_leave()
+    @coc.ClanEvents.member_leave()  # type: ignore
     async def on_clan_member_leave_donation(self, member, clan):
         async with self.donation_data_batch_lock:
             self.donation_data_batch.append(
