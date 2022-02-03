@@ -1,4 +1,3 @@
-import asyncio
 import datetime as dt
 import logging
 import time
@@ -37,7 +36,7 @@ class SyncerHelper:
             await self.bot.db.execute(query, self.clan.tag)
 
     async def edit_message(self):
-        await asyncio.sleep(1.5)
+        time.sleep(1.5)
         assert self.clan and self.content
         await self.bot.http.edit_message(self.channel_id, self.message_id, content=None, embed=self.content.to_dict())
 
