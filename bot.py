@@ -98,12 +98,8 @@ class ClashFreak(commands.AutoShardedBot):
         self.scheduler.start()
         self.time_zone = pytz.timezone("Asia/Kolkata")
         self.start_time = datetime.datetime.utcnow()
-        self.session = aiohttp.ClientSession(loop=self.loop)
-        self.error_webhook = discord.Webhook.partial(
-            id=config.error_hook_id,
-            token=config.error_hook_token,
-            session=self.session,
-        )
+        self.session = None
+        self.error_webhook = None
 
         for extension in initial_extensions:
             try:
@@ -170,9 +166,16 @@ class ClashFreak(commands.AutoShardedBot):
     async def run(self, *args):
         try:
             await self.start(*args, reconnect=True)
+            self.session = aiohttp.ClientSession(loop=self.loop)
+            self.error_webhook = discord.Webhook.partial(
+                id=config.error_hook_id,
+                token=config.error_hook_token,
+                session=self.session,
+            )
         except KeyboardInterrupt:
+            assert self.session
+            await self.session.close()
             await self.close()
 
     async def close(self):
-        await self.session.close()
         await super().close()
