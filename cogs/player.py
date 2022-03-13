@@ -178,7 +178,7 @@ class Player(commands.Cog):
 
         player_tag = await self.handle_player_command_args(interaction, position, tag, member)
         if player_tag:
-            player = await self.bot.coc.get_player(player_tag)
+            player = await self.get_player(interaction, player_tag)
             player_info = await player_helper.command_player(player)
             player_troops = await player_helper.player_troops(player)
             if player.clan:
