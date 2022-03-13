@@ -133,7 +133,7 @@ class Tournament(commands.Cog):
         self.bot = bot
         self._have_data = asyncio.Event(loop=bot.loop)
         self._current_timer = None
-        self._task = bot.loop.create_task(self.dispatch_timers())
+        self._task = asyncio.create_task(self.dispatch_timers())
 
     def cog_unload(self):
         self._task.cancel()
@@ -183,6 +183,7 @@ class Tournament(commands.Cog):
             raise
         except (OSError, discord.ConnectionClosed, asyncpg.PostgresConnectionError):
             self._task.cancel()
+            await self.bot.wait_until_ready()
             self._task = self.bot.loop.create_task(self.dispatch_timers())
 
     async def create_tournament(self, *args, **kwargs):
@@ -211,6 +212,7 @@ class Tournament(commands.Cog):
             < self._current_timer.expires
         ):  # noqa
             self._task.cancel()
+            await self.bot.wait_until_ready()
             self._task = self.bot.loop.create_task(self.dispatch_timers())
 
         return row[0]

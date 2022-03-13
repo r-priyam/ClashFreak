@@ -1,10 +1,14 @@
 import asyncio
 import datetime
 import logging
+from typing import TYPE_CHECKING
 
 import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
+
+if TYPE_CHECKING:
+    from bot import ClashFreak
 
 from cogs.utils.war_events_helper import war_attacks, war_message
 
@@ -140,7 +144,7 @@ class WarSyncer:
 
 class WarEvents(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.check_clan_war.start()
 
         self.war_tasks = {}
@@ -271,6 +275,7 @@ class WarEvents(commands.Cog):
                     war.preparation_start_time.time,
                 )
                 log.info("creating war task for %s clan tag Id: %s", war.clan_tag, war_id["war_id"])
+                await self.bot.wait_until_ready()
                 self.war_tasks[war.clan_tag] = self.bot.loop.create_task(self.sleep_for_war_end(war, war_id["war_id"]))
                 return
 
