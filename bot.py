@@ -158,6 +158,14 @@ class ClashFreak(commands.AutoShardedBot):
             await self.tree.sync()
             print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
+    async def setup_hook(self) -> None:
+        self.session = aiohttp.ClientSession(loop=self.loop)
+        self.error_webhook = discord.Webhook.partial(
+            id=config.error_hook_id,
+            token=config.error_hook_token,
+            session=self.session,
+        )
+
     async def on_command_error(self, ctx, exception):
         try:
             return await error_handler(ctx, exception)
@@ -170,12 +178,6 @@ class ClashFreak(commands.AutoShardedBot):
     async def run(self, *args):
         try:
             await self.start(*args, reconnect=True)
-            self.session = aiohttp.ClientSession(loop=self.loop)
-            self.error_webhook = discord.Webhook.partial(
-                id=config.error_hook_id,
-                token=config.error_hook_token,
-                session=self.session,
-            )
         except KeyboardInterrupt:
             assert self.session
             await self.session.close()
