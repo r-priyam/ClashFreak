@@ -105,12 +105,6 @@ class ClashFreak(commands.AutoShardedBot):
             session=self.session,
         )
 
-        self.setup_cooldown = commands.CooldownMapping.from_cooldown(3, 20.0, commands.BucketType.guild)
-        self.activity_cooldown = commands.CooldownMapping.from_cooldown(2, 12.0, commands.BucketType.user)
-        self.cwl_cooldown = commands.CooldownMapping.from_cooldown(4, 40.0, commands.BucketType.user)
-        self.tournament_cooldown = commands.CooldownMapping.from_cooldown(4, 120.0, commands.BucketType.user)
-        self.global_cooldown = commands.CooldownMapping.from_cooldown(3, 12.0, commands.BucketType.user)
-
         for extension in initial_extensions:
             try:
                 self.load_extension(extension)
