@@ -1,25 +1,48 @@
-name: Fomat-Linter
+name: lint
 
-on: [push]
+on:
+  push:
+  pull_request:
+    types: [ opened, synchronize ]
 
 jobs:
-  lint:
+  check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ '3.8', '3.x' ]
+
+    name: check ${{ matrix.python-version }}
     steps:
-      - name: checkout
-        uses: actions/checkout@v3
-
-      - name: Setup Python
-        uses: actions/setup-python@v3
+      - uses: actions/checkout@v2
         with:
-          python-version: 3.9
+          fetch-depth: 0
 
-      - name: install black
-        run: pip install black
-
-      - name: run linter
-        uses: wearerequired/lint-action@v1
+      - name: Set up CPython ${{ matrix.python-version }}
+        uses: actions/setup-python@v2
         with:
-          black: true
-          black_args: ". --line-length 120 --target-version=py39"
-          auto_fix: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        id: install-deps
+        run: |
+          pip install poetry
+          poetry install
+      - name: Setup node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16'
+
+      - name: Install pyright
+        run: |
+          npm install -g pyright
+      - name: Run pyright
+        run: |
+          # It is OK for the types to not pass at this stage
+          # We are just running it as a quick reference check
+          pyright || echo "Type checking did not pass"
+      - name: Run black
+        if: ${{ always() && steps.install-deps.outcome == 'success' }}
+        run: |
+          poetry run task format
