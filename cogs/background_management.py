@@ -4,16 +4,20 @@ import itertools
 import logging
 import time
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import coc
 import discord
 from discord.ext import commands, tasks
+from discord.http import handle_message_parameters
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
 from cogs.utils.emojis import heroes, labels, league, position, town_hall_emojis, town_hall_thumbnail
 from cogs.utils.player_data import home_hero_max
+
+if TYPE_CHECKING:
+    from bot import ClashFreak
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +29,7 @@ class LogConfig:
         return isinstance(other, self.__class__) and self.channel_id == other.channel_id and self.type == other.type
 
     def __init__(self, *, bot, record):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.guild_id: int = record["guild_id"]
         self.channel_id: int = record["channel_id"]
         self.interval: timedelta = record["interval"]
@@ -34,11 +38,11 @@ class LogConfig:
         self.detailed: bool = record["detailed"]
 
     @property
-    def guild(self) -> discord.Guild:
+    def guild(self) -> Optional[discord.Guild]:
         return self.bot.get_guild(self.guild_id)
 
     @property
-    def channel(self) -> discord.TextChannel:
+    def channel(self):
         return self.bot.get_channel(self.channel_id)
 
     @property
@@ -48,7 +52,7 @@ class LogConfig:
 
 class BackgroundManagement(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.tags_updater.start()
         self.clan_trophies.start()
         self.bot.coc_events.add_events(self.on_clan_member_join)
@@ -116,11 +120,12 @@ class BackgroundManagement(commands.Cog):
                 timestamp=discord.utils.utcnow(),
             )
             embed.set_author(name=f"{clan.name} - {clan.tag}", icon_url=clan.badge.url)
+            assert self.bot.user is not None
             embed.set_footer(icon_url=self.bot.user.display_avatar.url, text="Last Updated")
             try:
                 await asyncio.sleep(2)
                 channel = self.bot.get_channel(*[n[0] for n in query])
-                message = await channel.fetch_message(*[n[1] for n in query])
+                message = await channel.fetch_message(*[n[1] for n in query])  # type: ignore
                 await message.edit(embed=embed)
             except (discord.Forbidden, discord.NotFound, AttributeError):
                 await self.bot.db.execute("UPDATE clan_trophies_board SET channel_id = NULL WHERE clan_tag = $1", x)
@@ -128,7 +133,8 @@ class BackgroundManagement(commands.Cog):
     async def safe_send_member_logs(self, channel_id, content=None, embed=None):
         try:
             log.debug(f"sending message to {channel_id}")
-            return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
+            with handle_message_parameters(content=content, embed=embed) as params:
+                return await self.bot.http.send_message(channel_id, params=params)
         except (discord.Forbidden, discord.NotFound):
             await self.bot.db.execute("UPDATE clan_member_log SET channel_id = NULL WHERE channel_id = $1", channel_id)
             return
@@ -198,7 +204,8 @@ class BackgroundManagement(commands.Cog):
             return
         try:
             log.debug(f"sending message to {channel_id}")
-            return await self.bot.http.send_message(channel_id, content, embed=embed and embed.to_dict())
+            with handle_message_parameters(content=content, embed=embed) as params:
+                return await self.bot.http.send_message(channel_id, params=params)
         except (discord.Forbidden, discord.NotFound):
             await self.bot.db.execute("UPDATE clan_donation_logs SET toggle = False WHERE channel_id = $1", channel_id)
             return

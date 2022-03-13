@@ -2,17 +2,22 @@ import datetime as dt
 import logging
 import time
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import discord
 import humanize
 import pytz  # type: ignore
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
+from discord.http import handle_message_parameters
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_attacks, war_message
+
+if TYPE_CHECKING:
+    from bot import ClashFreak
 
 log = logging.getLogger("Boards Syncer")
 
@@ -21,7 +26,7 @@ class SyncerHelper:
     __slots__ = ("bot", "clan", "opponent", "channel_id", "message_id", "content", "missed_one", "missed_two")
 
     def __init__(self, bot, **kwargs) -> None:
-        self.bot = bot
+        self.bot: ClashFreak = bot
         data = kwargs.get
         self.clan = kwargs.pop("clan")
         self.opponent = data("opponent")
@@ -38,7 +43,9 @@ class SyncerHelper:
     async def edit_message(self):
         time.sleep(1.5)
         assert self.clan and self.content
-        await self.bot.http.edit_message(self.channel_id, self.message_id, content=None, embed=self.content.to_dict())
+        with handle_message_parameters(embed=self.content) as params:
+            assert self.channel_id and self.message_id
+            await self.bot.http.edit_message(self.channel_id, self.message_id, params=params)
 
     async def update_clan_embed(self):
         try:
@@ -83,7 +90,7 @@ class SyncerHelper:
 
 class BoardSyncer(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.check_clan_games_time.start()
         self.bot.scheduler.add_job(self.clan_embed_update, CronTrigger(minute="45", timezone=self.bot.time_zone))
         self.bot.scheduler.add_job(self.donation_board_update, CronTrigger(minute="15", timezone=self.bot.time_zone))
@@ -208,6 +215,7 @@ class BoardSyncer(commands.Cog):
                     colour=colour,
                     timestamp=discord.utils.utcnow(),
                 )
+                assert self.bot.user
                 embed.set_footer(text="Last updated", icon_url=self.bot.user.display_avatar.url)
                 embed.set_author(name=clan.name, icon_url=clan.badge.url)
                 syncer = SyncerHelper(
@@ -277,9 +285,8 @@ class BoardSyncer(commands.Cog):
         if not details.clan or not details.content:
             return
         try:
-            await self.bot.http.edit_message(
-                details.channel_id, details.message_id, content=None, embed=details.content.to_dict()
-            )
+            with handle_message_parameters(embed=details.content) as params:
+                await self.bot.http.edit_message(details.channel_id, details.message_id, params=params)  # type: ignore
         except discord.HTTPException:
             log.exception(f"Not updating war message for {details.clan.name}({details.clan.tag})")
             return
@@ -295,14 +302,17 @@ class BoardSyncer(commands.Cog):
                         f"War Ended Against: {details.opponent.name}\n\n**One Attack Missed:**\n"
                         f"{details.missed_one}"
                     )
-                    await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
+
+                    with handle_message_parameters(embed=embed) as params:
+                        await self.bot.http.send_message(details.channel_id, params=params)  # type: ignore
 
                 if len(details.missed_two) > 3:
                     embed.description = (
                         f"War Ended Against: {details.opponent.name}\n\n**Two Attacks Missed:**\n"
                         f"{details.missed_two}"
                     )
-                    await self.bot.http.send_message(details.channel_id, content=None, embed=embed.to_dict())
+                    with handle_message_parameters(embed=embed) as params:
+                        await self.bot.http.send_message(details.channel_id, params=params)  # type: ignore
             except discord.HTTPException:
                 log.exception(f"Not updating war message for {details.clan.name}({details.clan.tag})")
                 return
