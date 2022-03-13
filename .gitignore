@@ -18,3 +18,4 @@ tests/secrets.py
 # Personals
 config.py
 !.gitkeep
+*.xlsx
