@@ -57,6 +57,7 @@ class ClashFreak(commands.AutoShardedBot):
             guild_reactions=True,
             members=True,
             emojis=True,
+            message_content=True,
         )
         super().__init__(
             command_prefix=_prefix_callable,
