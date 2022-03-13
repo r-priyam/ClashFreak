@@ -1,4 +1,4 @@
-name: lint
+name: Fomat-Linter
 
 on:
   push:
@@ -6,11 +6,9 @@ on:
     types: [ opened, synchronize ]
 
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v2
 
@@ -24,6 +22,7 @@ jobs:
         run: |
           pip install poetry
           poetry install
+
       - name: Setup node.js
         uses: actions/setup-node@v2
         with:
@@ -32,11 +31,13 @@ jobs:
       - name: Install pyright
         run: |
           npm install -g pyright
+
       - name: Run pyright
         run: |
           # It is OK for the types to not pass at this stage
           # We are just running it as a quick reference check
           pyright || echo "Type checking did not pass"
+
       - name: Run black
         if: ${{ always() && steps.install-deps.outcome == 'success' }}
         run: |
