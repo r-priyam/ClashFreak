@@ -148,7 +148,7 @@ class WarEvents(commands.Cog):
         self.check_clan_war.start()
 
         self.war_tasks = {}
-        self.war_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.war_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.bot.scheduler.add_job(
             self.delete_cwl_data, CronTrigger(day="01", hour="10", minute="00", timezone=self.bot.time_zone)

@@ -20,10 +20,10 @@ class ClanGames(commands.Cog):
         self.boards_checker.start()
 
         self.games_batch_data_update = []
-        self.games_batch_lock_update = asyncio.Lock(loop=bot.loop)
+        self.games_batch_lock_update = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.games_batch_data_insert = []
-        self.games_batch_lock_insert = asyncio.Lock(loop=bot.loop)
+        self.games_batch_lock_insert = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.bot.coc_events_imp.add_events(self.on_clan_member_join)
         self.bot.coc_events_imp.add_events(self.on_clan_member_leave)

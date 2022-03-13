@@ -15,21 +15,21 @@ class LastOnline(commands.Cog):
         self.bot = bot
 
         self.join_batch_data = []
-        self.join_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.join_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.leave_batch_data = []
-        self.leave_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.leave_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.donation_batch_data = []
-        self.donation_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.donation_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
-        self.last_online_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.last_online_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.activity_tracker_batch_data = []
-        self.activity_tracker_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.activity_tracker_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.update_batch_data = []
-        self.update_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.update_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.insert_activity.start()
         self.insert_join_data.start()

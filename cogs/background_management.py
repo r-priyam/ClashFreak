@@ -67,10 +67,10 @@ class BackgroundManagement(commands.Cog):
         self.bot.coc_donation.add_events(*listeners)
 
         self.donation_log_batch_data = []
-        self.donation_log_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.donation_log_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.donation_data_batch = []
-        self.donation_data_batch_lock = asyncio.Lock(loop=bot.loop)
+        self.donation_data_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
 
         self.insert_donation_clan_data.start()
 

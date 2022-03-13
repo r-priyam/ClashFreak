@@ -131,7 +131,7 @@ class Tournament(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
-        self._have_data = asyncio.Event(loop=bot.loop)
+        self._have_data = asyncio.Event(loop=asyncio.get_running_loop())
         self._current_timer = None
         self._task = asyncio.create_task(self.dispatch_timers())
 
