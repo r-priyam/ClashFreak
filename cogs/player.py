@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import contextlib
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import coc
 import discord
+from discord import app_commands
 from discord.ext import commands
 
 from cogs.utils import checks, converters, player_helper
+
+if TYPE_CHECKING:
+    from bot import ClashFreak
 
 
 class PlayerInformation(discord.ui.View):
@@ -51,6 +55,43 @@ class PlayerInformation(discord.ui.View):
         return self
 
 
+class AppPlayerCommand(discord.ui.View):
+    def __init__(self, interaction, player, player_clan, player_troops):
+        super().__init__(timeout=300)
+        self.interaction: discord.Interaction = interaction
+        self.player_embed: Optional[discord.Embed] = player
+        self.clan_embed: Optional[discord.Embed] = player_clan
+        self.player_troops_embed: Optional[discord.Embed] = player_troops
+
+    async def on_timeout(self) -> None:
+        with contextlib.suppress(discord.HTTPException):
+            await self.interaction.edit_original_message(view=None)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id == self.interaction.user.id:
+            return True
+        await interaction.response.send_message("These buttons can't be controlled by you, sorry!", ephemeral=True)
+        return False
+
+    @discord.ui.button(label="Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
+    async def player_info(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.player_embed)
+
+    @discord.ui.button(label="Clan", style=discord.ButtonStyle.gray, emoji="<:clan_castle:761846013623009290>")
+    async def player_clan(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.clan_embed)
+
+    @discord.ui.button(label="Troops", style=discord.ButtonStyle.gray, emoji="<:barracks:773511808173473843>")
+    async def player_troops(self, _, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(embed=self.player_troops_embed)
+
+    @classmethod
+    async def send_message(cls, interaction: discord.Interaction, player, player_clan, player_troops):
+        self = cls(interaction, player, player_clan, player_troops)
+        await interaction.edit_original_message(embed=player, view=self)
+        return self
+
+
 class Player(commands.Cog):
     """All the commands related to a player
 
@@ -65,11 +106,89 @@ class Player(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:
         return discord.PartialEmoji(name="Barbarian", id=763014679139581953)
+
+    async def handle_player_command_args(
+        self,
+        interaction: discord.Interaction,
+        position: Optional[int] = None,
+        tag: Optional[str] = None,
+        member: Optional[discord.Member] = None,
+    ):
+        if (None, None, None) == (tag, position, member):
+            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
+            if not fetch:
+                await interaction.edit_original_message(content="You need to register a player first.")
+                return
+            return fetch["tag"]
+
+        if position:
+            if position < 0 or position == 0:
+                await interaction.edit_original_message(content="Position must be greater than 0.")
+                return
+            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
+            if not fetch:
+                await interaction.edit_original_message(content="You need to register a player first.")
+                return
+            try:
+                player_tag = [n[0] for n in fetch][position - 1]
+            except IndexError:
+                await interaction.edit_original_message(content="Position out of range.")
+            else:
+                return player_tag
+        if tag:
+            return tag
+        if member:
+            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
+            if not fetch:
+                await interaction.edit_original_message(content="You need to register a player first.")
+                return
+            return fetch["tag"]
+
+    async def get_player(self, interaction: discord.Interaction, player_tag: str) -> Optional[coc.Player]:
+        try:
+            player = await self.bot.coc.get_player(player_tag)
+        except coc.NotFound:
+            await interaction.edit_original_message(content="Player not found.")
+            return
+        else:
+            return player
+
+    @app_commands.command(name="player", description="Tells you about the player, player clan and player troops.")
+    @app_commands.describe(position="Database Position")
+    @app_commands.describe(tag="Player Tag")
+    @app_commands.describe(member="Discord Member")
+    async def command_player(
+        self,
+        interaction: discord.Interaction,
+        position: Optional[int] = None,
+        tag: Optional[str] = None,
+        member: Optional[discord.Member] = None,
+    ):
+        if not interaction.response.is_done():
+            await interaction.response.defer(thinking=True)
+
+        if None not in (tag, position, member):
+            await interaction.edit_original_message(content="You can only use one of those at a time.")
+            return
+
+        player_tag = await self.handle_player_command_args(interaction, position, tag, member)
+        if player_tag:
+            player = await self.bot.coc.get_player(player_tag)
+            player_info = await player_helper.command_player(player)
+            player_troops = await player_helper.player_troops(player)
+            if player.clan:
+                clan = await self.bot.coc.get_clan(player.clan.tag)
+                player_clan = await player_helper.player_clan_detail(clan)
+            else:
+                player_clan = discord.Embed(
+                    title="Oops", description="Player isn't in Clan!", colour=discord.Color.red()
+                )
+            await AppPlayerCommand.send_message(interaction, player_info, player_clan, player_troops)
 
     @commands.command(aliases=["p"])
     @checks.start_required_perms()

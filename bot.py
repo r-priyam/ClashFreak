@@ -100,6 +100,7 @@ class ClashFreak(commands.AutoShardedBot):
         self.start_time = datetime.datetime.utcnow()
         self.session = None
         self.error_webhook = None
+        self.ready = False
 
         for extension in initial_extensions:
             try:
@@ -152,7 +153,10 @@ class ClashFreak(commands.AutoShardedBot):
             await ctx.release()
 
     async def on_ready(self):
-        print(f"Started successfully. Current latency is {self.latency * 1000}ms")
+        if not self.ready:
+            self.ready = True
+            await self.tree.sync()
+            print(f"Started successfully. Current latency is {self.latency * 1000}ms")
 
     async def on_command_error(self, ctx, exception):
         try:
