@@ -79,7 +79,6 @@ class ClanView(discord.ui.View):
         return self
 
 
-
 class DonationView(discord.ui.View):
     def __init__(self, ctx, default, ascending, descending):
         super().__init__(timeout=300)
@@ -282,7 +281,6 @@ class Clan(commands.Cog):
 
         clan = await converters.UserClanConverter().convert(ctx, *args)
         return await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
-
 
     @commands.command()
     @checks.bot_required_perms()

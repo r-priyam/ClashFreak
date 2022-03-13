@@ -258,7 +258,7 @@ def human_timedelta(dt, *, source=None, accuracy=3, brief=False, suffix=True):
 
     output = []
     for attr, brief_attr in attrs:
-        elem = getattr(delta, f'{attr}s')
+        elem = getattr(delta, f"{attr}s")
         if not elem:
             continue
 
