@@ -13,7 +13,6 @@ from discord.ext import commands
 from cogs.admin import TabularData
 from cogs.utils import checks, converters, emojis
 from cogs.utils.colours import clan_embed_colour
-from cogs.utils.slash_converters import UserClan
 from cogs.utils.tasks_helper import super_troops_board
 
 
@@ -25,7 +24,7 @@ async def players_data(clan):
     async for player in clan.get_detailed_members():
         e.description += (
             f"{emojis.league[player.league.name]:<} `{player.town_hall:<2} {player.exp_level:<3} "
-            f"{player.name:<15} {player.tag:<11}`\n"
+            f"{player.name:<15} {player.tag:<11}`\n"  # type: ignore
         )
     return e
 
@@ -74,14 +73,11 @@ class ClanView(discord.ui.View):
     @classmethod
     async def send_message(cls, ctx, info, players):
         self = cls(ctx, info, players)
-        if ctx.command_type != "slash":
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-            msg = await ctx.send(embed=embed)
-            self.message = await msg.edit(embed=info, view=self)
-            return self
-
-        self.message = await ctx.send(embed=info, view=self)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        self.message = await msg.edit(embed=info, view=self)
         return self
+
 
 
 class DonationView(discord.ui.View):
@@ -119,13 +115,9 @@ class DonationView(discord.ui.View):
     @classmethod
     async def send_message(cls, ctx, default, ascending, descending):
         self = cls(ctx, default, ascending, descending)
-        if ctx.command_type != "slash":
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-            msg = await ctx.send(embed=embed)
-            self.message = await msg.edit(embed=descending, view=self)
-            return self
-
-        self.message = await ctx.send(embed=descending, view=self)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        self.message = await msg.edit(embed=descending, view=self)
         return self
 
 
@@ -220,15 +212,10 @@ class Clan(commands.Cog):
                 embed.description = "Clan is having 0 members!"
             return embed
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=await clan_compo(clan))
-            return
-
-        clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=await clan_compo(clan))
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
+        message = await ctx.send(embed=embed)
+        return await message.edit(embed=await clan_compo(clan))
 
     @commands.command(aliases=["c"])
     @checks.bot_required_perms()
@@ -293,13 +280,9 @@ class Clan(commands.Cog):
             embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.display_avatar.url)
             return embed
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
-            return
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        return await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
 
-        clan = await UserClan.convert(ctx, args[0])
-        await ClanView.send_message(ctx, await clan_data(clan), await players_data(clan))
 
     @commands.command()
     @checks.bot_required_perms()
@@ -324,15 +307,10 @@ class Clan(commands.Cog):
 
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=await players_data(clan))
-            return
-
-        clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=await players_data(clan))
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
+        message = await ctx.send(embed=embed)
+        return await message.edit(embed=await players_data(clan))
 
     @commands.command()
     @checks.bot_required_perms()
@@ -359,11 +337,7 @@ class Clan(commands.Cog):
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-        else:
-            clan = await UserClan.convert(ctx, args[0])
-
+        clan = await converters.UserClanConverter().convert(ctx, *args)
         colour = await clan_embed_colour(clan.level)  # type: ignore
         players = await clan.get_detailed_members().flatten()  # type: ignore
 
@@ -436,19 +410,14 @@ class Clan(commands.Cog):
 
                 e.description += (
                     f"`{bk_level:<3}{aq_level:<3}{gw_level:<3}{rc_level:<4}{player.town_hall:<3}"
-                    f"{player.name:<17}`\n"
+                    f"{player.name:<17}`\n"  # type: ignore
                 )
                 return e
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=await heroes_data(clan))
-            return
-
-        clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=await heroes_data(clan))
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
+        message = await ctx.send(embed=embed)
+        return await message.edit(embed=await heroes_data(clan))
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
@@ -492,15 +461,10 @@ class Clan(commands.Cog):
             embed.set_footer(icon_url=self.bot.user.display_avatar.url, text=f"Total Members - {clan.member_count}")
             return embed
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=await trophies_data(clan))
-            return
-
-        clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=await trophies_data(clan))
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
+        message = await ctx.send(embed=embed)
+        return await message.edit(embed=await trophies_data(clan))
 
     @commands.command()
     @commands.cooldown(2, 5, commands.BucketType.user)
@@ -531,15 +495,10 @@ class Clan(commands.Cog):
                 embed.set_image(url=clan.badge.url)
             return embed
 
-        if ctx.command_type != "slash":
-            clan = await converters.UserClanConverter().convert(ctx, *args)
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
-            message = await ctx.send(embed=embed)
-            await message.edit(embed=badge_image(clan))
-            return
-
-        clan = await UserClan.convert(ctx, args[0])
-        await ctx.send(embed=badge_image(clan))
+        clan = await converters.UserClanConverter().convert(ctx, *args)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=0xFF3333)
+        message = await ctx.send(embed=embed)
+        return await message.edit(embed=badge_image(clan))
 
     @commands.group()
     async def super(self, ctx):
@@ -630,14 +589,18 @@ class Clan(commands.Cog):
             f'Season Ends On: `{coc.utils.get_season_end().strftime("%d %b %Y")}`'
         )
         if top_donor:
-            data = ""
-            for idx, details in enumerate(top_donor):
-                data += f"{emojis.green_numbers[idx + 1]} `{details[0]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n"
+            data = "".join(
+                f"{emojis.green_numbers[idx + 1]} `{details[0]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n"
+                for idx, details in enumerate(top_donor)
+            )
+
             embed.add_field(name="Top 10 Donations", value=data, inline=False)
         if top_receivers:
-            data = ""
-            for idx, details in enumerate(top_receivers):
-                data += f"{emojis.orange_numbers[idx + 1]} `{details[1]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n"
+            data = "".join(
+                f"{emojis.orange_numbers[idx + 1]} `{details[1]:<6}` `{details[2]:<15}` `{details[3]:<15}`\n"
+                for idx, details in enumerate(top_receivers)
+            )
+
             embed.add_field(name="Top 10 Receives", value=data, inline=False)
         await ctx.send(embed=embed)
         total_data.clear()

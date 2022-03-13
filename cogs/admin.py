@@ -420,32 +420,6 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await self.bot.db.execute(query, guild_id)
         await ctx.send("Success")
 
-    @commands.is_owner()
-    @commands.group(invoke_without_command=True)
-    async def slashcommands(self, ctx):
-        slash_commands = await self.bot.get_slash_commands()
-        table = TabularData()
-        table.set_columns(["Command ID", "Command Name"])
-        table.add_rows([command.get("id"), command.get("name")] for command in slash_commands)
-        await ctx.send(f"```\n{table.render()}```")
-
-    @slashcommands.command()
-    async def sync(self, ctx):
-        command_files = [p.stem for p in Path(".").glob("data/slash_commands/*.json")]
-        total_commands = []
-        for file in command_files:
-            with open(f"data/slash_commands/{file}.json", "r") as command_file:
-                total_commands.extend(orjson.loads(command_file.read())["commands"])
-
-        payload = orjson.loads(orjson.dumps(total_commands, option=orjson.OPT_INDENT_2).decode("utf-8"))
-        try:
-            await self.bot.bulk_upsert_slash_commands(payload)
-        except Exception as exc:
-            error = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
-            await ctx.send(error)
-        else:
-            await ctx.send(f"Successfully synced {len(payload)} global slash commands.")
-
 
 def setup(bot):
     bot.add_cog(Admin(bot))

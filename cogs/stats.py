@@ -114,10 +114,6 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
         await self.register_command(ctx)
 
     @commands.Cog.listener()
-    async def on_slash_command_completion(self, ctx):
-        await self.register_command(ctx)
-
-    @commands.Cog.listener()
     async def on_socket_event_type(self, event_type):
         self.bot.socket_stats[event_type] += 1
 

@@ -12,7 +12,6 @@ from discord.ext import commands
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
-from cogs.utils.slash import Cooldown, SlashCommand, SlashContext
 
 log = logging.getLogger()
 sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
@@ -71,8 +70,6 @@ class ClashFreak(commands.AutoShardedBot):
             enable_debug_events=True,
         )
         self.version = "v3.5"
-        self.bot = self
-        # trust me my slash commands setup is a mess...
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
@@ -83,7 +80,6 @@ class ClashFreak(commands.AutoShardedBot):
         self.maintenance = False
         self.clan_games = False
         self.persistent_views_added = False
-        self.slash_commands_ready = False
 
         self.coc = kwargs.pop("coc")
         self.coc_war = kwargs.pop("coc_war")
@@ -164,41 +160,6 @@ class ClashFreak(commands.AutoShardedBot):
             await self.invoke(ctx)
         finally:
             await ctx.release()
-
-    #  slash commands stuff
-    async def get_slash_commands(self):
-        assert self.application_id
-        return await self.http.get_global_commands(self.application_id)
-
-    async def bulk_upsert_slash_commands(self, payload):
-        if self.application_id:
-            return await self.http.bulk_upsert_global_commands(self.application_id, payload)
-
-    async def process_slash_commands(self, interaction):
-        ctx = SlashContext(self, interaction)
-
-        if not ctx.command:
-            return
-
-        if await Cooldown(self, ctx, ctx.command).apply_cooldown(ctx) is False:
-            return
-
-        await SlashCommand().__call__(ctx)
-
-    async def on_interaction(self, interaction):
-        if interaction.type != discord.InteractionType.application_command:
-            return
-        print(interaction.data)
-        if str(interaction.channel.type) == "private":
-            await interaction.response.send_message(content="Bot commands can't be used in DMs!", ephemeral=True)
-            return
-
-        if interaction.user.id in self.blacklisted:
-            await interaction.response.send_message(content="You are blocked from using bot commands!", ephemeral=True)
-            return
-
-        await interaction.response.defer()
-        await self.process_slash_commands(interaction)
 
     async def on_ready(self):
         print(f"Started successfully. Current latency is {self.latency * 1000}ms")

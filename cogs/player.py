@@ -8,7 +8,6 @@ import discord
 from discord.ext import commands
 
 from cogs.utils import checks, converters, player_helper
-from cogs.utils.slash_converters import UserPlayer
 
 
 class PlayerInformation(discord.ui.View):
@@ -46,13 +45,9 @@ class PlayerInformation(discord.ui.View):
     @classmethod
     async def send_message(cls, ctx, player, player_clan, player_troops):
         self = cls(ctx, player, player_clan, player_troops)
-        if ctx.command_type != "slash":
-            embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-            msg = await ctx.send(embed=embed)
-            self.message = await msg.edit(embed=player, view=self)
-            return self
-
-        self.message = await ctx.send(embed=player, view=self)
+        embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
+        msg = await ctx.send(embed=embed)
+        self.message = await msg.edit(embed=player, view=self)
         return self
 
 
@@ -100,10 +95,7 @@ class Player(commands.Cog):
 
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
-        if ctx.command_type != "slash":
-            player = await converters.UserPlayerConverter().convert(ctx, *args)
-        else:
-            player = await UserPlayer().convert(ctx, args[0])
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
         if not isinstance(player, coc.Player):
             return
 
@@ -138,16 +130,10 @@ class Player(commands.Cog):
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-        if ctx.command_type != "slash":
-            player = await converters.UserPlayerConverter().convert(ctx, *args)
-            message = await ctx.send(embed=embed)
-            data = await player_helper.player_troops(player)
-            await message.edit(embed=data)
-            return
-
-        player = await UserPlayer().convert(ctx, args[0])
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
+        message = await ctx.send(embed=embed)
         data = await player_helper.player_troops(player)
-        await ctx.send(embed=data)
+        return await message.edit(embed=data)
 
     @commands.command(aliases=["u"])
     async def upgrades(self, ctx, *args):
@@ -171,16 +157,10 @@ class Player(commands.Cog):
         Wondering what's `Database Position`? Run `{prefix}help database` for the help.
         """
         embed = discord.Embed(description="Fetching Data <a:loading:784651381419409408>", colour=ctx.green)
-        if ctx.command_type != "slash":
-            player = await converters.UserPlayerConverter().convert(ctx, *args)
-            message = await ctx.send(embed=embed)
-            data = await player_helper.player_troops_checker(player)
-            await message.edit(embed=data)
-            return
-
-        player = await UserPlayer().convert(ctx, args[0])
+        player = await converters.UserPlayerConverter().convert(ctx, *args)
+        message = await ctx.send(embed=embed)
         data = await player_helper.player_troops_checker(player)
-        await ctx.send(embed=data)
+        return await message.edit(embed=data)
 
 
 def setup(bot):

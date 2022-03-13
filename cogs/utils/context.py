@@ -78,22 +78,19 @@ class Context(commands.Context):
         self._db = None
         self.green = 0x4C9A48
         self.red = 0xFF3333
-        self.command_type = "normal"
         self.error_helper = EmbedHelper(self.bot)
 
     async def entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
         output = ["```"]
-        for name, entry in entries:
-            output.append(f"{name:<{width}}: {entry}")
+        output.extend(f"{name:<{width}}: {entry}" for name, entry in entries)
         output.append("```")
         await self.send("\n".join(output))
 
     async def indented_entry_to_code(self, entries):
         width = max(len(a) for a, b in entries)
         output = ["```"]
-        for name, entry in entries:
-            output.append(f"\u200b{name:>{width}}: {entry}")
+        output.extend(f"\u200b{name:>{width}}: {entry}" for name, entry in entries)
         output.append("```")
         await self.send("\n".join(output))
 
