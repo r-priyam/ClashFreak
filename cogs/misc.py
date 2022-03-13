@@ -313,7 +313,7 @@ class Misc(commands.Cog):
         <:bluearrow:783289640945713192>`{prefix}invite`"""
 
         e = discord.Embed(
-            description=f"As of 26 Feburary 2022, bot is private as I stopped working on this bot. "
+            description=f"As of 26 February 2022, bot is private as I stopped working on this bot. "
             f"It will keep running in those servers in which it was added before this. But, do note that if you kick "
             f"the bot then you can't add back again. Peace✌️",
             colour=0x1FAAEA,
