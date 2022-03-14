@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import asyncio
 
 import coc
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import checks
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import ClanConverter
@@ -17,7 +20,7 @@ class Setup(commands.Cog):
     """Automation related commands to make things automatic."""
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:
@@ -53,7 +56,7 @@ class StartCommands(commands.Cog, name="Start"):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @staticmethod
     async def already_running_error(ctx, check: int, clan: coc.Clan, detail: str) -> None:

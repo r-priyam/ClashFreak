@@ -11,6 +11,7 @@ import coc
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.paginator import Pages, SimplePageSource
 from cogs.utils.time_danny import human_timedelta
@@ -30,7 +31,7 @@ help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+h
 
 
 class CommandSelectMenu(discord.ui.Select):
-    def __init__(self, bot: commands.Bot, commands: List[commands.Command], prefix, emoji) -> None:
+    def __init__(self, bot: ClashFreak, commands: List[commands.Command], prefix, emoji) -> None:
         super().__init__(
             placeholder="Select a command...",
             min_values=1,
@@ -68,7 +69,7 @@ class CommandSelectMenu(discord.ui.Select):
 
 
 class HelpSelectMenu(discord.ui.Select["HelpView"]):
-    def __init__(self, bot: commands.Bot, cog: List[commands.Cog], prefix) -> None:
+    def __init__(self, bot: ClashFreak, cog: List[commands.Cog], prefix) -> None:
         super().__init__(
             placeholder="Select a category...",
             min_values=1,
@@ -281,7 +282,7 @@ class Misc(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         bot.invite = self.invite_link
         self._original_help_command = bot.help_command
         bot.help_command = MyHelp()

@@ -1,15 +1,14 @@
+from __future__ import annotations
+
 import asyncio
 import datetime
 import logging
-from typing import TYPE_CHECKING
 
 import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-if TYPE_CHECKING:
-    from bot import ClashFreak
-
+from bot import ClashFreak
 from cogs.utils.war_events_helper import war_attacks, war_message
 
 log = logging.getLogger(__name__)

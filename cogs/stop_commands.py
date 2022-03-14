@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
 
@@ -34,7 +37,7 @@ class StopCommands(commands.Cog, name="Stop"):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @commands.group()
     async def stop(self, ctx):

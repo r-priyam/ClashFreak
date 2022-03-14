@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import traceback
@@ -7,12 +9,14 @@ import asyncpg
 import coc
 from discord.ext import commands, tasks
 
+from bot import ClashFreak
+
 log = logging.getLogger(__name__)
 
 
 class LastOnline(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
         self.join_batch_data = []
         self.join_batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())

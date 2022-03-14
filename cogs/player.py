@@ -1,17 +1,15 @@
 from __future__ import annotations
 
 import contextlib
-from typing import TYPE_CHECKING, Optional
+from typing import Optional
 
 import coc
 import discord
 from discord import app_commands
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import checks, converters, player_helper
-
-if TYPE_CHECKING:
-    from bot import ClashFreak
 
 
 class PlayerInformation(discord.ui.View):

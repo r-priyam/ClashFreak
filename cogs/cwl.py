@@ -11,6 +11,7 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
+from bot import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanWarLeagueConverter, UserClanWarLeagueGroupConverter
@@ -191,7 +192,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:

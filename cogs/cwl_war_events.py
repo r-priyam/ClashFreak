@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import traceback
@@ -7,6 +9,7 @@ import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
+from bot import ClashFreak
 from cogs.utils.war_events_helper import cwl_end_message, cwl_prep_message, cwl_war_message
 
 log = logging.getLogger(__name__)
@@ -21,7 +24,7 @@ async def war_rounds(clan_tags, opponent_tag):
 # noinspection PyBroadException
 class CwlWarEvents(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.check_cwl_war.start()
         self.update_cwl_war_message.start()
         self.update_cwl_end_message.start()

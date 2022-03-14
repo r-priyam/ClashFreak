@@ -10,6 +10,7 @@ import coc
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.admin import TabularData
 from cogs.utils import checks, converters, emojis
 from cogs.utils.colours import clan_embed_colour
@@ -152,7 +153,7 @@ class Clan(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:

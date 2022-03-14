@@ -10,12 +10,12 @@ import time
 import traceback
 from contextlib import redirect_stdout
 from datetime import datetime
-from pathlib import Path
 
 import discord
-import orjson
 from discord.ext import commands
 from discord.utils import _string_width
+
+from bot import ClashFreak
 
 
 class TabularData:
@@ -77,7 +77,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     """Admin-only commands that make the bot dynamic."""
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self._last_result = None
         self.sessions = set()
 

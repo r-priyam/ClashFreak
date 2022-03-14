@@ -4,6 +4,8 @@ import discord
 import orjson
 from discord.ext import commands
 
+from bot import ClashFreak
+
 
 class FaqSelect(discord.ui.Select):
     def __init__(self) -> None:
@@ -61,7 +63,7 @@ class FaqView(discord.ui.View):
 
 class Support(commands.Cog):
     def __init__(self, bot) -> None:
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @commands.is_owner()
     @commands.command()

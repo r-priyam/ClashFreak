@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import datetime
 import gc
@@ -14,6 +16,7 @@ import psutil
 from discord.ext import commands, menus, tasks
 from tabulate import tabulate
 
+from bot import ClashFreak
 from cogs.admin import TabularData
 from cogs.utils import time_danny
 
@@ -55,7 +58,7 @@ def object_at(addr):
 # noinspection PyProtectedMember,PyBroadException
 class Stats(commands.Cog, command_attrs=dict(hidden=True)):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.process = psutil.Process()
         self._batch_lock = asyncio.Lock(loop=asyncio.get_running_loop())
         self._data_batch = []

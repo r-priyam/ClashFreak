@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import time
@@ -7,13 +9,15 @@ import coc
 import discord
 from discord.ext import commands, tasks
 
+from bot import ClashFreak
+
 log = logging.getLogger(__name__)
 
 
 # noinspection PyBroadException
 class ClanGames(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
         self.clan_games_event_adder.start()
         self.update_cg_data.start()

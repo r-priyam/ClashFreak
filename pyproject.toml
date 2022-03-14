@@ -45,5 +45,5 @@ combine_star = true
 line_length = 120
 
 [tool.taskipy.tasks]
-format = 'black . --line-length=120 --target-version=py39'
+format = 'isort . | black .'
 start = 'python launcher.py'

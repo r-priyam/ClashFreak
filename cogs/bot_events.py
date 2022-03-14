@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import coc
 import discord
 from discord.ext import commands, tasks
 
 import config
+from bot import ClashFreak
 from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 
@@ -29,7 +32,7 @@ If you want to help me with the hosting cost:
 
 class BotEvents(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.stats.start()
         listeners = (self.on_maintenance, self.on_maintenance_completion, self.on_season_start)
         self.bot.coc_events.add_events(*listeners)

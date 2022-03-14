@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from typing import Optional
 import random
+from typing import Optional
 
 import coc
 import discord
@@ -9,6 +9,7 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
+from bot import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanConverter, UserWarConverter
 from cogs.utils.time_danny import format_relative, human_timedelta
@@ -166,7 +167,7 @@ class War(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:

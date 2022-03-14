@@ -1,23 +1,23 @@
+from __future__ import annotations
+
 import asyncio
 import copy
 import itertools
 import logging
 import time
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Optional
+from typing import Optional
 
 import coc
 import discord
 from discord.ext import commands, tasks
 from discord.http import handle_message_parameters
 
+from bot import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
 from cogs.utils.emojis import heroes, labels, league, position, town_hall_emojis, town_hall_thumbnail
 from cogs.utils.player_data import home_hero_max
-
-if TYPE_CHECKING:
-    from bot import ClashFreak
 
 log = logging.getLogger(__name__)
 

@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from discord.ext import commands
 from matplotlib.dates import DateFormatter
 
+from bot import ClashFreak
 from cogs.utils.converters import ActivityBarConverter, ActivityLineConverter
 
 log = logging.getLogger(__name__)
@@ -23,7 +24,7 @@ class Activity(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:

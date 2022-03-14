@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 
 import asyncpg
@@ -5,6 +7,7 @@ import coc
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter, PlayerConverter
 
@@ -65,7 +68,7 @@ class Add(commands.Cog, name="Profile"):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @property
     def display_emoji(self) -> discord.PartialEmoji:
@@ -179,7 +182,7 @@ class Add(commands.Cog, name="Profile"):
 
 class Remove(commands.Cog, name="Remove"):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @commands.group()
     async def remove(self, ctx):
@@ -245,7 +248,7 @@ class Remove(commands.Cog, name="Remove"):
 
 class ForceAdd(commands.Cog, name="ForceAdd"):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @commands.group()
     async def forcelink(self, ctx):
@@ -389,7 +392,7 @@ class ForceAdd(commands.Cog, name="ForceAdd"):
 
 class ForceRemove(commands.Cog, name="ForceRemove"):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
 
     @commands.group()
     async def forceremove(self, ctx):

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import time
@@ -8,12 +10,14 @@ from apscheduler.triggers.cron import CronTrigger
 from coc import utils
 from discord.ext import commands
 
+from bot import ClashFreak
+
 log = logging.getLogger(__name__)
 
 
 class DataSyncer(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.bot.scheduler.add_job(
             self.reset_clan_games,
             CronTrigger(day="22", hour="11", minute="00", second="00", timezone=self.bot.time_zone),

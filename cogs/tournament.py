@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import datetime
 import logging
@@ -6,6 +8,7 @@ import asyncpg
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import checks, emojis, player_data, time_danny
 from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
 from cogs.utils.helper_classes import Verification
@@ -130,7 +133,7 @@ class Tournament(commands.Cog):
     """
 
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self._have_data = asyncio.Event(loop=asyncio.get_running_loop())
         self._current_timer = None
         self._task = asyncio.create_task(self.dispatch_timers())
@@ -145,7 +148,7 @@ class Tournament(commands.Cog):
     async def get_active_timer(self, *, connection=None, days=7):
         query = """SELECT * FROM tournaments WHERE end_time < (CURRENT_DATE + $1::interval) AND active IS TRUE ORDER BY
                 end_time LIMIT 1"""
-        con = connection or self.bot.pool
+        con = connection or self.bot.db
 
         record = await con.fetchrow(query, datetime.timedelta(days=days))
         return Timer(record=record) if record else None

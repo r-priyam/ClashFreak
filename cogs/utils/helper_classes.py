@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import random
 
 import discord
 from discord.ext import commands
 
+from bot import ClashFreak
 from cogs.utils import emojis
-
 
 VERIFICATION_MESSAGE = """**Clan Verification**
 Please set {label_emoji} **{label}** in your clan labels to verify that you are the Leader/Co-Leader of the clan and to verify the clan for this server.
@@ -23,7 +25,7 @@ After linking an account just run any start command again and it will verify aut
 
 class EmbedHelper:
     def __init__(self, bot):
-        self.bot = bot
+        self.bot: ClashFreak = bot
         self.timestamp = discord.utils.utcnow()
 
     @staticmethod
