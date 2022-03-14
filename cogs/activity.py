@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from io import BytesIO
 
@@ -160,5 +162,5 @@ class Activity(commands.Cog):
             pass
 
 
-def setup(bot):
-    bot.add_cog(Activity(bot))
+async def setup(bot):
+    await bot.add_cog(Activity(bot))

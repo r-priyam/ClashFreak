@@ -587,6 +587,6 @@ class StartCommands(commands.Cog, name="Start"):
         await self.start_message(ctx, clan, "Clan Super Troops Board", "Per 2 Hours")
 
 
-def setup(bot):
-    bot.add_cog(StartCommands(bot))
-    bot.add_cog(Setup(bot))
+async def setup(bot):
+    await bot.add_cog(StartCommands(bot))
+    await bot.add_cog(Setup(bot))

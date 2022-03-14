@@ -280,5 +280,5 @@ class Player(commands.Cog):
         return await message.edit(embed=data)
 
 
-def setup(bot):
-    bot.add_cog(Player(bot))
+async def setup(bot):
+    await bot.add_cog(Player(bot))

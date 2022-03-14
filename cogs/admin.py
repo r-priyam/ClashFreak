@@ -117,7 +117,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.is_owner()
     async def load(self, ctx, *, module):
         try:
-            self.bot.load_extension(module)
+            await self.bot.load_extension(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
@@ -127,7 +127,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.is_owner()
     async def unload(self, ctx, *, module):
         try:
-            self.bot.unload_extension(module)
+            await self.bot.unload_extension(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
@@ -136,7 +136,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     @commands.group(name="reload", hidden=True, invoke_without_command=True)
     async def _reload(self, ctx, *, module):
         try:
-            self.bot.reload_extension(module)
+            await self.bot.reload_extension(module)
         except commands.ExtensionError as e:
             await ctx.send(f"{e.__class__.__name__}: {e}")
         else:
@@ -161,11 +161,11 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         ret.sort(reverse=True)
         return ret
 
-    def reload_or_load_extension(self, module):
+    async def reload_or_load_extension(self, module):
         try:
-            self.bot.reload_extension(module)
+            await self.bot.reload_extension(module)
         except commands.ExtensionNotLoaded:
-            self.bot.load_extension(module)
+            await self.bot.load_extension(module)
 
     @_reload.command(name="all", hidden=True)
     async def _reload_all(self, ctx):
@@ -203,7 +203,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
                         statuses.append((ctx.tick(True), module))
             else:
                 try:
-                    self.reload_or_load_extension(module)
+                    await self.reload_or_load_extension(module)
                 except commands.ExtensionError:
                     statuses.append((ctx.tick(False), module))
                 else:
@@ -396,6 +396,7 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id) VALUES ($1)""", guild_id)
         self.bot.blacklisted_guilds.append(guild_id)
         try:
+            assert guild
             await guild.leave()
         except AttributeError:
             pass
@@ -421,5 +422,5 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         await ctx.send("Success")
 
 
-def setup(bot):
-    bot.add_cog(Admin(bot))
+async def setup(bot):
+    await bot.add_cog(Admin(bot))

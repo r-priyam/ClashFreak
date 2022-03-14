@@ -556,5 +556,5 @@ class War(commands.Cog):
         await message.edit(embed=embed)
 
 
-def setup(bot):
-    bot.add_cog(War(bot))
+async def setup(bot):
+    await bot.add_cog(War(bot))

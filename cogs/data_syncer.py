@@ -159,5 +159,5 @@ class DataSyncer(commands.Cog):
         await self.bot.db.execute(query)
 
 
-def setup(bot):
-    bot.add_cog(DataSyncer(bot))
+async def setup(bot):
+    await bot.add_cog(DataSyncer(bot))

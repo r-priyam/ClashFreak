@@ -655,5 +655,5 @@ class Clan(commands.Cog):
         await ctx.send(f"```\n{table.render()}```")
 
 
-def setup(bot):
-    bot.add_cog(Clan(bot))
+async def setup(bot):
+    await bot.add_cog(Clan(bot))

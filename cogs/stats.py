@@ -805,11 +805,11 @@ class Stats(commands.Cog, command_attrs=dict(hidden=True)):
             await ctx.send(page)
 
 
-def setup(bot):
+async def setup(bot):
     if not hasattr(bot, "command_stats"):
         bot.command_stats = Counter()
 
     if not hasattr(bot, "socket_stats"):
         bot.socket_stats = Counter()
 
-    bot.add_cog(Stats(bot))
+    await bot.add_cog(Stats(bot))

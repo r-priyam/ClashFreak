@@ -211,5 +211,5 @@ class LastOnline(commands.Cog):
         await self.bot.get_channel(837216565065285682).send(full_traceback)
 
 
-def setup(bot):
-    bot.add_cog(LastOnline(bot))
+async def setup(bot):
+    await bot.add_cog(LastOnline(bot))

@@ -71,8 +71,8 @@ class Support(commands.Cog):
         await FaqView.start(ctx)
 
 
-def setup(bot):
+async def setup(bot):
     if not bot.persistent_views_added:
         bot.add_view(FaqView())
         bot.persistent_views_added = True
-    bot.add_cog(Support(bot))
+    await bot.add_cog(Support(bot))

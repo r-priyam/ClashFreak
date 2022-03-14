@@ -380,5 +380,5 @@ class WarEvents(commands.Cog):
             log.exception("failed to run war syncer.", exc)
 
 
-def setup(bot):
-    bot.add_cog(WarEvents(bot))
+async def setup(bot):
+    await bot.add_cog(WarEvents(bot))

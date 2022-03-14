@@ -19,7 +19,6 @@ sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[Keyboa
 initial_extensions = [
     "cogs.activity",
     "cogs.admin",
-    "cogs.api_reporter",
     "cogs.background_management",
     "cogs.boards_syncer",
     "cogs.bot_events",
@@ -102,12 +101,6 @@ class ClashFreak(commands.AutoShardedBot):
         self.error_webhook = None
         self.ready = False
 
-        for extension in initial_extensions:
-            try:
-                self.load_extension(extension)
-            except Exception:
-                traceback.print_exc()
-
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
         member = guild.get_member(member_id)
@@ -165,6 +158,11 @@ class ClashFreak(commands.AutoShardedBot):
             token=config.error_hook_token,
             session=self.session,
         )
+        for extension in initial_extensions:
+            try:
+                await self.load_extension(extension)
+            except Exception:
+                traceback.print_exc()
 
     async def on_command_error(self, ctx, exception):
         try:

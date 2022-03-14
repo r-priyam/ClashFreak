@@ -248,5 +248,5 @@ class BotEvents(commands.Cog):
         await self.bot.db.execute(query)
 
 
-def setup(bot):
-    bot.add_cog(BotEvents(bot))
+async def setup(bot):
+    await bot.add_cog(BotEvents(bot))

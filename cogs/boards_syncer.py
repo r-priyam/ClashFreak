@@ -408,5 +408,5 @@ class BoardSyncer(commands.Cog):
         log.info(f"Finished super troops board update in {humanize.naturaldelta(dt.timedelta(milliseconds=ms))}")
 
 
-def setup(bot):
-    bot.add_cog(BoardSyncer(bot))
+async def setup(bot):
+    await bot.add_cog(BoardSyncer(bot))

@@ -5,7 +5,6 @@ import random
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
 from cogs.utils import emojis
 
 VERIFICATION_MESSAGE = """**Clan Verification**
@@ -25,7 +24,7 @@ After linking an account just run any start command again and it will verify aut
 
 class EmbedHelper:
     def __init__(self, bot):
-        self.bot: ClashFreak = bot
+        self.bot = bot
         self.timestamp = discord.utils.utcnow()
 
     @staticmethod

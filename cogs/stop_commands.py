@@ -337,5 +337,5 @@ class StopCommands(commands.Cog, name="Stop"):
         await self.success_embed(ctx, clan, "Clan Super Troops Board", fetch["channel_id"])
 
 
-def setup(bot):
-    bot.add_cog(StopCommands(bot))
+async def setup(bot):
+    await bot.add_cog(StopCommands(bot))

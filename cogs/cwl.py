@@ -951,5 +951,5 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
             return
 
 
-def setup(bot):
-    bot.add_cog(ClanWarLeague(bot))
+async def setup(bot):
+    await bot.add_cog(ClanWarLeague(bot))

@@ -525,8 +525,8 @@ class ForceRemove(commands.Cog, name="ForceRemove"):
         await ctx.send(embed=embed)
 
 
-def setup(bot):
-    bot.add_cog(Add(bot))
-    bot.add_cog(Remove(bot))
-    bot.add_cog(ForceAdd(bot))
-    bot.add_cog(ForceRemove(bot))
+async def setup(bot):
+    await bot.add_cog(Add(bot))
+    await bot.add_cog(Remove(bot))
+    await bot.add_cog(ForceAdd(bot))
+    await bot.add_cog(ForceRemove(bot))

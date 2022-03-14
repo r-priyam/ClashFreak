@@ -1037,5 +1037,5 @@ class Tournament(commands.Cog):
             await ctx.send(f"Successfully edited the requirements for the `Tournament ID: {tournament_id}`")
 
 
-def setup(bot):
-    bot.add_cog(Tournament(bot))
+async def setup(bot):
+    await bot.add_cog(Tournament(bot))
