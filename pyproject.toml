@@ -30,10 +30,8 @@ build-backend = "poetry.core.masonry.api"
 requires = ["poetry-core>=1.0.0"]
 
 [tool.pyright]
-exclude = ["**/__pycache__"]
-pythonVersion = "3.9"
-reportUnnecessaryTypeIgnoreComment = true
-typeCheckingMode = "basic"
+reportInvalidStringEscapeSequence = false
+reportMissingImports = false
 
 [tool.black]
 line-length = 120
