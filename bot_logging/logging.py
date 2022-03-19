@@ -30,11 +30,11 @@ class WebhookHandler(logging.Handler):
         self.format(record)
 
         message = f'{record.message}\n{record.exc_text or ""}'
-        message = message[:1987] + "..." if len(message) > 1987 else message
+        message = f'{message[:1987]}...' if len(message) > 1987 else message
 
         self._webhook_logger.log(
             discord.Embed(
-                colour=self._colours.get(record.levelno, discord.Embed.Empty),
+                colour=self._colours.get(record.levelno, discord.Colour.default()),
                 title=record.name,
                 description=codeblock(message, language="py"),
                 timestamp=discord.utils.utcnow(),
