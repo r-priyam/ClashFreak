@@ -306,13 +306,15 @@ class StartCommands(commands.Cog):
         ]
     )
     async def start_command(self, interaction: discord.Interaction, types: Choice[int], tag: str):
-        if isinstance(interaction.channel, discord.channel.DMChannel):
-            return await interaction.response.send_message('This command can only be used in a server.')
-        if interaction.channel and interaction.channel.type in ("news_thread", "public_thread", "private_thread"):
-            return await interaction.edit_original_message(content="This command is not available in this channel.")
+        if not isinstance(interaction.channel, discord.channel.TextChannel):
+            return await interaction.response.send_message(
+                'This command can only be used in a server text channel.', ephemeral=True
+            )
 
         if not interaction.user.guild_permissions.manage_guild:  # type: ignore
-            return await interaction.response.send_message('You need the Manage Server permission to use this command.')
+            return await interaction.response.send_message(
+                'You need the Manage Server permission to use this command.', ephemeral=True
+            )
 
         self.interaction = interaction
         self.clan_tag = tag
