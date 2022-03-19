@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from typing import Optional
 
 import discord
 from discord.ext import commands
@@ -39,10 +40,8 @@ class ClanWarLeagueHelper:
         self._war_tags = war_tags
 
     @classmethod
-    def cwl_data(cls, ctx, war, war_tags: list = None):
-        if not war_tags:
-            return cls(ctx, war)
-        return cls(ctx, war, war_tags)
+    def cwl_data(cls, ctx, war, war_tags: Optional[list] = None):
+        return cls(ctx, war, war_tags) if war_tags else cls(ctx, war)
 
     @property
     def opponent_tag(self) -> str:
@@ -204,8 +203,8 @@ CLAN_LABELS = [
 
 
 class Verification:
-    def __init__(self, ctx, clan, fetch_clan) -> None:
-        self.ctx = ctx
+    def __init__(self, interaction: discord.Interaction, clan, fetch_clan) -> None:
+        self.interaction = interaction
         self.guild_id = fetch_clan.get("guild_id")
         self.label = fetch_clan.get("label")
         self.state = fetch_clan.get("state")
@@ -216,42 +215,43 @@ class Verification:
     async def verify_guild(self) -> bool:
         if not self.guild_id:
             return False
-        if self.ctx.guild.id == self.guild_id and self.state:
+        if self.interaction.guild_id == self.guild_id and self.state:
             return True
-        if self.ctx.guild.id == self.guild_id and self.label in self.clan_labels:
+        if self.interaction.guild_id == self.guild_id and self.label in self.clan_labels:
             await self.verification_inserter(
-                self.ctx.guild.name, self.ctx.guild.id, self.clan.name, self.clan.tag, True, None, report=True
+                self.interaction.guild.name, self.interaction.guild_id, self.clan.name, self.clan.tag, True, None, report=True  # type: ignore
             )
             return True
         return False
 
     async def verify_player(self) -> bool:
         query = """SELECT tag FROM players WHERE user_id = $1"""
-        fetch = await self.ctx.db.fetch(query, self.ctx.author.id)
+        fetch = await self.interaction.client.db.fetch(query, self.interaction.user.id)  # type: ignore
         if not fetch:
             return False
 
-        async for player in self.ctx.coc.get_players((n[0] for n in fetch)):
+        async for player in self.interaction.client.coc.get_players((n[0] for n in fetch)):  # type: ignore
             return bool(
-                player.clan and str(player.role) in ("Leader", "Co-Leader") and player.clan.tag == self.clan.tag
+                player.clan and str(player.role) in {"Leader", "Co-Leader"} and player.clan.tag == self.clan.tag
             )
+
         return False
 
     async def label_generator(self) -> str:
-        if self.label and self.ctx.guild.id == self.guild_id:
+        if self.label and self.interaction.guild_id == self.guild_id:
             return self.label
         remaining = [x for x in CLAN_LABELS + self.clan_labels if x not in CLAN_LABELS or x not in self.clan_labels]
         self.label = random.choice(remaining)
         await self.verification_inserter(
-            self.ctx.guild.name,
-            self.ctx.guild.id,
+            self.interaction.guild.name,  # type: ignore
+            self.interaction.guild_id,
             self.clan.name,
             self.clan.tag,
             False,
             self.label,
             report=False,
         )
-        self.ctx.bot.dispatch("verification_request", self.ctx, self.clan, self.clan_labels, self.label)
+        self.interaction.client.dispatch("verification_request", self.interaction, self.clan, self.clan_labels, self.label)
         return self.label
 
     async def verification_send(self):
@@ -260,10 +260,8 @@ class Verification:
         e.title = self.clan.name
         e.url = self.clan.share_link
         e.set_thumbnail(url=self.clan.badge.small)
-        e.description = VERIFICATION_MESSAGE.format(
-            label_emoji=emojis.labels[self.label], label=self.label, clan=self.clan, prefix=self.ctx.prefix
-        )  # noqa
-        await self.ctx.send(embed=e)
+        e.description = VERIFICATION_MESSAGE.format(label_emoji=emojis.labels[self.label], label=self.label, clan=self.clan, prefix='@Clash Freak')  # noqa
+        await self.interaction.edit_original_message(embed=e)
 
     async def verification_inserter(self, *args, **kwargs):
         query = """INSERT INTO clan_ver_conf (guild_name, guild_id, clan_name, clan_tag, state, label)
@@ -271,12 +269,12 @@ class Verification:
                    excluded.guild_name, guild_id = excluded.guild_id, clan_name = excluded.clan_name, state =
                    excluded.state, label = excluded.label
                 """
-        await self.ctx.db.execute(query, *args)
+        await self.interaction.client.db.execute(query, *args)  # type: ignore
         if kwargs.pop("report"):
-            self.ctx.bot.dispatch("verification_completion", self.ctx, self.clan, self.clan_labels, self.label)
+            self.interaction.client.dispatch("verification_completion", self.interaction, self.clan, self.clan_labels, self.label)
 
     async def verification_check(self) -> bool:
-        if self.ctx.author.id in (554882868091027456, 753235286066200596):
+        if self.interaction.user.id in (554882868091027456, 753235286066200596):
             return True
         if await self.verify_guild():
             return True
@@ -286,9 +284,9 @@ class Verification:
         return False
 
     @classmethod
-    async def verify(cls, ctx, clan):
+    async def verify(cls, interaction: discord.Interaction, clan):
         query = """SELECT guild_id, label, state FROM clan_ver_conf WHERE clan_tag = $1"""
-        fetch = await ctx.db.fetchrow(query, clan.tag)
+        fetch = await interaction.client.db.fetchrow(query, clan.tag)  # type: ignore
         if clan.member_count == 0:
             raise commands.BadArgument("Clan has 0 members. Please check your tag!")
-        return cls(ctx, clan, dict(fetch) if fetch else {})
+        return cls(interaction, clan, dict(fetch) if fetch else {})

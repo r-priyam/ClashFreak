@@ -39,6 +39,7 @@ initial_extensions = [
     "cogs.war_events",
     "cogs.tournament",
     "cogs.support",
+    'cogs.start_slash'
 ]
 
 

@@ -206,14 +206,14 @@ class BotEvents(commands.Cog):
             session=self.bot.session,
         )
 
-    async def verification_state(self, e, ctx, clan, raw_labels, verification_label):
+    async def verification_state(self, e, interaction: discord.Interaction, clan, raw_labels, verification_label):
         clan_labels = "".join(f"{labels[x]} {x}\n" for x in raw_labels)
         e.timestamp = discord.utils.utcnow()
-        e.add_field(name="Guild Name", value=ctx.guild.name)
-        e.add_field(name="Guild ID", value=ctx.guild.id)
+        e.add_field(name="Guild Name", value=interaction.guild.name)  # type: ignore
+        e.add_field(name="Guild ID", value=interaction.guild_id)
         e.add_field(name="Clan Name", value=clan.name)
         e.add_field(name="Clan Tag", value=clan.tag)
-        e.add_field(name="Responsible Author", value=f"{ctx.author} - {ctx.author.id}")
+        e.add_field(name="Responsible Author", value=f"{interaction.user} - {interaction.user.id}")
         if not clan_labels:
             e.add_field(name="Clan Labels", value="No Clan Labels")
         else:
@@ -223,14 +223,14 @@ class BotEvents(commands.Cog):
         await self.verification_webhook.send(embed=e)
 
     @commands.Cog.listener()
-    async def on_verification_request(self, ctx, clan, raw_labels, verification_label):
+    async def on_verification_request(self, interaction, clan, raw_labels, verification_label):
         embed = discord.Embed(title="Verification Request", colour=0xDB7507)
-        await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
+        await self.verification_state(embed, interaction, clan, raw_labels, verification_label)
 
     @commands.Cog.listener()
-    async def on_verification_completion(self, ctx, clan, raw_labels, verification_label):
+    async def on_verification_completion(self, interaction, clan, raw_labels, verification_label):
         embed = discord.Embed(title="Verification Approved", colour=0x53DDA4)
-        await self.verification_state(embed, ctx, clan, raw_labels, verification_label)
+        await self.verification_state(embed, interaction, clan, raw_labels, verification_label)
 
     @coc.ClientEvents.maintenance_start()
     async def on_maintenance(self):
