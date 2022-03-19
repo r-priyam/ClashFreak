@@ -80,7 +80,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -104,7 +104,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -129,7 +129,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -139,7 +139,7 @@ class StartCommands(commands.Cog, name="Start"):
     @checks.text_channel_only()
     async def trophies(self, ctx):
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -166,7 +166,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -192,7 +192,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -219,7 +219,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -243,7 +243,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
@@ -269,7 +269,7 @@ class StartCommands(commands.Cog, name="Start"):
         <:rec:783289641515089951>Manage Server
         """
         await ctx.send(
-            "This command is deprecated. Please use the `/stard` command instead. If you don't see slash commands in "
+            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
             "server then please authorize the bot again with this link - "
             "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
         )
