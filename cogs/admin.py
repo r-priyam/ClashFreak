@@ -8,12 +8,10 @@ import sys
 import textwrap
 import time
 import traceback
-from contextlib import redirect_stdout
-from datetime import datetime
+from contextlib import redirect_stdout, suppress
+from datetime import datetime, timezone
 
 import discord
-from contextlib import suppress
-from datetime import timezone
 from discord.ext import commands
 from discord.utils import _string_width
 

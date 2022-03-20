@@ -251,7 +251,9 @@ class Verification:
             self.label,
             report=False,
         )
-        self.interaction.client.dispatch("verification_request", self.interaction, self.clan, self.clan_labels, self.label)
+        self.interaction.client.dispatch(
+            "verification_request", self.interaction, self.clan, self.clan_labels, self.label
+        )
         return self.label
 
     async def verification_send(self):
@@ -260,7 +262,9 @@ class Verification:
         e.title = self.clan.name
         e.url = self.clan.share_link
         e.set_thumbnail(url=self.clan.badge.small)
-        e.description = VERIFICATION_MESSAGE.format(label_emoji=emojis.labels[self.label], label=self.label, clan=self.clan, prefix='@Clash Freak')  # noqa
+        e.description = VERIFICATION_MESSAGE.format(
+            label_emoji=emojis.labels[self.label], label=self.label, clan=self.clan, prefix='@Clash Freak'
+        )  # noqa
         await self.interaction.edit_original_message(embed=e)
 
     async def verification_inserter(self, *args, **kwargs):
@@ -271,7 +275,9 @@ class Verification:
                 """
         await self.interaction.client.db.execute(query, *args)  # type: ignore
         if kwargs.pop("report"):
-            self.interaction.client.dispatch("verification_completion", self.interaction, self.clan, self.clan_labels, self.label)
+            self.interaction.client.dispatch(
+                "verification_completion", self.interaction, self.clan, self.clan_labels, self.label
+            )
 
     async def verification_check(self) -> bool:
         if self.interaction.user.id in (554882868091027456, 753235286066200596):
