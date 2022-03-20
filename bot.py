@@ -5,7 +5,6 @@ import traceback
 import aiohttp
 import discord
 import pytz  # type: ignore
-import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
@@ -14,7 +13,6 @@ from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
 
 log = logging.getLogger()
-sentry_sdk.init(config.sentry_key, traces_sample_rate=1.0, ignore_errors=[KeyboardInterrupt])
 
 initial_extensions = [
     "cogs.activity",
