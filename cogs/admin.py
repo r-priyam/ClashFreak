@@ -12,6 +12,8 @@ from contextlib import redirect_stdout
 from datetime import datetime
 
 import discord
+from contextlib import suppress
+from datetime import timezone
 from discord.ext import commands
 from discord.utils import _string_width
 
@@ -323,8 +325,8 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
     async def master_reset(self, ctx):
         await ctx.send("Started")
         start = time.perf_counter()
-        now = datetime.utcnow()
-        month = datetime.utcnow().strftime("%B")
+        now = datetime.now(timezone.utc)
+        month = datetime.now(timezone.utc).strftime("%B")
         cg_board = await self.bot.db.fetch("SELECT clan_tag from clan_cg_board WHERE channel_id IS NOT NULL")
         await self.bot.db.execute("""DELETE FROM clan_games_points WHERE player_tag IS NOT NULL""")
         player_tags = []
@@ -395,11 +397,9 @@ class Admin(commands.Cog, command_attrs=dict(hidden=True)):
         guild = self.bot.get_guild(guild_id)
         await self.bot.db.execute("""INSERT INTO blacklisted_guilds (guild_id) VALUES ($1)""", guild_id)
         self.bot.blacklisted_guilds.append(guild_id)
-        try:
+        with suppress(AttributeError):
             assert guild
             await guild.leave()
-        except AttributeError:
-            pass
         await ctx.send(f"Banned Guild id - {guild_id} from bot")
 
     @commands.is_owner()
