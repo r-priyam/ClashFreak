@@ -300,7 +300,7 @@ class StartCommands(commands.Cog):
             Choice(name='Clan Games Board', value=3),
             Choice(name='War Feed', value=4),
             Choice(name='Donation Logs', value=5),
-            Choice(name='Boost', value=6),
+            Choice(name='Super Troops Board', value=6),
             Choice(name='Last Online', value=7),
             Choice(name='Donation Board', value=8),
         ]
