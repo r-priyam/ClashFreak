@@ -32,7 +32,7 @@ jobs:
       run: npm install -g pyright
 
     - name: Load cache
-      uses: actions/cache@v2
+      uses: actions/cache@v3
       id: cached-dependecies
       with:
         path: .venv
