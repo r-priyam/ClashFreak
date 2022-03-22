@@ -77,7 +77,7 @@ class ClashFreak(commands.AutoShardedBot):
             heartbeat_timeout=150.0,
             strip_after_prefix=True,
             allowed_mentions=discord.AllowedMentions(roles=True, everyone=False, users=True),
-            intents=discord.Intents(guilds=True),
+            intents=discord.Intents(guilds=True, guild_messages=True),
             enable_debug_events=True,
         )
         self.version = "v3.5"
