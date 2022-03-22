@@ -18,11 +18,11 @@ from cogs.utils.time_danny import human_timedelta
 
 
 class StartCommands(commands.Cog):
-    def __init__(self, bot) -> None:
-        self.bot: ClashFreak = bot
+    def __init__(self, bot: ClashFreak) -> None:
+        self.bot = bot
         self.clan_tag: Optional[str] = None
-        self.coc: coc.client.Client = bot.coc
-        self.db: asyncpg.Connection = bot.db
+        self.coc = bot.coc
+        self.db = bot.db
         self.clan: Optional[coc.Clan] = None
         self.interaction: Optional[discord.Interaction] = None
 
@@ -125,7 +125,7 @@ class StartCommands(commands.Cog):
             e.set_thumbnail(url=self.clan.badge.small)
         await self.interaction.followup.send(embed=e)
 
-    async def get_clan(self) -> Optional[coc.Clan]:
+    async def get_clan(self) -> None:
         assert self.interaction
         try:
             assert self.clan_tag
