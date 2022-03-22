@@ -131,7 +131,7 @@ class StartCommands(commands.Cog):
             assert self.clan_tag
             self.clan = await self.coc.get_clan(self.clan_tag)
         except coc.NotFound:
-            await self.interaction.edit_original_message(content="Player not found.")
+            await self.interaction.edit_original_message(content="Clan not found.")
             return
 
     async def embed(self):
@@ -307,14 +307,10 @@ class StartCommands(commands.Cog):
     )
     async def start_command(self, interaction: discord.Interaction, types: Choice[int], tag: str):
         if not isinstance(interaction.channel, discord.channel.TextChannel):
-            return await interaction.response.send_message(
-                'This command can only be used in a server text channel.', ephemeral=True
-            )
+            raise commands.BadArgument('This command can only be used in a server text channel.')
 
         if not interaction.user.guild_permissions.manage_guild:  # type: ignore
-            return await interaction.response.send_message(
-                'You need the Manage Server permission to use this command.', ephemeral=True
-            )
+            raise commands.BadArgument('You need the Manage Server permission to use this command.')
 
         self.interaction = interaction
         self.clan_tag = tag
