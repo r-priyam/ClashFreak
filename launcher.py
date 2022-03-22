@@ -265,7 +265,7 @@ async def run_bot():
     cache = Cache(database)
     kwargs = {
         "db": database,
-        "coc": coc_client,
+        "clash_client": coc_client,
         "coc_war": coc_war,
         "coc_donation": coc_donations,
         "coc_events_imp": coc_client_imp,

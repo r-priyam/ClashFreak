@@ -1,10 +1,17 @@
+from __future__ import annotations
+
+import contextlib
 import datetime
 import logging
 import traceback
+from typing import List
+from xmlrpc.client import boolean
 
 import aiohttp
+import asyncpg
+import coc
 import discord
-import pytz  # type: ignore
+import pytz
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from discord.ext import commands
 
@@ -41,61 +48,65 @@ initial_extensions = [
 ]
 
 
-def _prefix_callable(bot, msg):
-    user_id = bot.user.id
-    return [f"<@!{user_id}> ", f"<@{user_id}>", "+" if config.prefix is None else "++"]
-
-
 class ClashFreak(commands.AutoShardedBot):
-    def __init__(self, **kwargs):
-        allowed_mentions = discord.AllowedMentions(roles=True, everyone=False, users=True)
-        intents = discord.Intents(
-            guilds=True,
-            guild_messages=True,
-            guild_reactions=True,
-            members=True,
-            emojis=True,
-        )
+    def __init__(
+        self,
+        db: asyncpg.pool.Pool,
+        disable: List[int],
+        blacklisted: List[int],
+        blacklisted_guilds: List[int],
+        clash_client: coc.client.Client,
+        coc_war: coc.client.Client,
+        coc_donation: coc.client.Client,
+        coc_events_imp: coc.client.Client,
+        coc_last_online: coc.client.Client,
+        coc_events: coc.client.Client,
+        clan_games_tags: List[str],
+        last_online_tags: List[str],
+        clan_donation_tags: List[str],
+        donation_board_tags: List[str],
+        clan_member_logs_tags: List[str],
+    ):
         super().__init__(
-            command_prefix=_prefix_callable,
+            command_prefix=(f"<@!{config.client_id}> ", f"<@{config.client_id}>"),
             case_insensitive=True,
             cached_messages=False,
             chunk_guilds_at_startup=False,
             heartbeat_timeout=150.0,
             strip_after_prefix=True,
-            allowed_mentions=allowed_mentions,
-            intents=intents,
+            allowed_mentions=discord.AllowedMentions(roles=True, everyone=False, users=True),
+            intents=discord.Intents(guilds=True),
             enable_debug_events=True,
         )
         self.version = "v3.5"
         self.client_id = config.client_id
         self.owner_ids = (554882868091027456, 753235286066200596)
 
-        self.db = kwargs.pop("db")
-        self.disable = kwargs.pop("disable")
-        self.blacklisted = kwargs.pop("blacklisted")
-        self.blacklisted_guilds = kwargs.pop("blacklisted_guilds")
-        self.maintenance = False
-        self.clan_games = False
+        self.db = db
+        self.disable = disable
+        self.blacklisted = blacklisted
+        self.blacklisted_guilds = blacklisted_guilds
+        self.maintenance: boolean = False
+        self.clan_games: boolean = False
         self.persistent_views_added = False
 
-        self.coc = kwargs.pop("coc")
-        self.coc_war = kwargs.pop("coc_war")
-        self.coc_donation = kwargs.pop("coc_donation")
-        self.coc_events_imp = kwargs.pop("coc_events_imp")
-        self.coc_last_online = kwargs.pop("coc_last_online")
-        self.coc_events = kwargs.pop("coc_events")
+        self.coc = clash_client
+        self.coc_war = coc_war
+        self.coc_donation = coc_donation
+        self.coc_events_imp = coc_events_imp
+        self.coc_last_online = coc_last_online
+        self.coc_events = coc_events
 
-        self.clan_games_tags = kwargs.pop("clan_games_tags")
-        self.last_online_tags = kwargs.pop("last_online_tags")
-        self.clan_donation_tags = kwargs.pop("clan_donation_tags")
-        self.donation_board_tags = kwargs.pop("donation_board_tags")
-        self.clan_member_logs_tags = kwargs.pop("clan_member_logs_tags")
+        self.clan_games_tags = clan_games_tags
+        self.last_online_tags = last_online_tags
+        self.clan_donation_tags = clan_donation_tags
+        self.donation_board_tags = donation_board_tags
+        self.clan_member_logs_tags = clan_member_logs_tags
 
         self.scheduler = AsyncIOScheduler()
         self.scheduler.start()
         self.time_zone = pytz.timezone("Asia/Kolkata")
-        self.start_time = datetime.datetime.utcnow()
+        self.start_time = datetime.datetime.now(datetime.timezone.utc)
         self.session = None
         self.error_webhook = None
         self.ready = False
@@ -132,11 +143,8 @@ class ClashFreak(commands.AutoShardedBot):
 
         if ctx.command is None:
             if message.reference is None and self.user in message.mentions:
-                try:
+                with contextlib.suppress(discord.HTTPException):
                     await ctx.send("My Prefix for this server is `+`. Run **`+help`** to see my commands.")
-
-                except discord.HTTPException:
-                    return
             return
 
         try:
