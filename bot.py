@@ -45,9 +45,9 @@ initial_extensions = [
     "cogs.war_events",
     "cogs.tournament",
     "cogs.support",
-    'cogs.slash_commands.player_commands',
-    'cogs.slash_commands.start_commands',
-    'cogs.slash_commands.stop_commands',
+    'cogs.slash_commands.player',
+    'cogs.slash_commands.start',
+    'cogs.slash_commands.stop',
 ]
 
 
