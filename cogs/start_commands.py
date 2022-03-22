@@ -6,6 +6,12 @@ from discord.ext import commands
 from bot import ClashFreak
 from cogs.utils import checks
 
+message = (
+    "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
+    "server then please authorize the bot again with this link - "
+    "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
+)
+
 
 class Setup(commands.Cog):
     #  this is a fake cog to send the start and stop commands at once in help.
@@ -79,11 +85,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -103,11 +105,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -128,21 +126,13 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command(hidden=True)
     @checks.manage_guild()
     @checks.text_channel_only()
     async def trophies(self, ctx):
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -165,11 +155,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -191,11 +177,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -218,11 +200,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -242,11 +220,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
     @start.command()
     @checks.manage_guild()
@@ -268,11 +242,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send(
-            "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "
-            "server then please authorize the bot again with this link - "
-            "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
-        )
+        await ctx.send()
 
 
 async def setup(bot):

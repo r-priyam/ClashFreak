@@ -17,7 +17,7 @@ from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_b
 from cogs.utils.time_danny import human_timedelta
 
 
-class StartCommands(commands.Cog):
+class StartAppCommands(commands.Cog):
     def __init__(self, bot: ClashFreak) -> None:
         self.bot = bot
         self.clan_tag: Optional[str] = None
@@ -342,4 +342,4 @@ class StartCommands(commands.Cog):
 
 
 async def setup(bot: ClashFreak):
-    await bot.add_cog(StartCommands(bot))
+    await bot.add_cog(StartAppCommands(bot))

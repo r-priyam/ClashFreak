@@ -42,7 +42,7 @@ async def error_handler(
 
     exc = exception.original
 
-    # coc.py erros
+    # coc.py errors
     if isinstance(exc, coc.PrivateWarLog):
         return await send_message(interaction, 'Access denied, clan war log is private.')
 
