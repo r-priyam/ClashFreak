@@ -4,8 +4,7 @@ import contextlib
 import datetime
 import logging
 import traceback
-from typing import List
-from xmlrpc.client import boolean
+from typing import List, Union
 
 import aiohttp
 import asyncpg
@@ -13,11 +12,13 @@ import coc
 import discord
 import pytz
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from discord import app_commands
 from discord.ext import commands
 
 import config
 from cogs.utils import context
 from cogs.utils.error_handler import discord_event_error, error_handler
+from cogs.utils.slash_error_handler import error_handler as slash_error_handler
 
 log = logging.getLogger()
 
@@ -86,8 +87,8 @@ class ClashFreak(commands.AutoShardedBot):
         self.disable = disable
         self.blacklisted = blacklisted
         self.blacklisted_guilds = blacklisted_guilds
-        self.maintenance: boolean = False
-        self.clan_games: boolean = False
+        self.maintenance: bool = False
+        self.clan_games: bool = False
         self.persistent_views_added = False
 
         self.coc = clash_client
@@ -110,6 +111,7 @@ class ClashFreak(commands.AutoShardedBot):
         self.session = None
         self.error_webhook = None
         self.ready = False
+        self.tree.on_error = self.on_app_command_error  # type: ignore
 
     @staticmethod
     async def get_or_fetch_member(guild, member_id):
@@ -176,6 +178,14 @@ class ClashFreak(commands.AutoShardedBot):
             return await error_handler(ctx, exception)
         except Exception as exc:
             log.exception("exception when logging command error", exc_info=exc)
+
+    async def on_app_command_error(
+        self,
+        interaction: discord.Interaction,
+        command: Union[app_commands.AppCommand, app_commands.ContextMenu],
+        exception: app_commands.AppCommandError,
+    ) -> None:
+        await slash_error_handler(self, interaction, command, exception)
 
     async def on_error(self, event_method, *args, **kwargs):
         return await discord_event_error(self, event_method, *args, **kwargs)
