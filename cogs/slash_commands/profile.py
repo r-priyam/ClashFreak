@@ -99,10 +99,10 @@ class Remove(app_commands.Group):
         await interaction.edit_original_message(embed=embed)
 
 
-class ForceLink(app_commands.Group):
+class ForceAdd(app_commands.Group):
     def __init__(self, bot: ClashFreak):
         super().__init__(
-            name='forcelink', description='Commands related to adding an account or clan forcefully to an user'
+            name='forceadd', description='Commands related to adding an account or clan forcefully to an user'
         )
         self.bot = bot
         self.db = bot.db
@@ -234,7 +234,7 @@ class ProfileAppCommands(commands.Cog):
         self.bot = bot
         self.bot.tree.add_command(Add(bot))
         self.bot.tree.add_command(Remove(bot))
-        self.bot.tree.add_command(ForceLink(bot))
+        self.bot.tree.add_command(ForceAdd(bot))
         self.bot.tree.add_command(ForceRemove(bot))
 
 
