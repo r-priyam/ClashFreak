@@ -138,8 +138,8 @@ class DatabasePool:
 
         kwargs = {
             "command_timeout": 60,
-            "max_size": 20,
-            "min_size": 20,
+            "max_size": 10,
+            "min_size": 10,
             "init": init,
             "loop": asyncio.get_event_loop(),
         }
