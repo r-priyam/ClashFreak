@@ -73,6 +73,8 @@ async def error_handler(
         fmt = f"{fmt}\nGuild: {interaction.guild} (ID: {interaction.guild_id})"
 
     e.add_field(name="Location", value=fmt, inline=False)
+    if interaction.data:
+        e.add_field(name='Args', value=interaction.data.get('options', ''))
     exc = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__, chain=False))
     e.description = f"```py\n{exc}\n```"
     e.timestamp = discord.utils.utcnow()
