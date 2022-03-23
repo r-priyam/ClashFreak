@@ -51,8 +51,7 @@ class ClanView(discord.ui.View):
 
     async def on_timeout(self) -> None:
         with contextlib.suppress(discord.HTTPException):
-            assert self.interaction.message
-            await self.interaction.message.edit(view=None)
+            await self.interaction.edit_original_message(view=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id == self.interaction.user.id:
