@@ -63,18 +63,18 @@ class ClanView(discord.ui.View):
 
     @discord.ui.button(label="Clan Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
     async def _clan_info(self, _, interaction: discord.Interaction) -> None:
-        await interaction.edit_original_message(embed=self.clan_info)
+        await interaction.response.edit_message(embed=self.clan_info)
 
     @discord.ui.button(label="Clan Members", style=discord.ButtonStyle.gray, emoji="<:member:836318997154627674>")
     async def _clan_members(self, _, interaction: discord.Interaction) -> None:
-        await interaction.edit_original_message(embed=self.clan_members)
+        await interaction.response.edit_message(embed=self.clan_members)
 
     @classmethod
     async def send_message(
         cls, interaction: discord.Interaction, clan_info: discord.Embed, clan_members: discord.Embed
     ):
         self = cls(interaction, clan_info, clan_members)
-        await interaction.edit_original_message(embed=None, view=self)
+        await interaction.edit_original_message(embed=clan_info, view=self)
         return self
 
 
@@ -105,15 +105,15 @@ class DonationView(discord.ui.View):
 
     @discord.ui.button(label="Default", style=discord.ButtonStyle.gray)
     async def default(self, _, interaction: discord.Interaction) -> None:
-        await interaction.edit_original_message(embed=self.donation_info)
+        await interaction.response.edit_message(embed=self.donation_info)
 
     @discord.ui.button(label="Ascending", style=discord.ButtonStyle.gray)
     async def ascending(self, _, interaction: discord.Interaction) -> None:
-        await interaction.edit_original_message(embed=self.ascending_info)
+        await interaction.response.edit_message(embed=self.ascending_info)
 
     @discord.ui.button(label="Descending", style=discord.ButtonStyle.gray)
     async def descending(self, _, interaction: discord.Interaction) -> None:
-        await interaction.edit_original_message(embed=self.descending_info)
+        await interaction.response.edit_message(embed=self.descending_info)
 
     @classmethod
     async def send_message(
@@ -124,7 +124,7 @@ class DonationView(discord.ui.View):
         descending_info: discord.Embed,
     ):
         self = cls(interaction, donation_info, ascending_info, descending_info)
-        await interaction.edit_original_message(embed=None, view=self)
+        await interaction.edit_original_message(embed=donation_info, view=self)
         return self
 
 
