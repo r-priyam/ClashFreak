@@ -52,7 +52,7 @@ class StopAppCommands(commands.Cog):
 
     async def embed(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_embed WHERE clan_tag=$1 AND channel_id IS NOT NULL"""
+        query = """SELECT guild_id, channel_id FROM clan_embed WHERE clan_tag=$1 AND toggle=TRUE"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
         if not fetch:
             return await self.not_found_error("Clan Promotional Embed")
@@ -66,7 +66,7 @@ class StopAppCommands(commands.Cog):
 
     async def clan_log(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag = $1"""
+        query = """SELECT guild_id, channel_id FROM clan_member_log WHERE clan_tag = $1 AND channel_id IS NOT NULL"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
         if not fetch:
             return await self.not_found_error("Clan Member Logs")
@@ -83,7 +83,7 @@ class StopAppCommands(commands.Cog):
 
     async def clan_games(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag = $1"""
+        query = """SELECT guild_id, channel_id FROM clan_cg_board WHERE clan_tag = $1 AND channel_id IS NOT NULL"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
 
         if not fetch:
@@ -101,7 +101,7 @@ class StopAppCommands(commands.Cog):
 
     async def war_feed(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag = $1"""
+        query = """SELECT guild_id, channel_id FROM clan_war_feed WHERE clan_tag = $1 AND channel_id IS NOT NULL"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
         if not fetch:
             return await self.not_found_error("Clan War Feed")
@@ -115,7 +115,7 @@ class StopAppCommands(commands.Cog):
 
     async def donations(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag = $1"""
+        query = """SELECT guild_id, channel_id FROM clan_donation_logs WHERE clan_tag = $1 AND toggle = TRUE"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
         if not fetch:
             return await self.not_found_error("Clan Donation Logs")
@@ -132,7 +132,7 @@ class StopAppCommands(commands.Cog):
 
     async def boost(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_super_troops_board WHERE clan_tag = $1"""
+        query = """SELECT guild_id, channel_id FROM clan_super_troops_board WHERE clan_tag = $1 AND toggle = TRUE"""
         fetch = await self.db.fetchrow(query, self.clan.tag)
         if not fetch:
             return await self.not_found_error("Clan Super Troops Board")
@@ -146,7 +146,9 @@ class StopAppCommands(commands.Cog):
 
     async def last_online(self):
         assert self.interaction and self.clan
-        query = """SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag = $1"""
+        query = (
+            """SELECT guild_id, channel_id FROM clan_last_online_board WHERE clan_tag = $1 AND channel_id IS NOT NULL"""
+        )
         fetch = await self.db.fetchrow(query, self.clan.tag)
 
         if not fetch:
