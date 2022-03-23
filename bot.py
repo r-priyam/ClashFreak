@@ -47,6 +47,7 @@ initial_extensions = [
     "cogs.support",
     'cogs.slash_commands.clan',
     'cogs.slash_commands.player',
+    'cogs.slash_commands.profile',
     'cogs.slash_commands.start',
     'cogs.slash_commands.stop',
 ]
