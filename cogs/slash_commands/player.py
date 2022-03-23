@@ -91,12 +91,11 @@ class PlayerAppCommands(commands.Cog):
 
             return fetch["tag"]
 
-    async def get_player(self, interaction: discord.Interaction, player_tag: str) -> Optional[coc.Player]:
+    async def get_player(self, player_tag: str) -> coc.Player:
         try:
             player = await self.bot.coc.get_player(player_tag)
-        except coc.NotFound:
-            await interaction.edit_original_message(content="Player not found for the tag provided.")
-            return
+        except coc.NotFound as e:
+            raise commands.BadArgument("Player not found for the tag provided.") from e
         else:
             return player
 
@@ -119,7 +118,7 @@ class PlayerAppCommands(commands.Cog):
 
         player_tag = await self.parse_command_args(interaction, position, tag, member)
         if player_tag:
-            player = await self.get_player(interaction, player_tag)
+            player = await self.get_player(player_tag)
             player_info = await player_helper.command_player(player)
             player_troops = await player_helper.player_troops(player)
             if player.clan:
@@ -150,7 +149,7 @@ class PlayerAppCommands(commands.Cog):
 
         player_tag = await self.parse_command_args(interaction, position, tag, member)
         if player_tag:
-            player = await self.get_player(interaction, player_tag)
+            player = await self.get_player(player_tag)
             data = await player_helper.player_troops(player)
             await interaction.edit_original_message(embed=data)
 
@@ -173,7 +172,7 @@ class PlayerAppCommands(commands.Cog):
 
         player_tag = await self.parse_command_args(interaction, position, tag, member)
         if player_tag:
-            player = await self.get_player(interaction, player_tag)
+            player = await self.get_player(player_tag)
             data = await player_helper.player_troops_checker(player)
             await interaction.edit_original_message(embed=data)
 

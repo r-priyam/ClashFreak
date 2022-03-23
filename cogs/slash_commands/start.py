@@ -130,9 +130,8 @@ class StartAppCommands(commands.Cog):
         try:
             assert self.clan_tag
             self.clan = await self.coc.get_clan(self.clan_tag)
-        except coc.NotFound:
-            await self.interaction.edit_original_message(content="Clan not found.")
-            return
+        except coc.NotFound as e:
+            raise commands.BadArgument("Clan not found.") from e
 
     async def embed(self):
         assert self.clan and self.interaction
