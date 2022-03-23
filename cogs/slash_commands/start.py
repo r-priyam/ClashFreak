@@ -47,7 +47,7 @@ class StartAppCommands(commands.Cog):
             await asyncio.sleep(0.01)
         await self.bot.db.execute(query, to_insert)
 
-        colour = await clan_embed_colour(clan.level)
+        colour = clan_embed_colour(clan.level)
         query = """SELECT player_name, last_updated FROM last_online_data WHERE clan_tag = $1 ORDER BY last_updated
                    DESC NULLS LAST
                 """

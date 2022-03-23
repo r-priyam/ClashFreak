@@ -213,7 +213,7 @@ class War(commands.Cog):
 
         one, two = war_attacks(war)
         if len(one) > 0:
-            embed = discord.Embed(colour=await clan_embed_colour(war.clan.level))
+            embed = discord.Embed(colour=clan_embed_colour(war.clan.level))
             embed.title = war.clan.name
             embed.url = war.clan.share_link
             embed.set_thumbnail(url=war.clan.badge.small)
@@ -222,7 +222,7 @@ class War(commands.Cog):
             await msg.edit(embed=embed)
 
         if len(two) > 0:
-            embed = discord.Embed(colour=await clan_embed_colour(war.clan.level))
+            embed = discord.Embed(colour=clan_embed_colour(war.clan.level))
             embed.title = war.clan.name
             embed.url = war.clan.share_link
             embed.set_thumbnail(url=war.clan.badge.small)

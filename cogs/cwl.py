@@ -236,7 +236,7 @@ class ClanWarLeague(commands.Cog, name="Cwl"):
         embed = discord.Embed(description="<:join:787300698030342185> `In Game Name     Tag        `\n")
         for clan in war.league_group.clans:
             if clan.tag == war.clan.tag:
-                embed.colour = await clan_embed_colour(clan.level)
+                embed.colour = clan_embed_colour(clan.level)
                 embed.set_author(name=f"{clan.name} ({clan.tag})", url=clan.share_link, icon_url=clan.badge.url)
                 embed.set_footer(text=f"War Against: {war.opponent.name}", icon_url=self.bot.user.display_avatar.url)
                 for x in sorted(clan.members, key=lambda p: p.town_hall, reverse=True):

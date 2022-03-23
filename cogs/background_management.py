@@ -107,7 +107,7 @@ class BackgroundManagement(commands.Cog):
                 "SELECT channel_id, message_id from clan_trophies_board where clan_tag=$1", x
             )
             e = ""
-            colour = await clan_embed_colour(clan.level)
+            colour = clan_embed_colour(clan.level)
             data = await clan.get_detailed_members().flatten()
             for i, player in enumerate(data, start=1):
                 name = player.name

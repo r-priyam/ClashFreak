@@ -1,4 +1,4 @@
-async def clan_embed_colour(level):
+def clan_embed_colour(level):
     if level in [1, 2, 3, 4]:
         return 0x8D7240
     elif level in [5, 6, 7, 8, 9]:

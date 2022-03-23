@@ -40,7 +40,7 @@ async def embed_update(clan, requirements):
         clan_type = "Invite Only"
     elif clan.type == "open":
         clan_type = "Open"
-    colour = await clan_embed_colour(clan.level)
+    colour = clan_embed_colour(clan.level)
 
     embed = discord.Embed(colour=colour, timestamp=discord.utils.utcnow())
     embed.title = f"{clan.name}({clan.tag})"
@@ -93,14 +93,14 @@ async def donation_board(self, clan, toggle_type):
     total_data = "".join(f"{data[0]:<7}{data[1]:<7}{data[2]}\n" for data in details)
 
     e.description = f"```Don.   Rec.   In Game Name          \n{total_data}```"
-    e.colour = await clan_embed_colour(clan.level)
+    e.colour = clan_embed_colour(clan.level)
     e.set_author(name=f"{clan.name} - {clan.tag}", url=clan.share_link, icon_url=clan.badge.url)
     e.set_footer(text=f'[{datetime.utcnow().strftime("%B %Y")} Last Updated:', icon_url=url)
     return e
 
 
 async def super_troops_board(clan):
-    colour = await clan_embed_colour(clan.level)
+    colour = clan_embed_colour(clan.level)
     super_barbarian, super_archer, super_giant, super_goblin, super_wall_breaker, super_wizard = "", "", "", "", "", ""
     inferno_dragon, super_minion, super_valkyrie, super_witch, ice_hound, rocket_balloon = "", "", "", "", "", ""
     super_bowler, super_dragon = "", ""

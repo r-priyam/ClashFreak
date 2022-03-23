@@ -6,7 +6,7 @@ from bot import ClashFreak
 message = (
     "This command is deprecated. Please use the `{command_name}` command instead. If you don't see slash commands in "
     "server then please authorize the bot again with this link - "
-    "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208)"
+    "https://discord.com/oauth2/authorize?client_id=761457566169300992&scope=bot%20applications.commands&permissions=388208"
 )
 
 
