@@ -10,8 +10,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from bot import ClashFreak
-from cogs.admin import TabularData
-from cogs.utils import checks, converters, emojis
+from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import super_troops_board
 
