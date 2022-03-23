@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import discord
 from discord.ext import commands
 
 from bot import ClashFreak
@@ -83,7 +82,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -100,7 +99,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -117,7 +116,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -134,7 +133,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -151,7 +150,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -168,7 +167,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @stop.command()
     @checks.manage_guild()
@@ -185,7 +184,7 @@ class StopCommands(commands.Cog, name="Stop"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
 
 async def setup(bot):
