@@ -105,7 +105,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -126,13 +126,13 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command(hidden=True)
     @checks.manage_guild()
     @checks.text_channel_only()
     async def trophies(self, ctx):
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -155,7 +155,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -177,7 +177,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -200,7 +200,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -220,7 +220,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
     @start.command()
     @checks.manage_guild()
@@ -242,7 +242,7 @@ class StartCommands(commands.Cog, name="Start"):
         **Required Permissions**
         <:rec:783289641515089951>Manage Server
         """
-        await ctx.send()
+        await ctx.send(message)
 
 
 async def setup(bot):
