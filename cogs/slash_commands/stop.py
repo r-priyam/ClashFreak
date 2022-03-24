@@ -10,6 +10,7 @@ from discord.app_commands import Choice
 from discord.ext import commands
 
 from bot import ClashFreak
+from cogs.utils.slash_checks import manage_guild
 
 
 class StopAppCommands(commands.Cog):
@@ -195,13 +196,8 @@ class StopAppCommands(commands.Cog):
             Choice(name='Donation Board', value=8),
         ]
     )
+    @manage_guild()
     async def stop_command(self, interaction: discord.Interaction, types: Choice[int], tag: str):
-        if not isinstance(interaction.channel, discord.channel.TextChannel):
-            raise commands.BadArgument('This command can only be used in a server text channel.')
-
-        if not interaction.user.guild_permissions.manage_guild:  # type: ignore
-            raise commands.BadArgument('You need the Manage Server permission to use this command.')
-
         self.interaction = interaction
         self.clan_tag = tag
 

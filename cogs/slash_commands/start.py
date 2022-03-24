@@ -13,6 +13,7 @@ from discord.ext import commands
 from bot import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.helper_classes import Verification
+from cogs.utils.slash_checks import manage_guild, start_permissions
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 
@@ -304,13 +305,9 @@ class StartAppCommands(commands.Cog):
             Choice(name='Donation Board', value=8),
         ]
     )
+    @manage_guild()
+    @start_permissions()
     async def start_command(self, interaction: discord.Interaction, types: Choice[int], tag: str):
-        if not isinstance(interaction.channel, discord.channel.TextChannel):
-            raise commands.BadArgument('This command can only be used in a server text channel.')
-
-        if not interaction.user.guild_permissions.manage_guild:  # type: ignore
-            raise commands.BadArgument('You need the Manage Server permission to use this command.')
-
         self.interaction = interaction
         self.clan_tag = tag
 
