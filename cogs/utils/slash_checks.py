@@ -29,15 +29,10 @@ def start_permissions():
         me = interaction.guild.me if interaction.guild is not None else interaction.client.user
         perms = interaction.channel.permissions_for(me)  # type: ignore
 
-        if not perms.view_channel:
-            await interaction.response.send_message(
-                'I need the `View Channel` permission to execute this command.', ephemeral=True
-            )
-            return False
-
-        if not all([perms.embed_links, perms.manage_messages, perms.use_external_emojis]):
+        if not all([perms.embed_links, perms.manage_messages, perms.use_external_emojis, perms.view_channel]):
             message = (
-                f'I need the following permissions to run this command:\n{check_emojis[perms.embed_links]} '
+                f'I need the following permissions to run this command:\n{check_emojis[perms.view_channel]} '
+                f'View Channel\n{check_emojis[perms.embed_links]} '
                 f'Embed links\n{check_emojis[perms.manage_messages]} Manage message\n'
                 f'{check_emojis[perms.use_external_emojis]} Use external emojis\n\nAllow red ticked permission(s).'
             )
