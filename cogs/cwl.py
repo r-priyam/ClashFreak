@@ -98,31 +98,31 @@ class CwlView(discord.ui.View):
         return False
 
     @discord.ui.button(label="Round 01\u2009", style=discord.ButtonStyle.gray, row=1)
-    async def _round_one(self, _, interaction: discord.Interaction) -> None:
+    async def _round_one(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.one[0])
 
     @discord.ui.button(label="Round 02\u2009", style=discord.ButtonStyle.gray, row=1)
-    async def _round_two(self, _, interaction: discord.Interaction) -> None:
+    async def _round_two(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.two[0])
 
     @discord.ui.button(label="Round 03", style=discord.ButtonStyle.gray, row=2)
-    async def _round_three(self, _, interaction: discord.Interaction) -> None:
+    async def _round_three(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.three[0])
 
     @discord.ui.button(label="Round 04", style=discord.ButtonStyle.gray, row=2)
-    async def _round_four(self, _, interaction: discord.Interaction) -> None:
+    async def _round_four(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.four[0])
 
     @discord.ui.button(label="Round 05", style=discord.ButtonStyle.gray, row=3)
-    async def _round_five(self, _, interaction: discord.Interaction) -> None:
+    async def _round_five(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.five[0])
 
     @discord.ui.button(label="Round 06", style=discord.ButtonStyle.gray, row=3)
-    async def _round_six(self, _, interaction: discord.Interaction) -> None:
+    async def _round_six(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.six[0])
 
     @discord.ui.button(label="Round 07", style=discord.ButtonStyle.gray, row=4)
-    async def _round_seven(self, _, interaction: discord.Interaction) -> None:
+    async def _round_seven(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.seven[0])
 
     @discord.ui.button(
@@ -131,7 +131,7 @@ class CwlView(discord.ui.View):
         row=4,
         emoji="\N{WHITE QUESTION MARK ORNAMENT}",
     )
-    async def info(self, _, interaction: discord.Interaction) -> None:
+    async def info(self, interaction: discord.Interaction, _) -> None:
         button = """**Buttons Explanation**
 
                     `Disabled Button` and <a:timer:882710793878126612>: No round data available.

@@ -60,11 +60,11 @@ class ClanView(discord.ui.View):
         return False
 
     @discord.ui.button(label="Clan Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
-    async def _clan_info(self, _, interaction: discord.Interaction) -> None:
+    async def _clan_info(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.clan_info)
 
     @discord.ui.button(label="Clan Members", style=discord.ButtonStyle.gray, emoji="<:member:836318997154627674>")
-    async def _clan_members(self, _, interaction: discord.Interaction) -> None:
+    async def _clan_members(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.clan_members)
 
     @classmethod
@@ -102,15 +102,15 @@ class DonationView(discord.ui.View):
         return False
 
     @discord.ui.button(label="Default", style=discord.ButtonStyle.gray)
-    async def default(self, _, interaction: discord.Interaction) -> None:
+    async def default(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.donation_info)
 
     @discord.ui.button(label="Ascending", style=discord.ButtonStyle.gray)
-    async def ascending(self, _, interaction: discord.Interaction) -> None:
+    async def ascending(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.ascending_info)
 
     @discord.ui.button(label="Descending", style=discord.ButtonStyle.gray)
-    async def descending(self, _, interaction: discord.Interaction) -> None:
+    async def descending(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.descending_info)
 
     @classmethod

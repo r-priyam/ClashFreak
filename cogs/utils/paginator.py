@@ -137,32 +137,32 @@ class Pages(discord.ui.View):
         self.message = await self.ctx.send(**kwargs, view=self)
 
     @discord.ui.button(label="≪", style=discord.ButtonStyle.grey)
-    async def go_to_first_page(self, _, interaction: discord.Interaction):
+    async def go_to_first_page(self, interaction: discord.Interaction, _):
         """go to the first page"""
         await self.show_page(interaction, 0)
 
     @discord.ui.button(label="Back", style=discord.ButtonStyle.blurple)
-    async def go_to_previous_page(self, _, interaction: discord.Interaction):
+    async def go_to_previous_page(self, interaction: discord.Interaction, _):
         """go to the previous page"""
         await self.show_checked_page(interaction, self.current_page - 1)
 
     @discord.ui.button(label="Current", style=discord.ButtonStyle.grey, disabled=True)
-    async def go_to_current_page(self, _, interaction: discord.Interaction):
+    async def go_to_current_page(self, interaction: discord.Interaction, _):
         pass
 
     @discord.ui.button(label="Next", style=discord.ButtonStyle.blurple)
-    async def go_to_next_page(self, _, interaction: discord.Interaction):
+    async def go_to_next_page(self, interaction: discord.Interaction, _):
         """go to the next page"""
         await self.show_checked_page(interaction, self.current_page + 1)
 
     @discord.ui.button(label="≫", style=discord.ButtonStyle.grey)
-    async def go_to_last_page(self, _, interaction: discord.Interaction):
+    async def go_to_last_page(self, interaction: discord.Interaction, _):
         """go to the last page"""
         # The call here is safe because it's guarded by skip_if
-        await self.show_page(interaction, self.source.get_max_pages() - 1)
+        await self.show_page(interaction, self.source.get_max_pages() - 1) # type: ignore
 
     @discord.ui.button(label="Quit", style=discord.ButtonStyle.red)
-    async def stop_pages(self, _, interaction: discord.Interaction):
+    async def stop_pages(self, interaction: discord.Interaction, _):
         """stops the pagination session."""
         await interaction.response.defer()
         await interaction.delete_original_message()

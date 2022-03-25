@@ -31,15 +31,15 @@ class PlayerView(discord.ui.View):
         return False
 
     @discord.ui.button(label="Info", style=discord.ButtonStyle.gray, emoji="\N{INFORMATION SOURCE}")
-    async def player_info(self, _, interaction: discord.Interaction) -> None:
+    async def player_info(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.player_embed)
 
     @discord.ui.button(label="Clan", style=discord.ButtonStyle.gray, emoji="<:clan_castle:761846013623009290>")
-    async def player_clan(self, _, interaction: discord.Interaction) -> None:
+    async def player_clan(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.clan_embed)
 
     @discord.ui.button(label="Troops", style=discord.ButtonStyle.gray, emoji="<:barracks:773511808173473843>")
-    async def player_troops(self, _, interaction: discord.Interaction) -> None:
+    async def player_troops(self, interaction: discord.Interaction, _) -> None:
         await interaction.response.edit_message(embed=self.player_troops_embed)
 
     @classmethod
