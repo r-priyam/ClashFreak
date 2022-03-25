@@ -3,7 +3,6 @@ from __future__ import annotations
 import contextlib
 from typing import Optional
 
-import coc
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -50,52 +49,6 @@ class PlayerView(discord.ui.View):
 
 
 class PlayerAppCommands(Cog):
-    async def parse_command_args(
-        self,
-        interaction: discord.Interaction,
-        position: Optional[int] = None,
-        tag: Optional[str] = None,
-        member: Optional[discord.Member] = None,
-    ):
-        if (None, None, None) == (tag, position, member):
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a player first to run this command without arguments.')
-
-            return fetch["tag"]
-
-        if position:
-            if position < 0 or position == 0:
-                raise commands.BadArgument('Position must be greater than `0`')
-
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a player first to run this command without arguments.')
-
-            try:
-                player_tag = [n[0] for n in fetch][position - 1]
-            except IndexError as e:
-                raise commands.BadArgument('Position is out of range.') from e
-            else:
-                return player_tag
-
-        if tag:
-            return tag
-        if member:
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM players WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a player first to run this command without arguments.')
-
-            return fetch["tag"]
-
-    async def get_player(self, player_tag: str) -> coc.Player:
-        try:
-            player = await self.bot.coc.get_player(player_tag)
-        except coc.NotFound as e:
-            raise commands.BadArgument("Player not found for the tag provided.") from e
-        else:
-            return player
-
     @app_commands.command(description="Tells you about the player, player clan and player troops.")
     @app_commands.describe(position="Database Position")
     @app_commands.describe(tag="Player Tag")
@@ -103,8 +56,8 @@ class PlayerAppCommands(Cog):
     async def player(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         if not interaction.response.is_done():
@@ -113,19 +66,16 @@ class PlayerAppCommands(Cog):
         if None not in (tag, position, member):
             raise commands.BadArgument('You can only use one of those at a time.')
 
-        player_tag = await self.parse_command_args(interaction, position, tag, member)
-        if player_tag:
-            player = await self.get_player(player_tag)
-            player_info = await player_helper.command_player(player)
-            player_troops = await player_helper.player_troops(player)
-            if player.clan:
-                clan = await self.bot.coc.get_clan(player.clan.tag)
-                player_clan = await player_helper.player_clan_detail(clan)
-            else:
-                player_clan = discord.Embed(
-                    title="Oops", description="Player isn't in Clan!", colour=discord.Color.red()
-                )
-            await PlayerView.send_message(interaction, player_info, player_clan, player_troops)
+        player_tag = await self.parse_player_tag(interaction, tag, position, member)
+        player = await self.get_player(player_tag)
+        player_info = await player_helper.command_player(player)
+        player_troops = await player_helper.player_troops(player)
+        if player.clan:
+            clan = await self.bot.coc.get_clan(player.clan.tag)
+            player_clan = await player_helper.player_clan_detail(clan)
+        else:
+            player_clan = discord.Embed(title="Oops", description="Player isn't in Clan!", colour=discord.Color.red())
+        await PlayerView.send_message(interaction, player_info, player_clan, player_troops)
 
     @app_commands.command(description="Tells you about the player all laboratory items and heroes.")
     @app_commands.describe(position="Database Position")
@@ -134,8 +84,8 @@ class PlayerAppCommands(Cog):
     async def troops(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         if not interaction.response.is_done():
@@ -144,11 +94,10 @@ class PlayerAppCommands(Cog):
         if None not in (tag, position, member):
             raise commands.BadArgument('You can only use one of those at a time.')
 
-        player_tag = await self.parse_command_args(interaction, position, tag, member)
-        if player_tag:
-            player = await self.get_player(player_tag)
-            data = await player_helper.player_troops(player)
-            await interaction.edit_original_message(embed=data)
+        player_tag = await self.parse_player_tag(interaction, tag, position, member)
+        player = await self.get_player(player_tag)
+        data = await player_helper.player_troops(player)
+        await interaction.edit_original_message(embed=data)
 
     @app_commands.command(description="Tells you about the upgradable laboratory items and heroes.")
     @app_commands.describe(position="Database Position")
@@ -157,8 +106,8 @@ class PlayerAppCommands(Cog):
     async def upgrades(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         if not interaction.response.is_done():
@@ -167,11 +116,10 @@ class PlayerAppCommands(Cog):
         if None not in (tag, position, member):
             raise commands.BadArgument('You can only use one of those at a time.')
 
-        player_tag = await self.parse_command_args(interaction, position, tag, member)
-        if player_tag:
-            player = await self.get_player(player_tag)
-            data = await player_helper.player_troops_checker(player)
-            await interaction.edit_original_message(embed=data)
+        player_tag = await self.parse_player_tag(interaction, tag, position, member)
+        player = await self.get_player(player_tag)
+        data = await player_helper.player_troops_checker(player)
+        await interaction.edit_original_message(embed=data)
 
 
 async def setup(bot: ClashFreak) -> None:

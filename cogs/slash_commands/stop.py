@@ -7,7 +7,6 @@ import coc
 import discord
 from discord import app_commands
 from discord.app_commands import Choice
-from discord.ext import commands
 
 from cogs.utils.slash_checks import manage_guild
 from core import ClashFreak, Cog
@@ -39,14 +38,6 @@ class StopAppCommands(Cog):
         if self.clan.badge:
             embed.set_author(name=self.clan.name, icon_url=self.clan.badge.url)
         await self.interaction.edit_original_message(embed=embed)
-
-    async def get_clan(self) -> None:
-        assert self.interaction
-        try:
-            assert self.clan_tag
-            self.clan = await self.coc.get_clan(self.clan_tag)
-        except coc.NotFound as e:
-            raise commands.BadArgument("Clan not found.") from e
 
     async def embed(self):
         assert self.interaction and self.clan
@@ -201,7 +192,7 @@ class StopAppCommands(Cog):
 
         if not interaction.response.is_done():
             await interaction.response.defer(thinking=True)
-            await self.get_clan()
+            self.clan = await self.get_clan(self.clan_tag)
 
         if types.value == 1:
             await self.embed()

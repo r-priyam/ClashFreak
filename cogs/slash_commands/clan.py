@@ -127,58 +127,6 @@ class DonationView(discord.ui.View):
 
 
 class ClanAppCommands(Cog):
-    async def parse_command_args(
-        self,
-        interaction: discord.Interaction,
-        position: Optional[int] = None,
-        tag: Optional[str] = None,
-        member: Optional[discord.Member] = None,
-    ):
-        if None not in (tag, position, member):
-            raise commands.BadArgument('You can only use one of those at a time.')
-
-        if not interaction.response.is_done():
-            await interaction.response.defer(thinking=True)
-
-        if (None, None, None) == (tag, position, member):
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM clans WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a clan first to run this command without arguments.')
-
-            return fetch["tag"]
-
-        if position:
-            if position < 0 or position == 0:
-                raise commands.BadArgument('Position must be greater than `0`')
-
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM clans WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a clan first to run this command without arguments.')
-
-            try:
-                player_tag = [n[0] for n in fetch][position - 1]
-            except IndexError as e:
-                raise commands.BadArgument('Position is out of range.') from e
-            else:
-                return player_tag
-
-        if tag:
-            return tag
-        if member:
-            fetch = await self.bot.db.fetchrow(f"SELECT tag FROM clans WHERE user_id = {interaction.user.id}")
-            if not fetch:
-                raise commands.BadArgument('You need to link a clan first to run this command without arguments.')
-
-            return fetch["tag"]
-
-    async def get_clan(self, clan_tag: str) -> coc.Clan:
-        try:
-            clan = await self.bot.coc.get_clan(clan_tag)
-        except coc.NotFound as e:
-            raise commands.BadArgument("Clan not found for the tag provided.") from e
-        else:
-            return clan
-
     @app_commands.command(description="Gives the clan current townhall composition with the average count")
     @app_commands.describe(position="Database Position")
     @app_commands.describe(tag="Clan Tag")
@@ -186,8 +134,8 @@ class ClanAppCommands(Cog):
     async def compo(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         async def clan_compo(clan):
@@ -220,10 +168,9 @@ class ClanAppCommands(Cog):
                 embed.description = "Clan is having 0 members!"
             return embed
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await interaction.edit_original_message(embed=await clan_compo(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await interaction.edit_original_message(embed=await clan_compo(clan))
 
     @app_commands.command(description="Gives the clan general information including the clan composition")
     @app_commands.describe(position="Database Position")
@@ -232,8 +179,8 @@ class ClanAppCommands(Cog):
     async def clan(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         async def clan_data(clan):
@@ -275,10 +222,9 @@ class ClanAppCommands(Cog):
             embed.set_footer(text=f"Total Members: {clan.member_count}/50", icon_url=self.bot.user.display_avatar.url)  # type: ignore
             return embed
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await ClanView.send_message(interaction, await clan_data(clan), await players_data(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await ClanView.send_message(interaction, await clan_data(clan), await players_data(clan))
 
     @app_commands.command(description="Gives embed list of clan members with their league badge, townhall and tag")
     @app_commands.describe(position="Database Position")
@@ -287,14 +233,13 @@ class ClanAppCommands(Cog):
     async def players(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await interaction.edit_original_message(embed=await players_data(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await interaction.edit_original_message(embed=await players_data(clan))
 
     @app_commands.command(description="Tells you about the clan members donations/receives")
     @app_commands.describe(position="Database Position")
@@ -303,8 +248,8 @@ class ClanAppCommands(Cog):
     async def donations(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         async def default(clan):
@@ -334,12 +279,11 @@ class ClanAppCommands(Cog):
             embed.set_footer(text=f"Total Donations: {total_donations} | Total Receives: {total_receives}")
             return embed
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await DonationView.send_message(
-                interaction, await default(clan), await donations_sorter(clan), await donations_sorter(clan, True)
-            )
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await DonationView.send_message(
+            interaction, await default(clan), await donations_sorter(clan), await donations_sorter(clan, True)
+        )
 
     @app_commands.command(description="Tells you about the heroes level of clan members")
     @app_commands.describe(position="Database Position")
@@ -348,8 +292,8 @@ class ClanAppCommands(Cog):
     async def heroes(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         async def heroes_data(clan):
@@ -374,10 +318,9 @@ class ClanAppCommands(Cog):
                 )
                 return e
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await interaction.edit_original_message(embed=await heroes_data(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await interaction.edit_original_message(embed=await heroes_data(clan))
 
     @app_commands.command(description="Tells you about the clan members current trophies with attack/defence wins")
     @app_commands.describe(position="Database Position")
@@ -386,8 +329,8 @@ class ClanAppCommands(Cog):
     async def trophies(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         async def trophies_data(clan):
@@ -409,10 +352,9 @@ class ClanAppCommands(Cog):
             embed.set_footer(icon_url=self.bot.user.display_avatar.url, text=f"Total Members - {clan.member_count}")  # type: ignore
             return embed
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await interaction.edit_original_message(embed=await trophies_data(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await interaction.edit_original_message(embed=await trophies_data(clan))
 
     @app_commands.command(description="Gives the clan badge in the high quality image format")
     @app_commands.describe(position="Database Position")
@@ -421,8 +363,8 @@ class ClanAppCommands(Cog):
     async def badge(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
         def badge_image(clan):
@@ -431,10 +373,9 @@ class ClanAppCommands(Cog):
                 embed.set_image(url=clan.badge.url)
             return embed
 
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            await interaction.edit_original_message(embed=badge_image(clan))
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        await interaction.edit_original_message(embed=badge_image(clan))
 
     @app_commands.command(name="supertroops", description="Tells you about the active super troops of clan members")
     @app_commands.describe(position="Database Position")
@@ -443,15 +384,14 @@ class ClanAppCommands(Cog):
     async def super_troops(
         self,
         interaction: discord.Interaction,
-        position: Optional[int] = None,
         tag: Optional[str] = None,
+        position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
-        clan_tag = await self.parse_command_args(interaction, position, tag, member)
-        if clan_tag:
-            clan = await self.get_clan(clan_tag)
-            data = await super_troops_board(clan)
-            await interaction.edit_original_message(embed=data)
+        clan_tag = await self.parse_clan_tag(interaction, tag, position, member)
+        clan = await self.get_clan(clan_tag)
+        data = await super_troops_board(clan)
+        await interaction.edit_original_message(embed=data)
 
     @app_commands.command(
         name="summarydonations", description="Gives the top 10 donator/receiver for all the clans linked"

@@ -7,7 +7,6 @@ import coc
 import discord
 from discord import app_commands
 from discord.app_commands import Choice
-from discord.ext import commands
 
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.helper_classes import Verification
@@ -122,14 +121,6 @@ class StartAppCommands(Cog):
         if self.clan.badge:
             e.set_thumbnail(url=self.clan.badge.small)
         await self.interaction.followup.send(embed=e)
-
-    async def get_clan(self) -> None:
-        assert self.interaction
-        try:
-            assert self.clan_tag
-            self.clan = await self.coc.get_clan(self.clan_tag)
-        except coc.NotFound as e:
-            raise commands.BadArgument("Clan not found.") from e
 
     async def embed(self):
         assert self.clan and self.interaction
@@ -310,7 +301,7 @@ class StartAppCommands(Cog):
 
         if not interaction.response.is_done():
             await interaction.response.defer(thinking=True)
-            await self.get_clan()
+            self.clan = await self.get_clan(self.clan_tag)
 
             verify = await Verification.verify(self.interaction, self.clan)
             if not await verify.verification_check():
