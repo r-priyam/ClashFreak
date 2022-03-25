@@ -150,7 +150,9 @@ class ClashFreak(commands.AutoShardedBot):
         if ctx.command is None:
             if message.reference is None and self.user in message.mentions:
                 with contextlib.suppress(discord.HTTPException):
-                    await ctx.send("My Prefix for this server is `@Clash Freak`. Run **`@Clash Freak help`** to see my commands.")
+                    await ctx.send(
+                        "My Prefix for this server is `@Clash Freak`. Run **`@Clash Freak help`** to see my commands."
+                    )
             return
 
         try:
