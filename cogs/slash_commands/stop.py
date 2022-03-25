@@ -9,16 +9,14 @@ from discord import app_commands
 from discord.app_commands import Choice
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak, Cog
 from cogs.utils.slash_checks import manage_guild
 
 
-class StopAppCommands(commands.Cog):
-    def __init__(self, bot: ClashFreak) -> None:
-        self.bot = bot
+class StopAppCommands(Cog):
+    def __init__(self, bot) -> None:
+        super().__init__(bot)
         self.clan_tag: Optional[str] = None
-        self.coc = bot.coc
-        self.db = bot.db
         self.clan: Optional[coc.Clan] = None
         self.interaction: Optional[discord.Interaction] = None
 

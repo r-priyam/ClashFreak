@@ -11,7 +11,7 @@ from coc.enums import UNRANKED_LEAGUE_DATA
 from coc.miscmodels import try_enum
 
 import config
-from bot import ClashFreak
+from core import ClashFreak
 from bot_logging.logging import WebhookHandler
 
 try:

@@ -9,7 +9,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak, Cog
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import super_troops_board
@@ -126,10 +126,7 @@ class DonationView(discord.ui.View):
         return self
 
 
-class ClanAppCommands(commands.Cog):
-    def __init__(self, bot: ClashFreak) -> None:
-        self.bot = bot
-
+class ClanAppCommands(Cog):
     async def parse_command_args(
         self,
         interaction: discord.Interaction,

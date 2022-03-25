@@ -3,7 +3,7 @@ from __future__ import annotations
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils import checks
 
 message = (

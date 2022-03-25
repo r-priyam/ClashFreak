@@ -3,14 +3,13 @@ from __future__ import annotations
 import asyncio
 from typing import Optional
 
-import asyncpg
 import coc
 import discord
 from discord import app_commands
 from discord.app_commands import Choice
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak, Cog
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.helper_classes import Verification
 from cogs.utils.slash_checks import manage_guild, start_permissions
@@ -18,12 +17,10 @@ from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_b
 from cogs.utils.time_danny import human_timedelta
 
 
-class StartAppCommands(commands.Cog):
+class StartAppCommands(Cog):
     def __init__(self, bot: ClashFreak) -> None:
-        self.bot = bot
+        super().__init__(bot)
         self.clan_tag: Optional[str] = None
-        self.coc = bot.coc
-        self.db = bot.db
         self.clan: Optional[coc.Clan] = None
         self.interaction: Optional[discord.Interaction] = None
 

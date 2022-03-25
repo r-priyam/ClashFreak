@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 
 database_message = """Unlike all the other Clash Bots <@!761457566169300992> comes with a feature to run the commands without providing the Player/Clan tags always if you have linked multiple Accounts/Clans with bot. You don't have to enter the tags always.
 

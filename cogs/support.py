@@ -4,7 +4,7 @@ import discord
 import orjson
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 
 
 class FaqSelect(discord.ui.Select):

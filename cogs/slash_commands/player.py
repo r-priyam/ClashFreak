@@ -8,7 +8,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak, Cog
 from cogs.utils import player_helper
 
 
@@ -49,10 +49,7 @@ class PlayerView(discord.ui.View):
         return self
 
 
-class PlayerAppCommands(commands.Cog):
-    def __init__(self, bot: ClashFreak) -> None:
-        self.bot = bot
-
+class PlayerAppCommands(Cog):
     async def parse_command_args(
         self,
         interaction: discord.Interaction,

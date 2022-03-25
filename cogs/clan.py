@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 
 message = (
     "This command is deprecated. Please use the `{command_name}` command instead. If you don't see slash commands in "

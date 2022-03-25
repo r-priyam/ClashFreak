@@ -5,7 +5,7 @@ import discord
 from discord.ext import commands, tasks
 
 import config
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
 

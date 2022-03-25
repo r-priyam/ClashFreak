@@ -11,7 +11,7 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanWarLeagueConverter, UserClanWarLeagueGroupConverter

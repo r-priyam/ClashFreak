@@ -15,7 +15,7 @@ import discord
 from discord.ext import commands
 from discord.utils import _string_width
 
-from bot import ClashFreak
+from core import ClashFreak
 
 
 class TabularData:

@@ -8,7 +8,7 @@ import asyncpg
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils import checks, emojis, player_data, time_danny
 from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
 from cogs.utils.helper_classes import Verification

@@ -9,7 +9,7 @@ import asyncpg
 import coc
 from discord.ext import commands, tasks
 
-from bot import ClashFreak
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

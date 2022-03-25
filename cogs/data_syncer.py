@@ -10,7 +10,7 @@ from apscheduler.triggers.cron import CronTrigger
 from coc import utils
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

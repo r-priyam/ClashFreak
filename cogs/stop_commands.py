@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
 

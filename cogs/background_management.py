@@ -13,7 +13,7 @@ import discord
 from discord.ext import commands, tasks
 from discord.http import handle_message_parameters
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.donation_log_helper import SlimDonationEvent2, get_detailed_log
 from cogs.utils.emojis import heroes, labels, league, position, town_hall_emojis, town_hall_thumbnail

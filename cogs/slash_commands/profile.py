@@ -7,7 +7,7 @@ from coc.utils import correct_tag
 from discord import app_commands
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 
 
 class Add(app_commands.Group):

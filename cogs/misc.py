@@ -11,7 +11,7 @@ import coc
 import discord
 from discord.ext import commands
 
-from bot import ClashFreak
+from core import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.paginator import Pages, SimplePageSource
 from cogs.utils.time_danny import human_timedelta
@@ -381,32 +381,7 @@ class Misc(commands.Cog):
         **Example**
         <:bluearrow:783289640945713192>`{prefix}about`
         """
-
-        embed = discord.Embed(
-            title=f"About {self.bot.user.name}",
-            description="A Clash of Clans Free Discord bot to bring the Game things outside of Game "
-            "too.\nBot is made up with **[discord.py]"
-            "(https://github.com/Rapptz/discord.py)** and **[coc.py]"
-            "(https://github.com/mathsman5133/coc.py)**",
-            colour=ctx.author.colour,
-        )
-        support_guild = self.bot.get_guild(788481959835729920)
-        owner = await self.bot.get_or_fetch_member(support_guild, 753235286066200596)
-        embed.set_author(name=str(owner), icon_url=owner.display_avatar.url)
-        embed.add_field(name="Support Bot", value="**[Bot Patreon](https://www.patreon.com/clashfreak)**", inline=False)
-        embed.add_field(
-            name="Support Server", value="**[Official Bot Server](https://discord.gg/VmK3hQmysq)**", inline=False
-        )
-        embed.add_field(
-            name="Note:",
-            value="This content is not affiliated with, endorsed, sponsored, or specifically "
-            "approved by Supercell and Supercell is not responsible for it. For more "
-            "information see **[Supercell’s Fan Content Policy]"
-            "(https://www.supercell.com/fan-content-policy)**",
-            inline=False,
-        )
-        embed.set_footer(text="© Clash Freak 2021 | All rights reserved.", icon_url=self.bot.user.display_avatar.url)
-        await ctx.send(embed=embed)
+        ...
 
     @commands.command(aliases=["si"])
     async def serverinfo(self, ctx):
@@ -444,7 +419,6 @@ class Misc(commands.Cog):
             for n in fetch
         }
 
-        total_embeds = []
         everyone = ctx.guild.default_role
         everyone_perms = everyone.permissions.value
         secret = Counter()
@@ -470,21 +444,19 @@ class Misc(commands.Cog):
             discord.VoiceChannel: "<:voice_channel:836694639150628914>",
         }
         for key, total in totals.items():
-            secrets = secret[key]
             try:
                 emoji = key_to_emoji[key]
             except KeyError:
                 continue
 
-            if secrets:
+            if secrets := secret[key]:
                 channel_info.append(f"{emoji} {total} ({secrets} locked)")
             else:
                 channel_info.append(f"{emoji} {total}")
         e.add_field(name="Channels Stats", value="\n".join(channel_info), inline=False)
         e.add_field(name="Clash Freak Joined", value=human_timedelta(ctx.me.joined_at), inline=False)
         e.add_field(name="Total Clans Linked", value=str(len(data.values())), inline=False)
-        total_embeds.append(e)
-
+        total_embeds = [e]
         if not data:
             embed = ctx.error_helper.error_embed(
                 description=f"No Clan is linked to this server. Run " f"`{ctx.prefix}help setup` for more help!"
@@ -494,12 +466,12 @@ class Misc(commands.Cog):
             for clan_tag, info in data.items():
                 clan = await self.bot.coc_events.get_clan(clan_tag)
                 clan_type = ""
-                if clan.type == "inviteOnly":
+                if clan.type == "closed":
+                    clan_type = "Closed"
+                elif clan.type == "inviteOnly":
                     clan_type = "Invite Only"
                 elif clan.type == "open":
                     clan_type = "Open"
-                elif clan.type == "closed":
-                    clan_type = "Closed"
                 embed = discord.Embed()
                 embed.title = clan.name
                 embed.url = clan.share_link
