@@ -9,8 +9,8 @@ from discord import app_commands
 from discord.app_commands import Choice
 from discord.ext import commands
 
-from core import ClashFreak, Cog
 from cogs.utils.slash_checks import manage_guild
+from core import ClashFreak, Cog
 
 
 class StopAppCommands(Cog):

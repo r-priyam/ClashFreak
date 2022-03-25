@@ -9,8 +9,8 @@ import matplotlib.pyplot as plt
 from discord.ext import commands
 from matplotlib.dates import DateFormatter
 
-from core import ClashFreak
 from cogs.utils.converters import ActivityBarConverter, ActivityLineConverter
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

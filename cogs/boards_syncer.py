@@ -12,11 +12,11 @@ from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 from discord.http import handle_message_parameters
 
-from core import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
 from cogs.utils.war_events_helper import war_attacks, war_message
+from core import ClashFreak
 
 log = logging.getLogger("Boards Syncer")
 

@@ -8,11 +8,11 @@ import asyncpg
 import discord
 from discord.ext import commands
 
-from core import ClashFreak
 from cogs.utils import checks, emojis, player_data, time_danny
 from cogs.utils.converters import ClanConverter, PlayerConverter, TournamentConverter
 from cogs.utils.helper_classes import Verification
 from cogs.utils.paginator import Pages, SimplePageSource
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

@@ -9,12 +9,12 @@ from discord import app_commands
 from discord.app_commands import Choice
 from discord.ext import commands
 
-from core import ClashFreak, Cog
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.helper_classes import Verification
 from cogs.utils.slash_checks import manage_guild, start_permissions
 from cogs.utils.tasks_helper import donation_board, embed_update, super_troops_board
 from cogs.utils.time_danny import human_timedelta
+from core import ClashFreak, Cog
 
 
 class StartAppCommands(Cog):

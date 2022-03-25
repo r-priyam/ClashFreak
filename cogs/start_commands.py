@@ -3,8 +3,8 @@ from __future__ import annotations
 import discord
 from discord.ext import commands
 
-from core import ClashFreak
 from cogs.utils import checks
+from core import ClashFreak
 
 message = (
     "This command is deprecated. Please use the `/start` command instead. If you don't see slash commands in "

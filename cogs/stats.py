@@ -16,9 +16,9 @@ import psutil
 from discord.ext import commands, menus, tasks
 from tabulate import tabulate
 
-from core import ClashFreak
 from cogs.admin import TabularData
 from cogs.utils import time_danny
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

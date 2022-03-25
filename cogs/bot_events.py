@@ -5,9 +5,9 @@ import discord
 from discord.ext import commands, tasks
 
 import config
-from core import ClashFreak
 from cogs.utils.emojis import labels
 from cogs.utils.time_danny import human_timedelta
+from core import ClashFreak
 
 WELCOME_MESSAGE = """
 Hello there 👋! I am Clash Freak, Developer by: Nick_.

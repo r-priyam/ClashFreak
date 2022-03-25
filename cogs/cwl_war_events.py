@@ -9,8 +9,8 @@ import discord
 from apscheduler.triggers.cron import CronTrigger
 from discord.ext import commands, tasks
 
-from core import ClashFreak
 from cogs.utils.war_events_helper import cwl_end_message, cwl_prep_message, cwl_war_message
+from core import ClashFreak
 
 log = logging.getLogger(__name__)
 

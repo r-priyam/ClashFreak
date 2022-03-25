@@ -6,10 +6,10 @@ import discord
 import pytz
 from discord.ext import commands
 
-from core import ClashFreak
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
 from cogs.utils.timezones import timezones
+from core import ClashFreak
 
 
 class Config(commands.Cog):

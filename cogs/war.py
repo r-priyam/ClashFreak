@@ -9,11 +9,11 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
-from core import ClashFreak
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanConverter, UserWarConverter
 from cogs.utils.time_danny import format_relative, human_timedelta
 from cogs.utils.war_events_helper import war_attacks, war_message
+from core import ClashFreak
 
 
 class WarButton(discord.ui.Button):

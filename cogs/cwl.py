@@ -11,13 +11,13 @@ from discord.ext import commands
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
-from core import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.converters import UserClanWarLeagueConverter, UserClanWarLeagueGroupConverter
 from cogs.utils.emojis import town_hall_emojis
 from cogs.utils.helper_classes import ClanWarLeagueHelper
 from cogs.utils.time_danny import human_timedelta
+from core import ClashFreak
 
 
 class CwlView(discord.ui.View):

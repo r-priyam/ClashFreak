@@ -8,8 +8,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core import ClashFreak, Cog
 from cogs.utils import player_helper
+from core import ClashFreak, Cog
 
 
 class PlayerView(discord.ui.View):

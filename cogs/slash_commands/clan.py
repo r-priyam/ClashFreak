@@ -9,10 +9,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core import ClashFreak, Cog
 from cogs.utils import emojis
 from cogs.utils.colours import clan_embed_colour
 from cogs.utils.tasks_helper import super_troops_board
+from core import ClashFreak, Cog
 
 
 async def players_data(clan):

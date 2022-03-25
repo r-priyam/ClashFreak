@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from discord.ext import commands
 
-from core import ClashFreak
 from cogs.utils import checks
 from cogs.utils.converters import ClanConverter
+from core import ClashFreak
 
 message = (
     "This command is deprecated. Please use the `/stop` command instead. If you don't see slash commands in "

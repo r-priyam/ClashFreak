@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from .bot import ClashFreak
 from discord.ext import commands
+
+from .bot import ClashFreak
 
 
 class Cog(commands.Cog):

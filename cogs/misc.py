@@ -11,10 +11,10 @@ import coc
 import discord
 from discord.ext import commands
 
-from core import ClashFreak
 from cogs.utils import emojis
 from cogs.utils.paginator import Pages, SimplePageSource
 from cogs.utils.time_danny import human_timedelta
+from core import ClashFreak
 
 help_message = """**[Setup](https://www.clashfreak.games/commands#setup)** : `+help Setup`\n
 **[Clan/Player Activity](https://www.clashfreak.games/commands#activity)** : `+help Activity`\n
