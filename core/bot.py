@@ -38,7 +38,6 @@ initial_extensions = [
     "cogs.stats",
     "cogs.war",
     "cogs.war_events",
-    "cogs.tournament",
     "cogs.support",
     'cogs.slash_commands.clan',
     'cogs.slash_commands.player',
@@ -83,6 +82,7 @@ class ClashFreak(commands.AutoShardedBot):
         self.owner_ids = (554882868091027456, 753235286066200596)
 
         self.db = db
+        self.help_command = None
         self.disable = disable
         self.blacklisted = blacklisted
         self.blacklisted_guilds = blacklisted_guilds
