@@ -5,7 +5,6 @@ from typing import Optional
 
 import discord
 from discord import app_commands
-from discord.ext import commands
 
 from cogs.utils import player_helper
 from core import ClashFreak, Cog
@@ -60,12 +59,6 @@ class PlayerAppCommands(Cog):
         position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
-        if not interaction.response.is_done():
-            await interaction.response.defer(thinking=True)
-
-        if None not in (tag, position, member):
-            raise commands.BadArgument('You can only use one of those at a time.')
-
         player_tag = await self.parse_player_tag(interaction, tag, position, member)
         player = await self.get_player(player_tag)
         player_info = await player_helper.command_player(player)
@@ -88,12 +81,6 @@ class PlayerAppCommands(Cog):
         position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
-        if not interaction.response.is_done():
-            await interaction.response.defer(thinking=True)
-
-        if None not in (tag, position, member):
-            raise commands.BadArgument('You can only use one of those at a time.')
-
         player_tag = await self.parse_player_tag(interaction, tag, position, member)
         player = await self.get_player(player_tag)
         data = await player_helper.player_troops(player)
@@ -110,12 +97,6 @@ class PlayerAppCommands(Cog):
         position: Optional[int] = None,
         member: Optional[discord.Member] = None,
     ):
-        if not interaction.response.is_done():
-            await interaction.response.defer(thinking=True)
-
-        if None not in (tag, position, member):
-            raise commands.BadArgument('You can only use one of those at a time.')
-
         player_tag = await self.parse_player_tag(interaction, tag, position, member)
         player = await self.get_player(player_tag)
         data = await player_helper.player_troops_checker(player)
