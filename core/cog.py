@@ -4,8 +4,8 @@ from typing import Optional
 
 import coc
 import discord
-from discord.ext import commands
 from coc import utils
+from discord.ext import commands
 
 from .bot import ClashFreak
 
@@ -29,6 +29,23 @@ class Cog(commands.Cog):
             return clan
         except coc.NotFound as exc:
             raise commands.BadArgument("Clan not found for the tag provided.") from exc
+
+    async def get_war(self, clan_tag: str) -> coc.wars.ClanWar:
+        try:
+            war = await self.coc.get_current_war(clan_tag, cwl_round=coc.WarRound.current_preparation)
+        except coc.NotFound as exc:
+            raise commands.BadArgument("Clan not found for the tag provided.") from exc
+        except coc.PrivateWarLog as exc:
+            raise commands.BadArgument("Clan war loh private.") from exc
+        else:
+            if not war:
+                raise commands.BadArgument("Clan is not in war.")
+            if war.is_cwl:
+                raise commands.BadArgument("Clan is in CWL. Please use `/cwl` command instead.")
+            # just an extra check to make sure the clan is in war
+            if war.state == 'notInWar':
+                raise commands.BadArgument("Clan is not in war.")
+            return war
 
     async def parse_player_tag(
         self,

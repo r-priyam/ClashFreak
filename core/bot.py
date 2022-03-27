@@ -36,7 +36,6 @@ initial_extensions = [
     "cogs.last_online",
     "cogs.misc",
     "cogs.stats",
-    "cogs.war",
     "cogs.war_events",
     "cogs.support",
     'cogs.slash_commands.clan',
@@ -44,6 +43,7 @@ initial_extensions = [
     'cogs.slash_commands.profile',
     'cogs.slash_commands.start',
     'cogs.slash_commands.stop',
+    'cogs.slash_commands.war',
 ]
 
 
