@@ -142,6 +142,14 @@ class Deprecated(Cog):
             'I will try to add custom help command again as per the need.'
         )
 
+    @commands.command()
+    async def tournament(self, ctx: commands.Context):
+        await ctx.send(
+            'This command has been removed completely since because it seems that it is not needed anymore as only '
+            '**35** tournaments were created in the last **11** months, _this change is irreversible_.\n\n'
+            'So, removed! RIP'
+        )
+
 
 async def setup(bot: ClashFreak):
     await bot.add_cog(Deprecated(bot))
