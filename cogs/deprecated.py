@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from discord.ext import commands
 
-from core import Cog, ClashFreak
+from core import ClashFreak, Cog
 
 
 def deprecated(fmt):
@@ -108,6 +108,40 @@ class Deprecated(Cog):
     @deprecated('forceremove player | clan')
     async def forceremove(self, _):
         return
+
+    @commands.command()
+    @deprecated('war')
+    async def war(self, _):
+        return
+
+    @commands.command()
+    @deprecated('remaing')
+    async def remaining(self, _):
+        return
+
+    @commands.command()
+    @deprecated('attacks')
+    async def attacks(self, _):
+        return
+
+    @commands.command()
+    @deprecated('seasonattacks')
+    async def seasonattacks(self, _):
+        return
+
+    @commands.command()
+    @deprecated('wardata')
+    async def wardata(self, _):
+        return
+
+    @commands.command()
+    async def help(self, ctx: commands.Context):
+        await ctx.send(
+            'This command has been removed in favor of the new slash commands since they already contain the '
+            'description of what a command does. I am aware that it doesn\'t contain the detailed help so in future '
+            'I will try to add custom help command again as per the need.'
+        )
+
 
 async def setup(bot: ClashFreak):
     await bot.add_cog(Deprecated(bot))
