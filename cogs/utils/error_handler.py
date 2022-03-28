@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import logging
 import textwrap
@@ -21,8 +22,11 @@ async def error_handler(ctx, error):
     if ctx.cog and ctx.cog._get_overridden_method(ctx.cog.cog_command_error) is not None:
         return
 
-    if isinstance(error, (discord.NotFound, commands.CommandNotFound, commands.CheckFailure)):
+    if isinstance(error, (discord.NotFound, commands.CommandNotFound)):
         return
+
+    if isinstance(error, (commands.CheckFailure)):
+        return await ctx.send(str(error))
 
     if isinstance(error, commands.CommandOnCooldown):
         if await ctx.bot.is_owner(ctx.author):
@@ -100,13 +104,11 @@ async def error_handler(ctx, error):
         if not config.live:
             return await ctx.send(embed=e)
         await ctx.bot.error_webhook.send(embed=e)
-        try:
+        with contextlib.suppress(discord.Forbidden):
             await ctx.send(
                 "Oh! looks like something is wrong. I have reported it to the bot "
                 "owner. Feel free to join Support Server - https://discord.gg/VmK3hQmysq"
             )
-        except discord.Forbidden:
-            pass
 
 
 # noinspection PyBroadException,PyUnusedLocal
@@ -117,8 +119,7 @@ async def discord_event_error(bot, event_method, *args, **kwargs):
     e.timestamp = discord.utils.utcnow()
 
     args_str = ["```py"]
-    for index, arg in enumerate(args):
-        args_str.append(f"[{index}]: {arg!r}")
+    args_str.extend(f"[{index}]: {arg!r}" for index, arg in enumerate(args))
     args_str.append("```")
     e.add_field(name="Args", value="\n".join(args_str), inline=False)
     try:
