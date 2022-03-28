@@ -126,7 +126,7 @@ class Pages(discord.ui.View):
             await interaction.response.send_message("An unknown error occurred, sorry", ephemeral=True)
 
     async def start(self) -> None:
-        if self.check_embeds and not self.ctx.channel.permissions_for(self.ctx.me).embed_links:  # type: ignore
+        if self.check_embeds and not self.interaction.channel.permissions_for(self.interaction.guild.me).embed_links:  # type: ignore
             await self.interaction.edit_original_message(
                 content="Bot does not have embed links permission in this channel."
             )
@@ -166,7 +166,6 @@ class Pages(discord.ui.View):
     @discord.ui.button(label="Quit", style=discord.ButtonStyle.red)
     async def stop_pages(self, interaction: discord.Interaction, _):
         """stops the pagination session."""
-        await interaction.response.defer()
         await interaction.delete_original_message()
         self.stop()
 

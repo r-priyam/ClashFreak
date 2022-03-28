@@ -132,6 +132,9 @@ class MiscAppCommands(Cog):
             await interaction.response.send_message("This command can only be used in a server.")
             return
 
+        if not interaction.response.is_done():
+            await interaction.response.defer(thinking=True)
+
         if not interaction.guild.chunked:
             await interaction.guild.chunk(cache=True)
 
@@ -261,23 +264,19 @@ class MiscAppCommands(Cog):
             total_clan += f"`{idx + 1} {clan.name:<16} {clan.tag:<12}`\n"
 
         url = target.display_avatar.url if target.avatar else ""
+
+        e = discord.Embed(colour=0x007ACC).set_author(name=target.name, icon_url=url)
         if not query_clan and not query_player:
             e = discord.Embed(description="No Clan or Base linked...try adding one first?", colour=0x007ACC)
         elif not query_player:
-            e = discord.Embed(colour=0x007ACC)
             e.add_field(name="Clans Linked", value=total_clan, inline=False)
-            e.set_author(name=target.name, icon_url=url)
             e.set_footer(text="No Account linked..try adding some?")
         elif not query_clan:
-            e = discord.Embed(colour=0x007ACC)
             e.add_field(name="Accounts Linked", value=total_accounts, inline=False)
-            e.set_author(name=target.name, icon_url=url)
             e.set_footer(text="No Clan linked..try adding some?")
         else:
-            e = discord.Embed(colour=0x007ACC)
             e.add_field(name="Accounts Linked", value=total_accounts, inline=False)
             e.add_field(name="Clans Linked", value=total_clan, inline=False)
-            e.set_author(name=target.name, icon_url=url)
 
         await interaction.edit_original_message(embed=e)
 
