@@ -5,7 +5,7 @@ import contextlib
 from typing import Any, Dict, Optional
 
 import discord
-from discord.ext import commands, menus
+from discord.ext import menus
 
 
 class EmbedPaginator(discord.ui.View):
@@ -18,14 +18,14 @@ class Pages(discord.ui.View):
         self,
         source: menus.PageSource,
         *,
-        ctx: commands.Context,
+        interaction: discord.Interaction,
         check_embeds: bool = True,
         compact: bool = False,
     ):
         super().__init__()
         self.source: menus.PageSource = source
         self.check_embeds: bool = check_embeds
-        self.ctx: commands.Context = ctx
+        self.interaction: discord.Interaction = interaction
         self.message: Optional[discord.Message] = None
         self.current_page: int = 0
         self.compact: bool = compact
@@ -107,11 +107,11 @@ class Pages(discord.ui.View):
                 await self.show_page(interaction, page_number)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.user and interaction.user.id in (self.ctx.bot.owner_id, self.ctx.author.id):
+        if interaction.user and interaction.user.id == self.interaction.user.id:
             return True
         await interaction.response.send_message(
             "This pagination menu cannot be controlled by you, sorry!", ephemeral=True
-        )  # noqa
+        )
         return False
 
     async def on_timeout(self) -> None:
@@ -127,14 +127,16 @@ class Pages(discord.ui.View):
 
     async def start(self) -> None:
         if self.check_embeds and not self.ctx.channel.permissions_for(self.ctx.me).embed_links:  # type: ignore
-            await self.ctx.send("Bot does not have embed links permission in this channel.")
+            await self.interaction.edit_original_message(
+                content="Bot does not have embed links permission in this channel."
+            )
             return
 
         await self.source._prepare_once()
         page = await self.source.get_page(0)
         kwargs = await self._get_kwargs_from_page(page)
         self._update_labels(0)
-        self.message = await self.ctx.send(**kwargs, view=self)
+        self.message = await self.interaction.edit_original_message(**kwargs, view=self)
 
     @discord.ui.button(label="≪", style=discord.ButtonStyle.grey)
     async def go_to_first_page(self, interaction: discord.Interaction, _):
@@ -159,7 +161,7 @@ class Pages(discord.ui.View):
     async def go_to_last_page(self, interaction: discord.Interaction, _):
         """go to the last page"""
         # The call here is safe because it's guarded by skip_if
-        await self.show_page(interaction, self.source.get_max_pages() - 1) # type: ignore
+        await self.show_page(interaction, self.source.get_max_pages() - 1)  # type: ignore
 
     @discord.ui.button(label="Quit", style=discord.ButtonStyle.red)
     async def stop_pages(self, interaction: discord.Interaction, _):

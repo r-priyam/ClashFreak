@@ -150,6 +150,39 @@ class Deprecated(Cog):
             'So, removed! RIP'
         )
 
+    @commands.command()
+    @deprecated('about')
+    async def about(self, _):
+        return
+
+    @commands.command()
+    @deprecated('invite')
+    async def invite(self, _):
+        return
+
+    @commands.command()
+    async def kick(self, ctx: commands.Context):
+        await ctx.send(
+            'This command has been removed completely since because it seems that it is not needed anymore as only '
+            '68 uses in one year, _this change is irreversible_.\n\n'
+            'So, removed! RIP'
+        )
+
+    @commands.command()
+    @deprecated('permissions')
+    async def permissions(self, _):
+        return
+
+    @commands.command()
+    @deprecated('serverinfo')
+    async def serverinfo(self, _):
+        return
+
+    @commands.command()
+    @deprecated('userinfo')
+    async def userinfo(self, _):
+        return
+
 
 async def setup(bot: ClashFreak):
     await bot.add_cog(Deprecated(bot))
